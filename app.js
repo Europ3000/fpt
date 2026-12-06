@@ -1353,6 +1353,8 @@ function renderExercisesNow(){
   $("focusToggle").hidden = editing || !items.length;
   $("shuffleBtn").hidden = editing || items.length < 2;
   $("restEachBtn").hidden = editing || !items.length;
+  $("varyBtn").hidden = editing || !items.length || !!s.youth;
+  $("varyBtn").setAttribute("aria-pressed", !!activeRotation(exercisesFor(s, view.day).map(goalAdjust)));
   $("schemeDelete").hidden = !(editing && isCustom(s));
   $("schemeDelete2").hidden = !(isCustom(s) && !editing);
   if (deleteArmed !== s.id) delBtns().forEach(b => b.textContent = "Dit eigen schema verwijderen");
@@ -1762,8 +1764,8 @@ function finishWorkout(){
 }
 
 // ---------- Suggestions: double progression ----------
-// Stay on a weight until every planned set reaches the top of the rep range, then go up one step
-// and start again at the bottom of the range. Your trend over the weeks is shown alongside.
+// Stay on a weight until every planned set reaches the top of the rep range in two sessions in a row, then go up
+// one step and start again at the bottom of the range. Your trend over the weeks is shown alongside.
 const repRange = reps => { const n = (String(reps).match(/\d+/g) || []).map(Number); return n.length ? [Math.min(...n), Math.max(...n)] : [8, 12]; };
 const stepFor = w => isLb() ? (w >= 20 || w === 0 ? 5 : 2.5) / 2.20462 : (w >= 20 || w === 0 ? 2.5 : 1);
 
@@ -1970,8 +1972,10 @@ function suggestBase(k, sets, reps, mode){
   const todaySets = sessionSets(k);
   if (todaySets.length){
     const p = todaySets[todaySets.length - 1];
-    // Last planned set (of 3 or more) and the previous ones went well: a heavier top set with fewer reps.
-    if (!mode && !deloadActive() && planned >= 3 && todaySets.length === planned - 1 && p.w > 0 && (p.r || 0) >= lo){
+    // Last planned set (of 3 or more), the exercise is well known (3+ sessions) and every set today reached the top
+    // of the range: a heavier top set with fewer reps.
+    const pastN = Object.keys(log).filter(d => d < today() && log[d].ex[k] && log[d].ex[k].sets.length).length;
+    if (!mode && !deloadActive() && planned >= 3 && todaySets.length === planned - 1 && p.w > 0 && pastN >= 3 && todaySets.every(x => x.w === p.w && (x.r || 0) >= hi)){
       const w2 = p.w + stepFor(p.w), r2 = Math.max(3, Math.min(p.r, hi) - 2);
       return { w: w2, r: r2, up: true, why: `Laatste set: ${fw(stepFor(p.w))} zwaarder en ${r2} reps in plaats van ${p.r}. Zo prikkel je je spieren met een zwaardere set, na je gewone sets. Lukt het niet, ga dan terug naar ${fw(p.w)}.` };
     }
@@ -1996,22 +2000,28 @@ function suggestBase(k, sets, reps, mode){
     if (rec) return { w: rec.last, r: lo, why: "Begin op je vorige gewicht en mik op " + lo + " reps. Vul je reps in voor betere voorstellen." };
     const start0 = startKg()[k], youth = scheme().youth, start = start0 != null && youth ? Math.round(start0 * .5 / 2.5) * 2.5 : start0;
     if (start != null && youth) return { w: start, r: lo, why: `Licht starten: focus op een nette techniek. Haal je ${lo} reps met nog 3 over, ga dan pas iets zwaarder.` };
-    if (start != null) return { w: start, r: lo, why: `Startgewicht${start === 0 ? " (alleen lichaamsgewicht)" : ""}. Haal je ${lo} nette reps met nog 2 over, ga dan bij de volgende set ${fw(stepFor(start))} zwaarder. Te zwaar? Ga lichter.` };
+    if (start != null) return { w: start, r: lo, why: `Startgewicht${start === 0 ? " (alleen lichaamsgewicht)" : ""}. Haal je ${lo} nette reps met nog 2 over, blijf dan op dit gewicht en bouw je reps op. Te zwaar? Ga lichter.` };
     return { w: null, r: lo, why: "Eerste keer: kies een gewicht waarmee je " + lo + " nette reps haalt en nog 1–2 reps over hebt." };
   }
+  // The working weight: the weight of most sets (a single heavier top set does not count), the heavier one on a tie.
+  const workW = ss => { const n = {}; ss.forEach(x => { n[x.w] = (n[x.w] || 0) + 1; }); return Math.max(...ss.map(x => x.w).filter(w => n[w] === Math.max(...Object.values(n)))); };
+  // All planned sets on weight w reached the top of the range.
+  const allTop = (ss, w) => { const a = (ss || []).filter(x => x.w === w), r = a.map(x => x.r || 0); return a.length >= planned && Math.min(...r) >= hi; };
   const last = sessions[sessions.length - 1];
-  const W = Math.max(...last.map(s => s.w)), atW = last.filter(s => s.w === W), repsAtW = atW.map(s => s.r).filter(Boolean);
+  const W = workW(last), atW = last.filter(s => s.w === W), repsAtW = atW.map(s => s.r).filter(Boolean);
   const step = stepFor(W);
   let out;
   if (!repsAtW.length) out = { w: W, r: lo, why: `Vorige keer ${fw(W)}. Vul ook je reps in, dan kan de app zien wanneer je zwaarder mag.` };
   else {
     const minR = Math.min(...repsAtW), done = repsAtW.join("-");
-    if (atW.length >= planned && minR >= hi)
-      out = { w: W + step, r: lo, up: true, why: `Vorige keer ${atW.length}×${minR} op ${fw(W)}: alle sets gehaald, dus ${fw(step)} zwaarder.` };
+    if (allTop(last, W) && allTop(sessions[sessions.length - 2], W))
+      out = { w: W + step, r: lo, up: true, why: `Twee keer na elkaar alle sets gehaald op ${fw(W)}, dus ${fw(step)} zwaarder.` };
+    else if (allTop(last, W))
+      out = { w: W, r: hi, why: `Vorige keer ${atW.length}×${minR} op ${fw(W)}: alle sets gehaald. Lukt dat nog een keer, dan ga je ${fw(step)} zwaarder.` };
     else if (minR < lo - 1)
       out = { w: Math.max(0, W - step), r: lo, why: `Vorige keer zwaar (${done} reps op ${fw(W)}). Iets lichter en ${lo} nette reps.` };
     else
-      out = { w: W, r: Math.min(Math.max(minR + 1, lo), hi), why: `Vorige keer ${done} reps op ${fw(W)}. Zelfde gewicht, probeer 1 rep meer. Bij ${planned}×${hi} ga je zwaarder.` };
+      out = { w: W, r: Math.min(Math.max(minR + 1, lo), hi), why: `Vorige keer ${done} reps op ${fw(W)}. Zelfde gewicht, probeer 1 rep meer. Haal je twee keer ${planned}×${hi}, dan ga je zwaarder.` };
   }
   // Trend over the weeks: best estimated 1RM per session.
   const pts = hist.map(d => ({ d, v: Math.max(...log[d].ex[k].sets.map(e1rm)) }));
@@ -3134,7 +3144,7 @@ function renderSettings(){
   seg("segUnit", prefs.unit === "lb" ? "lb" : "kg");
   seg("segBig", lsGet(LS_BIG, false) ? "on" : "off");
   seg("segKb", kbOn() ? "on" : "off");
-  seg("segVary", prefs.vary === false ? "off" : "on");
+  seg("segVary", prefs.vary === true ? "on" : "off");
   seg("segRestNote", restNoteOn() ? "on" : "off");
 }
 
@@ -3683,29 +3693,53 @@ function renderTrainGoalPick(){
 // ---------- Variation: now and then one exercise of a day makes way for a similar one ----------
 // prefs.rot["<scheme>:<day>"] = { ex, alt, at, until, hist: {name: times rotated} }. One rotation per training day
 // at a time, so a session never changes more than one exercise. It lasts ROT_DAYS, then the original returns for
-// at least ROT_GAP days. Only exercises you did in ROT_MIN sessions or more take part. prefs.vary === false: off.
+// at least ROT_GAP days. Only exercises you did in ROT_MIN sessions or more take part. Automatic only with
+// prefs.vary === true (off by default); the ⇄ button at the top (varyBtn) starts one by hand (manual: true).
 const ROT_DAYS = 28, ROT_GAP = 21, ROT_MIN = 6;
 const sessionsWith = name => { const k = keyOf(name); return Object.keys(log).filter(d => ((log[d].ex || {})[k] || { sets: [] }).sets.length).length; };
-function rotation(items){
-  if (prefs.vary === false || editing) return null;
+const daySets = n => ((log[today()] || { ex: {} }).ex[keyOf(n)] || { sets: [] }).sets.length;
+// The rotation running on this training day, if any (an automatic one only while the setting is on).
+function activeRotation(items){
+  if (editing) return null;
   const s = scheme(); if (s.youth) return null;
-  const dk = dayKey(s, view.day), all = prefs.rot || {}, r = all[dk], t = today(), plan = items.map(x => x[0]);
-  if (r && t < r.until) return plan.includes(r.ex) && !plan.includes(r.alt) ? r : null;
+  const r = (prefs.rot || {})[dayKey(s, view.day)], plan = items.map(x => x[0]);
+  if (!r || today() >= r.until || (!r.manual && prefs.vary !== true)) return null;
+  return plan.includes(r.ex) && !plan.includes(r.alt) ? r : null;
+}
+function rotation(items){
+  const act = activeRotation(items);
+  if (act || prefs.vary !== true || editing || scheme().youth) return act;
+  const r = (prefs.rot || {})[dayKey(scheme(), view.day)], t = today();
   if (r && t < addDays(r.until, ROT_GAP)) return null;
   // Never in the middle of a workout: only before the first set of this day.
-  if (plan.some(n => ((log[t] || { ex: {} }).ex[keyOf(n)] || { sets: [] }).sets.length)) return null;
+  if (items.some(it => daySets(it[0]))) return null;
+  return startRotation(items, false);
+}
+// Picks one exercise of the day and a close variant for it. By hand (manual): any exercise without sets today,
+// however often you did it, and no waiting time after the previous rotation.
+function startRotation(items, manual){
+  const s = scheme(), dk = dayKey(s, view.day), all = prefs.rot || {}, r = all[dk], t = today(), plan = items.map(x => x[0]);
   const hist = (r && r.hist) || {};
   const cand = items.filter(it => ["push", "pull", "legs"].includes(it[4]) && (it[5] || "") !== "time" && it[5] !== "cardio")
     .map(it => ({ n: it[0], times: hist[it[0]] || 0, ses: sessionsWith(it[0]) }))
-    .filter(c => c.ses >= ROT_MIN && c.n !== (r && r.ex))
-    .sort((a, b) => a.times - b.times || b.ses - a.ses);
+    .filter(c => manual ? !daySets(c.n) : c.ses >= ROT_MIN && c.n !== (r && r.ex))
+    .sort((a, b) => a.times - b.times || (manual && r ? (a.n === r.ex) - (b.n === r.ex) : 0) || b.ses - a.ses);
   for (const c of cand){
     const alt = rotationAlt(c.n, plan, c.times); if (!alt) continue;
     const nr = { ex: c.n, alt, at: t, until: addDays(t, ROT_DAYS), hist: Object.assign({}, hist, { [c.n]: c.times + 1 }) };
+    if (manual) nr.manual = true;
     prefs.rot = Object.assign({}, all, { [dk]: nr }); savePrefs();
     return nr;
   }
   return null;
+}
+// The ⇄ button at the top: swap one exercise of this day for a similar one (4 weeks), or tap again to undo.
+function toggleRotation(){
+  const items = exercisesFor(scheme(), view.day).map(goalAdjust);
+  if (activeRotation(items)) return endRotation();
+  const nr = startRotation(items, true);
+  if (!nr) return toast("Geen oefening om te vervangen op deze dag");
+  renderExercises(); toast(`${nr.alt} in plaats van ${nr.ex}, 4 weken`);
 }
 function endRotation(){
   const dk = dayKey(scheme(), view.day), r = (prefs.rot || {})[dk]; if (!r) return;
@@ -8038,6 +8072,7 @@ window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer
 $("editToggle").onclick =() => { editing = !editing; renderDayTools(); renderExercises(); };
 // Shuffle: a new random order for the exercises you have not done yet; what you already did stays on top.
 $("durBtn").onclick = () => { durOpen = !durOpen; renderDayTools(); };
+$("varyBtn").onclick = toggleRotation;
 $("restEachBtn").setAttribute("aria-pressed", restEach);
 $("restEachBtn").onclick = () => {
   restEach = !restEach; lsSet("ppl.restEach", restEach);

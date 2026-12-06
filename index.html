@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-qMhH9Z0oXHpavXJXYfdiKxkpRJY6rEMyjWZDD8n57kA=' 'sha256-eIiKW0vieoVB3YvX4eD1w14hzlL8AqEXZWn3UxnE49k='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-PZvo4lZmDNMlPqrSuWe9+1ANo3q0I4fietzj0SDR56Q=' 'sha256-1BAJQwLxzghh/Mq6AkL0kF5b/EYWmzl+8/vascYJ4Js='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=cc74045b32">
+<link rel="preload" as="script" href="app.js?v=6d106dd8d1">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=fd8cba5f76", "fr": "i18n/fr.js?v=96f4b518ef", "es": "i18n/es.js?v=3d47de3d84", "de": "i18n/de.js?v=4174785289", "it": "i18n/it.js?v=be5dd3a85c", "pt": "i18n/pt.js?v=9ac314bba2", "ru": "i18n/ru.js?v=bb63196d81", "zh": "i18n/zh.js?v=690de41fee", "ar": "i18n/ar.js?v=8d92abb601", "hi": "i18n/hi.js?v=06e987b189"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=4368d962ac", "fr": "i18n/fr.js?v=ca08e2784e", "es": "i18n/es.js?v=eef5912381", "de": "i18n/de.js?v=2219339aa3", "it": "i18n/it.js?v=d2f5e07cd8", "pt": "i18n/pt.js?v=dd3eee95c4", "ru": "i18n/ru.js?v=40ec761931", "zh": "i18n/zh.js?v=38452da42e", "ar": "i18n/ar.js?v=7c76b379a0", "hi": "i18n/hi.js?v=5a94b19697"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -1606,8 +1606,8 @@ h1,h2,h3{overflow-wrap:anywhere}
     <div class="set-row"><span>Grote knoppen</span><div class="seg" id="segBig"><button type="button" data-v="off">Uit</button><button type="button" data-v="on">Aan</button></div></div>
     <p class="note">Grote knoppen maakt cijfers, invulvakken en knoppen groter, handig in de fitness. Thema en grote knoppen gelden voor dit toestel; kg of lb voor je account.</p>
     <div class="set-row"><span>Eigen cijfertoetsenbord</span><div class="seg" id="segKb"><button type="button" data-v="off">Uit</button><button type="button" data-v="on">Aan</button></div></div>
-    <div class="set-row"><span>Oefeningen afwisselen</span><div class="seg" id="segVary"><button type="button" data-v="off">Uit</button><button type="button" data-v="on">Aan</button></div></div>
-    <p class="note">Om de paar weken neemt één oefening van een trainingsdag een maand lang de plaats in van een gelijkaardige, tegen stagnatie. Nooit meer dan één per training; de vorige staat bovenaan onder ⇄.</p>
+    <div class="set-row"><span>Oefeningen vanzelf afwisselen</span><div class="seg" id="segVary"><button type="button" data-v="off">Uit</button><button type="button" data-v="on">Aan</button></div></div>
+    <p class="note">Met ⇄ boven je oefeningen vervang je zelf één oefening een maand lang door een gelijkaardige, tegen stagnatie. Staat dit aan, dan doet de app dat om de paar weken vanzelf. Nooit meer dan één per training.</p>
     <div class="set-row"><span>Melding na je rust</span><div class="seg" id="segRestNote"><button type="button" data-v="off">Uit</button><button type="button" data-v="on">Aan</button></div></div>
     <p class="note" id="restNoteHelp">Tijdens je training blijft het scherm vanzelf aan en trilt je telefoon als de rusttijd om is. Met de melding weet je het ook als FPT op de achtergrond staat, bv. achter je muziekapp. Op iPhone en iPad kan dat alleen als FPT op je beginscherm staat, en iOS zet de timer stil zodra het scherm vergrendelt: houd FPT daar open.</p>
     <div class="set-row" id="installRow" hidden><span>App installeren</span><button class="save" type="button" id="installBtn" hidden>Installeren</button></div>
@@ -1972,6 +1972,7 @@ h1,h2,h3{overflow-wrap:anywhere}
       <button class="edit-toggle" id="shuffleBtn" type="button" aria-label="Volgorde van de oefeningen husselen" title="Volgorde husselen">⤮</button>
       <button class="edit-toggle" id="restEachBtn" type="button" aria-pressed="false" aria-label="Rusttimer bij elke oefening" title="Rusttimer bij elke oefening">⏱</button>
       <button class="edit-toggle" id="durBtn" type="button" aria-pressed="false" aria-expanded="false">Duur</button>
+      <button class="edit-toggle" id="varyBtn" type="button" aria-pressed="false" aria-label="Een oefening vervangen door een gelijkaardige" title="Oefening vervangen">⇄</button>
       <button class="edit-toggle" id="focusToggle" type="button">Training</button>
       <button class="edit-toggle" id="editToggle" type="button" aria-pressed="false">Aanpassen</button>
     </div>
@@ -2173,6 +2174,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=cc74045b32"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=6d106dd8d1"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>
