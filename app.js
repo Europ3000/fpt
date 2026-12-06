@@ -3340,7 +3340,7 @@ const wpCell = d => {
   return `<button type="button" class="wp ${d.state}${d.kinds.length > 1 ? " two" : ""}${d.date === today() ? " now" : ""}${d.date === selDate ? " sel" : ""}${goalsOn(d.date).length ? " goal" : ""}${run ? " run" : ""}" data-date="${d.date}"${kindVars(d.kinds)}><small>${d.w} ${Number(d.date.slice(8))}</small><span>${esc(d.label || (run ? "Lopen" : "Rust"))}</span>${run ? `<small class="wp-km">${fmt(run.km)} km</small>` : ""}</button>`;
 };
 // Details of one day, with what you can do from there.
-function dayDetail(iso){
+function dayDetail(iso, noShare){
   const d = dayInfo(iso, plannedMap(iso)), wd = (new Date(iso + "T12:00").getDay() + 6) % 7;
   const wdName = new Date(iso + "T12:00").toLocaleDateString(LOC(), { weekday: "long" }), isPlanDay = isPlanDate(iso);
   let body = "";
@@ -3348,7 +3348,7 @@ function dayDetail(iso){
   if (d.state === "done"){
     const sm = daySummary(iso);
     body = `<p><b>${esc(d.label)}</b></p><p class="note">${sm.sets ? `<span>${sm.sets} sets</span> · ` : ""}<span>${sm.mins} min</span></p>`;
-    if (log[iso]) btns.push(`<button class="ghost-sm" type="button" data-dd="share">Delen</button>`);
+    if (log[iso] && !noShare) btns.push(`<button class="ghost-sm" type="button" data-dd="share">Delen</button>`);
   } else if (d.p){
     body = `<p><b>${esc(d.label)}</b></p><p class="note"><span>${esc(d.p.scheme.name.replace(/^Programma: /, ""))}</span>${d.p.fixed ? ` · <span>vaste dag</span>` : ""}</p>`;
     btns.push(`<button class="ghost-sm" type="button" data-dd="open">Open deze training</button>`);
@@ -3400,7 +3400,7 @@ function renderWeek(){
       <div class="wk-title"><b>${esc(title)}</b><small>${sum.length ? sum.map(x => `<span>${x}</span>`).join(" · ") : "<span>Geen trainingen</span>"}</small></div>
       <button type="button" class="wk-arrow" id="wkNext" aria-label="Volgende week">›</button></div>
     <div class="wk-plan">${wk.map(wpCell).join("")}</div>
-    <div id="wkDetail">${selFrom === "wk" && selDate >= wkMonday && selDate <= sun ? dayDetail(selDate) : ""}</div>
+    <div id="wkDetail">${selFrom === "wk" && selDate >= wkMonday && selDate <= sun ? dayDetail(selDate, true) : ""}</div>
     ${wmOn() ? "" : `<p class="note wk-days-note">Op welke dagen train je? Tik om aan of uit te zetten.</p>
     <div class="wd-pick">${WD.map((w, i) => `<button type="button" class="wd${plan.includes(i) ? " on" : ""}" data-i="${i}" aria-pressed="${plan.includes(i)}">${w}</button>`).join("")}</div>`}
     ${wmHtml()}
