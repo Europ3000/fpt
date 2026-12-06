@@ -2236,14 +2236,31 @@ function plannedSessions(untilIso, max = 400){
 }
 // One square per day of the past year (a column is a week, Monday on top): darker = more sets or more minutes.
 // A phone shows the most recent weeks, a wide screen the whole year.
+// ISO week number (week 1 holds the first Thursday of the year)
+function isoWeek(iso){
+  const d = new Date(iso + "T12:00"); d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7);
+  const j = new Date(d.getFullYear(), 0, 4, 12);
+  return 1 + Math.round(((d - j) / 864e5 - 3 + (j.getDay() + 6) % 7) / 7);
+}
+// Year overview: one column per week (Monday on top), the week number above it (every other week, this week always)
+// and the month below the week in which it starts.
 function renderHeat(){
-  const end = today(); let html = "", n = 0;
-  for (let d = addDays(weekOf(end), -52 * 7); d <= end; d = addDays(d, 1)){
-    const s = log[d]; let load = 0;
-    if (s){ n++; load = 1 + Object.values(s.ex || {}).reduce((a, e) => a + e.sets.length, 0) + (s.cardio || []).reduce((a, c) => a + (c.min || 0) / 3, 0); }
-    html += load ? `<i class="l${load < 9 ? 1 : load < 17 ? 2 : load < 25 ? 3 : 4}"></i>` : "<i></i>";
+  const end = today(), first = addDays(weekOf(end), -52 * 7), cur = isoWeek(end); let html = "", n = 0;
+  for (let w = first; w <= end; w = addDays(w, 7)){
+    const wk = isoWeek(w), last = addDays(w, 7) > end, tail = addDays(w, 14) > end ? " end" : "";
+    html += wk % 2 === cur % 2 ? `<b class="hw${last ? " now" : ""}${last ? " end" : ""}" aria-hidden="true">${wk}</b>` : "<b></b>";
+    let mon = "";
+    for (let i = 0; i < 7; i++){
+      const d = addDays(w, i);
+      if (d.slice(8) === "01") mon = d;
+      if (d > end){ html += `<i class="x"></i>`; continue; }
+      const s = log[d]; let load = 0;
+      if (s){ n++; load = 1 + Object.values(s.ex || {}).reduce((a, e) => a + e.sets.length, 0) + (s.cardio || []).reduce((a, c) => a + (c.min || 0) / 3, 0); }
+      html += load ? `<i class="l${load < 9 ? 1 : load < 17 ? 2 : load < 25 ? 3 : 4}"></i>` : "<i></i>";
+    }
+    html += mon ? `<b class="hm${tail}" aria-hidden="true">${esc(new Date(mon + "T12:00").toLocaleDateString(LOC(), { month: "short" }).replace(".", ""))}</b>` : "<b></b>";
   }
-  $("heat").innerHTML = html; $("heat").hidden = $("heatCap").hidden = !n;
+  $("heat").innerHTML = html; $("heat").hidden = $("heatCap").hidden = $("heatTitle").hidden = !n;
   $("heatCap").innerHTML = `<span>${n === 1 ? "1 trainingsdag in het afgelopen jaar" : `${n} trainingsdagen in het afgelopen jaar`}</span><span class="heat-key"><span>minder</span><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>meer</span></span>`;
 }
 function renderCalendar(){
