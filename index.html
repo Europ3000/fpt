@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-TdKZR1zoxz0dCOe3Hy513DvNDMWDolrDb3O11PBJhYQ=' 'sha256-Zwjx+cFoXph8/nhTL5vK597NVi412MkF7a9DisPQ+fc='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-TdKZR1zoxz0dCOe3Hy513DvNDMWDolrDb3O11PBJhYQ=' 'sha256-IbA4V/TH7VOmjHUjdsrun30byBx7Ko/3wusvN5hXdTU='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=8ec0f9b02a">
+<link rel="preload" as="script" href="app.js?v=62e8b5bb14">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
@@ -1919,6 +1919,7 @@ h1,h2,h3{overflow-wrap:anywhere}
           <p class="streak" id="streak"></p>
           <div class="cal" id="cal"></div>
           <div class="cal-legend" id="calLegend"></div>
+          <div id="calGoals"></div>
           <div id="calDetail"></div>
           <button type="button" class="plan-h plan-toggle" id="planToggle" aria-expanded="false" aria-controls="planList"><span class="chev" aria-hidden="true">▸</span> <span>Gepland</span> <small id="planCount"></small></button>
           <div class="plan-list" id="planList" hidden></div>
@@ -2214,6 +2215,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=8ec0f9b02a"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=62e8b5bb14"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>
