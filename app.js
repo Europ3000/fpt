@@ -2347,6 +2347,10 @@ function renderCalendar(){
   const planOpen = !!prefs.planListOpen;
   $("planList").hidden = !planOpen; $("planToggle").setAttribute("aria-expanded", planOpen);
   $("planToggle").querySelector(".chev").textContent = planOpen ? "▾" : "▸";
+  const heatOpen = !!prefs.heatOpen;
+  $("heatBody").hidden = !heatOpen; $("heatToggle").setAttribute("aria-expanded", heatOpen);
+  $("heatToggle").querySelector(".chev").textContent = heatOpen ? "▾" : "▸";
+  $("heatToggle").onclick = () => { prefs.heatOpen = !heatOpen; savePrefs(); renderCalendar(); };
   $("planCount").textContent = rows.length ? `(${rows.length})` : "";
   $("planToggle").onclick = () => { prefs.planListOpen = !planOpen; savePrefs(); renderCalendar(); };
   $("planList").innerHTML = rows.length ? rows.map(r => r.html).join("") : `<p class="note">Nog niets gepland. Kies je trainingsdagen in Weekplanning.</p>`;
