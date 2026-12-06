@@ -3401,9 +3401,7 @@ function renderWeek(){
       <button type="button" class="wk-arrow" id="wkNext" aria-label="Volgende week">›</button></div>
     <div class="wk-plan">${wk.map(wpCell).join("")}</div>
     <div id="wkDetail">${selFrom === "wk" && selDate >= wkMonday && selDate <= sun ? dayDetail(selDate) : ""}</div>
-    ${wmOn() ? "" : `<p class="note">Hoeveel dagen per week wil je trainen?</p>
-    <div class="days-pick" id="weekDaysPick">${dayButtons()}</div>
-    <p class="note wk-days-note">Op welke dagen train je? Tik om aan of uit te zetten.</p>
+    ${wmOn() ? "" : `<p class="note wk-days-note">Op welke dagen train je? Tik om aan of uit te zetten.</p>
     <div class="wd-pick">${WD.map((w, i) => `<button type="button" class="wd${plan.includes(i) ? " on" : ""}" data-i="${i}" aria-pressed="${plan.includes(i)}">${w}</button>`).join("")}</div>`}
     ${wmHtml()}
     ${calendarControls()}`;
@@ -3414,10 +3412,10 @@ function renderWeek(){
   $("weekBody").querySelectorAll(".wk-plan [data-date]").forEach(b => b.onclick = () => selectDay(b.dataset.date, "wk"));
   wireDayDetail($("wkDetail"));
   wireWm();
-  if ($("weekDaysPick")) $("weekDaysPick").querySelectorAll("[data-days]").forEach(b => b.onclick = () => { setDaysPerWeek(+b.dataset.days); toast(b.dataset.days === "1" ? "1 dag per week ingepland." : `${b.dataset.days} dagen per week ingepland.`); });
   $("weekBody").querySelectorAll(".wd").forEach(b => b.onclick = () => {
     const i = +b.dataset.i, cur = prefs.planDays || [];
     prefs.planDays = cur.includes(i) ? cur.filter(x => x !== i) : cur.concat([i]).sort();
+    if (prefs.planDays.length) prefs.daysPerWeek = prefs.planDays.length;
     savePrefs(); renderPlanning();
   });
 }
