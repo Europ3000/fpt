@@ -2601,12 +2601,24 @@ function linFit(daily, from, to){
   const slope = t.reduce((s, y, i) => s + (y - mt) * (v[i] - mv), 0) / sxx, sd = Math.sqrt(mean(v.map(y => (y - mv) ** 2)));
   return { slope, at: d => mv + slope * (day(d) - mt), word: Math.abs(slope * (Math.max(...t) - Math.min(...t))) < sd * .5 ? "stabiel" : slope > 0 ? "stijgend" : "dalend" };
 }
-// A week ahead, from the line through the last 30 days.
-function forecast(k, daily){
+// n days ahead (a week by default), from the line through the last 30 days.
+function forecast(k, daily, n = 7){
   const f = linFit(daily, addDays(today(), -30), today()); if (!f) return null;
   const pct = PHYS_BY[k][2] === "%", lim = v => Math.max(0, pct ? Math.min(100, v) : v);
-  return { f, from: today(), to: addDays(today(), 7), v0: lim(f.at(today())), v1: lim(f.at(addDays(today(), 7))) };
+  return { f, n, from: today(), to: addDays(today(), n), v0: lim(f.at(today())), v1: lim(f.at(addDays(today(), n))) };
 }
+// How far the chart looks ahead: a week view 3 days (so the days you had fill most of it), a month 2 weeks, a year a week.
+const BC_AHEAD = { w: 3, m: 14, y: 7 };
+const fcLabel = n => n === 3 ? "Verwachting komende 3 dagen" : n === 14 ? "Verwachting komende 2 weken" : "Verwachting volgende week";
+// Pearson's r between two lists of numbers: −1 to 1, null when there is too little to say anything.
+function corr(xs, ys){
+  const n = xs.length; if (n < 5) return null;
+  const mx = xs.reduce((s, v) => s + v, 0) / n, my = ys.reduce((s, v) => s + v, 0) / n;
+  let sxy = 0, sxx = 0, syy = 0;
+  for (let i = 0; i < n; i++){ const a = xs[i] - mx, b = ys[i] - my; sxy += a * b; sxx += a * a; syy += b * b; }
+  return sxx && syy ? sxy / Math.sqrt(sxx * syy) : null;
+}
+const corrWord = r => { const a = Math.abs(r); return a < .1 ? "geen verband" : a < .3 ? "zwak" : a < .5 ? "matig" : a < .7 ? "duidelijk" : "sterk"; };
 const STRESS4 = ["", "Laag", "Gemiddeld", "Hoog", "Zeer hoog"];   // the built-in stress field of intervals.icu: your own feeling, 1–4
 const dayIso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 const activeMinutes = d => Math.round(sessionMinutes(d) + (log[d].cardio || []).reduce((a, c) => a + (c.min || 0), 0));
@@ -2653,8 +2665,10 @@ function physFmt(k, v, bare){
 
 let bc = { p: "w", ref: "" };   // period: w, m or y; ref: a date inside it (empty = today)
 function bcRange(p = bc.p, ref = bc.ref){
-  // the week you open: the last 7 days, so a Monday does not show one single point; "Vandaag" and the arrows give Monday–Sunday
+  // the week and month you open end today (the last 7 and 31 days), so the chart is full and the forecast fits;
+  // the arrows give Monday–Sunday and calendar months
   if (p === "w" && !ref) return [addDays(today(), -6), today()];
+  if (p === "m" && !ref) return [addDays(today(), -30), today()];
   ref = ref || today();
   const d = new Date(ref + "T12:00");
   if (p === "w"){ const a = weekOf(ref); return [a, addDays(a, 6)]; }
@@ -2666,7 +2680,8 @@ function bcShift(n){
   if (bc.p === "w") d.setDate(d.getDate() + 7 * n);
   else if (bc.p === "m"){ d.setDate(1); d.setMonth(d.getMonth() + n); }
   else d.setFullYear(d.getFullYear() + n);
-  bc.ref = dayIso(d) > today() ? "" : dayIso(d);
+  // back at the period of today: the window that ends today again
+  bc.ref = dayIso(d) > today() || bcRange(bc.p, dayIso(d))[1] >= today() ? "" : dayIso(d);
 }
 const bcMetric = () => PHYS_BY[prefs.bodyMetric] && !PHYS_PART.has(prefs.bodyMetric) ? prefs.bodyMetric : "w";
 // Points of one period: days, or in a year one point per week (average, or the total for intensity minutes).
@@ -2685,22 +2700,22 @@ function renderBodyChart(){
   $("bcPeriod").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === bc.p));
   const d0 = new Date(a + "T12:00"), sameYear = d0.getFullYear() === new Date().getFullYear();
   $("bcTitle").textContent = bc.p === "y" ? String(d0.getFullYear())
-    : bc.p === "m" ? d0.toLocaleDateString(LOC(), { month: "long", year: "numeric" })
+    : bc.p === "m" && bc.ref ? d0.toLocaleDateString(LOC(), { month: "long", year: "numeric" })
     : `${shortDate(a)} – ${shortDate(b)}${sameYear ? "" : " " + new Date(b + "T12:00").getFullYear()}`;
   $("bcPrev").disabled = !all.length || all[0] >= a;
   $("bcNext").disabled = b >= today();
-  $("bcToday").disabled = bc.p === "w" ? !!bc.ref && weekOf(bc.ref) === weekOf(today()) : a <= today() && today() <= b;
-  const tg = k === "w" ? bodyGoal() : null, fc = a <= today() && today() <= b ? forecast(k, daily) : null;
+  $("bcToday").disabled = !bc.ref;
+  const tg = k === "w" ? bodyGoal() : null, fc = a <= today() && today() <= b ? forecast(k, daily, BC_AHEAD[bc.p]) : null;
   const drawn = drawBody($("bwChart"), pts, { k, a, b, daily, fc, targets: tg ? bodyGoals().filter(t => t === tg || !bodyGoalDone(t)).map(t => Math.round(toU(t.v) * 10) / 10) : [] });
   $("bcLegend").innerHTML = (drawn.ma ? `<span><i class="lg-ma"></i>${esc("Gemiddelde van 7 dagen")}</span>` : "")
-    + (drawn.fc ? `<span><i class="lg-fc"></i>${esc("Verwachting volgende week")}</span>` : "");
+    + (drawn.fc ? `<span><i class="lg-fc"></i>${esc(fcLabel(drawn.fc))}</span>` : "");
   $("bcLegend").hidden = !drawn.ma && !drawn.fc;
   const name = PHYS_BY[k][1];
   $("bcNote").textContent = !all.length ? (k === "w" ? "Nog geen gewicht. Vul het in bij Gewicht ingeven, of koppel Garmin via intervals.icu." : k === "tw" ? "Nog geen tailleomtrek. Vul ze in bij Tailleomtrek ingeven." : `Nog geen gegevens voor ${name}. Die komen van je Garmin via intervals.icu.`)
     : physGuess(k) ? (k === "im" ? "Geschat uit je trainingen: minuten kracht en cardio per dag." : "Geschat uit je VO2 max en je geslacht.")
     : bc.p === "y" ? (PHYS_BY[k][3] === "sum" ? "Totaal per week." : PHYS_BY[k][3] ? "Gemiddeld per dag, per week." : "Gemiddelde per week.") : "";
   $("bcNote").hidden = !$("bcNote").textContent;
-  renderBodyStats(k, a, b, daily);
+  renderBodyStats(k, a, b, daily, pts);
 }
 function drawBody(box, pts, o){
   const W = Math.max(280, box.clientWidth || 600), H = 230, m = { l: 44, r: 12, t: 16, b: 28 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
@@ -2718,7 +2733,8 @@ function drawBody(box, pts, o){
   }
   let g = "";
   const xl = [];
-  if (bc.p === "w") for (let i = 0; i < days; i++){ const d = addDays(o.a, i); if (days <= 8 || i % 2 === 0) xl.push([d, new Date(d + "T12:00").toLocaleDateString(LOC(), days <= 8 ? { weekday: "short", day: "numeric" } : { day: "numeric", month: "numeric" })]); }
+  if (bc.p === "w"){ const wide = days <= (W < 480 ? 8 : 11); for (let i = 0; i < days; i++){ const d = addDays(o.a, i); if (wide || i % 2 === 0) xl.push([d, new Date(d + "T12:00").toLocaleDateString(LOC(), days <= 8 ? { weekday: "short", day: "numeric" } : { day: "numeric", month: "numeric" })]); } }
+  else if (bc.p === "m" && days > 31){ let n = 0; for (let i = 0; i < days; i++){ const d = addDays(o.a, i); if (new Date(d + "T12:00").getDay() === 1 && (W >= 480 || n++ % 2 === 0)) xl.push([d, shortDate(d)]); } }
   else if (bc.p === "m") [1, 8, 15, 22, 29].forEach(n => { const d = o.a.slice(0, 8) + String(n).padStart(2, "0"); if (d <= o.b) xl.push([d, shortDate(d)]); });
   else for (let i = 0; i < 12; i++){ const d = o.a.slice(0, 5) + String(i + 1).padStart(2, "0") + "-15"; xl.push([d, new Date(d + "T12:00").toLocaleDateString(LOC(), { month: W < 480 ? "narrow" : "short" })]); }
   xl.forEach(([d, t]) => { g += `<text class="c-axis" x="${x({ date: d }).toFixed(1)}" y="${H - 8}" text-anchor="middle">${esc(t)}</text>`; });
@@ -2731,7 +2747,7 @@ function drawBody(box, pts, o){
   if (!pts.length){
     box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Geen gegevens in deze periode">${g}
       <line class="c-grid" x1="${m.l}" x2="${W - m.r}" y1="${m.t + ih}" y2="${m.t + ih}"/><text class="c-empty" x="${m.l + iw / 2}" y="${m.t + ih / 2}" text-anchor="middle">Geen gegevens in deze periode</text></svg>`;
-    return { ma: false, fc: false };
+    return { ma: false, fc: 0 };
   }
   const fc = o.fc && pts.length >= 2 ? o.fc : null;
   const vs = pts.map(p => p.v).concat(o.targets, ma.map(p => p.v), fc && !(year && PHYS_BY[o.k][3] === "sum") ? [fc.v0, fc.v1] : []);
@@ -2779,17 +2795,17 @@ function drawBody(box, pts, o){
     const p = hits.reduce((q, z) => Math.abs(x(z) - px) < Math.abs(x(q) - px) ? z : q);
     cross.setAttribute("x1", x(p)); cross.setAttribute("x2", x(p)); cross.setAttribute("visibility", "visible");
     tip.hidden = false;
-    tip.innerHTML = `<b>${esc(physFmt(o.k, p.v))}</b><span>${esc(p.fc ? "Verwachting volgende week" : p.wk ? `Week van ${shortDate(p.date)}` : relDate(p.date))}</span>`;
+    tip.innerHTML = `<b>${esc(physFmt(o.k, p.v))}</b><span>${esc(p.fc ? fcLabel(fc.n) : p.wk ? `Week van ${shortDate(p.date)}` : relDate(p.date))}</span>`;
     const left = x(p) * r.width / W, tw = tip.offsetWidth;
     tip.style.left = Math.min(Math.max(0, left - tw / 2), r.width - tw) + "px";
     tip.style.top = Math.max(0, y(p.v) * r.height / H - tip.offsetHeight - 14) + "px";
   };
   const hide = () => { cross.setAttribute("visibility", "hidden"); tip.hidden = true; };
   svg.addEventListener("pointermove", show); svg.addEventListener("pointerdown", show); svg.addEventListener("pointerleave", hide);
-  return { ma: ma.length > 1, fc: !!showFc };
+  return { ma: ma.length > 1, fc: showFc ? fc.n : 0 };
 }
 // Statistiek: average, low and high, change, moving average, trend and a forecast for every chart.
-function renderBodyStats(k, a, b, daily){
+function renderBodyStats(k, a, b, daily, pts = []){
   const ds = Object.keys(daily).filter(d => d >= a && d <= b).sort(), vals = ds.map(d => daily[d]);
   const rows = [];
   const row = (label, val, sub = "") => rows.push(`<div class="st-row"><span>${esc(label)}${sub ? ` <small class="note">${esc(sub)}</small>` : ""}</span><b>${val}</b></div>`);
@@ -2807,20 +2823,33 @@ function renderBodyStats(k, a, b, daily){
     row("Hoogste", esc(physFmt(k, daily[hi])), relDate(hi));
     if (vals.length > 1) row("Verschil in deze periode", esc(sign(vals[vals.length - 1] - vals[0])), `${shortDate(ds[0])} → ${shortDate(ds[ds.length - 1])}`);
     // the period before, same length
-    const [pa, pb] = bc.p === "w" && !bc.ref ? [addDays(a, -7), addDays(a, -1)] : bcRange(bc.p, addDays(a, -1)), prev = Object.keys(daily).filter(d => d >= pa && d <= pb).map(d => daily[d]);
-    if (prev.length) row(bc.p === "w" ? "Tegenover vorige week" : bc.p === "m" ? "Tegenover vorige maand" : "Tegenover vorig jaar", esc(sign(avg - prev.reduce((s, v) => s + v, 0) / prev.length)), "gemiddelde");
+    const roll = bc.p !== "y" && !bc.ref, len = Math.round((new Date(b + "T12:00") - new Date(a + "T12:00")) / 864e5) + 1;
+    const [pa, pb] = roll ? [addDays(a, -len), addDays(a, -1)] : bcRange(bc.p, addDays(a, -1)), prev = Object.keys(daily).filter(d => d >= pa && d <= pb).map(d => daily[d]);
+    if (prev.length) row(bc.p === "w" ? "Tegenover vorige week" : bc.p === "m" ? (roll ? "Tegenover de 31 dagen daarvoor" : "Tegenover vorige maand") : "Tegenover vorig jaar", esc(sign(avg - prev.reduce((s, v) => s + v, 0) / prev.length)), "gemiddelde");
     // 7-day moving average at the end of the period (today in the current one)
     const e = b < today() ? b : today(), last7 = []; for (let i = 0; i < 7; i++){ const v = daily[addDays(e, -i)]; if (v != null) last7.push(v); }
     if (last7.length) row("Voortschrijdend gemiddelde", esc(physFmt(k, last7.reduce((s, v) => s + v, 0) / last7.length)), "laatste 7 dagen");
     // trend of this period, per week (and per month in a year)
     const f = linFit(daily, a, b);
     if (f){ trend(f, "per week", "Trend per week", "deze periode"); if (bc.p === "y") trend(f, "per maand", "Trend per maand", "deze periode"); }
+    // correlation of what the chart shows: against time (the points drawn, in a year the weeks), and against your training the day before
+    const rv = r => `<b><span>${esc("r = " + (r < 0 ? "−" : r > 0 ? "+" : "") + fmt(Math.abs(Math.round(r * 100) / 100)))}</span> · <span>${esc(corrWord(r))}</span></b>`;
+    const crow = (label, r, sub) => { if (r != null) rows.push(`<div class="st-row"><span>${esc(label)} <small class="note">${esc(sub)}</small></span>${rv(r)}</div>`); };
+    const per = bc.p === "w" ? "deze week" : bc.p === "m" ? "deze maand" : "dit jaar";
+    const rt = corr(pts.map(p => new Date(p.date + "T12:00") / 864e5), pts.map(p => p.v));
+    crow("Correlatie met de tijd", rt, per);
+    let rl = null;
+    if (k !== "im" && Object.keys(log).length){ const tr = ds.map(d => log[addDays(d, -1)] ? activeMinutes(addDays(d, -1)) : 0); if (tr.some(v => v)) rl = corr(tr, vals); }
+    crow("Correlatie met trainingsminuten de dag ervoor", rl, per);
+    if (rt != null || rl != null) rows.push(`<p class="note st-why">r loopt van −1 tot +1: dicht bij ±1 is een sterk verband (+ samen omhoog, − tegengesteld), rond 0 geen.</p>`);
   } else rows.push(`<p class="note">Geen gegevens in deze periode.</p>`);
   // last 30 days and a week ahead: always from today, whatever period you look at
-  const fc = forecast(k, daily);
+  const fc = forecast(k, daily), fcp = BC_AHEAD[bc.p] !== 7 && forecast(k, daily, BC_AHEAD[bc.p]);
   if (fc){
     trend(fc.f, "per week", "Trend per week", "laatste 30 dagen");
+    if (fcp && fcp.n < 7) row("Verwachting over 3 dagen", esc(physFmt(k, fcp.v1)), `${shortDate(fcp.to)} · op basis van de laatste 30 dagen`);
     row("Verwachting over een week", esc(physFmt(k, fc.v1)), `${shortDate(fc.to)} · op basis van de laatste 30 dagen`);
+    if (fcp && fcp.n > 7) row("Verwachting over 2 weken", esc(physFmt(k, fcp.v1)), `${shortDate(fcp.to)} · op basis van de laatste 30 dagen`);
   }
   const allD = Object.keys(daily).sort();
   if ((MASS.has(k) || k === "tw") && allD.length > 1) row("Sinds je eerste meting", esc(sign(daily[allD[allD.length - 1]] - daily[allD[0]])), new Date(allD[0] + "T12:00").toLocaleDateString(LOC(), { day: "numeric", month: "short", year: "numeric" }));
@@ -2884,15 +2913,15 @@ function renderPhys(){
   $("physNote").hidden = !$("physNote").textContent;
   // when it was fetched last, and a button to fetch everything again
   const at = I && I.wellAt ? new Date(I.wellAt) : null;
-  $("physGet").innerHTML = !I || !STANDALONE ? "" : `<span class="note">${esc(at ? `Laatst opgehaald ${relDate(dayIso(at)).toLowerCase()} om ${at.toLocaleTimeString(LOC(), { hour: "2-digit", minute: "2-digit" })}: ${I.wellDays || 0} dagen met gegevens.` : "Nog niet opgehaald.")}</span><span class="note">Wordt vanzelf bijgewerkt als je Analytics opent.</span>
-    <button class="ghost" type="button" id="physReload"${wellBusy ? " disabled" : ""}>${wellBusy ? "Bezig met ophalen …" : "Opnieuw ophalen"}</button>`;
-  const rb = $("physReload"); if (rb) rb.onclick = () => icuWellNow();
+  $("physGet").innerHTML = !I || !STANDALONE ? "" : `<span class="note">${esc(at ? `Laatst opgehaald ${relDate(dayIso(at)).toLowerCase()} om ${at.toLocaleTimeString(LOC(), { hour: "2-digit", minute: "2-digit" })}: ${I.wellDays || 0} dagen met gegevens.` : "Nog niet opgehaald.")}</span><span class="note">${esc(wellBusy ? "Bezig met ophalen …" : "Wordt vanzelf een paar keer per dag bijgewerkt. Met ↻ bovenaan haal je alles meteen opnieuw op.")}</span>`;
+  bodySyncBtn();
 }
 $("bcMetric").onchange = () => { prefs.bodyMetric = $("bcMetric").value; savePrefs(); renderBodyChart(); renderPhys(); };
 $("bcPeriod").onclick = e => { const x = e.target.closest("button"); if (!x || x.dataset.v === bc.p) return; bc.p = x.dataset.v; renderBodyChart(); };
 $("bcPrev").onclick = () => { bcShift(-1); renderBodyChart(); };
 $("bcNext").onclick = () => { bcShift(1); renderBodyChart(); };
-$("bcToday").onclick = () => { bc.ref = bc.p === "w" ? today() : ""; renderBodyChart(); };
+$("bcToday").onclick = () => { bc.ref = ""; renderBodyChart(); };
+$("bcSync").onclick = () => bodySync(true);
 [["physBox", "physOpen"], ["statBox", "statOpen"]].forEach(([id, key]) => $(id).addEventListener("toggle", () => { if (!!prefs[key] !== $(id).open){ prefs[key] = $(id).open; savePrefs(); } }));
 
 // ---------- Own schemes, welcome ----------
@@ -9421,7 +9450,12 @@ function wellOf(r){
   WELL_OWN.forEach(([k, re]) => own.filter(f => re.test(f)).forEach(f => put(k, r[f])));
   return o;
 }
-async function icuWell(L, full){
+let wellRun = null;
+function icuWell(L, full){
+  if (!wellRun) wellRun = icuWellGet(L, full).finally(() => { wellRun = null; });
+  return wellRun;
+}
+async function icuWellGet(L, full){
   // the first time a year back, for the year chart; after that the last 10 days, or more when the app was away longer
   const away = L.wellAt ? Math.ceil((Date.now() - L.wellAt) / 864e5) + 3 : 400;
   const from = addDays(today(), full || !Object.keys(prefs.well || {}).length ? -400 : -Math.min(400, Math.max(10, away)));
@@ -9444,22 +9478,44 @@ async function icuWell(L, full){
   savePrefs(); if (page === "stats"){ renderBodyWeight(); renderProfile(); }
   return { n, rows: rows.length, days: L.wellDays };
 }
-// "Opnieuw ophalen" under the tiles in Lichaam: the whole year again, and say plainly what intervals.icu sent.
+// The ↻ button of Lichaam, and on its own a few times a day: the whole year of Garmin numbers again (intervals.icu),
+// and in the native app Health Connect / Apple Health. The time of the last run is kept per device (fpt.bodyAt);
+// one run at a time, also over tabs (Web Locks).
+const BODY_EVERY = 5 * 3600e3;
 let wellBusy = false;
-async function icuWellNow(){
-  const L = links().intervals; if (!L || wellBusy) return;
-  wellBusy = true; renderPhys();
+const bodyLinked = () => !!((STANDALONE && (prefs.links || {}).intervals) || (NATIVE && healthState()));
+function bodySyncBtn(){
+  const b = $("bcSync"); if (!b) return;
+  b.hidden = !bodyLinked(); b.disabled = wellBusy; b.setAttribute("aria-busy", String(wellBusy));
+}
+async function bodySync(manual){
+  if (wellBusy || !bodyLinked()) return;
+  if (!manual && ((sbSession && !logCol) || Date.now() - (lsGet("fpt.bodyAt", 0) || 0) < BODY_EVERY)) return;
+  const run = async () => {
+    if (!manual && Date.now() - (lsGet("fpt.bodyAt", 0) || 0) < BODY_EVERY) return;   // another tab just did it
+    wellBusy = true; renderPhys(); bodySyncBtn();
+    const L = STANDALONE && links().intervals, H = NATIVE && healthState();
+    let msg = "", ok = false;
+    if (L) try {
+      const r = await icuWell(L, true); ok = true;
+      if (L.bad){ delete L.bad; savePrefs(); renderLinks(); }
+      msg = !r.rows ? "intervals.icu stuurde geen wellness-gegevens. Zet bij intervals.icu → Settings → Garmin Connect het ophalen van wellness aan en probeer het later opnieuw."
+        : !r.days ? `intervals.icu stuurde ${r.rows} dagen, maar zonder Garmin-waarden. Kijk bij intervals.icu → Settings → Garmin Connect of wellness aanstaat.`
+        : `${r.days} dagen met gewicht en fysiologie opgehaald.`;
+    } catch (e) {
+      if (e.code === "key"){ L.bad = true; savePrefs(); renderLinks(); msg = "intervals.icu weigert je API-sleutel. Koppel opnieuw met een nieuwe sleutel."; }
+      else msg = "intervals.icu is niet bereikbaar. Probeer het later opnieuw.";
+    }
+    // Health Connect / Apple Health says its own result when it is the only link
+    if (H){ healthAt = 0; await healthPull(manual && !L); ok = true; }
+    if (ok) lsSet("fpt.bodyAt", Date.now());
+    wellBusy = false; renderPhys(); bodySyncBtn();
+    if (manual && msg) toast(msg);
+  };
   try {
-    const r = await icuWell(L, true);
-    if (L.bad){ delete L.bad; savePrefs(); renderLinks(); }
-    toast(!r.rows ? "intervals.icu stuurde geen wellness-gegevens. Zet bij intervals.icu → Settings → Garmin Connect het ophalen van wellness aan en probeer het later opnieuw."
-      : !r.days ? `intervals.icu stuurde ${r.rows} dagen, maar zonder Garmin-waarden. Kijk bij intervals.icu → Settings → Garmin Connect of wellness aanstaat.`
-      : `${r.days} dagen met gewicht en fysiologie opgehaald.`);
-  } catch (e) {
-    if (e.code === "key"){ L.bad = true; savePrefs(); renderLinks(); toast("intervals.icu weigert je API-sleutel. Koppel opnieuw met een nieuwe sleutel."); }
-    else toast("intervals.icu is niet bereikbaar. Probeer het later opnieuw.");
-  }
-  wellBusy = false; renderPhys();
+    if (navigator.locks) await navigator.locks.request("fpt.body", { ifAvailable: true }, lock => lock ? run() : manual && toast("Bezig met ophalen …"));
+    else await run();
+  } catch { wellBusy = false; bodySyncBtn(); }
 }
 let icuAt = 0, icuBusy = false;
 async function icuPull(manual){
@@ -9493,9 +9549,9 @@ async function icuPull(manual){
   icuBusy = false;
 }
 // New activities from the linked apps: on start, after syncing and when the app comes back to the front.
-function pullLinks(){ if (!STANDALONE) return; stravaPull(); icuPull(); healthPull(); }
+function pullLinks(){ if (!STANDALONE) return; stravaPull(); icuPull(); healthPull(); bodySync(); }
 // Analytics always shows fresh Garmin numbers: fetch when you open it (at most once a minute) and every 5 minutes while the app is open.
-function statsSync(){ if (!STANDALONE || !(prefs.links || {}).intervals || Date.now() - icuAt < 60000) return; icuAt = 0; icuPull(); }
+function statsSync(){ if (!STANDALONE) return; bodySync(); if (!(prefs.links || {}).intervals || Date.now() - icuAt < 60000) return; icuAt = 0; icuPull(); }
 setInterval(() => { if (!document.hidden) pullLinks(); }, 5 * 60000);
 async function stravaConnect(){
   if (!sbSession){ toast("Log eerst in bij Account (onderaan in Instellingen). Zo blijft je koppeling bewaard."); return; }
