@@ -38,3 +38,17 @@ test("vast schema: rustdag telt niet als gemist, zonder vast schema blijven de o
   assert.equal(a.ev(`isPlanDate(addDays("${mon}", 1))`), true);
   assert.equal(a.ev(`isPlanDate(addDays("${mon}", 0))`), false);
 });
+
+test("vast schema: een dag kan een tweede schema krijgen (Push + Core)", async () => {
+  const a = await loadApp({});
+  const mon = a.ev(setup);
+  a.ev(`prefs.weekMap.s["0.0+"] = "core"; wmSync()`);
+  // The extra key is not a training day of its own.
+  assert.deepEqual(JSON.parse(JSON.stringify(a.ev("prefs.planDays"))), [0, 2, 4, 6]);
+  assert.equal(a.ev("prefs.daysPerWeek"), 3);
+  const ps = JSON.parse(JSON.stringify(a.ev(`plannedSessions(addDays(today(), 28)).map(p => ({ wd: wdOf(p.date), w: wmWeek(p.date), add: p.addon && p.addon.id }))`)));
+  const monW0 = ps.find(p => p.wd === 0 && p.w === 0), monW1 = ps.find(p => p.wd === 0 && p.w === 1);
+  assert.equal(monW0 && monW0.add, "core");
+  assert.ok(!monW1 || !monW1.add);
+  assert.ok(ps.filter(p => p.wd !== 0).every(p => !p.add));
+});

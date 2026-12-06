@@ -1263,7 +1263,16 @@ const ADDON_IDS = ["core", "mobility", "yoga"];
 const isAddon = s => ADDON_IDS.includes(s.id) || !!s.kine || !!s.mind || !!s.crd;
 const findScheme = id => allSchemes().find(x => x.id === id) || null;
 const comboHome = () => view.home && view.home !== view.scheme ? findScheme(view.home) : null;
-function afterOf(s, i){ const id = (prefs.after || {})[dayKey(s, i)]; return id && id !== s.id ? findScheme(id) : null; }
+// With a fixed week schedule a day can hold a second scheme ("w.wd+" in weekMap.s), which comes after the first.
+function wmExtra(iso){
+  if (!wmOn() || !wmSlot(iso)) return null;
+  const id = (prefs.weekMap.s || {})[wmWeek(iso) + "." + wdOf(iso) + "+"];
+  return id ? findScheme(id) : null;
+}
+function afterOf(s, i, iso = today()){
+  const x = wmExtra(iso); if (x && x.id !== s.id) return x;
+  const id = (prefs.after || {})[dayKey(s, i)]; return id && id !== s.id ? findScheme(id) : null;
+}
 // The home scheme's next day; while you are busy with the add-on, today's home day already counts as done.
 function nextHomeDay(h){
   const nx = nextDayIndex(h); if (!nx) return 0;
@@ -2245,7 +2254,7 @@ const planCount = () => wmOn() ? WD.filter((_, i) => wmGet(wmWeek(today()), i)).
 function wmSync(){
   const m = prefs.weekMap, days = WD.map((_, i) => i).filter(i => Array.from({ length: m.n }, (_, w) => wmGet(w, i)).some(Boolean));
   prefs.planDays = days;
-  const tot = Object.keys(m.s || {}).filter(k => +k.split(".")[0] < m.n && m.s[k]).length;
+  const tot = Object.keys(m.s || {}).filter(k => !k.endsWith("+") && +k.split(".")[0] < m.n && m.s[k]).length;
   if (tot) prefs.daysPerWeek = Math.min(7, Math.max(1, Math.round(tot / m.n)));
 }
 // Planned sessions from today on: your training days, the next days of your scheme in turn, and what follows them.
@@ -2267,10 +2276,10 @@ function plannedSessions(untilIso, max = 400){
         if (next[s.id] == null) next[s.id] = (nextDayIndex(s) || { idx: 0 }).idx;
         day = next[s.id]; if (!s.stay) next[s.id] = (day + 1) % s.days.length;
       }
-      out.push({ date: d, scheme: fx.scheme, day, addon: afterOf(fx.scheme, day), fixed: true });
+      out.push({ date: d, scheme: fx.scheme, day, addon: afterOf(fx.scheme, day, d), fixed: true });
       continue;
     }
-    out.push({ date: d, scheme: main, day: idx, addon: afterOf(main, idx) });
+    out.push({ date: d, scheme: main, day: idx, addon: afterOf(main, idx, d) });
     if (!main.stay) idx = (idx + 1) % main.days.length;
   }
   return out;
@@ -3377,7 +3386,9 @@ function wireDayDetail(box){
     if (a === "share") return openShareSheet(iso);
     if (a === "open" && d.p){ view = { scheme: d.p.scheme.id, day: d.p.day }; lsSet(LS_VIEW, view); showPage("train"); render(); window.scrollTo(0, 0); return; }
     if (a === "noadd" && d.p){
-      prefs.after = Object.assign({}, prefs.after); prefs.after[dayKey(d.p.scheme, d.p.day)] = ""; savePrefs();
+      if (wmExtra(iso)){ const s = Object.assign({}, prefs.weekMap.s); delete s[wmWeek(iso) + "." + wdOf(iso) + "+"]; prefs.weekMap = Object.assign({}, prefs.weekMap, { s }); }
+      else { prefs.after = Object.assign({}, prefs.after); prefs.after[dayKey(d.p.scheme, d.p.day)] = ""; }
+      savePrefs();
       renderPlanning(); toast(`${d.p.addon.name} volgt niet meer na ${d.p.scheme.days[d.p.day].name}.`); return;
     }
     if (a === "wm"){
@@ -3431,6 +3442,10 @@ function renderWeek(){
 // Fixed schedule editor: per weekday a scheme or a day of one, for each week of the cycle.
 let wmTab = null;   // the week of the cycle you are editing (null = the current one)
 const WD_LONG = i => new Date(addDays(weekOf(today()), i) + "T12:00").toLocaleDateString(LOC(), { weekday: "long" });
+let wmPlus = null;   // the day whose extra scheme was just opened ("week.weekday")
+function wmExtraOptions(v){
+  return `<option value="">Kies een schema</option>` + orderedSchemes().map(s => `<option value="${esc(s.id)}"${s.id === v ? " selected" : ""}>${esc(s.name.replace(/^Programma: /, ""))}</option>`).join("");
+}
 function wmOptions(v){
   const o = (val, txt) => `<option value="${esc(val)}"${val === v ? " selected" : ""}>${esc(txt)}</option>`;
   let known = v === "" || v === "*";
@@ -3452,7 +3467,8 @@ function wmHtml(){
     <div class="wm-cycle"><span class="note">Herhaal elke</span><div class="seg" id="wmN">${[1, 2, 3, 4].map(n => `<button type="button" data-n="${n}" aria-pressed="${m.n === n}">${n === 1 ? "week" : `${n} weken`}</button>`).join("")}</div></div>
     ${m.n > 1 ? `<div class="seg wm-tabs" id="wmTabs">${Array.from({ length: m.n }, (_, w) => `<button type="button" data-w="${w}" aria-pressed="${w === tab}">${w === now ? `Week ${w + 1} · nu` : `Week ${w + 1}`}</button>`).join("")}</div>
     <p class="note wm-when">${tab === now ? `<span>Deze week is week ${now + 1} van je cyclus.</span>` : `<span>${esc(`Week ${tab + 1} begint op ${shortDate(addDays(weekOf(today()), ((tab - now + m.n) % m.n) * 7))}.`)}</span> <button type="button" class="link" id="wmNow">Maak dit de huidige week</button>`}</p>` : ""}
-    <div class="wm-rows">${WD.map((_, i) => { const v = wmGet(tab, i); return `<label class="wm-row${v ? " on" : ""}"><span>${esc(WD_LONG(i))}</span><select data-wd="${i}">${wmOptions(v)}</select></label>`; }).join("")}</div>
+    <div class="wm-rows">${WD.map((_, i) => { const v = wmGet(tab, i), x = wmGet(tab, i + "+"), open = x || wmPlus === tab + "." + i;
+      return `<div class="wm-row${v ? " on" : ""}"><span>${esc(WD_LONG(i))}</span><div class="wm-sel"><div class="wm-line"><select data-wd="${i}" aria-label="${esc(WD_LONG(i))}">${wmOptions(v)}</select>${v && !open ? `<button type="button" class="wm-plus" data-plus="${i}" aria-label="Nog een schema toevoegen" title="Nog een schema toevoegen">+</button>` : ""}</div>${v && open ? `<div class="wm-line"><span class="wm-and" aria-hidden="true">+</span><select data-wd="${i}+" aria-label="${esc(WD_LONG(i) + " +")}">${wmExtraOptions(x)}</select></div>` : ""}</div></div>`; }).join("")}</div>
     <p class="note">Volgende training volgt je huidige schema in volgorde; een gekozen dag staat altijd vast.</p>
     <div class="dd-btns"><button class="ghost-sm" type="button" id="wmOff">Vast schema uitzetten</button></div></div>`;
 }
@@ -3474,7 +3490,7 @@ function wireWm(){
     const n = +b.dataset.n; if (n === m.n) return;
     // New weeks start as a copy of week 1, so you only change what differs.
     const s = Object.assign({}, m.s);
-    for (let w = m.n; w < n; w++) WD.forEach((_, i) => { const v = s["0." + i]; if (v) s[w + "." + i] = v; else delete s[w + "." + i]; });
+    for (let w = m.n; w < n; w++) WD.forEach((_, i) => { const v = s["0." + i], x = s["0." + i + "+"]; if (v) s[w + "." + i] = v; else delete s[w + "." + i]; if (x) s[w + "." + i + "+"] = x; else delete s[w + "." + i + "+"]; });
     Object.keys(s).forEach(k => { if (+k.split(".")[0] >= n) delete s[k]; });
     // Keep this week in the same place of the cycle where possible.
     const keep = Math.min(now, n - 1), start = addDays(weekOf(today()), -keep * 7);
@@ -3483,9 +3499,12 @@ function wireWm(){
   });
   body.querySelectorAll("#wmTabs [data-w]").forEach(b => b.onclick = () => { wmTab = +b.dataset.w; renderWeek(); });
   if ($("wmNow")) $("wmNow").onclick = () => { prefs.weekMap = Object.assign({}, m, { start: addDays(weekOf(today()), -tab * 7) }); wmTab = null; wmSave(`Deze week is nu week ${tab + 1}.`); };
+  body.querySelectorAll(".wm-plus").forEach(b => b.onclick = () => { wmPlus = tab + "." + b.dataset.plus; wmTab = tab; renderWeek(); });
   body.querySelectorAll(".wm-row select").forEach(sel => sel.onchange = () => {
     const s = Object.assign({}, m.s), k = tab + "." + sel.dataset.wd;
     if (sel.value) s[k] = sel.value; else delete s[k];
+    if (!k.endsWith("+") && !sel.value) delete s[k + "+"];
+    if (k.endsWith("+")) wmPlus = null;
     prefs.weekMap = Object.assign({}, m, { s }); wmTab = tab;
     wmSave();
   });
