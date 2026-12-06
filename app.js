@@ -2286,23 +2286,27 @@ function isoWeek(iso){
 // Year overview: one column per week (Monday on top), the week number above it (every other week, this week always)
 // and the month below the week in which it starts.
 function renderHeat(){
-  const end = today(), first = addDays(weekOf(end), -52 * 7), cur = isoWeek(end); let html = "", n = 0;
-  for (let w = first; w <= end; w = addDays(w, 7)){
-    const wk = isoWeek(w), last = addDays(w, 7) > end, tail = addDays(w, 14) > end ? " end" : "";
-    html += wk % 2 === cur % 2 ? `<b class="hw${last ? " now" : ""}${last ? " end" : ""}" aria-hidden="true">${wk}</b>` : "<b></b>";
+  const t = today(), yr = t.slice(0, 4), jan = yr + "-01-01", dec = yr + "-12-31";
+  const first = weekOf(jan), nowW = weekOf(t); let html = "", n = 0, idx = 0, nowIdx = 0;
+  for (let w = first; w <= dec; w = addDays(w, 7)) if (w === nowW) nowIdx = idx++; else idx++;
+  const cols = idx; idx = 0;
+  for (let w = first; w <= dec; w = addDays(w, 7), idx++){
+    const wk = isoWeek(addDays(w, 3)), now = w === nowW, last = idx === cols - 1, tail = idx >= cols - 2 ? " end" : "";
+    html += idx % 2 === nowIdx % 2 ? `<b class="hw${now ? " now" : ""}${last ? " end" : ""}" aria-hidden="true">${wk}</b>` : "<b></b>";
     let mon = "";
     for (let i = 0; i < 7; i++){
       const d = addDays(w, i);
+      if (d < jan || d > dec){ html += `<i class="x"></i>`; continue; }
       if (d.slice(8) === "01") mon = d;
-      if (d > end){ html += `<i class="x"></i>`; continue; }
       const s = log[d]; let load = 0;
       if (s){ n++; load = 1 + Object.values(s.ex || {}).reduce((a, e) => a + e.sets.length, 0) + (s.cardio || []).reduce((a, c) => a + (c.min || 0) / 3, 0); }
       html += load ? `<i class="l${load < 9 ? 1 : load < 17 ? 2 : load < 25 ? 3 : 4}"></i>` : "<i></i>";
     }
     html += mon ? `<b class="hm${tail}" aria-hidden="true">${esc(new Date(mon + "T12:00").toLocaleDateString(LOC(), { month: "short" }).replace(".", ""))}</b>` : "<b></b>";
   }
+  $("heatYear").textContent = yr;
   $("heat").innerHTML = html; $("heat").hidden = $("heatCap").hidden = $("heatTitle").hidden = !n;
-  $("heatCap").innerHTML = `<span>${n === 1 ? "1 trainingsdag in het afgelopen jaar" : `${n} trainingsdagen in het afgelopen jaar`}</span><span class="heat-key"><span>minder</span><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>meer</span></span>`;
+  $("heatCap").innerHTML = `<span>${n === 1 ? "1 trainingsdag dit jaar" : `${n} trainingsdagen dit jaar`}</span><span class="heat-key"><span>minder</span><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>meer</span></span>`;
 }
 function renderCalendar(){
   const dates = new Set(Object.keys(log));
