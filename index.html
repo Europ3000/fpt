@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-J9IWVwwiw2xbqpreCMey75t88RxxwJvsYO9oiu1fccs=' 'sha256-AalbjXxhSZxiztmit+Ic1hFt+pUwrm3kpOJ416seQWY='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-qJv4HlhagZDiqzNQpMFnhch9j0DRh4nkYMPjcMhmCGk=' 'sha256-/2bvMqsY5AMCZIjAU0OEuB00HeqxAeG4e/QeUxMgwkQ='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=473ce2ce2f">
+<link rel="preload" as="script" href="app.js?v=b760dd114e">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=12d015255c", "fr": "i18n/fr.js?v=3d51ac15e2", "es": "i18n/es.js?v=5987266165", "de": "i18n/de.js?v=b99ee6e083", "it": "i18n/it.js?v=18a3606321", "pt": "i18n/pt.js?v=28ea402c0f", "ru": "i18n/ru.js?v=c26b075a75", "zh": "i18n/zh.js?v=f634bac663", "ar": "i18n/ar.js?v=cc812c653b", "hi": "i18n/hi.js?v=42cf72773f"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=80c771f354", "fr": "i18n/fr.js?v=a489d608a8", "es": "i18n/es.js?v=5a3d010ed0", "de": "i18n/de.js?v=cdb4225460", "it": "i18n/it.js?v=50343cd513", "pt": "i18n/pt.js?v=f86232f6d3", "ru": "i18n/ru.js?v=c468133038", "zh": "i18n/zh.js?v=b2f66f8846", "ar": "i18n/ar.js?v=5fef8116db", "hi": "i18n/hi.js?v=4d2b60e381"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -627,6 +627,18 @@ body.focus .ex.focused{margin-top:0}
 .wd-pick{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .wd{font:inherit;font-weight:700;padding:9px 0;border-radius:9px;border:1.5px solid var(--line);background:var(--paper);color:var(--muted);cursor:pointer}
 .wd.on{background:var(--ember);border-color:var(--ember);color:var(--on-accent)}
+.wm{display:grid;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.wm .dd-btns{margin-top:0}
+.wm-cycle{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.wm-cycle .seg button,.wm-tabs button{padding:7px 10px}
+.wm-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+.wm-when{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+.wm-rows{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center}
+.wm-row{display:contents}
+.wm-row>span{font-weight:700;color:var(--muted);text-transform:capitalize}
+.wm-row.on>span{color:var(--ink)}
+.wm-row select{font:inherit;font-size:.9rem;font-weight:600;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:9px;padding:8px 10px;min-width:0;width:100%}
+.wm-row.on select{border-color:var(--ember)}
 .wk-plan{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .wp{display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:9px;padding:7px 2px;background:var(--paper);border:1px solid var(--line);min-width:0;text-align:center}
 .wp small{font-size:.68rem;color:var(--muted);font-weight:600}
@@ -2193,6 +2205,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=473ce2ce2f"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=b760dd114e"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

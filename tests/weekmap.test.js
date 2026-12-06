@@ -1,0 +1,40 @@
+"use strict";
+const test = require("node:test"), assert = require("node:assert/strict");
+const { loadApp } = require("./harness");
+
+// Fixed week schedule (prefs.weekMap): a scheme day per weekday, in a cycle of 1 to 4 weeks.
+const setup = `(() => {
+  const mon = weekOf(today());
+  prefs.weekMap = { n: 2, start: mon, s: { "0.0": "ppl:0", "0.2": "ppl:1", "1.0": "ppl:0", "1.2": "ppl:1", "1.6": "core:0", "0.4": "*" } };
+  wmSync();
+  return mon;
+})()`;
+
+test("vast schema: Push op maandag, Pull op woensdag, core om de twee weken op zondag", async () => {
+  const a = await loadApp({});
+  const mon = a.ev(setup);
+  const ps = JSON.parse(JSON.stringify(a.ev(`plannedSessions(addDays("${mon}", 27)).map(p => ({ date: p.date, s: p.scheme.id, d: p.day, wd: wdOf(p.date), w: wmWeek(p.date) }))`)));
+  assert.ok(ps.length > 4);
+  for (const p of ps){
+    if (p.wd === 0) assert.deepEqual([p.s, p.d], ["ppl", 0]);
+    if (p.wd === 2) assert.deepEqual([p.s, p.d], ["ppl", 1]);
+    if (p.wd === 6) { assert.equal(p.w, 1); assert.equal(p.s, "core"); }
+    if (p.wd === 4) assert.equal(p.w, 0);
+    assert.ok([0, 2, 4, 6].includes(p.wd));
+  }
+  // Core only in week 2 of the cycle: the Sundays in the 4 weeks alternate.
+  const suns = [0, 1, 2, 3].map(k => a.ev(`wmSlot(addDays("${mon}", ${k * 7 + 6}))`));
+  assert.deepEqual(suns, ["", "core:0", "", "core:0"]);
+  assert.deepEqual(JSON.parse(JSON.stringify(a.ev("prefs.planDays"))), [0, 2, 4, 6]);
+  assert.equal(a.ev("prefs.daysPerWeek"), 3);
+});
+
+test("vast schema: rustdag telt niet als gemist, zonder vast schema blijven de oude trainingsdagen gelden", async () => {
+  const a = await loadApp({});
+  const mon = a.ev(setup);
+  assert.equal(a.ev(`isPlanDate(addDays("${mon}", 6))`), false);
+  assert.equal(a.ev(`isPlanDate(addDays("${mon}", 13))`), true);
+  a.ev("delete prefs.weekMap; prefs.planDays = [1, 3]");
+  assert.equal(a.ev(`isPlanDate(addDays("${mon}", 1))`), true);
+  assert.equal(a.ev(`isPlanDate(addDays("${mon}", 0))`), false);
+});

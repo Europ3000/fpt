@@ -2220,15 +2220,56 @@ function dayKinds(iso){
   if (!k.length && (d.cardio || []).length) k.push("cardio");
   return k;
 }
+// ---------- Fixed week schedule: a scheme (day) per weekday, repeating every 1 to 4 weeks ----------
+// prefs.weekMap = { n: weeks in the cycle, start: Monday of week 1, s: { "week.weekday": slot } }; no key = rest.
+// A slot is "*" (the next day of your scheme), "id:3" (that day of that scheme) or "id:n" (the next day of that scheme).
+// An object (not arrays) so the sync merges each day apart.
+const wmOn = () => !!(prefs.weekMap && prefs.weekMap.n);
+function wmWeek(iso){
+  const m = prefs.weekMap, k = Math.round((new Date(weekOf(iso) + "T12:00") - new Date(m.start + "T12:00")) / 6048e5);
+  return ((k % m.n) + m.n) % m.n;
+}
+const wmGet = (w, wd) => (prefs.weekMap.s || {})[w + "." + wd] || "";
+// What is planned on a date: null without a fixed schedule, else the slot ("" = rest).
+const wmSlot = iso => wmOn() ? wmGet(wmWeek(iso), wdOf(iso)) : null;
+function wmParse(v){
+  if (!v || v === "*") return null;
+  const i = v.lastIndexOf(":"), s = findScheme(v.slice(0, i)), d = v.slice(i + 1);
+  return s && (d === "n" || s.days[+d]) ? { scheme: s, day: d === "n" ? "n" : +d } : null;
+}
+// Is this date a training day of your plan?
+const isPlanDate = iso => { const v = wmSlot(iso); return v === null ? (prefs.planDays || []).includes(wdOf(iso)) : !!v; };
+// Trainings planned in the current week of the cycle.
+const planCount = () => wmOn() ? WD.filter((_, i) => wmGet(wmWeek(today()), i)).length : (prefs.planDays || []).length;
+// Keep planDays (used for the running plan and the counts) in step with the fixed schedule.
+function wmSync(){
+  const m = prefs.weekMap, days = WD.map((_, i) => i).filter(i => Array.from({ length: m.n }, (_, w) => wmGet(w, i)).some(Boolean));
+  prefs.planDays = days;
+  const tot = Object.keys(m.s || {}).filter(k => +k.split(".")[0] < m.n && m.s[k]).length;
+  if (tot) prefs.daysPerWeek = Math.min(7, Math.max(1, Math.round(tot / m.n)));
+}
 // Planned sessions from today on: your training days, the next days of your scheme in turn, and what follows them.
+// With a fixed week schedule a day can also hold a set day of any scheme.
 function plannedSessions(untilIso, max = 400){
-  const plan = prefs.planDays || []; if (!plan.length) return [];
+  const plan = prefs.planDays || []; if (!plan.length && !wmOn()) return [];
   const cur = scheme(), main = (isAddon(cur) || cur.cls) && comboHome() ? comboHome() : cur;
   let idx = main.id === cur.id ? (inWorkout() ? (view.day + 1) % main.days.length : (nextDayIndex(main) || { idx: view.day }).idx) : nextHomeDay(main);
+  const next = {};   // "next day" per other scheme
   const out = [];
   for (let d = today(); d <= untilIso && out.length < max; d = addDays(d, 1)){
-    const wd = (new Date(d + "T12:00").getDay() + 6) % 7;
-    if (!plan.includes(wd) || (d === today() && (log[d] || inWorkout()))) continue;
+    const slot = wmSlot(d);
+    if (!(slot === null ? plan.includes(wdOf(d)) : slot) || (d === today() && (log[d] || inWorkout()))) continue;
+    const fx = wmParse(slot);
+    if (fx && (fx.scheme.id !== main.id || fx.day !== "n")){
+      let day = fx.day;
+      if (day === "n"){
+        const s = fx.scheme;
+        if (next[s.id] == null) next[s.id] = (nextDayIndex(s) || { idx: 0 }).idx;
+        day = next[s.id]; if (!s.stay) next[s.id] = (day + 1) % s.days.length;
+      }
+      out.push({ date: d, scheme: fx.scheme, day, addon: afterOf(fx.scheme, day), fixed: true });
+      continue;
+    }
     out.push({ date: d, scheme: main, day: idx, addon: afterOf(main, idx) });
     if (!main.stay) idx = (idx + 1) % main.days.length;
   }
@@ -3282,8 +3323,8 @@ function dayInfo(iso, planned){
   if (did) return { state: "done", kinds: dayKinds(iso), label: (d.days || []).map(l => splitLabel(l)[1]).join(" + ") || "Cardio" };
   const pl = planned[iso];
   if (pl) return { state: iso === today() ? "today" : "planned", kinds: [kindOf(pl.scheme)].concat(pl.addon ? [kindOf(pl.addon)] : []), label: pl.scheme.days[pl.day].name + (pl.addon ? " + " + pl.addon.name : ""), p: pl };
-  const wd = (new Date(iso + "T12:00").getDay() + 6) % 7, first = Object.keys(log).sort()[0];
-  if (iso < today() && (prefs.planDays || []).includes(wd) && first && iso >= first) return { state: "missed", kinds: [kindOf(mainPlanScheme())], label: "Gemist" };
+  const first = Object.keys(log).sort()[0];
+  if (iso < today() && isPlanDate(iso) && first && iso >= first) return { state: "missed", kinds: [kindOf(mainPlanScheme())], label: "Gemist" };
   return { state: "free", kinds: [], label: "" };
 }
 function weekPlan(monday = weekOf(today())){
@@ -3297,7 +3338,7 @@ const wpCell = d => {
 // Details of one day, with what you can do from there.
 function dayDetail(iso){
   const d = dayInfo(iso, plannedMap(iso)), wd = (new Date(iso + "T12:00").getDay() + 6) % 7;
-  const wdName = new Date(iso + "T12:00").toLocaleDateString(LOC(), { weekday: "long" }), isPlanDay = (prefs.planDays || []).includes(wd);
+  const wdName = new Date(iso + "T12:00").toLocaleDateString(LOC(), { weekday: "long" }), isPlanDay = isPlanDate(iso);
   let body = "";
   const btns = [];
   if (d.state === "done"){
@@ -3305,11 +3346,14 @@ function dayDetail(iso){
     body = `<p><b>${esc(d.label)}</b></p><p class="note">${sm.sets ? `<span>${sm.sets} sets</span> · ` : ""}<span>${sm.mins} min</span></p>`;
     if (log[iso]) btns.push(`<button class="ghost-sm" type="button" data-dd="share">Delen</button>`);
   } else if (d.p){
-    body = `<p><b>${esc(d.label)}</b></p><p class="note">${esc(d.p.scheme.name.replace(/^Programma: /, ""))}</p>`;
+    body = `<p><b>${esc(d.label)}</b></p><p class="note"><span>${esc(d.p.scheme.name.replace(/^Programma: /, ""))}</span>${d.p.fixed ? ` · <span>vaste dag</span>` : ""}</p>`;
     btns.push(`<button class="ghost-sm" type="button" data-dd="open">Open deze training</button>`);
   } else if (d.state === "missed") body = `<p class="note">Niet getraind op deze geplande dag.</p>`;
   else body = `<p class="note">${iso < today() ? "Rustdag." : "Geen training gepland."}</p>`;
-  if (iso >= today() && d.state !== "done") btns.push(`<button class="ghost-sm" type="button" data-dd="plan">${esc(isPlanDay ? `Geen trainingsdag meer op ${wdName}` : `Maak van ${wdName} een trainingsdag`)}</button>`);
+  if (iso >= today() && d.state !== "done"){
+    if (wmOn()) btns.push(`<button class="ghost-sm" type="button" data-dd="wm">Schema voor deze dag kiezen</button>`);
+    else btns.push(`<button class="ghost-sm" type="button" data-dd="plan">${esc(isPlanDay ? `Geen trainingsdag meer op ${wdName}` : `Maak van ${wdName} een trainingsdag`)}</button>`);
+  }
   const run = d.state !== "done" && runOn(iso);
   const goals = (run && !run.race ? `<p class="dd-goal"><span aria-hidden="true">🏃</span> <b>Loopschema</b> <span>${esc(run.name)}</span> · ${fmt(run.km)} km · <span>${esc(run.detail)}</span></p>` : "")
     + (run ? runWhy(run, runZones(RACES[raceGoals()[0].name])) : "")
@@ -3323,6 +3367,12 @@ function wireDayDetail(box){
     const a = b.dataset.dd;
     if (a === "share") return openShareSheet(iso);
     if (a === "open" && d.p){ view = { scheme: d.p.scheme.id, day: d.p.day }; lsSet(LS_VIEW, view); showPage("train"); render(); window.scrollTo(0, 0); return; }
+    if (a === "wm"){
+      wmTab = wmWeek(iso); renderWeek();
+      const sel = $("weekBody").querySelector(`.wm-row select[data-wd="${wd}"]`);
+      if (sel){ sel.scrollIntoView({ block: "center", behavior: "smooth" }); sel.focus(); }
+      return;
+    }
     if (a === "plan"){
       const cur = prefs.planDays || [];
       prefs.planDays = cur.includes(wd) ? cur.filter(x => x !== wd) : cur.concat([wd]).sort();
@@ -3347,10 +3397,11 @@ function renderWeek(){
       <button type="button" class="wk-arrow" id="wkNext" aria-label="Volgende week">›</button></div>
     <div class="wk-plan">${wk.map(wpCell).join("")}</div>
     <div id="wkDetail">${selFrom === "wk" && selDate >= wkMonday && selDate <= sun ? dayDetail(selDate) : ""}</div>
-    <p class="note">Hoeveel dagen per week wil je trainen?</p>
+    ${wmOn() ? "" : `<p class="note">Hoeveel dagen per week wil je trainen?</p>
     <div class="days-pick" id="weekDaysPick">${dayButtons()}</div>
     <p class="note wk-days-note">Op welke dagen train je? Tik om aan of uit te zetten.</p>
-    <div class="wd-pick">${WD.map((w, i) => `<button type="button" class="wd${plan.includes(i) ? " on" : ""}" data-i="${i}" aria-pressed="${plan.includes(i)}">${w}</button>`).join("")}</div>
+    <div class="wd-pick">${WD.map((w, i) => `<button type="button" class="wd${plan.includes(i) ? " on" : ""}" data-i="${i}" aria-pressed="${plan.includes(i)}">${w}</button>`).join("")}</div>`}
+    ${wmHtml()}
     ${calendarControls()}`;
   if ($("calGo")) $("calGo").onclick = addToCalendar;
   const go = days => { const iso = addDays(selDate >= wkMonday && selDate <= sun ? selDate : wkMonday, days); selDate = iso; wkMonday = weekOf(iso); calMonth = iso.slice(0, 7); selFrom = "wk"; renderWeek(); renderCalendar(); };
@@ -3358,11 +3409,74 @@ function renderWeek(){
   $("wkNext").onclick = () => go(7);
   $("weekBody").querySelectorAll(".wk-plan [data-date]").forEach(b => b.onclick = () => selectDay(b.dataset.date, "wk"));
   wireDayDetail($("wkDetail"));
-  $("weekDaysPick").querySelectorAll("[data-days]").forEach(b => b.onclick = () => { setDaysPerWeek(+b.dataset.days); toast(b.dataset.days === "1" ? "1 dag per week ingepland." : `${b.dataset.days} dagen per week ingepland.`); });
+  wireWm();
+  if ($("weekDaysPick")) $("weekDaysPick").querySelectorAll("[data-days]").forEach(b => b.onclick = () => { setDaysPerWeek(+b.dataset.days); toast(b.dataset.days === "1" ? "1 dag per week ingepland." : `${b.dataset.days} dagen per week ingepland.`); });
   $("weekBody").querySelectorAll(".wd").forEach(b => b.onclick = () => {
     const i = +b.dataset.i, cur = prefs.planDays || [];
     prefs.planDays = cur.includes(i) ? cur.filter(x => x !== i) : cur.concat([i]).sort();
     savePrefs(); renderPlanning();
+  });
+}
+// Fixed schedule editor: per weekday a scheme or a day of one, for each week of the cycle.
+let wmTab = null;   // the week of the cycle you are editing (null = the current one)
+const WD_LONG = i => new Date(addDays(weekOf(today()), i) + "T12:00").toLocaleDateString(LOC(), { weekday: "long" });
+function wmOptions(v){
+  const o = (val, txt) => `<option value="${esc(val)}"${val === v ? " selected" : ""}>${esc(txt)}</option>`;
+  let known = v === "" || v === "*";
+  const groups = orderedSchemes().map(s => {
+    // The scheme name in each option, so a closed select still says what it is ("Core · volgende dag").
+    const nm = s.name.replace(/^Programma: /, "");
+    const opts = (s.days.length > 1 ? [[s.id + ":n", `${nm} · volgende dag`]] : []).concat(s.days.map((d, i) => [s.id + ":" + i, `${nm} · ${d.name}`]));
+    if (opts.some(x => x[0] === v)) known = true;
+    return `<optgroup label="${esc(s.name.replace(/^Programma: /, ""))}">${opts.map(x => o(x[0], x[1])).join("")}</optgroup>`;
+  }).join("");
+  return o("", "Rust") + o("*", "Volgende training") + (known ? "" : o(v, "Schema bestaat niet meer")) + groups;
+}
+function wmHtml(){
+  if (!wmOn()) return `<div class="wm"><p class="label">Vast schema per dag</p>
+    <p class="note">Koppel een schema aan een vaste dag, bijvoorbeeld Push op maandag en Pull op woensdag. Wil je om de paar weken iets anders, zoals core op zondag om de twee weken? Kies dan een cyclus van 2 tot 4 weken.</p>
+    <div class="dd-btns"><button class="ghost-sm" type="button" id="wmOn">Vast schema instellen</button></div></div>`;
+  const m = prefs.weekMap, now = wmWeek(today()), tab = wmTab != null && wmTab < m.n ? wmTab : now;
+  return `<div class="wm"><p class="label">Vast schema per dag</p>
+    <div class="wm-cycle"><span class="note">Herhaal elke</span><div class="seg" id="wmN">${[1, 2, 3, 4].map(n => `<button type="button" data-n="${n}" aria-pressed="${m.n === n}">${n === 1 ? "week" : `${n} weken`}</button>`).join("")}</div></div>
+    ${m.n > 1 ? `<div class="seg wm-tabs" id="wmTabs">${Array.from({ length: m.n }, (_, w) => `<button type="button" data-w="${w}" aria-pressed="${w === tab}">${w === now ? `Week ${w + 1} · nu` : `Week ${w + 1}`}</button>`).join("")}</div>
+    <p class="note wm-when">${tab === now ? `<span>Deze week is week ${now + 1} van je cyclus.</span>` : `<span>${esc(`Week ${tab + 1} begint op ${shortDate(addDays(weekOf(today()), ((tab - now + m.n) % m.n) * 7))}.`)}</span> <button type="button" class="link" id="wmNow">Maak dit de huidige week</button>`}</p>` : ""}
+    <div class="wm-rows">${WD.map((_, i) => { const v = wmGet(tab, i); return `<label class="wm-row${v ? " on" : ""}"><span>${esc(WD_LONG(i))}</span><select data-wd="${i}">${wmOptions(v)}</select></label>`; }).join("")}</div>
+    <p class="note">Volgende training volgt je huidige schema in volgorde; een gekozen dag staat altijd vast.</p>
+    <div class="dd-btns"><button class="ghost-sm" type="button" id="wmOff">Vast schema uitzetten</button></div></div>`;
+}
+function wmSave(msg){ wmSync(); savePrefs(); renderPlanning(); if (page === "today") renderToday(); if (msg) toast(msg); }
+function wireWm(){
+  const body = $("weekBody");
+  if ($("wmOn")) $("wmOn").onclick = () => {
+    // Start from your training days; when your scheme fits them exactly, each day gets its own scheme day (Push, Pull, Legs).
+    const plan = prefs.planDays || [], main = mainPlanScheme(), s = {};
+    const fit = !main.stay && main.days.length > 1 && plan.length && plan.length % main.days.length === 0;
+    plan.forEach((wd, k) => { s["0." + wd] = fit ? main.id + ":" + (k % main.days.length) : "*"; });
+    prefs.weekMap = { n: 1, start: weekOf(today()), s }; wmTab = null;
+    wmSave("Vast schema ingesteld. Kies per dag wat je traint.");
+  };
+  if (!wmOn()) return;
+  const m = prefs.weekMap, now = wmWeek(today()), tab = wmTab != null && wmTab < m.n ? wmTab : now;
+  $("wmOff").onclick = () => { const sn = takeSnapshot(); delete prefs.weekMap; wmTab = null; savePrefs(); renderPlanning(); if (page === "today") renderToday(); undoToast("Vast schema uitgezet", sn); };
+  body.querySelectorAll("#wmN [data-n]").forEach(b => b.onclick = () => {
+    const n = +b.dataset.n; if (n === m.n) return;
+    // New weeks start as a copy of week 1, so you only change what differs.
+    const s = Object.assign({}, m.s);
+    for (let w = m.n; w < n; w++) WD.forEach((_, i) => { const v = s["0." + i]; if (v) s[w + "." + i] = v; else delete s[w + "." + i]; });
+    Object.keys(s).forEach(k => { if (+k.split(".")[0] >= n) delete s[k]; });
+    // Keep this week in the same place of the cycle where possible.
+    const keep = Math.min(now, n - 1), start = addDays(weekOf(today()), -keep * 7);
+    prefs.weekMap = { n, start, s }; wmTab = null;
+    wmSave(n === 1 ? "Elke week hetzelfde." : `Cyclus van ${n} weken. Nieuwe weken zijn een kopie van week 1.`);
+  });
+  body.querySelectorAll("#wmTabs [data-w]").forEach(b => b.onclick = () => { wmTab = +b.dataset.w; renderWeek(); });
+  if ($("wmNow")) $("wmNow").onclick = () => { prefs.weekMap = Object.assign({}, m, { start: addDays(weekOf(today()), -tab * 7) }); wmTab = null; wmSave(`Deze week is nu week ${tab + 1}.`); };
+  body.querySelectorAll(".wm-row select").forEach(sel => sel.onchange = () => {
+    const s = Object.assign({}, m.s), k = tab + "." + sel.dataset.wd;
+    if (sel.value) s[k] = sel.value; else delete s[k];
+    prefs.weekMap = Object.assign({}, m, { s }); wmTab = tab;
+    wmSave();
   });
 }
 // Goals in Planning: how many planned trainings you still have before the date.
@@ -5275,8 +5389,10 @@ function openShareSheet(date){
 // drag-head markup shared by every module on "Vandaag" (mirrors the mod-head on the other pages)
 const modHead = (title, extraBtn = "") => `<div class="mod-head"><button class="mod-toggle" type="button" aria-expanded="true"><h2>${esc(title)}</h2><span class="chev" aria-hidden="true">▾</span></button>${extraBtn}<span class="mod-order"><button class="mod-order-btn mod-order-toggle" type="button" aria-label="Volgorde aanpassen" title="Volgorde aanpassen"><span aria-hidden="true">⌃</span><span aria-hidden="true">⌄</span></button><button class="mod-order-btn mod-up" type="button" aria-label="Omhoog" title="Omhoog" hidden>▲</button><button class="mod-order-btn mod-down" type="button" aria-label="Omlaag" title="Omlaag" hidden>▼</button></span></div>`;
 function renderToday(){
-  const s = scheme(), rec = recoveryMap(), wk = weekPlan();
-  const nx = nextDayIndex(s), idx = inWorkout() ? view.day : nx ? nx.idx : view.day;
+  const rec = recoveryMap(), wk = weekPlan();
+  // A fixed day in your week schedule (Core on Sunday) is today's training, unless you are busy or already trained.
+  const fx = !inWorkout() && !log[today()] && wmParse(wmSlot(today()) || "") ? plannedSessions(today(), 1)[0] : null;
+  const s = fx ? fx.scheme : scheme(), nx = nextDayIndex(s), idx = fx ? fx.day : inWorkout() ? view.day : nx ? nx.idx : view.day;
   const items = exercisesFor(s, idx), sets = items.reduce((a, x) => a + plannedOf(x[1]), 0);
   const ready = dayReadiness(s, idx, rec), pw = programWeek(s);
   const h = new Date().getHours(), hello = h < 12 ? "Goedemorgen" : h < 18 ? "Goedemiddag" : "Goedenavond";
@@ -5288,7 +5404,7 @@ function renderToday(){
   const goal = (prefs.goals || []).filter(g => !goalEval(g).done).sort((a, b) => (a.date || "9") < (b.date || "9") ? -1 : 1)[0];
   const bg = bodyGoal(), goalsToday = [goal, bg && bg !== goal ? bg : null].filter(Boolean);
   const low = RECOVERY_SHOWN.filter(g => rec[g] < 60);
-  const homeS = comboHome(), afterS = !homeS && afterOf(s, idx);
+  const homeS = !fx && comboHome(), afterS = !homeS && afterOf(s, idx);
   const comboNote = homeS ? `Daarna terug naar ${homeS.days[nextHomeDay(homeS)].name}.` : afterS ? `Daarna: ${afterS.name}` : "";
   const goalsTitle = goalsToday.length > 1 ? "Je doelen" : "Je doel";
   const runToday = runOn(today()), runP = runToday && racePlan(raceGoals()[0]), runC = runP && runCoach(runP);
@@ -5309,7 +5425,7 @@ function renderToday(){
       <section class="panel mod next-card" data-mod="next">
         ${modHead("Volgende training")}
         <div class="mod-body">
-          <small class="label">${inWorkout() ? "Je bent bezig met" : todayPlan && todayPlan.state === "free" && (prefs.planDays || []).length ? "Rustdag volgens je planning · volgende training" : "Volgende training"}</small>
+          <small class="label">${inWorkout() ? "Je bent bezig met" : todayPlan && todayPlan.state === "free" && planCount() ? "Rustdag volgens je planning · volgende training" : "Volgende training"}</small>
           <h2 class="nc-day">${esc(s.days[idx].name)}</h2>
           <p class="note">${esc(s.name)}${pw ? ` · week ${pw.week}: ${esc(pw.name)}` : ""}${deloadActive() ? " · deloadweek" : ""}</p>
           ${comboNote ? `<p class="note nc-combo">${esc(comboNote)}</p>` : ""}
@@ -5323,7 +5439,7 @@ function renderToday(){
         <div class="mod-body">
           <div class="tiles rep">
             <div class="tile"><small>Reeks</small><strong>${streak}</strong><em>${streak === 1 ? "week" : "weken"} op rij</em></div>
-            <div class="tile"><small>Deze week</small><strong>${thisWeek}</strong><em>${(prefs.planDays || []).length ? "van " + prefs.planDays.length + " gepland" : "trainingen"}</em></div>
+            <div class="tile"><small>Deze week</small><strong>${thisWeek}</strong><em>${planCount() ? "van " + planCount() + " gepland" : "trainingen"}</em></div>
           </div>
         </div>
       </section>
@@ -5351,7 +5467,7 @@ function renderToday(){
   setupModulesIn("todayMods", "todayOrder", "todayClosed");
   const td = $("todayDays"); if (td) td.querySelectorAll("[data-days]").forEach(b => b.onclick = () => { setDaysPerWeek(+b.dataset.days); toast(b.dataset.days === "1" ? "1 dag per week ingepland." : `${b.dataset.days} dagen per week ingepland.`); });
   wireTip();
-  $("startBtn").onclick = () => { view.day = idx; lsSet(LS_VIEW, view); showPage("train"); render(); scrollToExercise(); };
+  $("startBtn").onclick = () => { if (fx && fx.scheme.id !== view.scheme) view = { scheme: s.id, day: idx, home: homeFor(s) }; else view.day = idx; lsSet(LS_VIEW, view); showPage("train"); render(); scrollToExercise(); };
   $("toWeek").onclick = () => { showPage("plan"); openTrainMod("week"); };
   $("todayView").querySelectorAll(".wk-plan [data-date]").forEach(b => b.onclick = () => { showPage("plan"); selectDay(b.dataset.date, "wk"); openTrainMod("week"); });
   $("toSummary").onclick = openSummary;

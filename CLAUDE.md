@@ -131,6 +131,11 @@ Phone-first training app (Dutch source text, translated in the page to 10 more l
 - Instellingen → Melding na je rust (`ppl.restNote`, per device): `restNotify` shows a notification through the service
   worker when the rest ends while the page is hidden. No server push: a frozen page (iOS, screen locked) stays silent.
 - `renderHeat`: one square per day of the past year above the calendar (Planning).
+- Weekplanning → Vast schema per dag (`prefs.weekMap = {n, start, s}`): per weekday a scheme day (`"ppl:0"`), the next day
+  of a scheme (`"core:n"`) or the next training (`"*"`), in a cycle of 1–4 weeks (`start` = Monday of week 1, `wmWeek`).
+  `s` is an object keyed `"week.weekday"` (not arrays) so the sync merges each day apart. `plannedSessions` reads it,
+  `wmSync` keeps `planDays`/`daysPerWeek` in step; without `weekMap` the old `planDays` rotation applies.
+  Tests: `tests/weekmap.test.js`.
 
 ## Translations
 
