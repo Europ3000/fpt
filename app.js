@@ -3428,6 +3428,7 @@ function renderWeek(){
     ${wmHtml()}
     ${calendarControls()}`;
   if ($("calGo")) $("calGo").onclick = addToCalendar;
+  $("calIcsWeek").onclick = () => exportIcs(wkMonday < today() ? today() : wkMonday, addDays(wkMonday, 6), `fpt-week-${wkMonday}.ics`, $("calMsg"));
   const go = days => { const iso = addDays(selDate >= wkMonday && selDate <= sun ? selDate : wkMonday, days); selDate = iso; wkMonday = weekOf(iso); calMonth = iso.slice(0, 7); selFrom = "wk"; renderWeek(); renderCalendar(); };
   $("wkPrev").onclick = () => go(-7);
   $("wkNext").onclick = () => go(7);
@@ -8392,12 +8393,50 @@ const localIso = (date, hm, plusMin = 0) => {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`;
 };
 function calendarControls(){
-  if (!mcpNs) return STANDALONE ? "" : `<p class="note">Google Agenda koppelen kan als je de app op claude.ai opent met Google Agenda verbonden.</p>`;
+  const g = mcpNs ? `<button class="save" type="button" id="calGo">Zet in Google Agenda</button>` : "";
   return `<div class="cal-add">
     <label>Uur<input type="time" id="calTime" value="${esc(prefs.calTime || "18:00")}"></label>
     <label>Duur<select id="calDur">${[45, 60, 75, 90].map(m => `<option value="${m}"${(prefs.calDur || 60) === m ? " selected" : ""}>${m} min</option>`).join("")}</select></label>
-    <button class="save" type="button" id="calGo">Zet in Google Agenda</button>
-  </div><p class="note" id="calMsg">Zet de geplande trainingen van deze week in je agenda, met een herinnering 1 uur vooraf.</p>`;
+    <button class="save" type="button" id="calIcsWeek">Week naar je agenda (.ics)</button>${g}
+  </div><p class="note" id="calMsg">Download de planning als agendabestand en open het op je telefoon: trainingen, loopdagen en doelen komen in je agenda, met een herinnering 1 uur vooraf.</p>`;
+}
+// Calendar file (.ics) for any phone calendar: planned trainings, run days and goal dates from..to.
+function icsBuild(from, to){
+  const esc2 = t => String(t).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+  const fold = l => { let o = ""; while (l.length > 74){ o += l.slice(0, 74) + "\r\n "; l = l.slice(74); } return o + l; };
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+  const t = prefs.calTime || "18:00", dur = prefs.calDur || 60, ts = x => x.replace(/[-:]/g, "");
+  const out = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//FPT//Fitness Progress Tracker//NL", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:FPT"];
+  const ev = (uid, summary, desc, date, allDay) => {
+    out.push("BEGIN:VEVENT", `UID:${uid}@fptfit.app`, `DTSTAMP:${stamp}`);
+    if (allDay) out.push(`DTSTART;VALUE=DATE:${date.replace(/-/g, "")}`, `DTEND;VALUE=DATE:${addDays(date, 1).replace(/-/g, "")}`);
+    else out.push(`DTSTART:${ts(localIso(date, t))}`, `DTEND:${ts(localIso(date, t, dur))}`);
+    out.push(fold("SUMMARY:" + esc2(summary)));
+    if (desc) out.push(fold("DESCRIPTION:" + esc2(desc)));
+    if (!allDay) out.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:FPT", "TRIGGER:-PT60M", "END:VALARM");
+    out.push("END:VEVENT");
+  };
+  const planned = plannedMap(to); let n = 0;
+  for (let iso = from; iso <= to; iso = addDays(iso, 1)){
+    const info = dayInfo(iso, planned);
+    if ((info.state === "planned" || info.state === "today") && info.p){
+      const ex = exercisesFor(info.p.scheme, info.p.day).map(x => x[0]).join(", ");
+      ev(`t-${iso}`, `Training: ${info.label}`, `${info.p.scheme.name}${ex ? "\nOefeningen: " + ex : ""}\nGepland met Fitness Progress Tracker.`, iso, false); n++;
+    }
+    const run = info.state !== "done" && runOn(iso);
+    if (run){ ev(`r-${iso}`, `Lopen: ${run.name} · ${fmt(run.km)} km`, run.detail || "", iso, false); n++; }
+    goalsOn(iso).forEach((g, k) => { ev(`g-${iso}-${k}`, `Doel: ${goalLabel(g.name)} · ${goalEval(g).targetText}`, "", iso, true); n++; });
+  }
+  out.push("END:VCALENDAR");
+  return { text: out.join("\r\n") + "\r\n", n };
+}
+async function exportIcs(from, to, name, msg){
+  if ($("calTime")){ prefs.calTime = $("calTime").value || "18:00"; prefs.calDur = +$("calDur").value || 60; savePrefs(); }
+  const r = icsBuild(from, to);
+  if (!r.n){ if (msg) msg.textContent = "Er staat niets gepland in deze periode."; toast("Niets gepland in deze periode"); return; }
+  await saveFile(name, new Blob([r.text], { type: "text/calendar" }));
+  if (msg) msg.textContent = "Agendabestand klaar. Open het bestand om alles in je agenda te zetten.";
+  toast("Agendabestand klaar");
 }
 async function addToCalendar(){
   const btn = $("calGo"), msg = $("calMsg");
@@ -8557,6 +8596,7 @@ $("addProg").addEventListener("change", () => { addProgOpen = null; renderAddPro
 setupModules();
 $("welcomeSkip").onclick = closeWelcome;
 document.querySelectorAll(".mod-today").forEach(b => b.onclick = () => selectDay(today(), b.dataset.from));
+$("calIcsMonth").onclick = () => { const [y, m] = calMonth.split("-").map(Number), last = `${calMonth}-${String(new Date(y, m, 0).getDate()).padStart(2, "0")}`; exportIcs(`${calMonth}-01` < today() ? today() : `${calMonth}-01`, last, `fpt-${calMonth}.ics`); };
 $("calPrev").onclick = () => { const [y, m] = calMonth.split("-").map(Number); const d = new Date(y, m - 2, 1); calMonth = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); renderCalendar(); };
 $("calNext").onclick = () => { const [y, m] = calMonth.split("-").map(Number); const d = new Date(y, m, 1); calMonth = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); renderCalendar(); };
 $("bwForm").addEventListener("submit", e => {

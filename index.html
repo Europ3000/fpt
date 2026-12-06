@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-TdKZR1zoxz0dCOe3Hy513DvNDMWDolrDb3O11PBJhYQ=' 'sha256-IbA4V/TH7VOmjHUjdsrun30byBx7Ko/3wusvN5hXdTU='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-KRdNk8WqomAcqZCcl/x4knqbi92Z1zF5aVG40NvEHac=' 'sha256-qC+zRzCYAS6tD1B1koJ77SRaeWKEfnZXPUfto3BYMRM='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=62e8b5bb14">
+<link rel="preload" as="script" href="app.js?v=40f79e6090">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=df7df7ec93", "fr": "i18n/fr.js?v=271fe762fc", "es": "i18n/es.js?v=f2ef247211", "de": "i18n/de.js?v=feb0bd5ef5", "it": "i18n/it.js?v=8b4461a395", "pt": "i18n/pt.js?v=446b9ef375", "ru": "i18n/ru.js?v=ff842ff222", "zh": "i18n/zh.js?v=71c56f592a", "ar": "i18n/ar.js?v=a09a22e8e1", "hi": "i18n/hi.js?v=6786a4498b"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=4d5bc73cdc", "fr": "i18n/fr.js?v=acb5defb37", "es": "i18n/es.js?v=1efebc762e", "de": "i18n/de.js?v=a6be9bc185", "it": "i18n/it.js?v=8cd30e3076", "pt": "i18n/pt.js?v=6e120282ee", "ru": "i18n/ru.js?v=3e99031049", "zh": "i18n/zh.js?v=6087a0d400", "ar": "i18n/ar.js?v=59605fa986", "hi": "i18n/hi.js?v=abefb40bac"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -1920,6 +1920,7 @@ h1,h2,h3{overflow-wrap:anywhere}
           <div class="cal" id="cal"></div>
           <div class="cal-legend" id="calLegend"></div>
           <div id="calGoals"></div>
+          <div class="cal-add"><button class="save" type="button" id="calIcsMonth">Maand naar je agenda (.ics)</button></div>
           <div id="calDetail"></div>
           <button type="button" class="plan-h plan-toggle" id="planToggle" aria-expanded="false" aria-controls="planList"><span class="chev" aria-hidden="true">▸</span> <span>Gepland</span> <small id="planCount"></small></button>
           <div class="plan-list" id="planList" hidden></div>
@@ -2215,6 +2216,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=62e8b5bb14"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=40f79e6090"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>
