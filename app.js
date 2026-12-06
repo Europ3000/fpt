@@ -3356,6 +3356,7 @@ function dayDetail(iso, noShare){
   } else if (d.p){
     body = `<p><b>${esc(d.label)}</b></p><p class="note"><span>${esc(d.p.scheme.name.replace(/^Programma: /, ""))}</span>${d.p.fixed ? ` · <span>vaste dag</span>` : ""}</p>`;
     btns.push(`<button class="ghost-sm" type="button" data-dd="open">Open deze training</button>`);
+    if (d.p.addon) btns.push(`<button class="ghost-sm" type="button" data-dd="noadd">${esc(`Geen ${d.p.addon.name} meer na ${d.p.scheme.days[d.p.day].name}`)}</button>`);
   } else if (d.state === "missed") body = `<p class="note">Niet getraind op deze geplande dag.</p>`;
   else body = `<p class="note">${iso < today() ? "Rustdag." : "Geen training gepland."}</p>`;
   if (iso >= today() && d.state !== "done"){
@@ -3375,6 +3376,10 @@ function wireDayDetail(box){
     const a = b.dataset.dd;
     if (a === "share") return openShareSheet(iso);
     if (a === "open" && d.p){ view = { scheme: d.p.scheme.id, day: d.p.day }; lsSet(LS_VIEW, view); showPage("train"); render(); window.scrollTo(0, 0); return; }
+    if (a === "noadd" && d.p){
+      prefs.after = Object.assign({}, prefs.after); prefs.after[dayKey(d.p.scheme, d.p.day)] = ""; savePrefs();
+      renderPlanning(); toast(`${d.p.addon.name} volgt niet meer na ${d.p.scheme.days[d.p.day].name}.`); return;
+    }
     if (a === "wm"){
       wmTab = wmWeek(iso); renderWeek();
       const sel = $("weekBody").querySelector(`.wm-row select[data-wd="${wd}"]`);
