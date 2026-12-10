@@ -3014,7 +3014,14 @@ $("bcPeriod").onclick = e => { const x = e.target.closest("button"); if (!x || x
 $("bcPrev").onclick = () => { bcShift(-1); renderBodyChart(); };
 $("bcNext").onclick = () => { bcShift(1); renderBodyChart(); };
 $("bcToday").onclick = () => { bc.ref = ""; renderBodyChart(); };
-$("bcSync").onclick = () => bodySync(true);
+// Without a link there is nothing to refresh: show the way to load a weight file instead.
+$("bcSync").onclick = () => {
+  if (bodyLinked()) return bodySync(true);
+  $("bwBox").open = true;
+  $("bwFileBtn").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+  toast("Garmin is nog niet gekoppeld. Laad hieronder je gewichtsbestand in.");
+};
+$("bwFileBtn").onclick = () => pickWeightFile();
 [["physBox", "physOpen"], ["statBox", "statOpen"]].forEach(([id, key]) => $(id).addEventListener("toggle", () => { if (!!prefs[key] !== $(id).open){ prefs[key] = $(id).open; savePrefs(); } }));
 
 // ---------- Own schemes, welcome ----------
@@ -9522,6 +9529,49 @@ function pickActivityFile(){
   inp.onchange = () => { if (inp.files[0]) importFile(inp.files[0]); };
   inp.click();
 }
+// Garmin Connect's weight export: a line with the date, under it a line per weigh-in ("6:52 AM,82.4 kg,…").
+// Also takes date and weight on one line. Returns { "2026-12-05": kg }, the first weigh-in listed for a day.
+const GW_MONTHS = [/^jan/, /^(feb|f[eé]v)/, /^(mar|maa|mrt|m[aä]r)/, /^(apr|avr)/, /^(may|mei|mai)/, /^(jun|juin)/, /^(jul|juil)/, /^(aug|ao[uû])/, /^sep/, /^(oct|okt)/, /^nov/, /^(dec|d[eé]c|dez)/];
+function gwDate(v){
+  v = String(v || "").trim().toLowerCase();
+  let y, m, d, x;
+  if ((x = /^(\d{4})-(\d\d)-(\d\d)/.exec(v))) [, y, m, d] = x;
+  else {
+    if ((x = /^([a-zéûä]{3,})\.? (\d{1,2}),? (\d{4})$/.exec(v))) [, m, d, y] = x;
+    else if ((x = /^(\d{1,2}) ([a-zéûä]{3,})\.?,? (\d{4})$/.exec(v))) [, d, m, y] = x;
+    else return null;
+    const name = m; m = GW_MONTHS.findIndex(re => re.test(name)) + 1;
+  }
+  if (!(+m >= 1 && +m <= 12 && +d >= 1 && +d <= 31)) return null;
+  return `${y}-${String(+m).padStart(2, "0")}-${String(+d).padStart(2, "0")}`;
+}
+function garminWeights(text){
+  const out = {}; let day = null;
+  // read line by line: the header and the date lines have another number of columns than the weigh-ins
+  csvRows(text).forEach(r => {
+    const d = gwDate(r[0]); if (d) day = d;
+    const c = r.slice(1).map(v => /^(\d+(?:[.,]\d+)?)\s*(kg|lbs?)$/i.exec(String(v).trim())).find(Boolean);
+    if (!day || !c || !(d || /^\d{1,2}[:.]\d\d/.test(String(r[0]).trim()))) return;
+    const n = parseFloat(c[1].replace(",", ".")), kg = Math.round((/^lb/i.test(c[2]) ? n / 2.20462 : n) * 10) / 10;
+    if (kg > 20 && kg < 400 && out[day] === undefined) out[day] = kg;
+  });
+  return out;
+}
+async function importWeightFile(file){
+  let got = {}; try { got = garminWeights(await file.text()); } catch {}
+  if (!Object.keys(got).length){ toast("Geen gewicht gevonden in dit bestand. Gebruik de csv-export van Gewicht uit Garmin Connect."); return; }
+  const days = Object.keys(got).filter(d => (prefs.body || {})[d] !== got[d]);
+  if (!days.length){ toast("Al deze gewichten staan al in de app."); return; }
+  const sn = takeSnapshot();
+  prefs.body = Object.assign({}, prefs.body, got); savePrefs(); renderBodyWeight(); renderProfile();
+  undoToast(`${days.length} dagen met gewicht ingeladen.`, sn);
+}
+function pickWeightFile(){
+  const inp = document.createElement("input");
+  inp.type = "file"; inp.accept = ".csv,text/csv";
+  inp.onchange = () => { if (inp.files[0]) importWeightFile(inp.files[0]); };
+  inp.click();
+}
 
 // ---------- Moving from another training app: the csv export of Hevy, Strong, FitNotes or JEFIT ----------
 function csvRows(text){
@@ -9679,7 +9729,7 @@ function icuWell(L, full){
 async function icuWellGet(L, full){
   // the first time a year back, for the year chart; after that the last 10 days, or more when the app was away longer
   const away = L.wellAt ? Math.ceil((Date.now() - L.wellAt) / 864e5) + 3 : 400;
-  const from = addDays(today(), full || !Object.keys(prefs.well || {}).length ? -400 : -Math.min(400, Math.max(10, away)));
+  const from = full === "all" ? "2010-01-01" : addDays(today(), full || !Object.keys(prefs.well || {}).length ? -400 : -Math.min(400, Math.max(10, away)));
   const list = await icuGet(L, `/wellness?oldest=${from}&newest=${today()}`), rows = Array.isArray(list) ? list : [];
   const W = Object.assign({}, prefs.well), B = Object.assign({}, prefs.body);   // after the wait: what you typed meanwhile stays
   let n = 0, T = null;
@@ -9707,7 +9757,7 @@ let wellBusy = false;
 const bodyLinked = () => !!((STANDALONE && (prefs.links || {}).intervals) || (NATIVE && healthState()));
 function bodySyncBtn(){
   const b = $("bcSync"); if (!b) return;
-  b.hidden = !bodyLinked(); b.disabled = wellBusy; b.setAttribute("aria-busy", String(wellBusy));
+  b.disabled = wellBusy; b.setAttribute("aria-busy", String(wellBusy));
 }
 async function bodySync(manual){
   if (wellBusy || !bodyLinked()) return;
@@ -9718,7 +9768,7 @@ async function bodySync(manual){
     const L = STANDALONE && links().intervals, H = NATIVE && healthState();
     let msg = "", ok = false;
     if (L) try {
-      const r = await icuWell(L, true); ok = true;
+      const r = await icuWell(L, manual ? "all" : true); ok = true;
       if (L.bad){ delete L.bad; savePrefs(); renderLinks(); }
       msg = !r.rows ? "intervals.icu stuurde geen wellness-gegevens. Zet bij intervals.icu → Settings → Garmin Connect het ophalen van wellness aan en probeer het later opnieuw."
         : !r.days ? `intervals.icu stuurde ${r.rows} dagen, maar zonder Garmin-waarden. Kijk bij intervals.icu → Settings → Garmin Connect of wellness aanstaat.`

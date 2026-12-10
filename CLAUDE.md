@@ -137,6 +137,11 @@ Phone-first training app (Dutch source text, translated in the page to 10 more l
   `wmSync` keeps `planDays`/`daysPerWeek` in step; without `weekMap` the old `planDays` rotation applies.
   Tests: `tests/weekmap.test.js`.
 
+- Lichaam → ↻ (`#bcSync`) is always shown: linked, `bodySync(true)` fetches the whole intervals.icu history; not
+  linked, it opens Gewicht ingeven, where `pickWeightFile` loads Garmin Connect's weight csv (`garminWeights`; a date
+  line with the weigh-ins under it). Written from the documented format, not tested with a real export.
+  Tests: `tests/weightfile.test.js`.
+
 ## Translations
 
 - All visible text is written in Dutch. `src/i18n/*.tsv` holds one line per Dutch string:
