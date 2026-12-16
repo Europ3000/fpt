@@ -2685,8 +2685,8 @@ function forecast(k, daily, n = 7){
   return { f, n, from: today(), to: addDays(today(), n), v0: lim(f.at(today())), v1: lim(f.at(addDays(today(), n))) };
 }
 // How far the chart looks ahead: a week view 3 days (so the days you had fill most of it), a month 2 weeks, a year a week.
-const BC_AHEAD = { w: 3, m: 14, y: 7 };
-const fcLabel = n => n === 3 ? "Verwachting komende 3 dagen" : n === 14 ? "Verwachting komende 2 weken" : "Verwachting volgende week";
+const BC_AHEAD = { w: 3, m: 14, q: 21, y: 7 };
+const fcLabel = n => n === 3 ? "Verwachting komende 3 dagen" : n === 14 ? "Verwachting komende 2 weken" : n === 21 ? "Verwachting komende 3 weken" : "Verwachting volgende week";
 // Pearson's r between two lists of numbers: −1 to 1, null when there is too little to say anything.
 function corr(xs, ys){
   const n = xs.length; if (n < 5) return null;
@@ -2755,22 +2755,24 @@ function physFmt(k, v, bare){
   return (Math.abs(r) >= 10000 ? r.toLocaleString(LOC()) : fmt(r)) + (u && !bare ? " " + u : "");
 }
 
-let bc = { p: "w", ref: "" };   // period: w, m or y; ref: a date inside it (empty = today)
+let bc = { p: "w", ref: "" };   // period: w, m, q (3 months) or y; ref: a date inside it (empty = today)
 function bcRange(p = bc.p, ref = bc.ref){
   // the week and month you open end today (the last 7 and 31 days), so the chart is full and the forecast fits;
   // the arrows give Monday–Sunday and calendar months
   if (p === "w" && !ref) return [addDays(today(), -6), today()];
   if (p === "m" && !ref) return [addDays(today(), -30), today()];
+  if (p === "q" && !ref) return [addDays(today(), -90), today()];
   ref = ref || today();
   const d = new Date(ref + "T12:00");
   if (p === "w"){ const a = weekOf(ref); return [a, addDays(a, 6)]; }
+  if (p === "q") return [dayIso(new Date(d.getFullYear(), d.getMonth() - 2, 1, 12)), dayIso(new Date(d.getFullYear(), d.getMonth() + 1, 0, 12))];
   if (p === "m") return [dayIso(new Date(d.getFullYear(), d.getMonth(), 1, 12)), dayIso(new Date(d.getFullYear(), d.getMonth() + 1, 0, 12))];
   return [d.getFullYear() + "-01-01", d.getFullYear() + "-12-31"];
 }
 function bcShift(n){
   const d = new Date((bc.ref || today()) + "T12:00");
   if (bc.p === "w") d.setDate(d.getDate() + 7 * n);
-  else if (bc.p === "m"){ d.setDate(1); d.setMonth(d.getMonth() + n); }
+  else if (bc.p === "m" || bc.p === "q"){ d.setDate(1); d.setMonth(d.getMonth() + n * (bc.p === "q" ? 3 : 1)); }
   else d.setFullYear(d.getFullYear() + n);
   // back at the period of today: the window that ends today again
   bc.ref = dayIso(d) > today() || bcRange(bc.p, dayIso(d))[1] >= today() ? "" : dayIso(d);
@@ -2826,7 +2828,7 @@ function drawBody(box, pts, o){
   let g = "";
   const xl = [];
   if (bc.p === "w"){ const wide = days <= (W < 480 ? 8 : 11); for (let i = 0; i < days; i++){ const d = addDays(o.a, i); if (wide || i % 2 === 0) xl.push([d, new Date(d + "T12:00").toLocaleDateString(LOC(), days <= 8 ? { weekday: "short", day: "numeric" } : { day: "numeric", month: "numeric" })]); } }
-  else if (bc.p === "m" && days > 31){ let n = 0; for (let i = 0; i < days; i++){ const d = addDays(o.a, i); if (new Date(d + "T12:00").getDay() === 1 && (W >= 480 || n++ % 2 === 0)) xl.push([d, shortDate(d)]); } }
+  else if ((bc.p === "m" || bc.p === "q") && days > 31){ let n = 0; for (let i = 0; i < days; i++){ const d = addDays(o.a, i); if (new Date(d + "T12:00").getDay() === 1 && (W >= 480 || n++ % 2 === 0)) xl.push([d, shortDate(d)]); } }
   else if (bc.p === "m") [1, 8, 15, 22, 29].forEach(n => { const d = o.a.slice(0, 8) + String(n).padStart(2, "0"); if (d <= o.b) xl.push([d, shortDate(d)]); });
   else for (let i = 0; i < 12; i++){ const d = o.a.slice(0, 5) + String(i + 1).padStart(2, "0") + "-15"; xl.push([d, new Date(d + "T12:00").toLocaleDateString(LOC(), { month: W < 480 ? "narrow" : "short" })]); }
   xl.forEach(([d, t]) => { g += `<text class="c-axis" x="${x({ date: d }).toFixed(1)}" y="${H - 8}" text-anchor="middle">${esc(t)}</text>`; });
@@ -2917,7 +2919,7 @@ function renderBodyStats(k, a, b, daily, pts = []){
     // the period before, same length
     const roll = bc.p !== "y" && !bc.ref, len = Math.round((new Date(b + "T12:00") - new Date(a + "T12:00")) / 864e5) + 1;
     const [pa, pb] = roll ? [addDays(a, -len), addDays(a, -1)] : bcRange(bc.p, addDays(a, -1)), prev = Object.keys(daily).filter(d => d >= pa && d <= pb).map(d => daily[d]);
-    if (prev.length) row(bc.p === "w" ? "Tegenover vorige week" : bc.p === "m" ? (roll ? "Tegenover de 31 dagen daarvoor" : "Tegenover vorige maand") : "Tegenover vorig jaar", esc(sign(avg - prev.reduce((s, v) => s + v, 0) / prev.length)), "gemiddelde");
+    if (prev.length) row(bc.p === "w" ? "Tegenover vorige week" : bc.p === "m" ? (roll ? "Tegenover de 31 dagen daarvoor" : "Tegenover vorige maand") : bc.p === "q" ? (roll ? "Tegenover de 91 dagen daarvoor" : "Tegenover de 3 maanden daarvoor") : "Tegenover vorig jaar", esc(sign(avg - prev.reduce((s, v) => s + v, 0) / prev.length)), "gemiddelde");
     // 7-day moving average at the end of the period (today in the current one)
     const e = b < today() ? b : today(), last7 = []; for (let i = 0; i < 7; i++){ const v = daily[addDays(e, -i)]; if (v != null) last7.push(v); }
     if (last7.length) row("Voortschrijdend gemiddelde", esc(physFmt(k, last7.reduce((s, v) => s + v, 0) / last7.length)), "laatste 7 dagen");
