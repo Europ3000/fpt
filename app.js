@@ -2685,8 +2685,8 @@ function forecast(k, daily, n = 7){
   return { f, n, from: today(), to: addDays(today(), n), v0: lim(f.at(today())), v1: lim(f.at(addDays(today(), n))) };
 }
 // How far the chart looks ahead: a week view 3 days (so the days you had fill most of it), a month 2 weeks, a year a week.
-const BC_AHEAD = { w: 3, m: 14, q: 21, y: 7 };
-const fcLabel = n => n === 3 ? "Verwachting komende 3 dagen" : n === 14 ? "Verwachting komende 2 weken" : n === 21 ? "Verwachting komende 3 weken" : "Verwachting volgende week";
+const BC_AHEAD = { w: 3, m: 6, q: 12, y: 7 };
+const fcLabel = n => n === 3 ? "Verwachting komende 3 dagen" : n === 6 ? "Verwachting komende 6 dagen" : n === 12 ? "Verwachting komende 12 dagen" : "Verwachting volgende week";
 // Pearson's r between two lists of numbers: −1 to 1, null when there is too little to say anything.
 function corr(xs, ys){
   const n = xs.length; if (n < 5) return null;
@@ -2942,9 +2942,9 @@ function renderBodyStats(k, a, b, daily, pts = []){
   const fc = forecast(k, daily), fcp = BC_AHEAD[bc.p] !== 7 && forecast(k, daily, BC_AHEAD[bc.p]);
   if (fc){
     trend(fc.f, "per week", "Trend per week", "laatste 30 dagen");
-    if (fcp && fcp.n < 7) row("Verwachting over 3 dagen", esc(physFmt(k, fcp.v1)), `${shortDate(fcp.to)} · op basis van de laatste 30 dagen`);
+    if (fcp && fcp.n < 7) row(fcp.n === 6 ? "Verwachting over 6 dagen" : "Verwachting over 3 dagen", esc(physFmt(k, fcp.v1)), `${shortDate(fcp.to)} · op basis van de laatste 30 dagen`);
     row("Verwachting over een week", esc(physFmt(k, fc.v1)), `${shortDate(fc.to)} · op basis van de laatste 30 dagen`);
-    if (fcp && fcp.n > 7) row("Verwachting over 2 weken", esc(physFmt(k, fcp.v1)), `${shortDate(fcp.to)} · op basis van de laatste 30 dagen`);
+    if (fcp && fcp.n > 7) row("Verwachting over 12 dagen", esc(physFmt(k, fcp.v1)), `${shortDate(fcp.to)} · op basis van de laatste 30 dagen`);
   }
   const allD = Object.keys(daily).sort();
   if ((MASS.has(k) || k === "tw") && allD.length > 1) row("Sinds je eerste meting", esc(sign(daily[allD[allD.length - 1]] - daily[allD[0]])), new Date(allD[0] + "T12:00").toLocaleDateString(LOC(), { day: "numeric", month: "short", year: "numeric" }));
