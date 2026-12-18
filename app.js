@@ -8240,8 +8240,9 @@ $("pSex").onclick = e => { const b = e.target.closest("button"); if (!b) return;
 const BALANCE = [
   ["Duwen", ["Borst", "Voorkant schouders", "Triceps"], "Trekken", ["Lats", "Bovenrug", "Biceps", "Achterkant schouders"], "Train minstens evenveel trekken als duwen; dat is goed voor je schouders en houding."],
   ["Voorkant", ["Borst", "Voorkant schouders", "Quadriceps", "Buikspieren", "Biceps"], "Achterkant", ["Lats", "Bovenrug", "Achterkant schouders", "Hamstrings", "Billen", "Onderrug", "Triceps"], "Een sterke achterkant (rug, billen, hamstrings) beschermt je rug en knieën."],
-  ["Bovenlichaam", ["Borst", "Voorkant schouders", "Zijkant schouders", "Achterkant schouders", "Triceps", "Biceps", "Lats", "Bovenrug"], "Benen", ["Quadriceps", "Hamstrings", "Billen", "Kuiten", "Adductoren", "Abductoren"], "Benen zijn je grootste spieren; sla ze niet over."]
+  ["Bovenlichaam", ["Borst", "Voorkant schouders", "Zijkant schouders", "Achterkant schouders", "Triceps", "Biceps", "Lats", "Bovenrug"], "Benen", ["Quadriceps", "Hamstrings", "Billen", "Kuiten", "Adductoren", "Abductoren"], "Benen zijn je grootste spieren; sla ze niet over.", [1.5, 5.7]]
 ];
+// The optional last value is the healthy range of the first group against the second (default 0.8-1.25, even). Legs: 15-40% of the sets is fine.
 function renderBalance(){
   const mus = {};
   Object.keys(log).filter(d => daysAgo(d) < 28).forEach(d => Object.values(log[d].ex).forEach(e => {
@@ -8251,11 +8252,12 @@ function renderBalance(){
     new Set(m[1].map(muscleGroup)).forEach(g => { if (!strong.has(g)) mus[g] = (mus[g] || 0) + n / 2; });
   }));
   const sum = gs => gs.reduce((a, g) => a + (mus[g] || 0), 0);
-  $("balance").innerHTML = BALANCE.map(([a, ga, b, gb, tip]) => {
+  $("balance").innerHTML = BALANCE.map(([a, ga, b, gb, tip, band]) => {
     const x = sum(ga), y = sum(gb), tot = x + y;
     if (!tot) return `<div class="bal"><div class="goal-top"><b>${a} / ${b}</b><span>nog geen gegevens</span></div></div>`;
     const pct = Math.round(x / tot * 100), ratio = y ? x / y : 9;
-    const off = ratio > 1.25 ? `Meer ${a.toLowerCase()} dan ${b.toLowerCase()}. ${tip}` : ratio < 0.8 ? `Meer ${b.toLowerCase()} dan ${a.toLowerCase()}. ${tip}` : "Mooi in balans.";
+    const [lo, hi] = band || [0.8, 1.25];
+    const off = ratio > hi ? `Meer ${a.toLowerCase()} dan ${b.toLowerCase()}. ${tip}` : ratio < lo ? `Meer ${b.toLowerCase()} dan ${a.toLowerCase()}. ${tip}` : "Mooi in balans.";
     return `<div class="bal"><div class="goal-top"><b>${a} ${pct}% · ${b} ${100 - pct}%</b><span>${Math.round(x)} / ${Math.round(y)} sets</span></div>
       <div class="bal-track"><span style="width:${pct}%"></span></div><p class="note${off === "Mooi in balans." ? "" : " warn-t"}">${esc(off)}</p></div>`;
   }).join("") + `<p class="note">Laatste 4 weken. Sterk aangesproken spier = 1 set, minder sterk = ½ set.</p>`;
