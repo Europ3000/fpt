@@ -8156,8 +8156,8 @@ function renderProfile(){
         dotsTxt = `<p class="note"><b>DOTS-score ${sc}</b> (${lab}) · totaal squat + bench + deadlift ≈ ${fw(Math.round(total))}. Hiermee vergelijk je kracht eerlijk tussen lichaamsgewichten.</p>`
           + why("dots", `<p>DOTS is een puntenscore uit het powerliften. Ze telt je geschatte 1RM op squat, bench en deadlift op en rekent dat om naar je lichaamsgewicht en geslacht. Je leeftijdscorrectie zit er ook in.</p><p>Onder 200 is beginner, 200 tot 299 gemiddeld, 300 tot 399 gevorderd, 400 tot 499 zeer sterk en vanaf 500 elite.</p>`);
       }
-      strHtml = `<h3 class="pm-h">Kracht in verhouding tot je lichaam</h3>${rows.join("")}${dotsTxt}
-        <p class="note">Geschatte 1RM (laatste 4 maanden) gedeeld door je gewicht${af !== 1 ? `, met leeftijdscorrectie ×${fmt(Math.round(af * 100) / 100)}` : ""}.</p>`;
+      strHtml = `<details class="str-sec"${prefs.strFold ? "" : " open"}><summary><h3 class="pm-h">Kracht in verhouding tot je lichaam</h3><span class="chev" aria-hidden="true">▾</span></summary>${rows.join("")}${dotsTxt}
+        <p class="note">Geschatte 1RM (laatste 4 maanden) gedeeld door je gewicht${af !== 1 ? `, met leeftijdscorrectie ×${fmt(Math.round(af * 100) / 100)}` : ""}.</p><p class="note">Alleen lifts die je gelogd hebt staan hier. Vaste niveaus bestaan er alleen voor bankdrukken, squat, deadlift, overhead press en roeien met de stang.</p></details>`;
     }
   }
   $("profMetrics").innerHTML = (missing.length ? `<p class="note pm-miss">Vul nog je ${missing.join(", ").replace(/, ([^,]*)$/, " en $1")} in voor alle cijfers.</p>` : "")
@@ -8165,6 +8165,9 @@ function renderProfile(){
     + (pmTiles.length ? `<div class="pm-tiles">${pmTiles.map(t => t.html).join("")}</div>` : "");
   $("profMetrics").querySelectorAll("[data-pm]").forEach(el => wireTileOrder(el, $("profMetrics").querySelector(".pm-tiles"), "pmOrder"));
   $("profStrength").innerHTML = strHtml;
+  $("profStrength").querySelectorAll(".str-sec").forEach(d => d.addEventListener("toggle", () => {
+    if (!!prefs.strFold === d.open){ prefs.strFold = !d.open; savePrefs(); }
+  }));
   $("profStrength").querySelectorAll(".why").forEach(d => d.addEventListener("toggle", () => {
     const k = d.dataset.why, cur = prefs.strOpen || [];
     if (cur.includes(k) !== d.open){ prefs.strOpen = d.open ? cur.concat([k]) : cur.filter(x => x !== k); savePrefs(); }
