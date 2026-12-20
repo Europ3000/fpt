@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-D7A10rDJxyUTYXooD1YUSUAdiPWPPsHuF8QXBzkHVxU=' 'sha256-iC2UMI++RGBYCmzkGGcMNaRG8CE/VV36O/ZaE+7+YUk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-D7A10rDJxyUTYXooD1YUSUAdiPWPPsHuF8QXBzkHVxU=' 'sha256-PQXVTTAHcHtqW2tzMwftB6iyMYlI61RazJZqlKsyOEo='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=8b29604a16">
+<link rel="preload" as="script" href="app.js?v=edc4c6c590">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
@@ -1086,25 +1086,33 @@ body.big .badge{font-size:1rem}
 /* A small gym: a wall lit from above and a floor that runs on under the caption */
 .demo-stage{--dm-wall:color-mix(in srgb,var(--teal-soft) 50%,var(--card));--dm-wall2:color-mix(in srgb,var(--ink) 6%,var(--paper));
   --dm-floor:color-mix(in srgb,var(--muted) 26%,var(--paper));--dm-edge:color-mix(in srgb,var(--muted) 55%,var(--paper));
-  --dm-face:color-mix(in srgb,var(--ink) 48%,var(--paper));--dm-cloth:var(--ink);--dm-hairc:var(--ink);
+  --dm-face:color-mix(in srgb,#b9a89a 70%,var(--paper));--dm-out:color-mix(in srgb,var(--ink) 58%,var(--dm-face));--dm-cloth:#2b3442;--dm-hairc:#3a2c24;--dm-hot:#f25a0f;
   position:relative;max-width:340px;width:100%;background:var(--dm-floor);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .demo-stage{--dm-face:color-mix(in srgb,var(--ink) 82%,var(--paper));--dm-cloth:color-mix(in srgb,var(--ink) 50%,var(--paper));--dm-hairc:color-mix(in srgb,var(--ink) 64%,var(--paper))}}
-:root[data-theme="dark"] .demo-stage{--dm-face:color-mix(in srgb,var(--ink) 82%,var(--paper));--dm-cloth:color-mix(in srgb,var(--ink) 50%,var(--paper));--dm-hairc:color-mix(in srgb,var(--ink) 64%,var(--paper))}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .demo-stage{--dm-face:color-mix(in srgb,#cdbdaf 80%,var(--paper));--dm-out:color-mix(in srgb,var(--paper) 70%,var(--dm-face));--dm-cloth:#4a5566;--dm-hairc:#6b584b;--dm-hot:#ff7633}}
+:root[data-theme="dark"] .demo-stage{--dm-face:color-mix(in srgb,#cdbdaf 80%,var(--paper));--dm-out:color-mix(in srgb,var(--paper) 70%,var(--dm-face));--dm-cloth:#4a5566;--dm-hairc:#6b584b;--dm-hot:#ff7633}
 .demo-stage svg{display:block;width:100%;height:auto;max-height:250px;overflow:hidden;
   background:radial-gradient(90% 60% at 50% 0,color-mix(in srgb,var(--card) 75%,transparent),transparent 70%),linear-gradient(var(--dm-wall),var(--dm-wall2))}
 .demo-cap{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px;padding:2px 8px 4px}
 .demo-ph{font-size:.82rem;font-weight:700;color:var(--ember)}
+.demo-key{display:flex;flex-wrap:wrap;gap:4px 12px;padding:5px 10px 0;font-size:.72rem;color:var(--muted)}
+.demo-key span{display:inline-flex;align-items:center;gap:5px}
+.demo-key i{width:10px;height:10px;border-radius:50%;background:var(--dm-hot)}
+.demo-key i.k2{opacity:.4}
 .demo-play{font:inherit;font-size:.72rem;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;flex:none}
-.dm-skin{fill:var(--dm-face)}
+.dm-body{fill:var(--dm-face);stroke:var(--dm-out);stroke-width:.5;stroke-linejoin:round}
+.dm-ear{stroke-width:.4}
+.dm-shade{fill:#000;opacity:.09}
+.dm-def{fill:none;stroke:var(--dm-out);stroke-width:.4;stroke-linecap:round;opacity:.55}
+.dm-eye{fill:var(--dm-hairc)}
 .dm-cloth,.dm-shoe{fill:var(--dm-cloth)}
-.dm-mus{fill:var(--ember)}
-.dm-skin.dm-far{fill:color-mix(in srgb,var(--dm-face) 50%,var(--dm-wall))}
-.dm-cloth.dm-far,.dm-shoe.dm-far{fill:color-mix(in srgb,var(--dm-cloth) 50%,var(--dm-wall))}
-.dm-mus.dm-far{fill:color-mix(in srgb,var(--ember) 55%,var(--dm-wall))}
+.dm-sole{stroke:color-mix(in srgb,var(--dm-face) 40%,#fff);stroke-width:1.2;stroke-linecap:round}
+.dm-m1{fill:var(--dm-hot);opacity:.92}
+.dm-m2{fill:var(--dm-hot);opacity:.4}
+.dm-far{opacity:.5}
 .dm-arrow{fill:var(--ember)}
 .dm-arrowl{stroke:var(--ember);stroke-width:1.8;stroke-linecap:round;fill:none}
 .dm-hair{stroke:var(--dm-hairc);stroke-linecap:round;stroke-linejoin:round;fill:none}
-.dm-hairf{fill:var(--dm-hairc)}
+.dm-hairf{fill:var(--dm-hairc);stroke:var(--dm-hairc);stroke-width:.3;stroke-linejoin:round}
 .dm-floor{fill:var(--dm-floor)}
 .dm-edge{stroke:var(--dm-edge);stroke-width:1.2}
 .dm-plank{stroke:color-mix(in srgb,var(--muted) 38%,var(--paper));stroke-width:.6}
@@ -1113,6 +1121,7 @@ body.big .badge{font-size:1rem}
 .dm-shadow{fill:color-mix(in srgb,var(--ink) 18%,transparent)}
 .dm-plate{fill:var(--teal);stroke:var(--paper);stroke-width:1.2}
 .dm-hub{fill:var(--paper)}
+.dm-sleeve{fill:var(--muted);stroke:var(--paper);stroke-width:.5}
 .dm-bar{stroke:var(--muted);stroke-linecap:round;fill:none}
 .dm-head{stroke:var(--teal);stroke-linecap:round}
 .dm-water{fill:color-mix(in srgb,var(--teal) 20%,transparent)}
@@ -2163,6 +2172,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=8b29604a16"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=edc4c6c590"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>
