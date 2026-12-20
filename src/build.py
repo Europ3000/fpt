@@ -183,6 +183,7 @@ Image.open(icons / "fpt-apple.png").convert("RGB").resize((180, 180), Image.LANC
 
 # The privacy policy (stores require a URL for it): a page of its own, no scripts.
 shutil.copyfile(ROOT / "privacy.html", OUT / "privacy.html")
+shutil.copyfile(ROOT / "terms.html", OUT / "terms.html")
 # Account deletion on the web (Google Play wants a URL that works without the app).
 shutil.copyfile(ROOT / "delete-account.html", OUT / "delete-account.html")
 

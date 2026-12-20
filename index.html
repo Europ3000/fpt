@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-Z4R9W8QHzpAkrBB9VQPIJmwMQ1SyHnsvPSIIfsH8+o8=' 'sha256-ObOBDORNbPW/vLY+RC3slWgxWoO8CsgPDa6NA7CwNiU='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-D7A10rDJxyUTYXooD1YUSUAdiPWPPsHuF8QXBzkHVxU=' 'sha256-iC2UMI++RGBYCmzkGGcMNaRG8CE/VV36O/ZaE+7+YUk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=0f42782777">
+<link rel="preload" as="script" href="app.js?v=8b29604a16">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=a5e94914ce", "fr": "i18n/fr.js?v=85d6fe92d8", "es": "i18n/es.js?v=ac8bf6720e", "de": "i18n/de.js?v=6605b63f8e", "it": "i18n/it.js?v=9a46b2f255", "pt": "i18n/pt.js?v=3c1734a044", "ru": "i18n/ru.js?v=cc8230e3d8", "zh": "i18n/zh.js?v=a65432d98e", "ar": "i18n/ar.js?v=369a19ae8e", "hi": "i18n/hi.js?v=81f3a147bc"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=9b385ea2d4", "fr": "i18n/fr.js?v=31a7e38fdd", "es": "i18n/es.js?v=4e408adbd1", "de": "i18n/de.js?v=367b9d68a4", "it": "i18n/it.js?v=be6f095908", "pt": "i18n/pt.js?v=22712cf40e", "ru": "i18n/ru.js?v=4c700a04fc", "zh": "i18n/zh.js?v=9d43eacf07", "ar": "i18n/ar.js?v=58aaa2c02c", "hi": "i18n/hi.js?v=46878978ea"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -1640,6 +1640,7 @@ h1,h2,h3{overflow-wrap:anywhere}
     <div class="set-row"><span>Probleem melden</span><button class="ghost" type="button" id="errMail">Mail sturen</button></div>
     <p class="note" id="errNote">Je mailapp opent met je toestel, je app-versie en de laatste foutmeldingen van de app erin. Je ziet alles voor je verstuurt.</p>
     <p class="note" id="privacyNote" hidden><a href="privacy.html" target="_blank" rel="noopener">Privacybeleid</a> · wat FPT bewaart, waar, en hoe je alles verwijdert.</p>
+    <p class="note" id="termsNote" hidden><a href="terms.html" target="_blank" rel="noopener">Gebruiksvoorwaarden</a> · regels voor gebruik, sport- en blessurerisico, abonnement en opzeggen.</p>
     <p class="note" id="backupNote" hidden>Je gegevens staan alleen op dit toestel, in deze browser. Download af en toe een back-up (bv. naar Google Drive) zodat je niets verliest als je van telefoon wisselt.</p>
     </div>
     <div class="entry-row"><button class="ghost wide sum-btn" type="button" id="settingsSummary">Samenvatting</button></div>
@@ -2162,6 +2163,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=0f42782777"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=8b29604a16"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

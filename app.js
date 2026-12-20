@@ -8816,7 +8816,7 @@ function importBackup(file){
   r.readAsText(file);
 }
 if (STANDALONE){
-  $("backupRow").hidden = false; $("backupNote").hidden = false; $("wipeRow").hidden = false; $("privacyNote").hidden = false;
+  $("backupRow").hidden = false; $("backupNote").hidden = false; $("wipeRow").hidden = false; $("privacyNote").hidden = false; $("termsNote").hidden = false;
   $("wipeBtn").onclick = wipeDevice;
   $("backupDl").onclick = exportBackup;
   $("backupFile").addEventListener("change", e => { const f = e.target.files[0]; if (f) importBackup(f); e.target.value = ""; });
