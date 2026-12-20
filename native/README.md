@@ -44,10 +44,17 @@ npm run apk                # debug-APK: android/app/build/outputs/apk/debug/app-
 
 Installeren op een telefoon met usb-foutopsporing: `adb install -r android/app/build/outputs/apk/debug/app-debug.apk`.
 
-Voor Play (AAB, ondertekend): in Android Studio → Build → Generate Signed App Bundle, met **dezelfde sleutel als de
-TWA** (die uit de zip van `src/tools/android_package.py`, staat buiten de repo). Dan klopt
-`src/store/assetlinks.json` al en openen links naar fptfit.app in de app. Verhoog `versionCode` in
-`android/app/build.gradle` boven die van de TWA die al in Play staat.
+Voor Play (AAB, ondertekend) met **dezelfde sleutel als de TWA** (uit de zip van `src/tools/android_package.py`,
+buiten de repo, in `Documents/FPT-store/android-1.0.0-1/`): kopieer `android/keystore.properties.example` naar
+`android/keystore.properties` (git negeert het), vul de wachtwoorden uit `signing-key-info.txt` in, en dan
+
+```
+npm run aab                # android/app/build/outputs/bundle/release/app-release.aab
+```
+
+Dan klopt `src/store/assetlinks.json` al en openen links naar fptfit.app in de app. Verhoog bij elke store-update
+`versionCode` in `android/app/build.gradle` (nu 2, boven de TWA met 1). `npm run apk`/`aab` vinden een JDK en SDK in
+`%LOCALAPPDATA%\Android` zelf.
 
 ### iOS (alleen op een Mac)
 
