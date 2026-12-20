@@ -25,7 +25,7 @@ Werkt op elke smartphone (Android en iPhone), tablet en pc, ook zonder internet.
 
 ## App-winkels
 
-De pakketten en de ondertekeningssleutel staan **buiten** deze repo, in `Documenten\FPT-store` (OneDrive). Zet de sleutel nooit in GitHub.
+De pakketten en de ondertekeningssleutel staan **buiten** deze repo, in `C:\Documents\Applicaties\Fitness Progress Tracker\FPT-store`. Zet de sleutel nooit in GitHub.
 
 ### Google Play (Android)
 

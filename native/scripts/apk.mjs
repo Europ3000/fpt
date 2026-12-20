@@ -6,7 +6,7 @@
 // brings both. On Windows a JDK and SDK in %LOCALAPPDATA%\Android (jdk-21…, Sdk) are found by themselves.
 // usage: from native/, after `py src/build.py` in the repo root
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { copyFileSync, existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -32,5 +32,16 @@ if (release && !existsSync(join(android, "keystore.properties"))) {
 run("node", [join(native, "scripts", "copy-web.mjs")], native);
 run("npx", ["cap", "sync", "android"], native);
 run(win ? join(android, "gradlew.bat") : "./gradlew", [release ? "bundleRelease" : "assembleDebug"], android);
-console.log(release ? "AAB: " + join(android, "app", "build", "outputs", "bundle", "release", "app-release.aab")
-                    : "APK: " + join(android, "app", "build", "outputs", "apk", "debug", "app-debug.apk"));
+const built = release ? join(android, "app", "build", "outputs", "bundle", "release", "app-release.aab")
+                      : join(android, "app", "build", "outputs", "apk", "debug", "app-debug.apk");
+console.log((release ? "AAB: " : "APK: ") + built);
+
+// A copy goes to the owner's app folder (FPT_OUT, default below, when it exists), named after the version.
+const out = process.env.FPT_OUT || "C:/Documents/Applicaties/Fitness Progress Tracker";
+if (existsSync(out)) {
+  const gradle = readFileSync(join(android, "app", "build.gradle"), "utf8");
+  const name = (/^\s*versionName\s+"([^"]+)"/m.exec(gradle) || [])[1] || "0", code = (/^\s*versionCode\s+(\d+)/m.exec(gradle) || [])[1] || "0";
+  const dest = join(out, release ? `fpt-${name}-${code}.aab` : `fpt-${name}-${code}-debug.apk`);
+  copyFileSync(built, dest);
+  console.log("Kopie: " + dest);
+}

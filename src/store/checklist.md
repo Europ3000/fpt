@@ -22,7 +22,7 @@ Eisen die hieraan ten grondslag liggen (zelf nagekeken, niet uit geheugen):
 Verzamel **minstens 12, liever 15–20** mensen met een Google-account (Gmail), in Europa/waar je de app aanbiedt. Ze hoeven pas in stap 6 mee te doen, maar je moet ze nu al vragen. Ze moeten 14 dagen lang ingeschreven blijven; schrijft er iemand uit en zakt je aantal onder 12, dan loopt de teller vast.
 
 ## 3. Pakket bouwen (Android App Bundle)
-1. `py src/tools/android_package.py C:/Users/legok/OneDrive/Documents/FPT-store 1.0.0 1` (zet de uitvoer **buiten** de repo). Het script print `targetSdkVersion in the package: …`.
+1. `py src/tools/android_package.py "C:/Documents/Applicaties/Fitness Progress Tracker/FPT-store" 1.0.0 1` (zet de uitvoer **buiten** de repo). Het script print `targetSdkVersion in the package: …`.
 2. **Moet 36 of hoger zijn** (de native app uit Route B is dat al). PWABuilder's sjabloon stond volgens een openstaande melding (pwa-builder/pwabuilder#6160) nog op 35; ik kon niet bevestigen dat dit al opgelost is. Print het script een lager getal, doe dan een van deze twee:
    - Wacht op / vraag een bijgewerkte PWABuilder (https://pwabuilder.com → Android), of
    - Bouw lokaal met Bubblewrap (`npm i -g @bubblewrap/cli`, `bubblewrap init --manifest https://fptfit.app/manifest.webmanifest`, zet `targetSdkVersion` op 36 in de gegenereerde `build.gradle`/`twa-manifest.json`, `bubblewrap build`).

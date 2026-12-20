@@ -45,7 +45,7 @@ npm run apk                # debug-APK: android/app/build/outputs/apk/debug/app-
 Installeren op een telefoon met usb-foutopsporing: `adb install -r android/app/build/outputs/apk/debug/app-debug.apk`.
 
 Voor Play (AAB, ondertekend) met **dezelfde sleutel als de TWA** (uit de zip van `src/tools/android_package.py`,
-buiten de repo, in `Documents/FPT-store/android-1.0.0-1/`): kopieer `android/keystore.properties.example` naar
+buiten de repo, in `C:\Documents\Applicaties\Fitness Progress Tracker\FPT-store\android-1.0.0-1\`): kopieer `android/keystore.properties.example` naar
 `android/keystore.properties` (git negeert het), vul de wachtwoorden uit `signing-key-info.txt` in, en dan
 
 ```

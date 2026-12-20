@@ -2,7 +2,7 @@
 Only the public address of the app goes there. The zip (AAB for Play, APK for testing, the signing key and its
 passwords) lands OUTSIDE the repo: never commit the key.
 usage: py src/tools/android_package.py OUTDIR [versionName versionCode]
-   e.g. py src/tools/android_package.py C:/Users/legok/OneDrive/Documents/FPT-store 1.0.0 1
+   e.g. py src/tools/android_package.py "C:/Documents/Applicaties/Fitness Progress Tracker/FPT-store" 1.0.0 1
 For an update: raise versionCode and sign with the same key (signingMode "mine"; not handled here, use pwabuilder.com).
 """
 import json, pathlib, sys, time, urllib.parse, urllib.request, uuid
