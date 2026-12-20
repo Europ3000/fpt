@@ -12213,6 +12213,18 @@ if (NATIVE){
   nativeNoteState().then(renderSettings);
   capOn("App", "appUrlOpen", e => nativeUrl(e && e.url));
   capOn("App", "resume", () => nativeNoteState());
+  // Android's back button: close what lies on top, then back to Vandaag, then FPT goes to the background (like other apps).
+  // Without this listener the button did nothing at all.
+  capOn("App", "backButton", () => {
+    const open = id => $(id) && !$(id).hidden;
+    if (open("kb")) return kbHide();
+    if (open("welcome")) return closeWelcome();
+    if (open("shareSheet")) return $("shareSheetClose").click();
+    if (open("friends")) return closeFriends();
+    if (open("settings")) return $("settingsClose").click();
+    if ($("viewToday").getAttribute("aria-selected") !== "true") return $("viewToday").click();
+    capCall("App", "minimizeApp").catch(() => capCall("App", "exitApp").catch(() => {}));
+  });
   capCall("App", "getLaunchUrl").then(r => { if (r && r.url) nativeUrl(r.url); }).catch(() => {});
 }
 async function claudeStore(){
