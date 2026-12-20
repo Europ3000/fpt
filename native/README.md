@@ -118,7 +118,8 @@ E-mail met wachtwoord en de code uit de mail werken zonder dit alles.
 
 ## Wat de eigenaar zelf moet doen
 
-- [ ] Supabase: redirect-URL `app.fptfit.twa://login` toevoegen; Edge Functions `account` en `strava` opnieuw deployen.
+- [x] Supabase: redirect-URL `app.fptfit.twa://login` toegevoegd; Edge Functions `account` en `strava` opnieuw gedeployd
+      (2026-12-20, via de code-editor van het dashboard: de Supabase CLI wordt op de pc door Smart App Control geblokkeerd).
 - [ ] De debug-APK op een echt toestel zetten en testen (melding met scherm uit,
       Health Connect koppelen, inloggen met mail-link en met Google).
 - [ ] Signing key: de bestaande TWA-sleutel gebruiken (bewaar hem en de wachtwoorden buiten de repo) of een nieuwe
