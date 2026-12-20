@@ -44,7 +44,7 @@ const DEMOS = {
   shrug: dmPair({ x: 80, y: 59, t: -90, foot: [84, 105], ua: 86, fa: 88 }, { x: 80, y: 59, t: -90, foot: [84, 105], ua: 86, fa: 88, el: 5 },
     { front: true, eq: "db", hl: ["t"], ph: ["Schouders naar je oren", "Laten zakken"], tm: [1, 1.5] }),
   facePull: dmPair(Object.assign({}, DS, { hand: [114, 18], eb: -1 }), Object.assign({}, DS, { hand: [90, 14], eb: -1 }),
-    { eq: "handle", anchor: [138, 14], back: () => DG.tower(142), hl: ["ua"], ph: ["Naar je gezicht trekken, ellebogen hoog", "Gecontroleerd terug"], tm: [1, 2] }),
+    { eq: "handle", anchor: [138, 14], back: () => DG.tower(142), straight: true, hl: ["ua"], ph: ["Naar je gezicht trekken, ellebogen hoog", "Gecontroleerd terug"], tm: [1, 2] }),
   pushdown: dmPair(Object.assign({}, DS, { x: 77, t: -80, ua: 95, fa: -35 }), Object.assign({}, DS, { x: 77, t: -80, ua: 95, fa: 86 }),
     { eq: "handle", anchor: [94, -14], back: () => DG.tower(104), hl: ["ua"], ph: ["Naar beneden duwen", "Gecontroleerd terug"], tm: [1, 2] }),
   ohExt: dmPair(Object.assign({}, DS, { ua: -100, fa: 118 }), Object.assign({}, DS, { ua: -100, fa: -95 }),

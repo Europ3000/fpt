@@ -49,7 +49,7 @@ function dmSolve(P, front){
   const el = P.el || 0;
   J.S1 = dmAdd(dmAdd(S, perp, side[0]), [0, -el]); J.S2 = dmAdd(dmAdd(S, perp, -side[0]), [0, -el]);
   J.H1 = dmAdd(H, perp, side[1] * (front ? 1 : 0)); J.H2 = dmAdd(H, perp, -side[1] * (front ? 1 : 0));
-  if (front){ J.S1 = [S[0] + side[0], S[1] - el]; J.S2 = [S[0] - side[0], S[1] - el]; J.H1 = [H[0] + side[1], H[1]]; J.H2 = [H[0] - side[1], H[1]]; }
+  if (front){ J.S1 = [S[0] + side[0] * .93, S[1] + 2.6 - el]; J.S2 = [S[0] - side[0] * .93, S[1] + 2.6 - el]; J.H1 = [H[0] + side[1], H[1]]; J.H2 = [H[0] - side[1], H[1]]; }
   const rel = (r, root) => dmAdd(dmAdd(root, fwd, r[0]), down, r[1]);
   const arm = (root, ua, fa, hand, hr, s, hz, mirror) => {
     const sc = P.as || 1;
@@ -168,7 +168,14 @@ function dmOpen(pts, cls){
 function dmFrame(a, b, seg, J, sc){
   const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || .01, d = [dx / L, dy / L], P = DM_PROF[seg];
   let n = [d[1], -d[0]];
-  if (J.front){ n = [-d[1], d[0]]; const mid = J.H[0], s = Math.sign(((a[0] + b[0]) / 2 - mid) || 1); if (n[0] * s < 0) n = [-n[0], -n[1]]; }
+  if (J.front){
+    n = [-d[1], d[0]];
+    if (seg === "ua" || seg === "fa"){
+      // an arm: the outside is away from the middle of the chest (on top of an arm held out sideways)
+      const c = [(J.S[0] + J.H[0]) / 2, J.S[1] + 6], m = [(a[0] + b[0]) / 2 - c[0], (a[1] + b[1]) / 2 - c[1]];
+      if (n[0] * m[0] + n[1] * m[1] < 0) n = [-n[0], -n[1]];
+    } else { const s = Math.sign(((a[0] + b[0]) / 2 - J.H[0]) || 1); if (n[0] * s < 0) n = [-n[0], -n[1]]; }
+  }
   const r = (u, x) => sc * (J.front ? (dmInterp(P, u, 1) + dmInterp(P, u, 2)) / 2 : dmInterp(P, u, x >= 0 ? 1 : 2));
   return { a, b, d, n, L, r, at: (u, x) => dmAdd(dmAdd(a, d, L * u), n, x * r(u, x)) };
 }
@@ -179,7 +186,7 @@ function dmTorsoFrame(J){
   const bel = s => 1 + (belly - 1) * Math.max(0, 1 - Math.abs(s - .42) / .25);
   let r;
   if (J.front){
-    const hw = Math.abs(J.H1[0] - J.H2[0]) / 2 || 6, sw = Math.abs(J.S1[0] - J.S2[0]) / 2 || 11, f = B.f;
+    const hw = Math.abs(J.H1[0] - J.H2[0]) / 2 || 6, sw = Math.abs(J.S1[0] - J.S2[0]) / 2 / .93 || 11, f = B.f;
     const prof = f ? [[-.14, hw + 5.4], [.04, hw + 5.8], [.22, hw + 3.6], [.42, sw * .66 * belly], [.6, sw * .78], [.78, sw * .86], [.92, sw * .9], [1, sw * .78], [1.08, sw * .4]]
       : [[-.14, hw + 5.2], [.04, hw + 5.4], [.22, hw + 3.4], [.42, sw * .76 * belly], [.6, sw * .86], [.78, sw * .95], [.92, sw * 1], [1, sw * .86], [1.08, sw * .42]];
     r = s => dmInterp(prof.map(([a, v]) => [a, v, v]), s, 1);
@@ -190,12 +197,36 @@ function dmTorsoFrame(J){
   return { ax, p, r, at: (s, x) => dmAdd(ax(s), p, x * r(s, x)), lo: -.16, hi: J.front ? 1.13 : 1.12 };
 }
 // Outline of a body part between u0 and u1, with a round cap where it ends at the joint.
+// A round end: points on a half circle around the end of the bone (sg 1: the far end, -1: the near end).
+function dmCap(F, u, k, sg){
+  const c = F.at(u, 0), rf = F.r(u, 1) * k, rb = F.r(u, -1) * k, rm = (rf + rb) / 2 * .92;
+  return [60, 30, 0, -30, -60].map(a => { const r = a > 0 ? rf : rb; return dmAdd(dmAdd(c, F.n, r * Math.sin(a * Math.PI / 180) * sg), F.d, rm * Math.cos(a * Math.PI / 180) * sg); });
+}
+// One outline for a whole arm or leg (upper and lower part), so elbow and knee bend without a seam: round on the
+// outside of the bend, a crease on the inside.
+function dmLimbOutline(F1, F2){
+  const B = F1.b, inner = Math.sign(F1.n[0] * F2.d[0] + F1.n[1] * F2.d[1]) || 1;
+  const side = x => {
+    const out = [], n1 = [F1.n[0] * x, F1.n[1] * x], n2 = [F2.n[0] * x, F2.n[1] * x], r = (F1.r(1, x) + F2.r(0, x)) / 2, isIn = x === inner;
+    [0, .15, .3, .45, .6, .75].forEach(u => { if (!isIn || u <= .7) out.push(F1.at(u, x)); });
+    if (isIn){
+      const m = [n1[0] + n2[0], n1[1] + n2[1]], ml = Math.hypot(m[0], m[1]);
+      if (ml > .5){ const c = ml / 2; out.push(dmAdd(B, [m[0] / ml, m[1] / ml], r * Math.min(1 / c, 1.4) * .96)); }
+      else out.push(dmAdd(B, n1, r * .5));
+    } else {
+      // the outside of the joint: an arc from one normal to the other
+      const a1 = Math.atan2(n1[1], n1[0]), a2 = Math.atan2(n2[1], n2[0]); let da = ((a2 - a1) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI;
+      [.12, .5, .88].forEach(t => { const a = a1 + da * t; out.push(dmAdd(B, [Math.cos(a), Math.sin(a)], r * 1.02)); });
+    }
+    [.25, .4, .55, .7, .85, 1].forEach(u => { if (!isIn || u >= .3) out.push(F2.at(u, x)); });
+    return out;
+  };
+  return side(1).concat(dmCap(F2, 1, 1, 1), side(-1).reverse(), dmCap(F1, 0, 1, -1));
+}
 function dmPart(F, u0, u1, k = 1, cap0 = true, cap1 = true){
   const us = [u0]; for (let u = Math.ceil(u0 * 8) / 8; u < u1; u += 1 / 8) if (u > u0 + .02) us.push(u); us.push(u1);
   const pts = us.map(u => F.at(u, k));
-  // a round end: three points on a half circle around the joint
-  const cap = (u, sg) => { const c = F.at(u, 0), rf = F.r(u, 1) * k, rb = F.r(u, -1) * k, rm = (rf + rb) / 2 * .92;
-    return [60, 30, 0, -30, -60].map(a => { const r = a > 0 ? rf : rb; return dmAdd(dmAdd(c, F.n, r * Math.sin(a * Math.PI / 180) * sg), F.d, rm * Math.cos(a * Math.PI / 180) * sg); }); };
+  const cap = (u, sg) => dmCap(F, u, k, sg);
   if (cap1) pts.push(...cap(u1, 1)); else pts.push(F.at(u1, 0));
   us.slice().reverse().forEach(u => pts.push(F.at(u, -k)));
   if (cap0) pts.push(...cap(u0, -1)); else pts.push(F.at(u0, 0));
@@ -216,9 +247,9 @@ const dmMirror = m => typeof m[0] === "number" ? [m[0], m[1], -m[3], -m[2], m[4]
 // both sides of the midline; limb shapes use x +1 = lateral.
 const DM_MUS = {
   ua: {
-    s: { fdelt: [-.2, .42, .04, .98], sdelt: [-.22, .44, -.55, .55], rdelt: [-.2, .4, -.98, -.04], bi: [.3, .93, .02, .95], tri: [.08, .9, -.96, -.04] },
-    f: { fdelt: [-.22, .42, -.7, .6], sdelt: [-.2, .42, .2, .98], bi: [.3, .92, -.6, .55] },
-    b: { rdelt: [-.22, .42, -.6, .7], sdelt: [-.2, .42, .2, .98], tri: [.08, .9, -.7, .7] } },
+    s: { fdelt: [-.12, .42, .04, .96], sdelt: [-.14, .44, -.55, .55], rdelt: [-.12, .4, -.96, -.04], bi: [.3, .93, .02, .95], tri: [.08, .9, -.96, -.04] },
+    f: { fdelt: [-.1, .42, -.7, .6], sdelt: [-.1, .42, .2, .96], bi: [.3, .92, -.6, .55] },
+    b: { rdelt: [-.1, .42, -.6, .7], sdelt: [-.1, .42, .2, .96], tri: [.08, .9, -.7, .7] } },
   fa: { s: { fore: [.02, .75, -.92, .92] }, f: { fore: [.02, .75, -.9, .9] }, b: { fore: [.02, .75, -.9, .9] } },
   th: {
     s: { quads: [.05, .94, .04, .96], hams: [.1, .9, -.96, -.08] },
@@ -239,7 +270,7 @@ const DM_MUS = {
 // Lines that show the shape of the body (muscle borders, knee, spine), drawn on every figure.
 const DM_DEF = {
   ua: { s: [[[.06, .97], [.26, .62], [.44, .08], [.26, -.52], [.06, -.97]]], f: [[[.44, -.3], [.34, .2], [.2, .7]]], b: [[[.44, -.3], [.34, .2], [.2, .7]]] },
-  th: { s: [[[.18, .3], [.55, .08], [.88, .2]]], f: [[[.2, .5], [.6, .05], [.9, -.3]], [[.94, -.5], [1.02, 0], [.94, .5]]], b: [[[.92, -.5], [.96, 0], [.92, .5]]] },
+  th: { s: [[[.18, .3], [.55, .08], [.88, .2]]], f: [[[.2, .5], [.6, .05], [.86, -.25]]], b: [] },
   sh: { s: [[[.1, -.3], [.38, -.25], [.6, -.62]]], f: [[[.1, .4], [.4, .3], [.75, .25]]], b: [[[.08, 0], [.36, 0]]] },
   t: { s: [[[.6, .22], [.58, .7], [.63, .97]]],
     f: [[[.15, 0], [.62, 0]], [[.6, .05], [.6, .5], [.68, .92]], [[.6, -.05], [.6, -.5], [.68, -.92]], [[.46, -.42], [.46, .42]], [[.31, -.42], [.31, .42]]],
@@ -316,6 +347,20 @@ function dmFigure(J, mus, gearBack, gearFront){
     return s;
   };
   const defs = (F, seg) => ((DM_DEF[seg] || {})[view] || []).map(l => dmOpen(l.map(([u, x]) => F.at(u, x)), "dm-def")).join("");
+  const inside = (F, seg, far, cloth) => {
+    const sd = shadeSide(F);
+    let s = dmSpin(F, [-.04, 1.04, sd * .38, sd * 1.02, .35], "dm-shade");
+    if (cloth) s += dmPoly(dmPart(F, -.02, cloth, 1.06, true, false), "dm-cloth");
+    s += muscles(F, seg);
+    if (!far) s += defs(F, seg);
+    return s;
+  };
+  // a whole limb: one outline when both parts are seen from the side, else part by part
+  const limb = (F1, s1, F2, s2, far, cloth, end) => {
+    const short = F => F.L < (F.r(.5, 1) + F.r(.5, -1)) / 2 * 1.6;
+    if (short(F1) || short(F2)) return part(F2, s2, far) + end + part(F1, s1, far, cloth);
+    return end + dmSmooth(dmLimbOutline(F1, F2), "dm-body") + inside(F2, s2, far) + inside(F1, s1, far, cloth);
+  };
   const part = (F, seg, far, cloth) => {
     const sd = shadeSide(F), rr = (F.r(.5, 1) + F.r(.5, -1)) / 2;
     if (F.L < rr * 1.6){
@@ -340,12 +385,12 @@ function dmFigure(J, mus, gearBack, gearFront){
   };
   const arm = (S, E, W, far) => {
     const U = dmFrame(S, E, "ua", J, SC.ua), Fo = dmFrame(E, W, "fa", J, SC.fa);
-    const s = part(Fo, "fa", far) + hand(E, W) + part(U, "ua", far);
+    const s = limb(U, "ua", Fo, "fa", far, 0, hand(E, W));
     return far ? `<g class="dm-far">${s}</g>` : s;
   };
   const leg = (H, K, A, T, far) => {
     const Th = dmFrame(H, K, "th", J, SC.th), Sh = dmFrame(K, A, "sh", J, SC.sh);
-    const s = part(Sh, "sh", far) + shoe(K, A, T) + part(Th, "th", far, shorts);
+    const s = limb(Th, "th", Sh, "sh", far, shorts, shoe(K, A, T));
     return far ? `<g class="dm-far">${s}</g>` : s;
   };
   const T = dmTorsoFrame(J);
@@ -369,6 +414,15 @@ function dmFigure(J, mus, gearBack, gearFront){
   const neck = dmLimb(dmAdd(J.S, nd, -2), dmAdd(J.S, nd, 8.5), neckW, neckW * .92, "dm-body", 1);
   const neckM = view !== "f" && (mus.p.has("traps") || mus.s.has("traps")) ? dmLimb(dmAdd(J.S, nd, 0), dmAdd(J.S, nd, 6), neckW * .7, neckW * .5, mus.p.has("traps") ? "dm-m1" : "dm-m2", 1) : "";
   let s = gearBack || "";
+  if (J.front && view === "b"){
+    // seen from behind, what the hands hold and arms reaching forward are behind the body
+    const fwd = (S, E, W) => Math.hypot(E[0] - S[0], E[1] - S[1]) < 7;
+    const a2 = arm(J.S2, J.E2, J.W2, false), a1 = arm(J.S1, J.E1, J.W1, false), b2 = fwd(J.S2, J.E2, J.W2), b1 = fwd(J.S1, J.E1, J.W1);
+    s += (gearFront || "") + (b2 ? a2 : "") + (b1 ? a1 : "");
+    s += leg(J.H2, J.K2, J.A2, J.T2, false) + leg(J.H1, J.K1, J.A1, J.T1, false);
+    s += neck + neckM + torso() + dmHead(J, view);
+    return s + (b2 ? "" : a2) + (b1 ? "" : a1);
+  }
   if (J.front){
     s += leg(J.H2, J.K2, J.A2, J.T2, false) + leg(J.H1, J.K1, J.A1, J.T1, false);
     s += neck + neckM + torso();

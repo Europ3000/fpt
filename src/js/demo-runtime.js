@@ -30,11 +30,27 @@ function dmPrep(pat){
   });
 }
 // The pose a fraction u of the way from key pose a to key pose b.
+// A hand that goes from target to target in a straight line can pass through the head (pressing overhead, a
+// thruster, an upright row): then that arm turns its joints instead, so the hand travels in an arc in front of the face.
+function dmArc(pat, a, b){
+  const key = a + ">" + b; pat.arc = pat.arc || {};
+  if (pat.arc[key] !== undefined) return pat.arc[key];
+  pat.arc[key] = false;
+  if (pat.straight) return false;
+  // closest the hands and elbows come to the head (a key pose may itself hold the hands at the face: a face pull)
+  const gap = u => { const J = dmSolve(dmTween(pat, a, b, u), false); return Math.min(...[J.W1, J.W2, J.E1, J.E2].map(p => Math.hypot(p[0] - J.head[0], p[1] - J.head[1]))); };
+  const lim = Math.min(9, gap(0), gap(1)) - 1.5;
+  let near = false;
+  for (let i = 1; i < 8 && !near; i++) near = gap(i / 8) < lim;
+  return pat.arc[key] = near;
+}
 function dmTween(pat, a, b, u){
   dmPrep(pat);
+  if (pat.ik && !pat.front && a !== b && !(pat.arc && (a + ">" + b) in pat.arc)) dmArc(pat, a, b);
   const A = Object.assign({}, pat.kj[a]), B = Object.assign({}, pat.kj[b]);
+  const arc = pat.ik && !pat.front && pat.arc && pat.arc[a + ">" + b];
   if (pat.ik) DM_LIMBS.forEach((L, i) => {
-    const drop = pat.ik[a][i] && pat.ik[b][i] ? DM_JOINTS.filter(j => j[0] === L[0] || j[0] === L[1]).map(j => j[2]) : L[2];
+    const drop = pat.ik[a][i] && pat.ik[b][i] && !(arc && i < 2) ? DM_JOINTS.filter(j => j[0] === L[0] || j[0] === L[1]).map(j => j[2]) : L[2];
     drop.forEach(k => { delete A[k]; delete B[k]; });
   });
   const P = dmLerp(A, B, u);
