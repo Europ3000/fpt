@@ -264,6 +264,18 @@ const CAP = (() => { try { const c = window.Capacitor; return c && c.isNativePla
 const NATIVE = !!CAP, NATIVE_OS = NATIVE ? CAP.getPlatform() : "", NATIVE_ID = "app.fptfit", NATIVE_BACK = NATIVE_ID + "://login";
 const capCall = (plugin, method, opts) => NATIVE ? CAP.nativePromise(plugin, method, opts || {}) : Promise.reject(new Error("web"));
 const capOn = (plugin, event, fn) => { try { if (NATIVE) CAP.addListener(plugin, event, fn); } catch {} };
+// Errors stay on this device (the last 20, fpt.err) and only leave it when you send them yourself (Instellingen → Probleem melden).
+const ERR_LS = "fpt.err";
+function errNote(msg, where){
+  try {
+    const m = String(msg || "?").slice(0, 300) + (where ? " @ " + String(where).replace(/^.*\//, "").slice(0, 80) : "");
+    const a = JSON.parse(localStorage.getItem(ERR_LS) || "[]"), last = a[a.length - 1];
+    if (last && last.m === m){ last.n = (last.n || 1) + 1; last.t = Date.now(); } else a.push({ t: Date.now(), m });
+    localStorage.setItem(ERR_LS, JSON.stringify(a.slice(-20)));
+  } catch {}
+}
+window.addEventListener("error", e => { if (e && e.message) errNote(e.message, e.filename && e.filename + ":" + e.lineno); });
+window.addEventListener("unhandledrejection", e => { const r = e && e.reason; errNote("promise: " + (r && (r.stack || r.message) || r)); });
 const HEALTH_NAME = NATIVE_OS === "ios" ? "Apple Health" : "Health Connect", healthState = () => lsGet("ppl.health", null);
 const keyOf = name => name.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"") || "x" + [...name].map(c => c.codePointAt(0).toString(36)).join("");
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -5145,7 +5157,7 @@ function showStrava(out, sm, text){
   } else {
     try { navigator.clipboard.writeText(text).catch(() => {}); } catch {}
     out.innerHTML = `<p class="label sv-h">Strava</p>
-      ${STANDALONE ? `<p class="note">Koppel Strava één keer bij Delen → Gekoppelde apps. Daarna komt elke training er na Einde training vanzelf op.</p>
+      ${STANDALONE && !NATIVE ? `<p class="note">Koppel Strava één keer bij Delen → Gekoppelde apps. Daarna komt elke training er na Einde training vanzelf op.</p>
       <div class="share-row"><button class="share-btn sb-strava" type="button" data-sv-link>Strava koppelen</button></div>
       <p class="note">Of voeg ze zelf toe:</p>` : ""}
       <ol class="sv-steps">
@@ -9073,6 +9085,27 @@ let sbSession = (() => { try { return JSON.parse(localStorage.getItem(SB_LS) || 
 // Asking for a login (mail or Google) leaves a mark, so a link with someone else's session is not taken over unseen.
 const SB_WAIT = "fpt.sbWait", sbAsked = () => { try { localStorage.setItem(SB_WAIT, String(Date.now())); } catch {} };
 const sbSave = x => { sbSession = x; try { x ? localStorage.setItem(SB_LS, JSON.stringify(x)) : localStorage.removeItem(SB_LS); } catch {} };
+// Android's own back-up (and moving to a new phone) copies the app's storage, login included. A refresh token works once,
+// so two phones with one copied login would log each other out: a login that came with a back-up is dropped, the data stays.
+// The file device.id is left out of that back-up (res/xml/data_extraction_rules.xml): on a restored phone it is missing
+// while localStorage still remembers it.
+const SB_DEV = "fpt.dev";
+const sbDevice = NATIVE_OS !== "android" ? Promise.resolve() : (async () => {
+  const at = { path: "device.id", directory: "DATA", encoding: "utf8" };
+  let mine = "", file = "";
+  try { mine = localStorage.getItem(SB_DEV) || ""; } catch {}
+  try { file = String((await capCall("Filesystem", "readFile", at)).data || "").trim(); } catch {}
+  if (file && file === mine) return;
+  if (!file){
+    file = [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, "0")).join("");
+    try { await capCall("Filesystem", "writeFile", { ...at, data: file }); } catch { return; }
+  }
+  if (mine && sbSession){
+    sbSave(null); recordsRef = prefsRef = layoutRef = logCol = null;
+    setStore(false, "Deze telefoon kreeg je gegevens uit een back-up. Log opnieuw in om te synchroniseren."); renderAccount();
+  }
+  try { localStorage.setItem(SB_DEV, file); } catch {}
+})().catch(() => {});
 async function sbAuth(path, body, jwt, method = "POST"){
   const r = await fetch(SB_URL + "/auth/v1/" + path, { method, headers: { apikey: SB_KEY, "Content-Type": "application/json", ...(jwt ? { Authorization: "Bearer " + jwt } : {}) }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));
@@ -9127,6 +9160,7 @@ function sbRefresh(){
   return navigator.locks ? navigator.locks.request("fpt.sbRefresh", run) : run();
 }
 async function sbToken(){
+  if (NATIVE) await sbDevice;
   if (!sbSession) return null;
   if (sbSession.expires_at - 60 > Date.now() / 1000) return sbSession.access_token;
   try { await (sbRefreshing = sbRefreshing || sbRefresh().finally(() => { sbRefreshing = null; })); return sbSession.access_token; }
@@ -9167,8 +9201,12 @@ async function cloudStore(){
 // A new provider only needs a line here (with its Supabase name) and switching it on in the Supabase dashboard.
 const SB_SOCIAL = [
   ["google", "Doorgaan met Google", `<path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.7z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/>`],
-  ["facebook", "Doorgaan met Facebook", `<circle cx="12" cy="12" r="12" fill="#1877F2"/><path fill="#fff" d="M16.7 15.5l.5-3.5h-3.3V9.8c0-1 .5-1.9 2-1.9h1.5v-3s-1.4-.2-2.7-.2c-2.7 0-4.5 1.6-4.5 4.6V12H7.1v3.5h3.1V24h3.7v-8.5h2.8z"/>`]
+  ["facebook", "Doorgaan met Facebook", `<circle cx="12" cy="12" r="12" fill="#1877F2"/><path fill="#fff" d="M16.7 15.5l.5-3.5h-3.3V9.8c0-1 .5-1.9 2-1.9h1.5v-3s-1.4-.2-2.7-.2c-2.7 0-4.5 1.6-4.5 4.6V12H7.1v3.5h3.1V24h3.7v-8.5h2.8z"/>`],
+  ["apple", "Doorgaan met Apple", `<path fill="#000" d="M12.15 6.9c-.95 0-2.42-1.08-3.96-1.04-2.04.03-3.91 1.18-4.96 3.01-2.12 3.68-.55 9.1 1.52 12.09 1.01 1.45 2.2 3.09 3.79 3.04 1.52-.07 2.09-.99 3.94-.99 1.83 0 2.35.99 3.96.95 1.64-.03 2.68-1.48 3.68-2.95 1.16-1.69 1.64-3.33 1.66-3.42-.04-.01-3.18-1.22-3.22-4.86-.03-3.04 2.48-4.49 2.6-4.56-1.43-2.09-3.62-2.32-4.39-2.38-2-.16-3.68 1.09-4.62 1.09zm3.38-3.07c.84-1.01 1.4-2.43 1.25-3.83-1.21.05-2.66.8-3.53 1.82-.78.9-1.46 2.34-1.27 3.71 1.34.1 2.71-.69 3.55-1.7"/>`]
 ];
+// Apple (guideline 4.8): an iPhone app with Google or Facebook login must also offer Sign in with Apple. Until Apple is switched
+// on in Supabase, the iPhone app shows only email (and the mail link), which Apple accepts.
+const sbSocial = () => SB_SOCIAL.filter(s => sbOn[s[0]] && (NATIVE_OS !== "ios" || sbOn.apple));
 function renderAccount(){
   const box = $("acctBox"); if (!box) return;
   $("backupNote").hidden = !!sbSession;   // "only on this device" is no longer true once you are logged in
@@ -9224,7 +9262,7 @@ function renderAccount(){
     };
   } else {
     const btn = (attr, svg, text) => `<button class="g-btn" type="button" ${attr}><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">${svg}</svg><span>${text}</span></button>`;
-    const quick = SB_SOCIAL.filter(s => sbOn[s[0]]).map(s => btn(`data-sb="${s[0]}"`, s[2], s[1])).join("")
+    const quick = sbSocial().map(s => btn(`data-sb="${s[0]}"`, s[2], s[1])).join("")
       + (sbPasskeys() ? btn(`id="acctKeyIn"`, `<path fill="#1f1f1f" d="M7 14a5 5 0 1 1 4.9-6H22v4h-2v3h-4v-3h-4.1A5 5 0 0 1 7 14zm0-3a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/>`, "Inloggen met een passkey") : "");
     box.innerHTML = `<p class="acct-h">Account</p><p class="note">Log in of maak een account om je trainingen op al je toestellen te bewaren.</p>${quick}${quick ? `<p class="note acct-or">Of met je e-mailadres:</p>` : ""}
       <form class="acct-form acct-stack" id="acctForm"><input type="email" id="acctMail" autocomplete="username" placeholder="jij@voorbeeld.be" aria-label="E-mailadres" required><input type="password" id="acctPass" autocomplete="current-password" placeholder="Wachtwoord" aria-label="Wachtwoord" required>
@@ -9266,6 +9304,17 @@ function renderAccount(){
     $("acctLinkBtn").onclick = () => { if ($("acctMail").reportValidity()) sbMailSend(mail(), "otp", { create_user: true }); };
   }
 }
+// Probleem melden: your own mail app with the device, the app version and the errors this device noted (errNote).
+// Nothing is sent by FPT itself; you see the whole mail first.
+function errMail(){
+  let errs = []; try { errs = JSON.parse(localStorage.getItem(ERR_LS) || "[]"); } catch {}
+  let ver = ""; try { const s = document.querySelector('script[src*="app.js"]'); ver = s ? (s.getAttribute("src").split("v=")[1] || "") : ""; } catch {}
+  const lines = [tr("Beschrijf hier wat er misging:"), "", "", "", "---",
+    `FPT ${ver || "?"} · ${NATIVE ? NATIVE_OS + " app" : STANDALONE ? "web" : "embed"} · ${lang}`, navigator.userAgent,
+    ...errs.slice(-10).reverse().map(e => `${new Date(e.t).toISOString().slice(0, 16)} ${e.n > 1 ? "×" + e.n + " " : ""}${e.m}`)];
+  location.href = `mailto:privacy@fptfit.app?subject=${encodeURIComponent("FPT feedback")}&body=${encodeURIComponent(lines.join("\n").slice(0, 1800))}`;
+}
+{ const em = $("errMail"); if (em) em.onclick = errMail; }
 // Your account and everything in it, for good (supabase/functions/account). What is on this device stays, unless you wipe it.
 async function deleteAccount(){
   if (!sbSession || !confirm(tr("Je account en alle gegevens in je account definitief verwijderen? Dit kan niet ongedaan worden. Wat op dit toestel staat, blijft staan."))) return;
@@ -9898,14 +9947,16 @@ function renderLinks(){
   sec.hidden = !STANDALONE; if (!STANDALONE) return;
   const S = links().strava, I = links().intervals, viaS = S && S.read !== false, H = NATIVE && healthState();
   const row = (ic, cls, name, txt, pill, on, act = "") => `<div class="lk"><span class="lk-ic ${cls}" aria-hidden="true">${ic}</span><span class="lk-txt"><b>${name}</b>${txt}</span><span class="lk-pill${on ? " on" : ""}">${pill}</span>${act ? `<div class="lk-act">${act}</div>` : ""}</div>`;
+  // The native app cannot finish a Strava login yet (Strava sends you back to the website): there Strava only shows once linked.
+  const showStrava = !NATIVE || !!S;
   $("linksBox").innerHTML =
-    row("▲", "strava", "Strava", S ? `<small>Gekoppeld met je Strava-account.</small>${S.name ? `<small translate="no">${esc(S.name)}</small>` : ""}${S.read === false ? "<small>Koppel opnieuw en vink het lezen van je activiteiten aan, dan komen je activiteiten (ook van je Garmin) in je logboek.</small>" : ""}`
+    (showStrava ? row("▲", "strava", "Strava", S ? `<small>Gekoppeld met je Strava-account.</small>${S.name ? `<small translate="no">${esc(S.name)}</small>` : ""}${S.read === false ? "<small>Koppel opnieuw en vink het lezen van je activiteiten aan, dan komen je activiteiten (ook van je Garmin) in je logboek.</small>" : ""}`
         : "<small>Na Einde training komt je training vanzelf op Strava, met je oefeningen in de beschrijving. Je activiteiten op Strava, ook die van je Garmin-horloge, komen vanzelf in je logboek.</small>",
       S ? "Gekoppeld" : "Niet gekoppeld", !!S,
       S ? `<label class="lk-auto"><input type="checkbox" id="lkStravaAuto"${S.auto !== false ? " checked" : ""}>Automatisch na elke training</label>
           ${S.read === false ? `<button class="save" type="button" id="lkStravaOn">Opnieuw koppelen</button>` : `<label class="lk-auto"><input type="checkbox" id="lkStravaPull"${S.pull !== false ? " checked" : ""}>Activiteiten in je logboek zetten</label><button class="ghost" type="button" id="lkStravaGet">Nu ophalen</button>`}
           <button class="ghost" type="button" id="lkStravaOff">Ontkoppelen</button>`
-        : `<button class="save" type="button" id="lkStravaOn">Strava koppelen</button>`) +
+        : `<button class="save" type="button" id="lkStravaOn">Strava koppelen</button>`) : "") +
     row("G", "garmin", "Garmin Connect", `<small>Garmin geeft alleen goedgekeurde partners rechtstreeks toegang. Daarom loopt het via intervals.icu (gratis, hieronder): elke activiteit op je Garmin, zoals een looptocht, komt dan vanzelf als training in je logboek. Garmin → intervals.icu → FPT.</small>
         <small>Of eenmalig: exporteer de activiteit op connect.garmin.com (⚙ → Origineel exporteren) en laad het bestand hier in.</small>`,
       I ? "Via intervals.icu" : viaS ? "Via Strava" : "Via bestand", !!(I || viaS), `<button class="ghost" type="button" data-lk-in>Garmin-bestand inladen</button><button class="ghost" type="button" data-lk-file>Bestand van je laatste training</button>`) +
@@ -9921,7 +9972,8 @@ function renderLinks(){
       : row("♥", "hc", "Samsung Health · Health Connect", "<small>Komt met de Android-app van FPT: je training gaat dan vanzelf naar Health Connect, en Samsung Health en Google Fit nemen ze daar over. Een website kan daar niet bij.</small>",
           "Android-app", false) +
         row("♥", "apple", "Apple Health", "<small>Komt met de iPhone-app van FPT.</small>", "iPhone-app", false)) +
-    row("⇄", "other", "Andere apps", "<small>Veel apps, zoals TrainingPeaks, halen je trainingen uit Strava. Anders werkt het bestand (.tcx) bij bijna elke sport-app.</small>", "Via Strava", false);
+    (showStrava ? row("⇄", "other", "Andere apps", "<small>Veel apps, zoals TrainingPeaks, halen je trainingen uit Strava. Anders werkt het bestand (.tcx) bij bijna elke sport-app.</small>", "Via Strava", false)
+      : row("⇄", "other", "Andere apps", "<small>Het bestand (.tcx) van je laatste training werkt bij bijna elke sport-app.</small>", "Via bestand", false));
   const on = $("lkStravaOn"); if (on) on.onclick = () => stravaConnect();
   const ho = $("lkHealthOn"); if (ho) ho.onclick = async () => { ho.disabled = true; await healthLink(); ho.disabled = false; };
   const hg = $("lkHealthGet"); if (hg) hg.onclick = async () => { hg.disabled = true; await healthPull(true); hg.disabled = false; };

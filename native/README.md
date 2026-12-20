@@ -144,8 +144,30 @@ verhaal-afbeelding/-video) het bestand met `@capacitor/filesystem` (`writeFile`,
 deelmenu met `@capacitor/share` (`files:[uri]`); daar kies je "Opslaan in Bestanden", Drive, mail enz. Nog niet op een
 toestel geprobeerd.
 
+## Login en back-up van Android
+
+Android neemt de opslag van de app mee in de Google-back-up en bij het overzetten naar een nieuwe telefoon, ook de login.
+Een refresh token werkt maar één keer, dus twee telefoons met dezelfde gekopieerde login zouden elkaar uitloggen. Het
+bestand `files/device.id` gaat daarom niet mee (`res/xml/data_extraction_rules.xml` en `backup_rules.xml`); ontbreekt
+het terwijl `localStorage` het nog kent (`fpt.dev`), dan laat de app (`sbDevice`) de gekopieerde login vallen. De
+trainingen blijven; je logt opnieuw in en de sync voegt alles samen.
+
+## Inloggen op de iPhone (Apple-regel 4.8)
+
+Een iPhone-app met inloggen via Google of Facebook moet ook **Sign in with Apple** aanbieden. De app toont Google en
+Facebook op iOS daarom pas als Apple in Supabase aanstaat (`sbSocial`); tot dan alleen e-mail. Aanzetten: Apple
+Developer → Identifiers → een Services ID met Sign in with Apple, en een sleutel (.p8); daarna Supabase → Authentication
+→ Providers → Apple. De knop *Doorgaan met Apple* verschijnt dan vanzelf (ook op Android en de website).
+
+## Probleem melden
+
+Instellingen → Back-up en gegevens → Probleem melden opent de mailapp met toestel, app-versie en de laatste foutmeldingen
+(`errNote` bewaart er 20 in `fpt.err`, alleen op het toestel). De app verstuurt zelf niets.
+
 ## Nog niet gedaan (bekende gaten in de native app)
 
-- Strava koppelen vanuit de app: de terugkeer-URL is nu die van de webview. (Strava is op de server nog niet actief.)
+- Strava koppelen vanuit de app is verborgen (alleen zichtbaar als Strava al via de website gekoppeld is).
+
+- Strava: de terugkeer-URL na het koppelen is die van de webview, en de secrets op de server zijn nog niet gezet.
 - Scherm aan houden tijdens de training hangt af van `navigator.wakeLock` in de webview; niet op een toestel nagekeken.
 - Schrijven naar Health Connect / Apple Health (krachttraining als workout).

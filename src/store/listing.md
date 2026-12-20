@@ -138,6 +138,8 @@ Afgeleid uit wat de app echt doet (`src/privacy.html`, `supabase/schema.sql`, `s
 | App-activiteit → **Overige door gebruikers gegenereerde content** (notities, eigen schema's, doelen) | Ja | Nee | Optioneel | App-functionaliteit |
 | Locatie, contacten, foto's/video's, audio, bestanden, agenda, berichten, financiële gegevens, surfgedrag, app-prestaties (crashlogs, diagnose), apparaat- of andere ID's | **Nee** | – | – | – |
 
+Over crashlogs: FPT houdt foutmeldingen alleen op het toestel bij. Ze gaan enkel weg als de gebruiker zelf bij Instellingen → Probleem melden een mail opstelt en verstuurt met zijn eigen mailapp; de app verstuurt zelf niets. Daarom blijft het antwoord **Nee**.
+
 **Opmerking over delen (Strava/intervals.icu):** de gebruiker zet de koppeling zelf aan. FPT stuurt dan trainingen naar Strava (de Strava-sleutels staan alleen op de server) en de gebruiker geeft zijn intervals.icu-API-sleutel zelf in. Een overdracht die de gebruiker zelf start en in de app duidelijk uitgelegd krijgt, telt volgens Play niet als delen. Wil je geen enkel risico: vink bij **Fitnessgegevens → Gedeeld: Ja** aan (ontvanger Strava, doel App-functionaliteit, optioneel). Dat is nooit fout; mijn advies is dit te doen omdat de privacytekst Strava noemt.
 
 Het IP-adres ziet elke server (GitHub Pages, Supabase) technisch; FPT bewaart of gebruikt het niet.

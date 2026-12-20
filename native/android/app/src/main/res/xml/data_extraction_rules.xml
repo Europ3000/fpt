@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+: what goes into the Google back-up and onto a new phone. Everything does (your trainings in the web view's
+     storage), except files/device.id: without it the app sees it was restored and drops the copied login (sbDevice in
+     src/training-log.html), so two phones never share one single-use refresh token. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="device.id" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="device.id" />
+    </device-transfer>
+</data-extraction-rules>
