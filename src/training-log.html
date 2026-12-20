@@ -2450,7 +2450,7 @@ const APP_HOME = window.FPT_HOME || "https://europ3000.github.io/fpt/", APP_HOST
 // The native app (Capacitor, native/): the app shell puts window.Capacitor there before the page runs; a website never
 // has it, so everything behind NATIVE stays off on the web. Plugins are called through the bridge itself (no bundler).
 const CAP = (() => { try { const c = window.Capacitor; return c && c.isNativePlatform && c.isNativePlatform() && c.nativePromise ? c : null; } catch { return null; } })();
-const NATIVE = !!CAP, NATIVE_OS = NATIVE ? CAP.getPlatform() : "", NATIVE_ID = "app.fptfit.twa", NATIVE_BACK = NATIVE_ID + "://login";
+const NATIVE = !!CAP, NATIVE_OS = NATIVE ? CAP.getPlatform() : "", NATIVE_ID = "app.fptfit", NATIVE_BACK = NATIVE_ID + "://login";
 const capCall = (plugin, method, opts) => NATIVE ? CAP.nativePromise(plugin, method, opts || {}) : Promise.reject(new Error("web"));
 const capOn = (plugin, event, fn) => { try { if (NATIVE) CAP.addListener(plugin, event, fn); } catch {} };
 const HEALTH_NAME = NATIVE_OS === "ios" ? "Apple Health" : "Health Connect", healthState = () => lsGet("ppl.health", null);
@@ -11258,7 +11258,7 @@ function sbDone(j, type){
   sbKeep(j); sbMail = ""; sbNewPass = type === "recovery";
   toast("Ingelogd. Je gegevens worden gesynchroniseerd."); renderAccount(); connectStore();
 }
-// The native app asks Supabase to send you back to the app itself (app.fptfit.twa://login) instead of to the website.
+// The native app asks Supabase to send you back to the app itself (app.fptfit://login) instead of to the website.
 const sbBack = path => NATIVE ? path + (path.includes("?") ? "&" : "?") + "redirect_to=" + encodeURIComponent(NATIVE_BACK) : path;
 async function sbMailSend(email, path, body, type = "email"){
   try { await sbAuth(sbBack(path), { email, ...body }); sbAsked(); sbMail = email; sbMailType = type; renderAccount(); toast("Mail verstuurd. Kijk in je mailbox."); }
@@ -12197,7 +12197,7 @@ async function healthPull(manual){
   healthBusy = false;
 }
 // ---------- Native app: back in the app from a link ----------
-// app.fptfit.twa://login#access_token=… (after the mail link or Google) and https://fptfit.app/#… (app links: login, share, move).
+// app.fptfit://login#access_token=… (after the mail link or Google) and https://fptfit.app/#… (app links: login, share, move).
 function nativeUrl(url){
   let u = null; try { u = new URL(url); } catch {}
   if (!u || (u.protocol !== NATIVE_ID + ":" && u.origin !== new URL(APP_HOME).origin)) return;

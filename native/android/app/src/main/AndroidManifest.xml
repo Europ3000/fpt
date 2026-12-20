@@ -23,7 +23,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- Back from a login (mail link, Google): app.fptfit.twa://login#access_token=...
+            <!-- Back from a login (mail link, Google): app.fptfit://login#access_token=...
                  Works without any verification, also in a debug build. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />

@@ -29,12 +29,12 @@ De pakketten en de ondertekeningssleutel staan **buiten** deze repo, in `C:\Docu
 
 ### Google Play (Android)
 
-Gemaakt met `py src/tools/android_package.py <map> <versie> <versiecode>` (PWABuilder). Package name: `app.fptfit.twa` (vast, nooit meer te wijzigen).
+De Play-app is de native app uit `native/` (Capacitor): `npm run aab` in `native/` bouwt het ondertekende `.aab`
+(zie `native/README.md`). Package name: `app.fptfit` (vast na de eerste upload, nooit meer te wijzigen).
 
 In `FPT-store\android-1.0.0-1`:
-- `Fitness Progress Tracker.aab` — dit upload je naar Google Play
-- `Fitness Progress Tracker.apk` — om zelf te testen op een Android-telefoon
 - `signing.keystore` + `signing-key-info.txt` — je uploadsleutel en wachtwoorden: bewaren, nooit delen
+- `Fitness Progress Tracker.aab`/`.apk` — oude TWA-build met package `app.fptfit.twa`: **niet uploaden**
 
 Wat jij doet:
 1. Maak een ontwikkelaarsaccount op https://play.google.com/console (eenmalig 25 dollar, identiteitscontrole).
@@ -44,7 +44,7 @@ Wat jij doet:
 4. Winkelvermelding: icoon (`icon-512.png`), telefoonscreenshots (`src/screenshots/screenshot-phone*.png`), privacybeleid: https://fptfit.app/privacy.html, en het formulier Gegevensveiligheid.
 5. Gegevensveiligheid → account verwijderen: in de app via Instellingen → Account → Account verwijderen; als weblink: https://fptfit.app/privacy.html#verwijderen
 
-Een update: verhoog de versiecode en onderteken met dezelfde sleutel (op pwabuilder.com: "Use mine" met `signing.keystore`).
+Een update: verhoog `versionCode` in `native/android/app/build.gradle` en bouw opnieuw met `npm run aab` (zelfde sleutel).
 
 ### Microsoft Store (Windows)
 

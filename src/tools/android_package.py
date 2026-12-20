@@ -31,7 +31,7 @@ options = {
     "includeSourceCode": True, "isChromeOSOnly": False, "isMetaQuest": False,
     "launcherName": m["short_name"], "name": m["name"],
     "navigationColor": color, "navigationColorDark": color, "navigationDividerColor": color, "navigationDividerColorDark": color,
-    "orientation": "default", "packageId": "app.fptfit.twa", "shortcuts": [{"name": x["name"], "short_name": x["short_name"], "url": x["url"].replace("./", "/"), "icon": SITE + "icon-192.png"} for x in m.get("shortcuts", [])],
+    "orientation": "default", "packageId": "app.fptfit", "shortcuts": [{"name": x["name"], "short_name": x["short_name"], "url": x["url"].replace("./", "/"), "icon": SITE + "icon-192.png"} for x in m.get("shortcuts", [])],
     # empty passwords: the service makes strong ones and puts them in the zip (signing-key-info.txt)
     "signing": {"file": None, "alias": "fpt", "fullName": "FPT Admin", "organization": "Fitness Progress Tracker", "organizationalUnit": "App", "countryCode": "BE", "keyPassword": "", "storePassword": ""},
     "signingMode": "new", "splashScreenFadeOutDuration": 300, "startUrl": "/",

@@ -2,6 +2,6 @@
 <resources>
     <string name="app_name">FPT</string>
     <string name="title_activity_main">FPT</string>
-    <string name="package_name">app.fptfit.twa</string>
-    <string name="custom_url_scheme">app.fptfit.twa</string>
+    <string name="package_name">app.fptfit</string>
+    <string name="custom_url_scheme">app.fptfit</string>
 </resources>

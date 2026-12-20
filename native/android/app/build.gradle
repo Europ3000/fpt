@@ -1,15 +1,15 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace = "app.fptfit.twa"
+    namespace = "app.fptfit"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "app.fptfit.twa"
+        applicationId "app.fptfit"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        // above the TWA build (versionCode 1, never uploaded to Play): raise it for every store update
-        versionCode 2
-        versionName "1.1.0"
+        // raise versionCode for every store update
+        versionCode 1
+        versionName "1.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

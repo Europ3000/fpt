@@ -27,11 +27,11 @@ Verzamel **minstens 12, liever 15–20** mensen met een Google-account (Gmail), 
    - Wacht op / vraag een bijgewerkte PWABuilder (https://pwabuilder.com → Android), of
    - Bouw lokaal met Bubblewrap (`npm i -g @bubblewrap/cli`, `bubblewrap init --manifest https://fptfit.app/manifest.webmanifest`, zet `targetSdkVersion` op 36 in de gegenereerde `build.gradle`/`twa-manifest.json`, `bubblewrap build`).
 3. De zip bevat de `.aab` (voor Play), een `.apk` (voor testen op je telefoon), de sleutel `signing.keystore` en `signing-key-info.txt` met de wachtwoorden. **Bewaar deze op een veilige plek en commit ze nooit.** Raak je de uploadsleutel kwijt, dan kan alleen Google-support die vervangen.
-4. Pakketnaam is `app.fptfit.twa` en kan na de eerste upload niet meer wijzigen. Het icoon, de naam ("FPT") en de snelkoppelingen komen uit het manifest. Meldingen in de app (rustmelding) staan aan (`enableNotifications`).
+4. Pakketnaam is `app.fptfit` en kan na de eerste upload niet meer wijzigen. Het icoon, de naam ("FPT") en de snelkoppelingen komen uit het manifest. Meldingen in de app (rustmelding) staan aan (`enableNotifications`).
 5. Test de `.apk` op je telefoon: opent zonder adresbalk, snelkoppelingen (lang drukken op het icoon) werken. **Zie je wél een adresbalk, dan klopt `assetlinks.json` nog niet: stap 5.**
 
 ### Route B: meteen de native Capacitor-app uploaden (aanbevolen als PWABuilder op 35 blijft)
-De repo bevat sinds kort `native/` (Capacitor, zelfde pakketnaam `app.fptfit.twa`, `targetSdkVersion 36`, `minSdk 26`, zie `native/README.md`). Die voldoet dus al aan het doel-API-niveau en heeft de rustmelding met scherm uit. Bouw een ondertekend `.aab` (Android Studio → Build → Generate Signed App Bundle) en gebruik dat in stap 6 in plaats van de TWA. Let op:
+De repo bevat sinds kort `native/` (Capacitor, zelfde pakketnaam `app.fptfit`, `targetSdkVersion 36`, `minSdk 26`, zie `native/README.md`). Die voldoet dus al aan het doel-API-niveau en heeft de rustmelding met scherm uit. Bouw een ondertekend `.aab` (Android Studio → Build → Generate Signed App Bundle) en gebruik dat in stap 6 in plaats van de TWA. Let op:
 - Hij leest Health Connect (gewicht, training, afstand, actieve calorieën): vul de **Health Connect-vragen in de gezondheidsverklaring** in (doel: Fitness en welzijn; leesrechten READ_WEIGHT, READ_EXERCISE, READ_DISTANCE, READ_ACTIVE_CALORIES_BURNED; schrijft niets terug) en pas Gegevensveiligheid aan (zie `listing.md`, blok "Als je de native app uploadt"). Zonder die verklaring weigert Play een build met health-rechten.
 - Hij vraagt ook `POST_NOTIFICATIONS` en `SCHEDULE_EXACT_ALARM` (wekkers en herinneringen); Play vraagt bij exacte alarmen soms een verklaring: kies "rustmelding/timer voor training".
 - De app laadt de webbestanden van het toestel: een webwijziging bereikt gebruikers pas via een nieuwe store-versie (de TWA-route heeft dat nadeel niet).
@@ -76,7 +76,7 @@ Alles moet kloppen met `src/privacy.html`. Voeg je later een functie toe die iet
 ## Stand 20 december 2026
 - Er is nog **geen** Play-ontwikkelaarsaccount: Play Console vraagt eerst tweestapsverificatie op het Google-account. Begin bij stap 1.
 - De vingerafdruk `60:11:75:F9:…:6E:E0` in `assetlinks.json` hoort bij `FPT-store/android-1.0.0-1/signing.keystore` (nagekeken met `apksigner`): dat is je uploadsleutel.
-- Route B (native app) is gekozen: `npm run aab` in `native/` bouwt het ondertekende `.aab` (versionCode 2) en zet een kopie in `C:\Documents\Applicaties\Fitness Progress Tracker`.
+- Route B (native app) is gekozen: `npm run aab` in `native/` bouwt het ondertekende `.aab` (`app.fptfit`, versionCode 1) en zet een kopie in `C:\Documents\Applicaties\Fitness Progress Tracker`.
 
 ## Open punten die ik niet kon controleren
 - Of PWABuilder's pakket nu al op API 36 uitkomt (het script meldt het na de build).

@@ -36,7 +36,7 @@ Phone-first training app (Dutch source text, translated in the page to 10 more l
   keys travel; the login does not (log in again, the sync then unites both copies).
 - Old devices keep the old app from their service-worker cache after the redirect (a redirected `sw.js` cannot
   update), which is what keeps the move card working there.
-- Store packages: Android package name `app.fptfit.twa`; `src/store/assetlinks.json` (when present) is published
+- Store packages: Android package name `app.fptfit`; `src/store/assetlinks.json` (when present) is published
   as `/.well-known/assetlinks.json` (`_config.yml` includes `.well-known`).
 
 ## Account and sync (Supabase)
@@ -88,7 +88,7 @@ Phone-first training app (Dutch source text, translated in the page to 10 more l
 
 ## Native apps (Capacitor, `native/`)
 
-- `native/` wraps the built web app (repo root) as an Android and an iOS app: app id `app.fptfit.twa`, name FPT,
+- `native/` wraps the built web app (repo root) as an Android and an iOS app: app id `app.fptfit`, name FPT,
   Capacitor 8. The apps load the files from the device (`native/www`, not committed), not from fptfit.app, so a web
   change only reaches them through a new build and a store update. `native/README.md` (Dutch) has the status, the
   owner's to-do list (Supabase, Play Console, Apple, signing keys) and the known gaps.
@@ -111,7 +111,7 @@ Phone-first training app (Dutch source text, translated in the page to 10 more l
   access, `healthPull` puts weight in `prefs.body` and workouts through `healthActivity` into `importActivity(a, "health")`.
   The link is per device (`ppl.health = {on, from, got, wAt}`). `AndroidManifest.xml` removes every health permission
   of the plugin except reading weight, exercise, distance and active calories; add one there before using it.
-- Login back into the app: `sbBack` and the Google button ask Supabase for `redirect_to=app.fptfit.twa://login`
+- Login back into the app: `sbBack` and the Google button ask Supabase for `redirect_to=app.fptfit://login`
   (must be in the dashboard's Redirect URLs); Google opens in the phone's browser (`@capacitor/browser`). `nativeUrl`
   takes the session from that link, and also `https://fptfit.app/#share=…`/`#move=…` (Android app links, verified by
   `src/store/assetlinks.json` when the build is signed with a listed key).

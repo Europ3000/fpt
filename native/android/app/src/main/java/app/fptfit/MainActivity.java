@@ -1,4 +1,4 @@
-package app.fptfit.twa;
+package app.fptfit;
 
 import com.getcapacitor.BridgeActivity;
 

@@ -1,7 +1,7 @@
 # FPT als native app (Capacitor)
 
 Deze map verpakt de gewone FPT-webapp (de bestanden die `py src/build.py` in de repo-root zet) in een Android- en
-een iOS-app. App-id `app.fptfit.twa`, naam FPT. De app laadt de webbestanden van het toestel zelf, niet van
+een iOS-app. App-id `app.fptfit`, naam FPT. De app laadt de webbestanden van het toestel zelf, niet van
 fptfit.app: een nieuwe versie van de web-app komt dus pas in de native app na een nieuwe build en een store-update.
 
 Wat de native app meer kan dan de website:
@@ -11,14 +11,14 @@ Wat de native app meer kan dan de website:
 - **Health Connect (Android) en Apple Health (iPhone), eerste stap: lezen.** Gewicht en activiteiten (lopen, fietsen,
   zwemmen …) komen in het logboek via dezelfde `importActivity` als Strava en intervals.icu. Schrijven (je krachttraining
   naar Health Connect) is nog niet gebouwd.
-- **Login komt terug in de app** via `app.fptfit.twa://login` (mail-link, Google) en via app links op `https://fptfit.app/`.
+- **Login komt terug in de app** via `app.fptfit://login` (mail-link, Google) en via app links op `https://fptfit.app/`.
 
 ## Stand
 
 | Onderdeel | Stand |
 | --- | --- |
 | Web-laag (`src/training-log.html`, achter `NATIVE`) | Getest in de browser met een nagebootste Capacitor-bridge: inplannen/annuleren van de melding, Health-import, login-terugkeer. De gewone website gedraagt zich ongewijzigd. |
-| Android-project (`android/`) | Bouwt: `npm run apk` geeft een debug-APK van ongeveer 10 MB (JDK 21, Android SDK 36). In de APK nagekeken: alleen de vier lees-permissies van Health Connect, het schema `app.fptfit.twa` en de app link naar fptfit.app, geen `sw.js`. De APK is **niet gestart** op een toestel of emulator. |
+| Android-project (`android/`) | Bouwt: `npm run apk` geeft een debug-APK van ongeveer 10 MB (JDK 21, Android SDK 36). In de APK nagekeken: alleen de vier lees-permissies van Health Connect, het schema `app.fptfit` en de app link naar fptfit.app, geen `sw.js`. De APK is **niet gestart** op een toestel of emulator. |
 | iOS-project (`ios/`) | Aangemaakt op Windows en ingesteld (`Info.plist`). **Bouwen kan alleen op een Mac met Xcode.** HealthKit en Associated Domains moet je daar in Xcode nog aanzetten (zie onder). |
 | Op een echt toestel | Niets getest: meldingen met scherm uit, Health Connect-toestemming, de login-redirect. |
 
@@ -53,7 +53,7 @@ npm run aab                # android/app/build/outputs/bundle/release/app-releas
 ```
 
 Dan klopt `src/store/assetlinks.json` al en openen links naar fptfit.app in de app. Verhoog bij elke store-update
-`versionCode` in `android/app/build.gradle` (nu 2; de TWA-build had 1 maar is nooit naar Play gegaan). `npm run apk`/`aab` vinden een JDK en SDK in
+`versionCode` in `android/app/build.gradle` (nu 1; package `app.fptfit`, nog nooit geüpload). `npm run apk`/`aab` vinden een JDK en SDK in
 `%LOCALAPPDATA%\Android` zelf.
 
 ### iOS (alleen op een Mac)
@@ -65,12 +65,12 @@ npm run open:ios           # opent Xcode
 
 In Xcode, target App → Signing & Capabilities:
 
-1. Kies je Team (Apple Developer-account) en controleer de bundle-id (`app.fptfit.twa`; een andere id mag, pas dan
+1. Kies je Team (Apple Developer-account) en controleer de bundle-id (`app.fptfit`; een andere id mag, pas dan
    ook het URL-schema in `Info.plist` en `NATIVE_ID` in `src/training-log.html` aan).
 2. **+ Capability → HealthKit** (anders weigert Apple Health elke aanvraag).
 3. Optioneel **+ Capability → Associated Domains** met `applinks:fptfit.app`, en zet op de site
    `/.well-known/apple-app-site-association` (met je Team ID). Zonder dit werkt de login nog steeds, via
-   `app.fptfit.twa://login`.
+   `app.fptfit://login`.
 
 De teksten die iOS toont bij de vraag om Gezondheid staan in `ios/App/App/Info.plist`
 (`NSHealthShareUsageDescription`).
@@ -100,10 +100,10 @@ De teksten die iOS toont bij de vraag om Gezondheid staan in `ios/App/App/Info.p
 
 ## Login: wat de eigenaar moet instellen
 
-De app vraagt Supabase om terug te sturen naar `app.fptfit.twa://login#access_token=…`.
+De app vraagt Supabase om terug te sturen naar `app.fptfit://login#access_token=…`.
 
 1. **Supabase-dashboard → Authentication → URL Configuration → Redirect URLs**: voeg toe
-   `app.fptfit.twa://login`. Laat Site URL `https://fptfit.app/` en de bestaande redirect-URL's staan. Zonder deze
+   `app.fptfit://login`. Laat Site URL `https://fptfit.app/` en de bestaande redirect-URL's staan. Zonder deze
    regel stuurt Supabase je na de mail-link of Google naar de website in plaats van naar de app.
 2. **Google** (Authentication → Providers → Google): niets extra. De app opent Google in de browser van de telefoon
    (Google weigert login in een ingebouwde webview) en Supabase stuurt terug naar de app. In Google Cloud blijft de
@@ -118,7 +118,7 @@ E-mail met wachtwoord en de code uit de mail werken zonder dit alles.
 
 ## Wat de eigenaar zelf moet doen
 
-- [x] Supabase: redirect-URL `app.fptfit.twa://login` toegevoegd; Edge Functions `account` en `strava` opnieuw gedeployd
+- [x] Supabase: redirect-URL `app.fptfit://login` toegevoegd; Edge Functions `account` en `strava` opnieuw gedeployd
       (2026-12-20, via de code-editor van het dashboard: de Supabase CLI wordt op de pc door Smart App Control geblokkeerd).
 - [ ] De debug-APK op een echt toestel zetten en testen (melding met scherm uit,
       Health Connect koppelen, inloggen met mail-link en met Google).
@@ -126,7 +126,7 @@ E-mail met wachtwoord en de code uit de mail werken zonder dit alles.
       `60:11:75:F9:…:6E:E0` in `assetlinks.json` (nagekeken met `apksigner` op de TWA-apk, 2026-12-20). Nog te doen:
       `android/keystore.properties` met de wachtwoorden, dan `npm run aab`.
 - [ ] Play-ontwikkelaarsaccount: bestaat nog niet (2026-12-20; Play Console vraagt eerst tweestapsverificatie op het
-      Google-account). De TWA is dus nooit geüpload: de native app wordt de eerste upload van `app.fptfit.twa`.
+      Google-account). De TWA is dus nooit geüpload: de native app wordt de eerste upload van `app.fptfit`.
       Daarna `src/store/checklist.md` vanaf stap 1 (persoonlijk account: gesloten test, 12 testers × 14 dagen).
 - [ ] Play Console: de app-bundel uploaden; het formulier **Health apps** invullen
       (Health Connect: waarom gewicht, trainingen, afstand en calorieën worden gelezen) en bij gegevensveiligheid
