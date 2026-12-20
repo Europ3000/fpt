@@ -8,6 +8,7 @@ Alles hieronder is bedoeld om in Play Console te plakken. Tekenlimieten (titel 3
 - URL voor accountverwijdering: https://fptfit.app/delete-account.html
 - Prijs: gratis, geen advertenties, geen aankopen in de app.
 - Afbeeldingen: `src/store/store-icon-512.png` (app-icoon 512×512), `src/store/feature-graphic-1024x500.png` (opnieuw maken: `py src/tools/feature_graphic.py`). Telefoonschermafbeeldingen: `src/screenshots/screenshot-phone*.png` (1080×1920, 3 stuks; Play wil min. 2, max. 8). Tablet-schermafbeeldingen zijn optioneel; de brede `screenshot-wide*.png` (1920×1080) kunnen daarvoor dienen.
+- Beloof alleen wat de Play-app (native, `app.fptfit`) nu kan. Nog niet in de tekst: Strava (de server-secrets staan nog niet aan), back-up als bestand en passkeys (werken niet in de native app). Zet ze erbij zodra ze werken.
 - Zet de zoekwoorden in de titel **en** in de eerste zin van de beschrijving: Play weegt beide zwaar. Geen emoji, hoofdletters of woorden als "beste/#1/gratis" in de titel (metadatabeleid).
 
 ## Nederlands (standaardtaal)
@@ -30,21 +31,21 @@ WAT FPT VOOR JE DOET
 • Schema's: Push / Pull / Legs, Upper / Lower, full body en meer, of stel je eigen programma samen.
 • Voorstel voor gewicht en reps: FPT kijkt naar je vorige training en stelt voor wat je nu kunt doen (progressieve overload).
 • Snel loggen: eigen cijfertoetsenbord voor kg en reps, makkelijk met één hand in de gym.
-• Rusttimer, ook met melding als je rust voorbij is.
+• Rusttimer, met een melding als je rust voorbij is, ook met het scherm uit.
 • Records en geschat 1RM: zie je beste sets per oefening.
 • Analytics: sets per spiergroep en je vooruitgang over weken en maanden.
 • Planning: kalender en een heatmap van je trainingsjaar.
 • Oefeningen met uitleg en animaties, plus cardio, groepslessen, kinesitherapie-oefeningen en ademhaling.
 • Lichaamsmetingen: gewicht en tailleomtrek bijhouden.
 
-KOPPELINGEN EN BACK-UP
-• Strava: je trainingen gaan er automatisch naartoe en je Strava-activiteiten komen in je logboek.
+KOPPELINGEN EN SYNC
 • intervals.icu: haal Garmin-activiteiten, slaap, hartslag en gewicht op.
 • Importeer je geschiedenis uit Hevy, Strong, FitNotes of JEFIT (csv).
-• Back-up als bestand, of log in en je gegevens staan op al je toestellen.
+• Health Connect: leest op jouw verzoek gewicht en activiteiten (bv. van Samsung Health).
+• Log in en je gegevens staan op al je toestellen, ook op https://fptfit.app.
 
 JOUW GEGEVENS
-• Alles blijft op je toestel zolang je niet inlogt. Inloggen met e-mail en wachtwoord, e-maillink, Google, Facebook of passkey is optioneel.
+• Alles blijft op je toestel zolang je niet inlogt. Inloggen met e-mail en wachtwoord, e-maillink of Google is optioneel.
 • Geen advertenties, geen trackers, geen verkoop van gegevens. Databank in de EU.
 • Je account verwijderen kan in de app of via https://fptfit.app/delete-account.html.
 
@@ -78,21 +79,21 @@ WHAT FPT DOES FOR YOU
 • Programs: Push / Pull / Legs, Upper / Lower, full body and more, or build your own.
 • Weight and rep suggestions: FPT looks at your last workout and suggests what to do now (progressive overload).
 • Fast logging: a custom number pad for kg and reps, easy with one hand in the gym.
-• Rest timer, with a notification when your rest is over.
+• Rest timer, with a notification when your rest is over, even with the screen off.
 • Records and estimated 1RM: see your best sets per exercise.
 • Analytics: sets per muscle group and your progress over weeks and months.
 • Planning: a calendar and a heatmap of your training year.
 • Exercises with instructions and animations, plus cardio, group classes, physio exercises and breathing.
 • Body measurements: keep track of weight and waist.
 
-LINKS AND BACKUP
-• Strava: your workouts go there automatically and your Strava activities come into your log.
+LINKS AND SYNC
 • intervals.icu: fetch Garmin activities, sleep, heart rate and weight.
 • Import your history from Hevy, Strong, FitNotes or JEFIT (csv).
-• Back up to a file, or log in and your data is on all your devices.
+• Health Connect: reads your weight and activities when you ask (e.g. from Samsung Health).
+• Log in and your data is on all your devices, also at https://fptfit.app.
 
 YOUR DATA
-• Everything stays on your device as long as you do not log in. Logging in with email and password, email link, Google, Facebook or a passkey is optional.
+• Everything stays on your device as long as you do not log in. Logging in with email and password, email link or Google is optional.
 • No ads, no trackers, no selling of data. Database in the EU.
 • You can delete your account in the app or at https://fptfit.app/delete-account.html.
 
@@ -154,12 +155,12 @@ Het IP-adres ziet elke server (GitHub Pages, Supabase) technisch; FPT bewaart of
 - Heeft de app gezondheidsfuncties? **Ja.**
 - Kies **Activiteit en fitness** (workouts, oefenroutines, cardio, lichaamsgewicht, hartslag).
 - Niet kiezen: Voeding en gewichtsbeheer (er is geen voedingslogboek), Medische gegevens, Menstruatie, Klinisch onderzoek. Slaap en hartslag komen alleen binnen als de gebruiker intervals.icu koppelt; twijfel je, vink dan ook **Slaapbeheer** aan: een te ruime verklaring kost niets, een te smalle kan een afwijzing geven.
-- **Health Connect: bij de TWA niet gebruikt** (die vraagt geen Health Connect-rechten); laat die vragen dan leeg. Bij de native app: zie het blok hieronder.
+- **Health Connect: ja**, de Play-app is de native app (`app.fptfit`): zie het blok hieronder.
 - De app is geen medisch hulpmiddel: de beschrijving bevat de disclaimer. Vermijd claims als "geneest", "behandelt" of "diagnose"; de kinesitherapie- en ademhalingsoefeningen blijven algemene oefeningen.
 
-## Als je de native app uploadt (`native/`, Health Connect)
+## Native app (`native/`, `app.fptfit`): Health Connect en machtigingen
 De native Android-app leest, alleen op verzoek van de gebruiker, via Health Connect: gewicht, trainingen (soort, duur), afstand en actieve calorieën. Ze schrijft niets terug (zie `native/README.md` en `src/privacy.html`). Pas dan aan:
 - **Gezondheidsverklaring → Health Connect-vragen:** gegevenstypen Gewicht, Training/oefening, Afstand, Actieve calorieën, alleen lezen. Doel: *Fitness en welzijn* (trainingen en gewicht in het logboek tonen). Geen reclame, geen doorgifte aan derden, geen verkoop. Privacybeleid benoemt dit al (sectie "Wat FPT bewaart").
 - **Gegevensveiligheid:** "Fitnessgegevens" en "Gezondheidsgegevens" staan al op Ja. Zorg dat de doelen kloppen (App-functionaliteit) en dat "Gedeeld: Nee" blijft voor Health Connect-gegevens (Play eist: geen delen met derden, behalve de wettelijke uitzonderingen).
 - **Machtigingen:** `POST_NOTIFICATIONS` en `SCHEDULE_EXACT_ALARM` (rustmelding). Play kan een verklaring voor exacte alarmen vragen: "timer voor training die de gebruiker zelf start".
-- Zet in de beschrijving de zin "Leest op jouw verzoek gewicht en activiteiten uit Health Connect." erbij.
+- De beschrijving noemt Health Connect al. Back-up als bestand en passkeys staan er bewust niet in: die werken (nog) niet in de native app.
