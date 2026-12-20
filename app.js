@@ -9361,7 +9361,13 @@ function sbAdopt(){
 }
 if (STANDALONE){
   sbFromHash(); renderAccount();
-  fetch(SB_URL + "/auth/v1/settings", { headers: { apikey: SB_KEY } }).then(r => r.json()).then(j => { sbOn = { ...j.external, passkey: j.passkeys_enabled }; if (!sbNewPass) renderAccount(); }).catch(() => {});
+  // Which login methods are on. Started without a connection: ask again once there is one, else no Google button.
+  let sbAsking = false;
+  const sbSettings = () => { if (sbAsking || Object.keys(sbOn).length) return; sbAsking = true;
+    fetch(SB_URL + "/auth/v1/settings", { headers: { apikey: SB_KEY } }).then(r => r.json()).then(j => { sbOn = { ...j.external, passkey: j.passkeys_enabled }; if (!sbNewPass) renderAccount(); }).catch(() => {}).finally(() => { sbAsking = false; }); };
+  sbSettings();
+  window.addEventListener("online", sbSettings);
+  capOn("App", "resume", sbSettings);
   window.addEventListener("storage", e => {
     if (e.key !== SB_LS) return;
     if (e.newValue) sbAdopt();

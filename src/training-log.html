@@ -1436,6 +1436,8 @@ button.cal-d{font:inherit;font-size:.85rem;padding:5px 0;background:none;cursor:
 .g-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:#1f1f1f;font:inherit;font-weight:700;font-size:1rem;cursor:pointer}
 .acct-or{margin-top:6px !important}
 /* ---------- Phones: every width from 320 px up; text, layout and tap targets ---------- */
+/* "+2,5" and "+30 s" keep their sign in front in right-to-left languages (Arabic) */
+.tool-group .pill,#restPlus{direction:ltr;unicode-bidi:isolate}
 /* a long exercise name must not widen the page (the select's own minimum width is its longest option) */
 #chartEx{flex:1 1 0;min-width:0;text-overflow:ellipsis}
 #chartAllToggle{flex:none}
@@ -11489,7 +11491,13 @@ function sbAdopt(){
 }
 if (STANDALONE){
   sbFromHash(); renderAccount();
-  fetch(SB_URL + "/auth/v1/settings", { headers: { apikey: SB_KEY } }).then(r => r.json()).then(j => { sbOn = { ...j.external, passkey: j.passkeys_enabled }; if (!sbNewPass) renderAccount(); }).catch(() => {});
+  // Which login methods are on. Started without a connection: ask again once there is one, else no Google button.
+  let sbAsking = false;
+  const sbSettings = () => { if (sbAsking || Object.keys(sbOn).length) return; sbAsking = true;
+    fetch(SB_URL + "/auth/v1/settings", { headers: { apikey: SB_KEY } }).then(r => r.json()).then(j => { sbOn = { ...j.external, passkey: j.passkeys_enabled }; if (!sbNewPass) renderAccount(); }).catch(() => {}).finally(() => { sbAsking = false; }); };
+  sbSettings();
+  window.addEventListener("online", sbSettings);
+  capOn("App", "resume", sbSettings);
   window.addEventListener("storage", e => {
     if (e.key !== SB_LS) return;
     if (e.newValue) sbAdopt();
