@@ -127,7 +127,10 @@ const DEMOS = {
   stepUp: dmPair({ x: 82, y: 64, t: -86, foot: [100, 80], foot2: [74, 105], hr: [1, 36] }, { x: 98, y: 36, t: -90, foot: [100, 80], foot2: [104, 80], hr: [1, 36] },
     { eq: "db", back: () => DG.rect(86, 84, 34, 24), hl: ["th"], ph: ["Opstappen via de hiel", "Gecontroleerd afstappen"], tm: [1, 2] }),
   legPress: dmPair({ x: 60, y: 84, t: -140, foot: [80, 64], fd: -133, kb: -1, ua: 70, fa: 10 }, { x: 60, y: 84, t: -140, foot: [94, 52], fd: -133, kb: -1, ua: 70, fa: 10 },
-    { back: J => DG.back(J, 6, 7.5) + DG.rect(40, 92, 30, 5), front_: J => { const a = dmAdd(J.A1, dmDir(48), -2); return DG.line(dmAdd(a, dmDir(-42 + 90), 13), dmAdd(a, dmDir(-42 + 90), -13), 6); }, hl: ["th"], ph: ["Wegduwen", "Gecontroleerd terug"], tm: [1, 2] }),
+    // the footplate: under the soles of the shoes, along the foot, behind the legs
+    { back: J => { const v = dmDir(dmAng(J.A1, J.T1)); let n = [v[1], -v[0]]; if ((J.K1[0] - J.A1[0]) * n[0] + (J.K1[1] - J.A1[1]) * n[1] > 0) n = [-n[0], -n[1]];
+        const c = dmAdd(dmAdd(J.A1, v, 2), n, 5.4);
+        return DG.back(J, 6, 7.5) + DG.rect(40, 92, 30, 5) + DG.line(dmAdd(c, v, -11), dmAdd(c, v, 11), 6); }, hl: ["th"], ph: ["Wegduwen", "Gecontroleerd terug"], tm: [1, 2] }),
   legExt: dmPair(Object.assign({}, DSEAT, { foot: undefined, th: 0, sh: 90, ua: 96, fa: 96 }), Object.assign({}, DSEAT, { foot: undefined, th: 0, sh: 4, ua: 96, fa: 96 }),
     { back: J => DG.back(J, 4, 7.5) + dmSeatGear(J), front_: J => DG.handle(dmAdd(J.A1, [0, -1])), hl: ["th"], ph: ["Benen strekken", "Laten zakken"], tm: [1, 2] }),
   legCurlSeat: dmPair(Object.assign({}, DSEAT, { foot: undefined, th: 0, sh: 6, ua: 96, fa: 96 }), Object.assign({}, DSEAT, { foot: undefined, th: 0, sh: 112, ua: 96, fa: 96 }),
