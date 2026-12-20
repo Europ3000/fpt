@@ -1,0 +1,33 @@
+/* Own number keypad (Instellingen → Eigen cijfertoetsenbord): replaces the phone keyboard, so no autofill bar */
+.kb{position:fixed;left:0;right:0;bottom:0;z-index:40;max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:6px;
+  background:var(--card);border-top:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -6px 18px rgba(0,0,0,.14);
+  padding:8px max(10px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px));
+  touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.kb button{font:inherit;font-size:1.3rem;font-weight:600;min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;padding:0 6px}
+.kb button:active{background:var(--ember-soft)}
+.kb button:disabled{opacity:.3}
+.kb-top{display:flex;gap:6px}
+.kb-top button{flex:1 1 0;min-width:0;font-size:1.05rem;white-space:nowrap}
+.kb-top .kb-x{flex:0 0 56px}
+.kb-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.kb .kb-go{background:var(--ember);border-color:var(--ember);color:var(--on-accent);font-size:1.1rem;font-weight:700}
+.kb .kb-go:active{filter:brightness(.92)}
+body.kb-open{padding-bottom:calc(48px + var(--kb-h,0px))}
+body.kb-open .rest{bottom:var(--kb-h,0px)}
+body.kb-open .toast{bottom:calc(var(--kb-h,0px) + 20px)}
+body.kb-open .sheet{padding-bottom:calc(12px + var(--kb-h,0px))}
+body.big .kb button{min-height:58px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);
+  background:var(--ink);color:var(--paper);padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;
+  transition:opacity .2s,transform .2s;max-width:calc(100% - 32px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.has-undo{pointer-events:auto;display:flex;align-items:center;gap:14px;text-align:left}
+.toast-undo{font:inherit;font-weight:700;color:var(--ember-soft);background:none;border:1.5px solid currentColor;border-radius:9px;padding:6px 10px;cursor:pointer;white-space:nowrap}
+.tool-group{display:flex;align-items:center;gap:6px}
+.tool-group small{font-size:.66rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.pill.rp{color:var(--teal)}
+.mini-trend{display:flex;align-items:center;gap:10px;font-size:.82rem;color:var(--muted)}
+.mini-trend b{color:var(--ink);font-variant-numeric:tabular-nums}
+.mini-trend .spark{flex:none}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+

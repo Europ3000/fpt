@@ -1,0 +1,432 @@
+// ---------- Pages, scheme row and days: switch page, pick a scheme, change and add exercises, combinations ----------
+function showPage(p){
+  page = p;
+  $("todayView").hidden = p !== "today"; $("trainView").hidden = p !== "train"; $("statsView").hidden = p !== "stats"; $("planView").hidden = p !== "plan";
+  $("viewToday").setAttribute("aria-selected", p === "today");
+  $("viewTrain").setAttribute("aria-selected", p === "train");
+  $("viewStats").setAttribute("aria-selected", p === "stats");
+  $("viewPlan").setAttribute("aria-selected", p === "plan");
+  $("statsJump").hidden = p !== "stats";
+  if (p === "stats"){ renderStats(); try { statsSync(); } catch {} }   // during start-up the link code is not there yet
+  if (p === "plan") renderPlanning();
+  if (p === "train") renderSchemes();
+  if (p === "today") renderToday();
+}
+
+// Planning: week plan, calendar and goals
+function renderPlanning(){ renderWeek(); renderCalendar(); renderGoals(); renderProfile(); }
+function scheme(){ const all = allSchemes(); return all.find(s => s.id === view.scheme) || all[0]; }
+
+// Exercises you added to an old scheme's days (e.g. pull-ups first) move onto the new days:
+// near the top if they were in the top half, otherwise at the bottom. Returns true when something changed.
+function carryOverOldSchemes(days){
+  let changed = false;
+  for (const [from, { to, days: olds }] of Object.entries(OLD_SCHEMES)){
+    const s = SCHEMES.find(x => x.id === to);
+    // An exercise you added to one day counts as yours on every day (e.g. pull-ups were already a default on Pull A).
+    const yours = new Set();
+    olds.forEach((defaults, i) => (days[from + ":" + i] || []).forEach((e, at) => {
+      // Also yours: an exercise you moved to the very top (it was a default, but not the first one).
+      if (!defaults.includes(e[0]) || (at === 0 && e[0] !== defaults[0])) yours.add(e[0]);
+    }));
+    olds.forEach((defaults, i) => {
+      const old = days[from + ":" + i], key = to + ":" + i;
+      if (!old || days[key]) return;
+      const own = old.map((e, at) => ({ e, at })).filter(o => yours.has(o.e[0]));
+      if (!own.length) return;
+      const names = own.map(o => o.e[0].toLowerCase());
+      const base = s.days[i].ex.filter(e => !names.includes(e[0].toLowerCase())).map(e => e.slice());
+      const top = own.filter(o => o.at < old.length / 2).map(o => o.e), bottom = own.filter(o => o.at >= old.length / 2).map(o => o.e);
+      days[key] = top.concat(base, bottom);
+      changed = true;
+    });
+  }
+  return changed;
+}
+if (OLD_SCHEMES[view.scheme]) view.scheme = OLD_SCHEMES[view.scheme].to;
+if (carryOverOldSchemes(layouts)) lsSet(LS_LAYOUTS, layouts);
+const dayKey = (s, i) => s.id + ":" + i;
+function exercisesFor(s, i){ return layouts[dayKey(s, i)] || s.days[i].ex; }
+
+function saveLayouts(){
+  lsSet(LS_LAYOUTS, layouts);
+  if (layoutRef) syncDoc("layout", layoutRef, () => ({ days: layouts }), v => { layouts = (v && v.days) || {}; lsSet(LS_LAYOUTS, layouts); });
+}
+
+// Change one day's list; fn gets a copy and returns the new list.
+function changeDay(s, i, fn){
+  layouts = Object.assign({}, layouts, { [dayKey(s, i)]: fn(exercisesFor(s, i).map(e => e.slice())) });
+  saveLayouts();
+}
+
+function moveExercise(i, action){
+  const s = scheme(), sn = action === "remove" ? takeSnapshot() : null;
+  if (action === "ss"){
+    changeDay(s, view.day, list => { while (list[i].length < 6) list[i].push(""); list[i][6] = !list[i][6]; return list; });
+    renderExercises(); return;
+  }
+  // Moving a spot keeps the screen on it, so you can click the same button again right away.
+  const movedKey = ["top", "up", "down"].includes(action) ? keyOf(dayItems()[i][0]) : null;
+  changeDay(s, view.day, list => {
+    const [item] = list.splice(i, 1);
+    const to = action === "top" ? 0 : action === "up" ? i - 1 : action === "down" ? i + 1 : -1;
+    if (to >= 0) list.splice(to, 0, item);
+    return list;
+  });
+  if (action === "remove") undoToast("Oefening verwijderd van deze dag", sn);
+  renderExercises();
+  if (movedKey) scrollToKey(movedKey);
+}
+
+function addExercise(e){
+  e.preventDefault();
+  // a choice from the library, or else the name you typed yourself
+  const name = $("addName").value.trim();
+  if (!name){ toast("Kies een oefening uit de lijst of geef een naam."); return; }
+  const item = [name, $("addSets").value.trim() || "3", $("addReps").value.trim() || "8–12", $("addRest").value.trim() || "90 s", $("addType").value];
+  if ($("addMode").value) item.push($("addMode").value);
+  $("addName").value = "";
+  addItems([item], name);
+}
+// A day's group is its name without a trailing A/B/number: "Push A" and "Push B" are both "push".
+const dayGroup = d => ((d && d.name) || "").replace(/\s+[A-Z0-9]$/, "").trim().toLowerCase();
+// "Only the push days": offered when other days of the scheme share this day's group.
+function renderAddScope(){
+  const s = scheme(), sel = $("addScope"), d = s.days[view.day], g = dayGroup(d);
+  const n = g ? s.days.filter(x => dayGroup(x) === g).length : 0, label = d.name.replace(/\s+[A-Z0-9]$/, "").trim();
+  const cur = sel.value;
+  sel.innerHTML = `<option value="day">Alleen deze dag</option>` + (n > 1 && n < s.days.length ? `<option value="group">Alleen de ${esc(label)}-dagen</option>` : "")
+    + (s.days.length > 2 ? `<option value="pick">Kies dagen…</option>` : "") + (s.days.length > 1 ? `<option value="all">Alle dagen van dit schema</option>` : "");
+  sel.value = [...sel.options].some(o => o.value === cur) ? cur : "day";
+  renderAddDays();
+}
+// "Kies dagen…": one toggle per day of the scheme (bv. Dag A and Dag C), this day is on to begin with.
+let pickDays = new Set(), pickAt = "";
+function renderAddDays(){
+  const s = scheme(), box = $("addDays"), on = $("addScope").value === "pick";
+  box.hidden = !on; if (!on) return;
+  if (pickAt !== dayKey(s, view.day)){ pickAt = dayKey(s, view.day); pickDays = new Set([view.day]); }
+  box.innerHTML = s.days.map((d, i) => `<button type="button" class="chip" data-d="${i}" aria-pressed="${pickDays.has(i)}">${esc(d.name)}</button>`).join("");
+  box.querySelectorAll("[data-d]").forEach(b => b.onclick = () => {
+    const i = +b.dataset.d; if (pickDays.has(i) && pickDays.size > 1) pickDays.delete(i); else pickDays.add(i);
+    renderAddDays();
+  });
+}
+$("addScope").addEventListener("change", renderAddDays);
+// Put exercises on this day (or every day of the scheme), at the top or bottom as chosen in the form.
+function addItems(items, label){
+  const top = $("addPos").value === "top", s = scheme();
+  const sc = $("addScope").value, grp = dayGroup(s.days[view.day]);
+  const days = sc === "all" ? s.days.map((_, i) => i) : sc === "pick" ? [...pickDays].filter(i => s.days[i]).sort((a, b) => a - b) : sc === "group" ? s.days.map((d, i) => i).filter(i => dayGroup(s.days[i]) === grp) : [view.day];
+  const names = new Set(items.map(x => x[0].toLowerCase()));
+  days.forEach(i => changeDay(s, i, list => {
+    // Same exercise already on this day: move it instead of adding it twice.
+    list = list.filter(x => !names.has(x[0].toLowerCase()));
+    return top ? items.map(x => x.slice()).concat(list) : list.concat(items.map(x => x.slice()));
+  }));
+  toast(days.length > 1 ? `${label} toegevoegd aan alle ${days.length} dagen` : `${label} toegevoegd`);
+  renderExercises();
+}
+// Programma/oefening toevoegen: pick a program from any category, unfold its parts, add a whole part or one exercise.
+let addProgOpen = null;
+function renderAddProg(){
+  const sel = $("addProg"), keep = sel.value, cur = scheme();
+  sel.innerHTML = `<option value="">Kies een programma…</option>` + CATS.map(([cat, title]) => {
+    const list = catSchemes(cat).filter(x => x.id !== cur.id);
+    return list.length ? `<optgroup label="${esc(title)}">${list.map(x => `<option value="${esc(x.id)}">${esc(x.name.replace(/^Programma: /, ""))}</option>`).join("")}</optgroup>` : "";
+  }).join("");
+  sel.value = keep && findScheme(keep) ? keep : "";
+  const p = sel.value && findScheme(sel.value), box = $("addSubs");
+  if (!p){ box.innerHTML = ""; return; }
+  box.innerHTML = p.days.map((d, i) => {
+    const ex = exercisesFor(p, i), open = addProgOpen === i;
+    return `<div class="add-sub"><div class="add-sub-head"><button type="button" class="sub-toggle" data-sub="${i}" aria-expanded="${open}"><span aria-hidden="true">${open ? "▾" : "▸"}</span> ${esc(d.name)} <small>(${ex.length})</small></button>
+      <button type="button" class="ghost-sm" data-all="${i}">+ Alles</button></div>
+      ${open ? `<div class="chips">${ex.map((x, j) => `<button type="button" class="chip" data-one="${i}:${j}" translate="no">+ ${esc(x[0])}</button>`).join("")}</div>` : ""}</div>`;
+  }).join("");
+  box.querySelectorAll("[data-sub]").forEach(b => b.onclick = () => { addProgOpen = addProgOpen === +b.dataset.sub ? null : +b.dataset.sub; renderAddProg(); });
+  box.querySelectorAll("[data-all]").forEach(b => b.onclick = () => { const i = +b.dataset.all; addItems(exercisesFor(p, i), p.days[i].name); });
+  box.querySelectorAll("[data-one]").forEach(b => b.onclick = () => { const [i, j] = b.dataset.one.split(":").map(Number), x = exercisesFor(p, i)[j]; addItems([x], x[0]); });
+}
+
+// The exercise list to add from: every exercise in the app, grouped by category and alphabetical per group.
+const ADD_GROUPS = [["push", "Duwen: borst, schouders, triceps"], ["pull", "Trekken: rug, biceps"], ["legs", "Benen en billen"], ["core", "Core"],
+  ["cardio", "Cardio"], ["class", "Groepslessen en wedstrijd"], ["mobility", "Mobiliteit en stretchen"], ["yoga", "Yoga"], ["kine", "Kinetherapie"], ["mind", "Meditatie en ademhaling"]];
+function exerciseCatalog(){
+  const cat = new Map();
+  const put = (n, g) => { if (n && !cat.has(n)) cat.set(n, g); };
+  SCHEMES.forEach(sc => sc.days.forEach(d => d.ex.forEach(e => {
+    const g = sc.kine ? "kine" : sc.mind ? "mind" : e[5] === "cardio" ? (sc.cls ? "class" : "cardio") : e[4] === "kine" ? "kine" : e[4] === "mind" ? "mind" : e[4];
+    put(e[0], g);
+  })));
+  LIB.forEach(x => put(x[0], x[1]));
+  return cat;
+}
+// Search text for one exercise: its name, Dutch label, description and muscles, so typing a body part
+// (bv. "borst") or a word from the name (bv. "curl") both find it, in whichever language is shown.
+const normSearch = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+function addNameHaystack(n, label){
+  const [, desc] = NL[n] || ["", ""], mus = MUSCLES[n] ? MUSCLES[n][0].concat(MUSCLES[n][1]) : [];
+  return normSearch([n, label, tr(desc), ...mus.map(m => tr(m))].join(" "));
+}
+let addCatalogLang = null, addCatalog = [];
+function buildAddCatalog(){
+  addCatalogLang = lang;
+  const cat = exerciseCatalog(), label = n => tr(NL[n] ? NL[n][0] : n);
+  addCatalog = [...cat].map(([n, g]) => { const l = label(n); return { n, g, label: l, hay: addNameHaystack(n, l) }; });
+}
+// The exercise picker: a text field you can type a search into, with the matching exercises always
+// listed below it so you can tap one instead of typing the whole name. Typing a name with no match
+// just keeps it as a new custom exercise.
+function renderAddNameList(){
+  const input = $("addName"), box = $("addNameList"), val = input.value.trim();
+  if (addCatalogLang !== lang) buildAddCatalog();
+  const q = normSearch(val), byGroup = new Map();
+  addCatalog.forEach(it => {
+    if (q && !it.hay.includes(q)) return;
+    (byGroup.get(it.g) || byGroup.set(it.g, []).get(it.g)).push(it);
+  });
+  const chosen = val && addCatalog.find(it => it.n.toLowerCase() === val.toLowerCase());
+  const list = ADD_GROUPS.map(([g, title]) => {
+    const items = (byGroup.get(g) || []).sort((a, b) => a.label.localeCompare(b.label, LOC()));
+    return items.length ? `<div class="add-name-group"><p class="add-name-group-title">${esc(tr(title))}</p>${items.map(it => `<button type="button" class="add-name-opt" data-name="${esc(it.n)}" aria-selected="${it === chosen}">${esc(it.label)}</button>`).join("")}</div>` : "";
+  }).join("");
+  box.innerHTML = (chosen ? `<p class="add-name-chosen">${esc(tr("Gekozen:"))} <b>${esc(chosen.label)}</b></p>` : "") + (list || `<p class="note">${esc(tr("Niets gevonden. Typ een eigen naam in het veld hieronder."))}</p>`);
+  box.querySelectorAll("[data-name]").forEach(b => b.onclick = () => { input.value = b.dataset.name; renderAddNameList(); prefillKnown(); });
+}
+// Fill the add form with the usual sets/reps when you pick a known exercise.
+function prefillKnown(){
+  const name = $("addName").value.trim().toLowerCase();
+  for (const s of SCHEMES) for (const d of s.days) for (const x of d.ex){
+    if (x[0].toLowerCase() === name){ [, $("addSets").value, $("addReps").value, $("addRest").value, $("addType").value] = x; $("addMode").value = x[5] || ""; return; }
+  }
+  const l = LIB.find(x => x[0].toLowerCase() === name);
+  if (l){ $("addType").value = l[1]; $("addMode").value = l[2]; $("addSets").value = l[4]; $("addReps").value = l[5]; $("addRest").value = l[6]; }
+}
+
+// Scheme row: your own order; some schemes (by default the programs) sit behind "⋯ Meer".
+let moreOpen = false, orderEditing = false;
+// Schemes that are new since you last arranged them start behind "More" when they are programs or classes.
+const SCHEMES_BEFORE_CLASSES = ["pp2", "ppl", "ul", "ppab2", "core", "prog-beginner", "prog-phul", "prog-531", "cardio", "mobility", "yoga"];
+// Yoga moved to the group classes: once also for people who already arranged their schemes.
+if (prefs.schemeMore && !prefs.schemeMore.includes("yoga") && !prefs.yogaClass){ prefs.schemeMore = prefs.schemeMore.concat(["yoga"]); prefs.yogaClass = true; }
+const schemeMore = () => {
+  const def = allSchemes().filter(s => s.program || s.more).map(s => s.id);
+  if (!prefs.schemeMore) return def;
+  const known = prefs.schemeKnown || SCHEMES_BEFORE_CLASSES;
+  return prefs.schemeMore.concat(def.filter(id => !known.includes(id) && !prefs.schemeMore.includes(id)));
+};
+function orderedSchemes(){
+  const all = allSchemes(), order = prefs.schemeOrder || [];
+  const known = order.map(id => all.find(s => s.id === id)).filter(Boolean);
+  return known.concat(all.filter(s => !order.includes(s.id)));
+}
+const catMore = {};   // per category: ⋯ opened
+// Uitleg per scheme: open the first time you pick it, closed after that; then it keeps what you chose.
+const noteState = Object.assign(Object.fromEntries(lsGet("ppl.noteSeen", []).map(id => [id, false])), lsGet("ppl.noteState", {}));
+let noteForce = null;
+const noteIsOpen = id => noteForce === id || noteState[id] === true;
+let progOpen = false, kineOpen = false, mindOpen = false, classOpen = false, cardioOpen = false, schemaOpen = true;
+function renderSchemes(){
+  const box = $("schemes"); box.innerHTML = "";
+  const list = orderedSchemes().filter(s => inCat(s, "")), more = schemeMore(), cur = scheme();
+  const main = list.filter(s => !more.includes(s.id)), hidden = list.filter(s => more.includes(s.id));
+  if (cur.program) progOpen = true;
+  if (cur.kine) kineOpen = true;
+  if (cur.mind) mindOpen = true;
+  if (cur.cls) classOpen = true;
+  if (cur.crd) cardioOpen = true;
+  // Schema: open by default, can be folded like the other categories
+  box.hidden = !schemaOpen;
+  const stg = $("schemaToggle"); stg.setAttribute("aria-expanded", schemaOpen); stg.firstElementChild.textContent = schemaOpen ? "▾" : "▸";
+  stg.onclick = () => { schemaOpen = !schemaOpen; renderSchemes(); };
+  const chip = s => {
+    const b = document.createElement("button");
+    b.className = "chip"; b.type = "button"; b.textContent = s.name.replace(/^Programma: /, "");
+    b.setAttribute("aria-pressed", s.id === cur.id);
+    b.onclick = () => { const nx = nextDayIndex(s); view = { scheme: s.id, day: nx ? nx.idx : 0, home: homeFor(s) }; lsSet(LS_VIEW, view);
+      noteForce = null; if (noteState[s.id] === undefined){ noteState[s.id] = false; noteForce = s.id; lsSet("ppl.noteState", noteState); } $("newScheme").hidden = true; render(); };
+    return b;
+  };
+  // Always at most two lines of schemes; what does not fit goes behind ⋯ (n). Your own order decides who comes first.
+  const chips = main.concat(hidden).map(s => { const c = chip(s); c.dataset.id = s.id; box.appendChild(c); return c; });
+  fitTwoLines(box, chips, moreOpen, () => { moreOpen = !moreOpen; renderSchemes(); }, cur.id);
+  // Kine and meditation: each its own row, folded until you open it
+  const row = (el, items, open, label, toggle, kind) => {
+    el.innerHTML = ""; if (!items.length) return;
+    const head = document.createElement("div"); head.className = "label-row";
+    const t = document.createElement("button");
+    t.type = "button"; t.className = "sub-toggle"; t.setAttribute("aria-expanded", open);
+    t.textContent = `${open ? "▾" : "▸"} ${label} (${items.length})`;
+    t.onclick = () => { toggle(); renderSchemes(); };
+    head.append(t); el.appendChild(head);
+    if (!open) return;
+    const c = document.createElement("div"); c.className = "chips"; el.appendChild(c);
+    const chips = items.map(s => { const b = chip(s); b.dataset.id = s.id; c.appendChild(b); return b; });
+    fitTwoLines(c, chips, !!catMore[kind], () => { catMore[kind] = !catMore[kind]; renderSchemes(); }, cur.id);
+  };
+  row($("classRow"), catSchemes("cls"), classOpen, "Groepslessen en wedstrijd", () => { classOpen = !classOpen; }, "cls");
+  row($("cardioRow"), catSchemes("crd"), cardioOpen, "Cardio", () => { cardioOpen = !cardioOpen; }, "crd");
+  row($("kineRow"), orderedSchemes().filter(s => s.kine), kineOpen, "Kinetherapie en blessures", () => { kineOpen = !kineOpen; }, "kine");
+  row($("mindRow"), orderedSchemes().filter(s => s.mind), mindOpen, "Meditatie en ademhaling", () => { mindOpen = !mindOpen; }, "mind");
+  const focusLines = cur.days.filter(d => d.focus).map(d => `<br><b>${esc(d.name)}</b>: ${esc(d.focus)}` + (cur.id === "run" && RUN_KIND[d.name] ? runWhy({ name: d.name, min: d.ex[0][2] }) : "")).join("");
+  $("schemeNote").innerHTML = esc(cur.note) + focusLines + (cur.kine ? `<br><small class="warn-t">${esc(KINE_NOTE)}</small>` : cur.mind ? `<br><small class="warn-t">${esc(MIND_NOTE)}</small>` : "");
+  const noteOpen = noteIsOpen(cur.id);
+  $("schemeNote").hidden = !noteOpen;
+  const ntg = $("noteToggle"); ntg.setAttribute("aria-expanded", noteOpen); ntg.firstElementChild.textContent = noteOpen ? "▾" : "▸";
+  ntg.onclick = () => { noteState[cur.id] = !noteOpen; noteForce = null; lsSet("ppl.noteState", noteState); renderSchemes(); };
+  renderSchemeOrder();
+}
+// At most two lines of chips; the rest goes behind ⋯ (n), which opens the whole list. The chip you train with stays in view.
+function fitTwoLines(box, chips, open, toggle, curId){
+  const t = document.createElement("button");
+  t.className = "chip more-chip"; t.type = "button"; t.setAttribute("aria-expanded", open);
+  t.onclick = toggle;
+  const lines = () => new Set([...box.children].map(x => x.offsetTop)).size;
+  if (open){ t.textContent = "⋯"; t.setAttribute("aria-label", "Minder tonen"); box.appendChild(t); }
+  else if (box.offsetParent && lines() > 2){
+    t.textContent = `⋯ (${chips.length})`; box.appendChild(t);
+    const shown = chips.slice();
+    while (shown.length && lines() > 2){
+      let i = shown.length - 1; if (shown[i].dataset.id === curId && i > 0) i--;
+      shown.splice(i, 1)[0].remove();
+      t.textContent = `⋯ (${chips.length - shown.length})`;
+    }
+    t.setAttribute("aria-label", `Nog ${chips.length - shown.length} schema's tonen`);
+  }
+}
+// The four main categories: schemes, group classes, physio and meditation
+const CATS = [["", "Schema"], ["cls", "Groepslessen en wedstrijd"], ["crd", "Cardio"], ["kine", "Kinetherapie en blessures"], ["mind", "Meditatie en ademhaling"]];
+const inCat = (s, cat) => cat ? !!s[cat] : !s.kine && !s.mind && !s.cls && !s.crd;
+const CLASS_FIRST = ["hyrox", "crossfit", "yoga"];
+function catSchemes(cat){
+  const list = orderedSchemes().filter(s => inCat(s, cat));
+  if (cat !== "cls" || prefs.clsOrdered) return list;
+  const rank = s => { const i = CLASS_FIRST.indexOf(s.id); return i < 0 ? CLASS_FIRST.length : i; };
+  return list.sort((a, b) => rank(a) - rank(b));
+}
+let orderCat = "", pickMode = "";
+// + and ⇅ first ask which of the four categories
+function renderCatPick(){
+  const box = $("catPick");
+  box.hidden = !pickMode;
+  $("ownScheme").setAttribute("aria-expanded", pickMode === "new");
+  $("orderScheme").setAttribute("aria-expanded", pickMode === "order");
+  if (!pickMode) return;
+  box.innerHTML = `<p class="note">${pickMode === "new" ? "Wat wil je maken?" : "Van welke categorie wil je de volgorde aanpassen?"}</p>
+    <div class="chips">${CATS.map(([k, label]) => `<button type="button" class="chip" data-cat="${k}">${esc(label)}</button>`).join("")}</div>`;
+  box.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => {
+    const cat = b.dataset.cat, mode = pickMode; pickMode = ""; renderCatPick();
+    if (mode === "new") openNewScheme(cat);
+    else {
+      orderCat = cat; orderEditing = true;
+      if (cat === "cls") classOpen = true; else if (cat === "crd") cardioOpen = true; else if (cat === "kine") kineOpen = true; else if (cat === "mind") mindOpen = true; else schemaOpen = true;
+      renderSchemes(); $("schemeOrder").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });
+    }
+  });
+}
+function renderSchemeOrder(){
+  const panel = $("schemeOrder");
+  $("orderScheme").setAttribute("aria-expanded", orderEditing || pickMode === "order");
+  panel.hidden = !orderEditing;
+  if (!orderEditing) return;
+  const cat = orderCat, list = catSchemes(cat), more = schemeMore(), main = !cat;
+  panel.innerHTML = `<p class="label">${esc(CATS.find(c => c[0] === cat)[1])}</p><p class="note">${main ? "Zet je schema's in de volgorde die je wil. Wat niet op twee regels past, staat achter ⋯." : "Zet ze in de volgorde die je wil."}</p>` +
+    list.map((s, i) => `<div class="ord-row${more.includes(s.id) ? " in-more" : ""}">
+      <span class="ord-name">${esc(s.name.replace(/^Programma: /, ""))}${s.program ? ' <small>programma</small>' : ""}</span>
+      <button type="button" data-o="up" data-i="${i}" ${i === 0 ? "disabled" : ""} aria-label="${esc(s.name)} omhoog">↑</button>
+      <button type="button" data-o="down" data-i="${i}" ${i === list.length - 1 ? "disabled" : ""} aria-label="${esc(s.name)} omlaag">↓</button>
+      ${main ? `<button type="button" class="ord-more" data-o="more" data-i="${i}" aria-pressed="${more.includes(s.id)}">${more.includes(s.id) ? "Achter ⋯" : "Zichtbaar"}</button>` : ""}
+    </div>`).join("") + `<button class="save" type="button" id="orderDone">Klaar</button>`;
+  panel.querySelectorAll("[data-o]").forEach(b => b.onclick = () => {
+    const i = +b.dataset.i, o = b.dataset.o;
+    if (o === "up" || o === "down"){
+      // swap within this category; the other categories keep their places
+      const cids = list.map(s => s.id), j = o === "up" ? i - 1 : i + 1; [cids[i], cids[j]] = [cids[j], cids[i]];
+      let n = 0; prefs.schemeOrder = orderedSchemes().map(s => inCat(s, cat) ? cids[n++] : s.id);
+      if (cat === "cls") prefs.clsOrdered = true;
+    } else {
+      const m = schemeMore(), id = list[i].id;
+      prefs.schemeMore = m.includes(id) ? m.filter(x => x !== id) : m.concat([id]);
+      prefs.schemeKnown = allSchemes().map(x => x.id);
+    }
+    savePrefs(); renderSchemes();
+  });
+  $("orderDone").onclick = () => { orderEditing = false; renderSchemes(); };
+}
+
+// Combining schemes: after a day of one scheme an add-on can follow (e.g. Core after Push).
+// When the add-on is done you go back to the scheme you came from, at its next day (Pull), unless you choose to stay.
+const ADDON_IDS = ["core", "mobility", "yoga"];
+const isAddon = s => ADDON_IDS.includes(s.id) || !!s.kine || !!s.mind || !!s.crd;
+const findScheme = id => allSchemes().find(x => x.id === id) || null;
+const comboHome = () => view.home && view.home !== view.scheme ? findScheme(view.home) : null;
+// With a fixed week schedule a day can hold a second scheme ("w.wd+" in weekMap.s), which comes after the first.
+function wmExtra(iso){
+  if (!wmOn() || !wmSlot(iso)) return null;
+  const id = (prefs.weekMap.s || {})[wmWeek(iso) + "." + wdOf(iso) + "+"];
+  return id ? findScheme(id) : null;
+}
+function afterOf(s, i, iso = today()){
+  const x = wmExtra(iso); if (x && x.id !== s.id) return x;
+  const id = (prefs.after || {})[dayKey(s, i)]; return id && id !== s.id ? findScheme(id) : null;
+}
+// The home scheme's next day; while you are busy with the add-on, today's home day already counts as done.
+function nextHomeDay(h){
+  const nx = nextDayIndex(h); if (!nx) return 0;
+  return nx.date === today() && inWorkout() ? (nx.idx + 1) % h.days.length : nx.idx;
+}
+// Picking a scheme yourself: an add-on remembers where you came from, a main scheme starts fresh.
+function homeFor(s){ const cur = scheme(); return !isAddon(s) ? undefined : isAddon(cur) ? view.home : cur.id; }
+const sgOpen = new Set();   // "Voorstel" explanations you opened (folded by default)
+document.addEventListener("toggle", e => { const d = e.target; if (d.classList && d.classList.contains("sg-why")) d.open ? sgOpen.add(d.dataset.sg) : sgOpen.delete(d.dataset.sg); }, true);
+function renderCombo(){
+  const box = $("combo"), s = scheme(), h = comboHome();
+  if (h){
+    box.innerHTML = `<p class="note">${esc(`Aanvulling bij ${h.name.replace(/^Programma: /, "")}.`)}</p>`;
+    return;
+  }
+  box.innerHTML = "";
+}
+
+// A logged label ("Yoga · Yin (herstel)") belongs to a day, also under the day's old name.
+// A renamed scheme keeps its old name in `was`, so days logged under that name still count.
+const inScheme = (s, l) => l.startsWith(s.name + " · ") || (!!s.was && l.startsWith(s.was + " · "));
+const dayLabelIs = (s, day, l) => [s.name, s.was].some(n => n && (l === n + " · " + day.name || (day.was || []).some(w => l === n + " · " + w)));
+// Which day of this scheme comes next: the one after the day you trained last (or today's, if you trained today).
+function nextDayIndex(s){
+  for (const d of Object.keys(log).sort().reverse()){
+    const labels = log[d].days.filter(l => inScheme(s, l));
+    if (!labels.length) continue;
+    const i = s.days.findIndex(x => dayLabelIs(s, x, labels[labels.length - 1]));
+    if (i < 0) continue;
+    return { idx: d === today() && inWorkout() || s.stay ? i : (i + 1) % s.days.length, last: s.days[i].name, date: d };
+  }
+  return null;
+}
+
+function renderNext(){
+  const s = scheme(), nx = nextDayIndex(s);
+  const show = nx && !(nx.date === today() && inWorkout()) && nx.idx !== view.day && s.days.length > 1;
+  $("nextDay").hidden = !show;
+  if (!show) return;
+  $("nextText").innerHTML = `Volgende in dit schema: <b>${esc(s.days[nx.idx].name)}</b>`;
+  $("nextGo").onclick = () => { view.day = nx.idx; lsSet(LS_VIEW, view); render(); };
+}
+
+function renderDays(){
+  const box = $("days"); box.innerHTML = "";
+  const s = scheme(); if (view.day >= s.days.length) view.day = 0;
+  s.days.forEach((d,i) => {
+    const b = document.createElement("button");
+    b.className = "tab"; b.type = "button"; b.setAttribute("role","tab"); b.textContent = d.name;
+    b.setAttribute("aria-selected", i === view.day);
+    b.onclick = () => { view.day = i; lsSet(LS_VIEW, view); render(); };
+    box.appendChild(b);
+  });
+  const lastDone = Object.keys(log).sort().reverse().find(d => log[d].days.some(l => dayLabelIs(s, s.days[view.day], l)));
+  $("dayFocus").textContent = "";
+  renderCombo();
+  renderNext();
+}
+

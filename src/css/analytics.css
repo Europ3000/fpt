@@ -1,0 +1,125 @@
+/* ---------- Calendar, body map, records, analytics modules ---------- */
+/* Calendar */
+.cal-nav{display:flex;gap:6px}
+.cal-nav button{font:inherit;font-size:1.2rem;font-weight:700;width:38px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.streak{margin:0;font-size:.88rem;color:var(--muted)}
+.streak b{color:var(--ember);font-size:1.1rem}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:11px repeat(7,auto) 13px;grid-auto-columns:minmax(0,1fr);gap:1px;overflow:visible;margin:4px 0 2px;max-width:100%}
+.heat i{aspect-ratio:1}
+.heat b{font-size:.56rem;line-height:11px;font-weight:600;color:var(--muted);white-space:nowrap;justify-self:center;font-variant-numeric:tabular-nums;opacity:.8}
+.heat b.hm{justify-self:start;align-self:end;font-size:.62rem;line-height:1;opacity:1;padding-left:1px;border-left:1px solid var(--line)}
+.heat b.end{justify-self:end}
+.heat b.hm.end{border-left:0;border-right:1px solid var(--line);padding:0 1px 0 0}
+.heat b.now{color:var(--ember);opacity:1}
+.heat i.x{background:none}
+.heat-title{margin:6px 0 0;font-size:.78rem;color:var(--muted)}
+.heat-title b{color:var(--ink)}
+.heat i,.heat-key i{display:block;border-radius:2px;background:var(--line)}
+.heat i.l1,.heat-key i.l1{background:color-mix(in srgb,var(--ember) 30%,var(--line))}
+.heat i.l2,.heat-key i.l2{background:color-mix(in srgb,var(--ember) 55%,var(--line))}
+.heat i.l3,.heat-key i.l3{background:color-mix(in srgb,var(--ember) 80%,var(--line))}
+.heat i.l4,.heat-key i.l4{background:var(--ember)}
+.heat-cap{display:flex;justify-content:space-between;align-items:center;gap:4px 10px;flex-wrap:wrap;margin:0 0 10px;font-size:.78rem;color:var(--muted)}
+.heat-key{display:inline-flex;align-items:center;gap:3px}
+.heat-key i{width:10px;height:10px}
+.heat[hidden],.heat-cap[hidden]{display:none}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-variant-numeric:tabular-nums}
+.cal-h{font-size:.7rem;font-weight:600;color:var(--muted);text-transform:uppercase}
+.cal-d{font-size:.85rem;padding:7px 0;border-radius:8px;color:var(--muted)}
+.cal-d.on{background:var(--ember);color:var(--on-accent);font-weight:700}
+.cal-d.now{outline:2px solid var(--teal);outline-offset:-2px}
+.cal-d.on{background:var(--c1);color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.25)}
+.cal-d.on.two{background:linear-gradient(135deg,var(--c1) 50%,var(--c2) 50%)}
+.cal-d.plan{color:var(--ink);font-weight:700;background:color-mix(in srgb,var(--c1) 16%,transparent);box-shadow:inset 0 0 0 2px var(--c1)}
+.cal-d.plan.two{box-shadow:inset 0 0 0 2px var(--c1),inset 0 0 0 4px var(--c2)}
+.cal-legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:.78rem;color:var(--muted)}
+.cal-legend span{display:inline-flex;align-items:center;gap:5px}
+.cal-legend i{width:11px;height:11px;border-radius:3px;background:var(--c1)}
+.cal-legend i.dash{background:transparent;box-shadow:inset 0 0 0 2px var(--muted)}
+.plan-h{margin:14px 0 6px;font-size:.95rem}
+.plan-toggle{display:flex;align-items:center;gap:6px;width:100%;font:inherit;font-weight:700;color:var(--ink);background:none;border:0;padding:6px 0;cursor:pointer;text-align:start}
+.plan-toggle small{color:var(--muted);font-weight:600}
+.plan-list{display:grid;gap:6px}
+.pl-row{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:center;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--c1) 10%,var(--card));border-inline-start:4px solid var(--c1)}
+.pl-row b{font-size:.9rem}
+.pl-row span{font-size:.88rem}
+.pl-row small{grid-column:2;color:var(--muted);font-size:.78rem}
+
+/* Body map */
+.bodymap svg{display:block;width:100%;max-width:340px;margin:0 auto;height:auto}
+.bm-n{fill:var(--paper);stroke:var(--line);stroke-width:1}
+.bm{stroke:var(--card);stroke-width:1.5}
+.bm.l0{fill:var(--line)}
+.bm.l1{fill:var(--teal);fill-opacity:.3}
+.bm.l2{fill:var(--teal);fill-opacity:.6}
+.bm.l3{fill:var(--teal)}
+.bm.l4{fill:var(--ember)}
+.bm-label{fill:var(--muted);font:600 11px var(--body)}
+.bm-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;font-size:.75rem;color:var(--muted)}
+.bm-legend span{display:flex;align-items:center;gap:4px}
+.bm-legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.bm-legend i.l0{background:var(--line)} .bm-legend i.l3{background:var(--teal)} .bm-legend i.l4{background:var(--ember)}
+.bm-legend i.l1{background:color-mix(in srgb,var(--teal) 30%,transparent)} .bm-legend i.l2{background:color-mix(in srgb,var(--teal) 60%,transparent)}
+
+/* Records and body weight */
+.records-list{display:flex;flex-direction:column}
+.rec-row{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-top:1px solid var(--line);font-size:.88rem}
+.rec-name{font-weight:600}
+.rec-vals{color:var(--muted)}
+.rec-vals b{color:var(--ink);font-variant-numeric:tabular-nums}
+.bw-form .field{flex:1;min-height:48px}
+.bw-form .save{flex:none;padding:0 20px}
+.bw-list{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bw-list .note{width:100%}
+.bw-list:empty{display:none}
+
+/* Own scheme button: clearly visible under the scheme row */
+.label-row{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.label-row .label{margin:0}
+.plus-btn{font:inherit;font-size:1rem;font-weight:700;line-height:1;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);
+  background:var(--card);color:var(--muted);cursor:pointer;display:grid;place-items:center;padding:0}
+.plus-btn:hover,.plus-btn:focus-visible{border-color:var(--ember);color:var(--ember)}
+
+/* Analytics modules: collapsible and draggable */
+.mod{gap:10px}
+.mod-head{display:flex;align-items:center;gap:8px}
+.mod-toggle{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.mod-toggle h2{margin:0}
+.mod-today{font:inherit;font-size:.75rem;font-weight:700;padding:4px 10px;border-radius:999px;border:1.5px solid var(--ember);background:transparent;color:var(--ember);cursor:pointer;flex:none}
+.mod-today:active{background:var(--ember);color:var(--on-accent)}
+.chev{color:var(--muted);font-size:1rem;transition:transform .2s}
+.mod.closed .chev{transform:rotate(-90deg)}
+.mod.closed .mod-body{display:none}
+.mod-body{display:flex;flex-direction:column;gap:12px;min-width:0}
+.mod-order{display:flex;gap:6px;flex:none}
+.mod-order-btn{font:inherit;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:9px;
+  width:40px;height:36px;cursor:pointer;flex:none;display:flex;align-items:center;justify-content:center}
+.mod-order-btn[hidden]{display:none}
+.mod-order-btn:disabled{opacity:.35;cursor:default}
+.mod-order-toggle{flex-direction:column;gap:0;font-size:.7rem;line-height:1}
+.mod-order-toggle span{display:block}
+.mod-hint{text-align:center}
+@media (prefers-reduced-motion:reduce){.chev{transition:none}}
+/* Analytics: a row of chips in the sticky header to jump to a block */
+.mod-jump{position:relative;display:flex;gap:6px;overflow-x:auto;padding:3px 2px;scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
+.mod-jump::-webkit-scrollbar{display:none}
+.mod-jump[hidden]{display:none}
+.mod-jump .chip{flex:none;font-size:.8rem;padding:5px 12px}
+:root .mod-jump .chip[aria-current="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.mod-jump .jump-all{color:var(--muted);border-style:dashed}
+.mod-jump .chip:last-child{margin-inline-end:20px}
+[dir="rtl"] .mod-jump{-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(270deg,#000 calc(100% - 24px),transparent)}
+
+/* Anatomical body map */
+.bodymap svg{max-width:380px}
+.bm-sil{fill:var(--paper);stroke:var(--line);stroke-width:1.5}
+.bodymap .bm{stroke:var(--card);stroke-width:1.2;stroke-linejoin:round;cursor:pointer;transition:opacity .2s,filter .2s}
+.bodymap .bm.l0{fill:color-mix(in srgb,var(--muted) 22%,var(--paper))}
+.bm-line{fill:none;stroke:var(--line);stroke-width:1.2;stroke-linecap:round}
+/* The tapped muscle: green with a thick outline and a glow; the others keep their colour */
+.bodymap .bm.sel{fill:#22a55a;fill-opacity:1;stroke:var(--ink);stroke-width:2.6;filter:drop-shadow(0 0 3px color-mix(in srgb,#22a55a 70%,transparent))}
+.bodymap.has-sel .bm-info b{color:var(--ink);font-size:1rem}
+.bm-info{margin:0;text-align:center;font-size:.88rem;color:var(--muted)}
+.bm-info b{color:var(--ink)}
+

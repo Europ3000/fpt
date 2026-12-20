@@ -1,0 +1,114 @@
+// ---------- Muscle groups (shared by analytics, recovery and swaps) ----------
+function muscleGroup(m){
+  const base = m.replace(/\s*\(.*\)/, "");
+  if (/borst/i.test(base)) return "Borst";
+  if (/^Lats/.test(base)) return "Lats";
+  if (/^Brachialis/.test(base)) return "Biceps";
+  if (/Schuine buikspieren/.test(base)) return "Schuine buikspieren";
+  if (/Diepe buikspieren/.test(base)) return "Buikspieren";
+  if (/zijkant heup/.test(m)) return "Abductoren";
+  if (/^Rotatorenmanchet/.test(base)) return "Rotator cuff";
+  if (/^Diepe nekbuigers/.test(base)) return "Nek";
+  if (/^Voet/.test(base)) return "Voeten en enkels";
+  return base;
+}
+const knownExercise = n => {
+  for (const s of SCHEMES) for (const d of s.days) for (const x of d.ex) if (x[0] === n) return { type: x[4], mode: x[5] || "" };
+  const l = LIB.find(x => x[0] === n);
+  return l ? { type: l[1], mode: l[2] || "" } : null;
+};
+const allExerciseNames = () => [...new Set(SCHEMES.flatMap(s => s.days.flatMap(d => d.ex.map(x => x[0]))).concat(LIB.map(l => l[0])))].sort();
+
+// ---------- Settings: theme, kg/lb, big buttons ----------
+const LS_THEME = "ppl.theme", LS_BIG = "ppl.big", LS_STYLE = "ppl.style";
+const STYLES = ["retro", "plain", "future"];
+const styleNow = () => { const v = lsGet(LS_STYLE, "plain"); return v === "sport" ? "plain" : STYLES.includes(v) ? v : "plain"; };
+// Tab names that are too long in some language shrink until they fit; all four keep the same size.
+function fitTabs(){
+  const tabs = [...document.querySelectorAll(".view-btn")]; let min = Infinity;
+  tabs.forEach(b => {
+    b.style.fontSize = ""; let fs = parseFloat(getComputedStyle(b).fontSize), n = 0;
+    while (b.scrollWidth > b.clientWidth && fs > 8 && n++ < 16){ fs -= .5; b.style.fontSize = fs + "px"; }
+    min = Math.min(min, fs);
+  });
+  tabs.forEach(b => { b.style.fontSize = min + "px"; });
+  // the app name stays on two lines, also on narrow phones
+  const h = document.querySelector(".brand h1"); if (!h) return;
+  h.style.fontSize = ""; let fs = parseFloat(getComputedStyle(h).fontSize), k = 0;
+  const lines = () => h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight);
+  while (lines() > 2.2 && fs > 11 && k++ < 24){ fs -= .5; h.style.fontSize = fs + "px"; }
+}
+function applyTheme(){
+  const t = lsGet(LS_THEME, "system"), st = styleNow();
+  document.documentElement.setAttribute("data-style", st);
+  if (t === "system") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t);
+  document.body.classList.toggle("big", lsGet(LS_BIG, false));
+  fitTabs();
+}
+function renderSettings(){
+  const seg = (id, val) => $(id).querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === val));
+  seg("segTheme", lsGet(LS_THEME, "system"));
+  seg("segStyle", styleNow());
+  seg("segUnit", prefs.unit === "lb" ? "lb" : "kg");
+  seg("segBig", lsGet(LS_BIG, false) ? "on" : "off");
+  seg("segKb", kbOn() ? "on" : "off");
+  seg("segVary", prefs.vary === true ? "on" : "off");
+  seg("segRestNote", restNoteOn() ? "on" : "off");
+}
+
+// ---------- Recovery per muscle ----------
+const BIG_MUSCLES = ["Borst", "Lats", "Bovenrug", "Quadriceps", "Hamstrings", "Billen", "Onderrug"];
+const RECOVERY_SHOWN = ["Borst", "Voorkant schouders", "Zijkant schouders", "Achterkant schouders", "Triceps", "Biceps", "Lats", "Bovenrug", "Onderrug", "Quadriceps", "Hamstrings", "Billen", "Kuiten", "Buikspieren"];
+// How fast you recover now, from the recovery score of your latest night (sleep, stress, Body Battery):
+// a great night ×1.1, 3 hours of sleep about ×0.7. Without Garmin numbers ×1.
+function recoverySpeed(){
+  const W = prefs.well || {}, d = [today(), addDays(today(), -1)].find(x => W[x] && recScore(W[x]) != null);
+  if (!d) return { f: 1, score: null };
+  const score = recScore(W[d]);
+  return { f: 0.6 + score / 200, score, o: W[d] };
+}
+// Hours since the muscle was last trained, against the hours it needs (bigger muscles and more sets need longer).
+function recoveryMap(){
+  const last = {};
+  Object.keys(log).sort().forEach(d => Object.values(log[d].ex).forEach(e => {
+    const m = MUSCLES[e.name]; if (!m || !e.sets.length || isStretch(e.name)) return;
+    const t = Math.max(...e.sets.map(s => new Date(s.t).getTime())), n = e.sets.length;
+    const add = (g, v) => {
+      const o = last[g];
+      if (!o || t - o.t > 12 * 36e5) last[g] = { t, sets: v };          // a new session for this muscle
+      else last[g] = { t: Math.max(t, o.t), sets: o.sets + v };          // same session: add up
+    };
+    const strong = new Set(m[0].map(muscleGroup));
+    strong.forEach(g => add(g, n));
+    new Set(m[1].map(muscleGroup)).forEach(g => { if (!strong.has(g)) add(g, n / 2); });
+  }));
+  const out = {}, now = Date.now(), speed = recoverySpeed().f;
+  RECOVERY_SHOWN.forEach(g => {
+    const o = last[g];
+    if (!o){ out[g] = 100; return; }
+    const need = (BIG_MUSCLES.includes(g) ? 60 : 42) * (0.6 + Math.min(o.sets, 12) / 12 * 0.6) / speed;
+    out[g] = Math.max(0, Math.min(100, Math.round((now - o.t) / 36e5 / need * 100)));
+  });
+  return out;
+}
+function dayReadiness(s, i, rec){
+  const groups = new Set();
+  exercisesFor(s, i).forEach(x => (MUSCLES[x[0]] || [[]])[0].forEach(m => { const g = muscleGroup(m); if (g in rec) groups.add(g); }));
+  if (!groups.size) return 100;
+  return Math.round([...groups].reduce((a, g) => a + rec[g], 0) / groups.size);
+}
+const recClass = v => v >= 90 ? "good" : v >= 60 ? "warn" : "bad";
+function renderRecovery(){
+  const rec = recoveryMap(), s = scheme(), sp = recoverySpeed();
+  const spNote = sp.score == null ? "" : `<p class="note">Herstelscore ${sp.score}% (slaap, stress en Body Battery): ${sp.f < .95 ? "je herstelt trager." : sp.f > 1.05 ? "je herstelt sneller." : "je herstelt normaal."}</p>`;
+  const days = s.days.map((d, i) => ({ i, name: d.name, v: dayReadiness(s, i, rec) }));
+  const best = days.slice().sort((a, b) => b.v - a.v)[0];
+  $("recoveryBody").innerHTML = `
+    <div class="rec-chips">${RECOVERY_SHOWN.map(g => `<span class="rchip ${recClass(rec[g])}"><b>${rec[g]}%</b> ${esc(g)}</span>`).join("")}</div>
+    ${spNote}
+    ${s.days.length > 1 ? `<div class="rec-days">${days.map(d => `<button type="button" class="rday ${recClass(d.v)}${d.i === view.day ? " on" : ""}" data-i="${d.i}"><b>${esc(d.name)}</b><span>${d.v}% hersteld</span></button>`).join("")}</div>
+      <p class="note">Best hersteld voor vandaag: <b>${esc(best.name)}</b> (${best.v}%). Groen = klaar (90%+), oranje = bijna, rood = nog vermoeid. Een schatting op basis van je sets en de tijd sinds je training.</p>`
+      : `<p class="note">Groen = klaar (90%+), oranje = bijna, rood = nog vermoeid. Een schatting op basis van je sets en de tijd sinds je training.</p>`}`;
+  $("recoveryBody").querySelectorAll(".rday").forEach(b => b.onclick = () => { view.day = +b.dataset.i; lsSet(LS_VIEW, view); showPage("train"); render(); scrollToExercise(); });
+}
+

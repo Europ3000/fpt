@@ -1,11 +1,13 @@
-"""Collect every Dutch UI string from training-log.html (static HTML + JS literals/templates).
+"""Collect every Dutch UI string of the app (static HTML + JS literals/templates): training-log.html and the js/ files it names.
 A real JS tokenizer: strings, templates (with nested ${...} code), comments and regex literals.
 Template interpolations become {0}, {1}…; HTML tags split text into separate runs.
-usage: py extract2.py training-log.html out.txt
+usage: py src/tools/extract_strings.py src/training-log.html out.txt
 """
-import re, sys, html as H
+import pathlib, re, sys, html as H
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
+from appsource import assemble
 
-src = open(sys.argv[1], encoding="utf-8").read()
+src = assemble(sys.argv[1])
 src = re.sub(r'<script id="i18n-data">.*?</script>', "", src, flags=re.S)
 body = src[src.index("</style>"):]
 si = body.index("<script>")

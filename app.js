@@ -1,3 +1,4 @@
+// ---------- Built-in schemes, Dutch names and muscles per exercise ----------
 // Exercises: [name, sets, reps, rest, type]
 const SCHEMES = [
   { id:"pp2", name:"Push / Pull", note:"2 dagen, 2–3× per week herhalen (bv. ma Push, di Pull, do Push, vr Pull).",
@@ -231,6 +232,7 @@ const MUSCLES = {
   "Side Plank (right)":[["Schuine buikspieren rechts"],["Billen (zijkant heup)","Schouders","Diepe buikspieren"]]
 };
 
+// ---------- Core: storage keys, $(), autofill off, stand-alone and native flags, error log ----------
 const LS_RECORDS = "ppl.records", LS_VIEW = "ppl.view", LS_LAYOUTS = "ppl.layouts", LS_LOG = "ppl.log";
 const $ = id => document.getElementById(id);
 // Keep the keyboard's autofill bar (passwords / cards / addresses) off number and search fields.
@@ -913,6 +915,7 @@ function renderStats(){
   $("logHits").textContent = q || f !== "all" ? (hits ? hits + (hits === 1 ? " training gevonden." : " trainingen gevonden.") : "Niets gevonden.") : "";
 }
 
+// ---------- Pages, scheme row and days: switch page, pick a scheme, change and add exercises, combinations ----------
 function showPage(p){
   page = p;
   $("todayView").hidden = p !== "today"; $("trainView").hidden = p !== "train"; $("statsView").hidden = p !== "stats"; $("planView").hidden = p !== "plan";
@@ -1344,6 +1347,7 @@ function renderDays(){
   renderNext();
 }
 
+// ---------- The exercise cards of a training ----------
 // Sets of the last finished session of this exercise (a workout you finished earlier today counts).
 function prevSessionSets(k){
   const earlier = todayAll(k).filter(x => endedAt && x.t <= endedAt);
@@ -2060,6 +2064,7 @@ function suggestBase(k, sets, reps, mode){
 }
 
 
+// ---------- Next exercise, rest timer, rest notification, screen on ----------
 // Scroll to the next exercise that still needs doing.
 function goToNext(afterKey){
   const cards = [...document.querySelectorAll("#exercises .ex")];
@@ -4103,6 +4108,7 @@ function wireShare(root, sm){
   });
 }
 
+// ---------- Instagram story: animated styles, recording, sharing ----------
 // Instagram: an animated retro story (1080×1920) in one of three styles, shared as a video or a photo.
 const STORY_W = 1080, STORY_H = 1920, STORY_DUR = 6, STORY_HOLD = 1.5;
 const clamp01 = v => Math.max(0, Math.min(1, v));
@@ -5090,6 +5096,7 @@ async function shareStory(out, sm){
   };
   out.scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
 }
+// ---------- Strava photo, .tcx file, summary of the app ----------
 // A 4:5 photo of the workout to add to a Strava activity (Strava has no way for apps to add photos).
 async function stravaPhoto(sm){
   let blob; try { blob = await storyPhoto(storyStyleNow(), "post", storyData(sm), await storyAssets()); } catch { toast("Afbeelding maken lukte niet."); return; }
@@ -8418,6 +8425,7 @@ $("waistForm").addEventListener("submit", e => {
 });
 $("pWaistUnit").onclick = e => { const b = e.target.closest("button"); if (!b) return; prefs.waistUnit = b.dataset.v; savePrefs(); renderBodyChart(); renderProfile(); };
 $("waistHow").onclick = () => { const box = $("waistHowBox"); box.hidden = !box.hidden; $("waistHow").setAttribute("aria-expanded", !box.hidden); };
+// ---------- Switching language ----------
 // The stand-alone app keeps each language in its own file (build.py: FPT_I18N_FILES) and loads it on first use.
 const langLoads = {};
 let langWant = "";
@@ -8691,6 +8699,7 @@ async function addToCalendar(){
   if (ok) { msg.textContent = `${ok} ${ok === 1 ? "training staat" : "trainingen staan"} in je Google Agenda.`; toast("Toegevoegd aan Google Agenda"); }
 }
 
+// ---------- Redraw everything, toast, mini chart, auto-close ----------
 // Redrawing empties and refills the lists, which could drop the page to the top: stay where you were.
 function keepScroll(fn){ const y = window.scrollY; fn(); if (Math.abs(window.scrollY - y) > 1) window.scrollTo({ top: y, behavior: "instant" }); }
 function render(){ keepScroll(() => { renderProgram(); renderSchemes(); renderDays(); renderAddScope(); renderDayTools(); renderExercises(); renderRecovery(); renderWeek(); if (page === "today") renderToday(); }); }
@@ -8788,6 +8797,7 @@ function merge(a, b){
   return out;
 }
 
+// ---------- Buttons and gestures of the training page, forms, tabs ----------
 $("restPlus").onclick = () => { restEnd = Math.max(restEnd, Date.now()) + 30000; $("restBar").classList.remove("over"); if (!restTimer) restTimer = setInterval(tickRest, 250); tickRest(); restPlan(); };
 $("restStop").onclick = stopRest;
 $("finishBtn").onclick = finishWorkout;
@@ -10117,6 +10127,7 @@ async function stravaFromUrl(){
     pulledAt = 0; setTimeout(() => stravaPull(), 1500);
   } catch { later("Strava koppelen lukte niet. Probeer het opnieuw."); }
 }
+// ---------- Linked apps in Instellingen, app shortcuts (?tab=) ----------
 // The server knows best (you can also unlink on strava.com): check now and then while Instellingen is open.
 let linksChecked = 0;
 async function refreshLinks(){

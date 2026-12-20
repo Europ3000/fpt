@@ -1,0 +1,50 @@
+/* ---------- Phones: every width from 320 px up; text, layout and tap targets ---------- */
+/* "+2,5" and "+30 s" keep their sign in front in right-to-left languages (Arabic) */
+.tool-group .pill,#restPlus{direction:ltr;unicode-bidi:isolate}
+/* a long exercise name must not widen the page (the select's own minimum width is its longest option) */
+#chartEx{flex:1 1 0;min-width:0;text-overflow:ellipsis}
+#chartAllToggle{flex:none}
+#chartEx{font:inherit;font-weight:600;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;max-width:100%;min-height:42px}
+.day-row{flex-wrap:wrap;row-gap:8px}
+.day-focus{flex:1 1 9rem}
+.day-btns{margin-left:auto;flex-wrap:wrap;justify-content:flex-end;max-width:100%}
+.mod-toggle{min-height:40px}
+h1,h2,h3{overflow-wrap:anywhere}
+.sub-toggle{padding-block:8px}
+.label-row .sub-toggle,.kine-row .label-row .sub-toggle{padding-block:8px}
+:is(.reset,.tip-more,.undo,.acct-back){padding-block:8px;min-height:32px}
+.set-pill button{width:30px;height:30px}
+.goal-x{width:32px;height:32px;flex:none}
+.demo-play{width:36px;height:36px}
+@media (max-width:480px){
+  .tile small,.rec small,.tool-group small,.mus small,.tb-new,.dt-label{font-size:.72rem}
+  .panel,.add{padding:14px}
+  .ex{padding:12px}
+  :root[data-style="future"] .view-btn{font-size:.66rem}
+  .lang-sel{max-width:100%}
+  .session summary{grid-template-columns:4.6rem minmax(0,1fr) auto;gap:8px}
+  .h-count{white-space:normal;text-align:right;max-width:6.5rem}
+  .tr-name{overflow-wrap:anywhere}
+}
+@media (max-width:400px){
+  body{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+  .sr{grid-template-columns:1.6rem 3.1rem minmax(0,1fr) 3.2rem 2.7rem;gap:4px}
+  .sr.nw{grid-template-columns:1.6rem 3.1rem minmax(0,1fr) 2.7rem}
+  .sr-ck{width:2.7rem}
+  .sr-prev{font-size:.76rem}
+  .chip{padding:9px 12px}
+  .edit-toggle{padding:8px 12px}
+  .ex-body > .entry-row .ghost{padding:0 10px}
+  .ex-body > .entry-row .save{padding:0 10px;white-space:nowrap}
+  h1{font-size:1.2rem}
+  :root[data-style] .view-btn{font-size:.8rem;padding:0 3px}
+  :root[data-style="plain"] .view-btn{font-size:.68rem}
+  :root[data-style="future"] .view-btn{font-size:.6rem;letter-spacing:.01em}
+}
+/* PC and laptop (a mouse, a wide window): a somewhat wider column, so less empty space left and right */
+@media (min-width:1024px) and (hover:hover){.wrap,.rest-in{max-width:720px}}
+/* The smallest phones (320 px, e.g. iPhone SE 1st gen): long button texts wrap instead of sticking out of the card */
+@media (max-width:345px){
+  .ex-body > .entry-row .save{white-space:normal;min-width:0;line-height:1.15}
+  .ex-body > .entry-row .ghost{padding:0 8px}
+}

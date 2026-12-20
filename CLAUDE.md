@@ -2,7 +2,18 @@
 
 Phone-first training app (Dutch source text, translated in the page to 10 more languages).
 
-- `src/training-log.html` is the whole app (HTML + CSS + JS in one file).
+- The app's source (no bundler, no modules system; `src/appsource.py` explains it):
+  - `src/training-log.html`: the page itself (head, markup) and, in load order, `<link>` tags for `src/css/*.css`,
+    `<script src="i18n/i18n-data.js">` (the translation table) and `<script src>` tags for `src/js/*.js`.
+  - `src/css/`: base, workout, analytics, pages, welcome, demo, keypad, the four styles (`style-*.css`), phones.
+  - `src/js/`: ~50 files of 30–1000 lines, one subject each (sync, logbook, schemes-ui, exercise-cards, rest-timer,
+    calendar, body, share-story, goals, cardio, demo-*, account, strava, intervals, csv-import, startup…). They
+    form ONE script: `build.py` puts them one after the other in `app.js`, so top-level functions, `let` and `const`
+    are shared by all files, and the order of the tags in `training-log.html` is the order they run in. Top-level
+    code (event wiring, `connectStore()` at the end of `startup.js`) may only use what earlier files defined.
+    A new file: add its `<script src="js/….js"></script>` line in the right place.
+  - `appsource.assemble()` puts it all back together as one page; `build.py`, `extract_strings.py` and the tests read it
+    that way. Error reports say `app.js:<line>`: `py src/appsource.py <line>` names the file and line in `src/js/`.
 - `py src/build.py` (or `python src/build.py`) builds the stand-alone PWA into the repo root. GitHub Pages
   serves the root at https://fptfit.app/ (own domain, `CNAME`; the old https://europ3000.github.io/fpt/
   redirects there). The build splits the page so it loads fast:
@@ -101,7 +112,7 @@ Phone-first training app (Dutch source text, translated in the page to 10 more l
   The debug APK builds (JDK 21, SDK platform 36) but has not been run on a device; the iOS project was generated on
   Windows and never built. On the owner's PC the JDK and SDK are in `%LOCALAPPDATA%\Android` (`jdk-21…`, `Sdk`): set
   `JAVA_HOME` and `ANDROID_HOME` to them before `npm run apk`.
-- In `src/training-log.html` everything native sits behind `NATIVE` (`window.Capacitor.isNativePlatform()`; a website
+- In the app's source everything native sits behind `NATIVE` (`src/js/core.js`: `window.Capacitor.isNativePlatform()`; a website
   never has it). Plugins are called through the bridge, `capCall("LocalNotifications", "schedule", {...})` =
   `Capacitor.nativePromise`, and `capOn` for events: no bundler, no new script, so the CSP stays as it is.
 - Rest notification: `restPlan` schedules a local notification for `restEnd` at the start of each rest (and at +30 s),
@@ -148,8 +159,8 @@ Phone-first training app (Dutch source text, translated in the page to 10 more l
   `dutch<TAB>en<TAB>fr<TAB>es<TAB>de<TAB>it<TAB>pt<TAB>ru<TAB>zh<TAB>ar<TAB>hi`.
   Dynamic text uses placeholders: `Set {0} opslaan`.
 - After changing text or translations: `python src/tools/i18n_build.py src/training-log.html src/i18n`
-  (writes the table into the `<script id="i18n-data">` block), then `python src/build.py`.
-- `python src/tools/extract_strings.py src/training-log.html out.txt` lists every text run in the app,
+  (writes the table to `src/i18n/i18n-data.js`, generated: do not edit it by hand), then `python src/build.py`.
+- `python src/tools/extract_strings.py src/training-log.html out.txt` lists every text run in the app (page and js/),
   to find new strings that still need a line in a `.tsv` file.
 
 ## Icons
@@ -165,7 +176,7 @@ working there, e.g. with Claude Code in the cloud.
 ## Tests
 
 - Eén commando (Node 20+, geen afhankelijkheden): `npm test` (of `node --test tests/`). Duurt ongeveer 7 seconden.
-- `tests/harness.js` laadt het hoofdscript uit `src/training-log.html` (de laatste `<script>`, zoals `build.py`) in een
+- `tests/harness.js` laadt het hoofdscript (de `src/js/`-bestanden die `src/training-log.html` noemt, na elkaar, zoals `build.py`) in een
   Node-`vm` met een nep-DOM en een geheugen-`localStorage`. `loadApp({ storage, standalone, fetch, hash, confirm })` geeft
   `ev("code")` terug, dat in de scope van het script draait (dus ook bij `let`/`const` zoals `log` en `records`).
   Zo test je de echte app-code zonder iets aan de architectuur te wijzigen. `FPT_SRC=<pad>` laadt een ander bronbestand.

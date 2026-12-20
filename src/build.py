@@ -1,7 +1,7 @@
-"""Build the stand-alone FPT web app (no Claude needed) from training-log.html.
+"""Build the stand-alone FPT web app (no Claude needed) from training-log.html and the css/ and js/ files it names.
 
-Source lives in src/ (this folder); the built site is written to the repository root,
-which GitHub Pages serves. Run again after every change to training-log.html:  py src/build.py
+Source lives in src/ (this folder, see appsource.py); the built site is written to the repository root,
+which GitHub Pages serves. Run again after every change to the source:  py src/build.py
 
 The page is split so it loads fast on a phone:
 - index.html: markup, CSS and three small inline scripts (allowed by hash in the CSP, nothing else inline runs)
@@ -12,6 +12,7 @@ sw.js keeps all of it offline and serves the app from the cache, so it opens at 
 """
 import base64, hashlib, json, pathlib, shutil, time
 from PIL import Image
+import appsource
 
 ROOT = pathlib.Path(__file__).parent      # src/: source page and logo
 OUT = ROOT.parent                          # repository root: the published site
@@ -24,7 +25,8 @@ MOVE_TO = "https://fptfit.app/"
 short_hash = lambda text: hashlib.sha256(text.encode("utf-8")).hexdigest()[:10]
 csp_hash = lambda js: "'sha256-" + base64.b64encode(hashlib.sha256(js.encode("utf-8")).digest()).decode() + "'"
 
-page = (ROOT / "training-log.html").read_text(encoding="utf-8")
+# The page as one file: styles, translations and the app script inline (appsource.py), then split up again below.
+page = appsource.assemble()
 page = page.replace('<meta name="claude:viewport-fit-sides" content="cover">\n', "")
 
 # Fonts: from this site instead of fonts.googleapis.com.

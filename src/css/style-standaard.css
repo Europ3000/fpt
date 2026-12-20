@@ -1,0 +1,37 @@
+/* ---------- Style: Standaard (modern and clear) ---------- */
+:root[data-style="plain"]{
+  --paper:#eef2f6; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#dde3ea;
+  --ember:#ff4d17; --ember-soft:#ffe5db; --teal:#1d64f2; --teal-soft:#dde8ff; --mustard:#ffb800; --mustard-soft:#fff3cc; --on-accent:#fff;
+  --good:#16a34a; --shadow:rgba(15,23,42,.08); --display:"Barlow Condensed","Inter",system-ui,sans-serif}
+@media (prefers-color-scheme: dark){:root[data-style="plain"]:not([data-theme="light"]){
+  --paper:#0b0e13; --card:#161b23; --ink:#f1f5f9; --muted:#94a3b8; --line:#252c37;
+  --ember:#c8ff2e; --ember-soft:#263011; --teal:#3ea6ff; --teal-soft:#12263a; --mustard:#ffcf3a; --mustard-soft:#2e2610; --on-accent:#0b0e13; --good:#4ade80; --shadow:rgba(0,0,0,.45)}}
+:root[data-style="plain"][data-theme="dark"]{
+  --paper:#0b0e13; --card:#161b23; --ink:#f1f5f9; --muted:#94a3b8; --line:#252c37;
+  --ember:#c8ff2e; --ember-soft:#263011; --teal:#3ea6ff; --teal-soft:#12263a; --mustard:#ffcf3a; --mustard-soft:#2e2610; --on-accent:#0b0e13; --good:#4ade80; --shadow:rgba(0,0,0,.45)}
+:root[data-style="plain"] body{background-image:radial-gradient(900px 380px at 50% -120px,color-mix(in srgb,var(--ember) 14%,transparent),transparent 70%);background-attachment:fixed}
+:root[data-style="plain"] .top{background-image:none;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(10px)}
+:root[data-style="plain"] .top::after{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--ember),var(--teal))}
+:root[data-style="plain"] :is(h1,h2,h3,.hello h2,.welcome-card h2,.wl-slide h2,.panel h2){font-family:var(--display);font-style:italic;font-weight:800;text-transform:uppercase;letter-spacing:.01em;font-variation-settings:normal}
+:root[data-style="plain"] h1{font-size:1.55rem}
+:root[data-style="plain"] h1 span{color:var(--ember)}
+:root[data-style="plain"] :is(.tile strong,.rec strong){font-family:var(--display);font-style:italic;font-weight:800;font-variation-settings:normal}
+:root[data-style="plain"] :is(.panel,.ex,.tile,.add){border:0;border-radius:18px;box-shadow:0 6px 22px var(--shadow)}
+:root[data-style="plain"] .ex.done{box-shadow:0 0 0 2px var(--teal),0 6px 22px var(--shadow)}
+:root[data-style="plain"] .views{background:var(--card);border:0;border-radius:999px;box-shadow:0 4px 16px var(--shadow)}
+:root[data-style="plain"] .view-btn{border-radius:999px;text-transform:uppercase;letter-spacing:.04em;font-size:.85rem}
+:root[data-style="plain"] .view-btn[aria-selected="true"]{background:var(--ink);color:var(--paper);box-shadow:none}
+:root[data-style="plain"] .save{border-radius:14px;color:var(--on-accent);background:linear-gradient(135deg,var(--ember),color-mix(in srgb,var(--ember) 70%,#ff2d55));box-shadow:0 8px 18px color-mix(in srgb,var(--ember) 30%,transparent);text-transform:uppercase;letter-spacing:.04em}
+:root[data-style="plain"] .save:active:not(:disabled){transform:translateY(1px);box-shadow:0 3px 8px color-mix(in srgb,var(--ember) 30%,transparent)}
+:root[data-style="plain"] .next button{box-shadow:none;border-radius:12px}
+:root[data-style="plain"] .chip{border-radius:999px;border:0;background:var(--card);box-shadow:0 2px 8px var(--shadow)}
+:root[data-style="plain"] .chip[aria-pressed="true"]{background:var(--ember);color:var(--on-accent);box-shadow:0 6px 14px color-mix(in srgb,var(--ember) 30%,transparent)}
+:root[data-style="plain"] .tip-card{background:linear-gradient(135deg,var(--teal-soft),var(--card));border:0}
+:root[data-style="plain"] .tip-card .label{color:var(--teal)}
+:root[data-style="plain"] :is(.icon-btn,.finish,.share-btn,.wl-scheme){box-shadow:0 3px 10px var(--shadow);border-color:transparent}
+:root[data-style="plain"] .finish{border:2px solid var(--ink)}
+:root[data-style="plain"] :is(.toast,.wl,.sheet-card){box-shadow:0 14px 36px rgba(0,0,0,.25);background-image:none}
+:root[data-style="plain"] .wl-hero::before{height:4px;background:linear-gradient(90deg,var(--ember),var(--teal))}
+:root[data-style="plain"] .logo{filter:drop-shadow(0 4px 10px rgba(0,0,0,.18))}
+:root[data-style="plain"] .mb-fill,:root[data-style="plain"] .goal .mb-fill{background:linear-gradient(90deg,var(--ember),var(--mustard))}
+:root[data-style="plain"] .label{letter-spacing:.12em;font-weight:700}

@@ -1,0 +1,56 @@
+// ---------- Buttons and gestures of the training page, forms, tabs ----------
+$("restPlus").onclick = () => { restEnd = Math.max(restEnd, Date.now()) + 30000; $("restBar").classList.remove("over"); if (!restTimer) restTimer = setInterval(tickRest, 250); tickRest(); restPlan(); };
+$("restStop").onclick = stopRest;
+$("finishBtn").onclick = finishWorkout;
+$("focusToggle").onclick = () => { focusOn = !focusOn; devSet("ppl.focus", focusOn); focusKey = null; stopRest(); sessionOn = focusOn; watchAt = Date.now(); renderExercises();
+  // look at the first exercise, not the top of the page
+  const c = document.querySelector("#exercises .ex.focused") || document.querySelector("#exercises .ex:not(.finished)") || document.querySelector("#exercises .ex");
+  if (c) window.scrollTo({ top: Math.max(0, c.getBoundingClientRect().top + window.scrollY - headerOffset()), behavior: "instant" }); };
+$("fPrev").onclick = () => focusStep(-1);
+$("fNext").onclick = () => focusStep(1);
+// Swipe left/right between exercises in focus mode.
+let touchX = null, touchY = null;
+$("exercises").addEventListener("touchstart", e => { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; }, { passive: true });
+$("exercises").addEventListener("touchend", e => {
+  if (!document.body.classList.contains("focus") || touchX == null) return;
+  const dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5 && !e.target.closest("input,textarea")) focusStep(dx < 0 ? 1 : -1);
+  touchX = null;
+}, { passive: true });
+$("newScheme").addEventListener("submit", createScheme);
+$("nsCancel").onclick = () => { $("newScheme").hidden = true; };
+$("ownScheme").onclick = () => { pickMode = pickMode === "new" ? "" : "new"; renderCatPick(); };
+delBtns().forEach(b => b.onclick = deleteScheme);
+$("orderScheme").onclick = () => { if (orderEditing){ orderEditing = false; pickMode = ""; renderCatPick(); renderSchemes(); return; } pickMode = pickMode === "order" ? "" : "order"; renderCatPick(); };
+$("addProg").addEventListener("change", () => { addProgOpen = null; renderAddProg(); });
+setupModules();
+$("welcomeSkip").onclick = closeWelcome;
+document.querySelectorAll(".mod-today").forEach(b => b.onclick = () => selectDay(today(), b.dataset.from));
+$("calIcsMonth").onclick = () => { const [y, m] = calMonth.split("-").map(Number), last = `${calMonth}-${String(new Date(y, m, 0).getDate()).padStart(2, "0")}`; exportIcs(`${calMonth}-01` < today() ? today() : `${calMonth}-01`, last, `fpt-${calMonth}.ics`); };
+$("calPrev").onclick = () => { const [y, m] = calMonth.split("-").map(Number); const d = new Date(y, m - 2, 1); calMonth = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); renderCalendar(); };
+$("calNext").onclick = () => { const [y, m] = calMonth.split("-").map(Number); const d = new Date(y, m, 1); calMonth = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); renderCalendar(); };
+$("bwForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const w = fromU(parseFloat(String($("bwInput").value.trim() || $("bwInput").placeholder).replace(",", ".")));
+  if (!(w > 20 && w < 400)){ toast("Vul je gewicht in " + U() + " in"); return; }
+  prefs.body = Object.assign({}, prefs.body, { [today()]: w }); savePrefs();
+  $("bwInput").value = ""; renderBodyWeight(); renderProfile(); toast("Gewicht opgeslagen: " + fw(w));
+});
+// The tabs at the bottom: every page keeps its own scroll position; a tap on the tab you are on goes to the top.
+const pageY = {};
+function tabTo(p){
+  if (page === p){ window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" }); return; }
+  pageY[page] = window.scrollY; showPage(p); window.scrollTo(0, p === "plan" ? 0 : pageY[p] || 0);
+}
+$("viewTrain").onclick = () => tabTo("train");
+$("viewStats").onclick = () => tabTo("stats");
+$("viewPlan").onclick = () => tabTo("plan");
+$("viewToday").onclick = () => tabTo("today");
+$("settingsBtn").onclick = () => { const st = $("settings"); closeFriends(); st.hidden = !st.hidden; $("settingsBtn").setAttribute("aria-expanded", !st.hidden); renderSettings(); renderProfile(); if (!st.hidden) window.scrollTo(0, 0); };
+$("settingsClose").onclick = () => { $("settings").hidden = true; $("settingsBtn").setAttribute("aria-expanded", false); };
+$("settingsSummary").onclick = () => openSummary();
+$("showWelcomeBtn").onclick = () => { $("settings").hidden = true; showWelcome(true); };
+$("segStyle").onclick = e => { const b = e.target.closest("button"); if (!b) return; devSet(LS_STYLE, b.dataset.v); applyTheme(); renderSettings(); };
+$("segTheme").onclick = e => { const b = e.target.closest("button"); if (!b) return; devSet(LS_THEME, b.dataset.v); applyTheme(); renderSettings(); };
+$("segBig").onclick = e => { const b = e.target.closest("button"); if (!b) return; devSet(LS_BIG, b.dataset.v === "on"); applyTheme(); renderSettings(); };
+

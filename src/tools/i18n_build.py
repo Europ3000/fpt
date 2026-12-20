@@ -1,7 +1,7 @@
-"""Put the translations into training-log.html.
+"""Write the translation table: src/i18n/i18n-data.js (training-log.html loads it; build.py splits it per language).
 Translation files: i18n/*.tsv, one line per Dutch string:  dutch<TAB>en<TAB>fr<TAB>es<TAB>de<TAB>it<TAB>pt<TAB>ru<TAB>zh<TAB>ar<TAB>hi
 An empty cell (or "=") keeps the Dutch/original text. Placeholders {0} {1} must survive in every language.
-usage: py i18n_build.py training-log.html i18n_dir
+usage: py src/tools/i18n_build.py src/training-log.html src/i18n
 """
 import sys, re, json, pathlib
 
@@ -28,9 +28,12 @@ for i, L in enumerate(LANGS):
 js = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
 
 page = page_path.read_text(encoding="utf-8")
-a = page.index('<script id="i18n-data">'); b = page.index("</script>", a) + len("</script>")
-page = page[:a] + '<script id="i18n-data">window.FPT_I18N = ' + js + ';</script>' + page[b:]
-page_path.write_text(page, encoding="utf-8")
+if '<script src="i18n/i18n-data.js"></script>' in page:
+    with open(page_path.parent / "i18n" / "i18n-data.js", "w", encoding="utf-8", newline="\n") as f: f.write("window.FPT_I18N = " + js + ";\n")
+else:   # the page from before the split, with the table inline
+    a = page.index('<script id="i18n-data">'); b = page.index("</script>", a) + len("</script>")
+    page = page[:a] + '<script id="i18n-data">window.FPT_I18N = ' + js + ';</script>' + page[b:]
+    page_path.write_text(page, encoding="utf-8")
 
 # coverage report against the extracted source list
 want = [l.split("\t", 1)[1].rstrip("\n") for l in open(d / "src2.txt", encoding="utf-8")] if (d / "src2.txt").exists() else []

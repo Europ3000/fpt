@@ -1,5 +1,6 @@
-// Laadt het hoofdscript van FPT (de laatste <script> in src/training-log.html, net zoals build.py) in een
-// Node-vm met een nep-DOM, zodat de gegevenslogica getest kan worden zonder browser en zonder de app te wijzigen.
+// Laadt het hoofdscript van FPT (de js/-bestanden die src/training-log.html noemt, na elkaar, net zoals build.py ze
+// in app.js zet) in een Node-vm met een nep-DOM, zodat de gegevenslogica getest kan worden zonder browser en zonder de
+// app te wijzigen. Een fout meldt een regel van dat geheel: `py src/appsource.py <regel>` zegt in welk bestand die staat.
 "use strict";
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const SRC = process.env.FPT_SRC || path.join(__dirname, "..", "src", "training-log.html");
@@ -46,7 +47,9 @@ let scriptCache;
 function appScript(){
   if (scriptCache) return scriptCache;
   const html = fs.readFileSync(SRC, "utf8");
-  const a = html.lastIndexOf("<script>"), b = html.lastIndexOf("</script>");
+  const files = [...html.matchAll(/^<script src="(js\/[^"]+)"><\/script>\r?$/gm)].map(m => m[1]);
+  if (files.length) return scriptCache = files.map(f => fs.readFileSync(path.join(path.dirname(SRC), f), "utf8")).join("");
+  const a = html.lastIndexOf("<script>"), b = html.lastIndexOf("</script>");   // een pagina van vóór de opsplitsing
   return scriptCache = html.slice(a + 8, b);
 }
 
@@ -75,7 +78,7 @@ async function loadApp(opts = {}){
   vm.createContext(ctx);
   // De app roept connectStore() aan het eind aan; die geven we pas op eigen verzoek vrij (zie opts.autoConnect).
   const code = appScript() + "\n;globalThis.__ev = c => eval(c);\n";
-  vm.runInContext(code, ctx, { filename: "training-log.html<script>" });
+  vm.runInContext(code, ctx, { filename: "app.js" });
   const ev = c => ctx.__ev(c);
   await new Promise(r => setTimeout(r, 20));   // laat de start-up-promises (connectStore, #move) uitlopen
   return { ctx, ev, storage, fetchLog, get: n => ev(n), run: (c) => ev(c) };
