@@ -2128,17 +2128,22 @@ const restNoteOn = () => lsGet("ppl.restNote", false) && (NATIVE ? restNoteOk : 
 // allowed (restExact); without it the phone may deliver it a little later.
 const REST_NOTE_ID = 4711;
 let restNoteOk = false, restExact = false, restPlanned = false;
+const REST_CHANNEL = "rest";
 async function nativeNoteState(){
   if (!NATIVE) return;
   try { restNoteOk = (await capCall("LocalNotifications", "checkPermissions")).display === "granted"; } catch { restNoteOk = false; }
   try { restExact = NATIVE_OS !== "android" || (await capCall("LocalNotifications", "checkExactNotificationSetting")).exact_alarm === "granted"; } catch { restExact = false; }
+  // Android: an own channel that vibrates and pops up on top (the plugin's "Default" channel does neither). Calling it
+  // again only updates the name (in the app's language); what the user changed in the channel settings stays.
+  if (NATIVE_OS === "android") capCall("LocalNotifications", "createChannel", { id: REST_CHANNEL, name: tr("Melding na je rust"), importance: 4, visibility: 1, vibration: true }).catch(() => {});
 }
 function restPlan(){
   if (!NATIVE || !restNoteOn() || restEnd - Date.now() < 1500) return;
   restPlanned = true;
   // the same id again (a new rest, +30 s) replaces the one that was waiting
   capCall("LocalNotifications", "schedule", { notifications: [{ id: REST_NOTE_ID, title: tr("Rust voorbij"), body: tr("Tijd voor je volgende set") + (restName ? " · " + restName : ""),
-    schedule: { at: new Date(restEnd), allowWhileIdle: true }, isExactNotification: restExact }] }).catch(() => {});
+    schedule: { at: new Date(restEnd), allowWhileIdle: true }, isExactNotification: restExact,
+    ...(NATIVE_OS === "android" ? { channelId: REST_CHANNEL } : {}) }] }).catch(() => {});
 }
 function restUnplan(){
   if (!NATIVE || !restPlanned) return;
