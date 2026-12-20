@@ -4063,6 +4063,15 @@ function shareButtons(){
 }
 // Hand a file to the viewer: the artifact's save dialog on claude.ai, a normal download on the stand-alone site.
 async function saveFile(name, blob){
+  if (NATIVE){   // a webview has no downloads: write the file to the cache folder, then open the share sheet
+    try {
+      const data = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] || ""); r.onerror = no; r.readAsDataURL(blob); });
+      const w = await capCall("Filesystem", "writeFile", { path: name, data, directory: "CACHE", recursive: true });
+      try { await capCall("Share", "share", { title: name, files: [w.uri] }); }
+      catch (e) { if (!/cancel|dismiss/i.test(String(e && (e.message || e)))) throw e; return false; }
+      return true;
+    } catch (e) { toast("Bestand bewaren mislukt."); return false; }
+  }
   if (!STANDALONE && window.claude && claude.use){
     try { const d = await claude.use("downloads"); if (d){ await d.save({ filename: name, data: blob }); return true; } }
     catch (e) { if (e && e.code === "declined") return false; }
@@ -8756,10 +8765,17 @@ $("logSearch").addEventListener("input", () => { clearTimeout(logSearchTimer); l
 $("logFilter").onclick = e => { const b = e.target.closest("button"); if (!b) return; logFilter = b.dataset.v;
   $("logFilter").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); renderStats(); };
 // ---------- Stand-alone: backup file and offline app ----------
-function exportBackup(){
+async function exportBackup(){
   const data = backupData();
+  const blob = new Blob([JSON.stringify(data)], { type: "application/json" });
+  if (NATIVE){
+    if (!(await saveFile(`fpt-backup-${today()}.json`, blob))) return;
+    lsSet("ppl.lastBackup", today());
+    toast("Back-up bewaard. Bewaar het bestand op een veilige plek.");
+    return;
+  }
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" }));
+  a.href = URL.createObjectURL(blob);
   a.download = `fpt-backup-${today()}.json`;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 3000);

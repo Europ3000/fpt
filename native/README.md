@@ -137,10 +137,15 @@ E-mail met wachtwoord en de code uit de mail werken zonder dit alles.
 - [ ] Health Connect verder dan 30 dagen terug lezen vraagt de extra permissie `READ_HEALTH_DATA_HISTORY`
       (nu niet aangevraagd).
 
+## Bestanden bewaren
+
+Een webview kent geen downloads. In de native app schrijft `saveFile` (ook voor de back-up, .tcx, .ics en
+verhaal-afbeelding/-video) het bestand met `@capacitor/filesystem` (`writeFile`, base64, map CACHE) en opent daarna het
+deelmenu met `@capacitor/share` (`files:[uri]`); daar kies je "Opslaan in Bestanden", Drive, mail enz. Nog niet op een
+toestel geprobeerd.
+
 ## Nog niet gedaan (bekende gaten in de native app)
 
-- Bestanden bewaren (back-up downloaden, .tcx, verhaal-afbeelding): een webview kent geen downloads; daarvoor zijn
-  `@capacitor/filesystem` en `@capacitor/share` nodig.
 - Strava koppelen vanuit de app: de terugkeer-URL is nu die van de webview. (Strava is op de server nog niet actief.)
 - Scherm aan houden tijdens de training hangt af van `navigator.wakeLock` in de webview; niet op een toestel nagekeken.
 - Schrijven naar Health Connect / Apple Health (krachttraining als workout).

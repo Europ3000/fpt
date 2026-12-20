@@ -8,7 +8,7 @@ Alles hieronder is bedoeld om in Play Console te plakken. Tekenlimieten (titel 3
 - URL voor accountverwijdering: https://fptfit.app/delete-account.html
 - Prijs: gratis, geen advertenties, geen aankopen in de app.
 - Afbeeldingen: `src/store/store-icon-512.png` (app-icoon 512×512), `src/store/feature-graphic-1024x500.png` (opnieuw maken: `py src/tools/feature_graphic.py`). Telefoonschermafbeeldingen: `src/screenshots/screenshot-phone*.png` (1080×1920, 3 stuks; Play wil min. 2, max. 8). Tablet-schermafbeeldingen zijn optioneel; de brede `screenshot-wide*.png` (1920×1080) kunnen daarvoor dienen.
-- Beloof alleen wat de Play-app (native, `app.fptfit`) nu kan. Nog niet in de tekst: Strava (de server-secrets staan nog niet aan), back-up als bestand en passkeys (werken niet in de native app). Zet ze erbij zodra ze werken.
+- Beloof alleen wat de Play-app (native, `app.fptfit`) nu kan. Nog niet in de tekst: Strava (de server-secrets staan nog niet aan) en passkeys (werken niet in de native app). Zet ze erbij zodra ze werken.
 - Zet de zoekwoorden in de titel **en** in de eerste zin van de beschrijving: Play weegt beide zwaar. Geen emoji, hoofdletters of woorden als "beste/#1/gratis" in de titel (metadatabeleid).
 
 ## Nederlands (standaardtaal)
@@ -41,6 +41,7 @@ WAT FPT VOOR JE DOET
 KOPPELINGEN EN SYNC
 • intervals.icu: haal Garmin-activiteiten, slaap, hartslag en gewicht op.
 • Importeer je geschiedenis uit Hevy, Strong, FitNotes of JEFIT (csv).
+• Back-up als bestand: bewaar of deel een back-up van al je gegevens, en zet hem later terug.
 • Health Connect: leest op jouw verzoek gewicht en activiteiten (bv. van Samsung Health).
 • Log in en je gegevens staan op al je toestellen, ook op https://fptfit.app.
 
@@ -89,6 +90,7 @@ WHAT FPT DOES FOR YOU
 LINKS AND SYNC
 • intervals.icu: fetch Garmin activities, sleep, heart rate and weight.
 • Import your history from Hevy, Strong, FitNotes or JEFIT (csv).
+• Backup as a file: save or share a backup of all your data and restore it later.
 • Health Connect: reads your weight and activities when you ask (e.g. from Samsung Health).
 • Log in and your data is on all your devices, also at https://fptfit.app.
 
@@ -163,4 +165,4 @@ De native Android-app leest, alleen op verzoek van de gebruiker, via Health Conn
 - **Gezondheidsverklaring → Health Connect-vragen:** gegevenstypen Gewicht, Training/oefening, Afstand, Actieve calorieën, alleen lezen. Doel: *Fitness en welzijn* (trainingen en gewicht in het logboek tonen). Geen reclame, geen doorgifte aan derden, geen verkoop. Privacybeleid benoemt dit al (sectie "Wat FPT bewaart").
 - **Gegevensveiligheid:** "Fitnessgegevens" en "Gezondheidsgegevens" staan al op Ja. Zorg dat de doelen kloppen (App-functionaliteit) en dat "Gedeeld: Nee" blijft voor Health Connect-gegevens (Play eist: geen delen met derden, behalve de wettelijke uitzonderingen).
 - **Machtigingen:** `POST_NOTIFICATIONS` en `SCHEDULE_EXACT_ALARM` (rustmelding). Play kan een verklaring voor exacte alarmen vragen: "timer voor training die de gebruiker zelf start".
-- De beschrijving noemt Health Connect al. Back-up als bestand en passkeys staan er bewust niet in: die werken (nog) niet in de native app.
+- De beschrijving noemt Health Connect al. Back-up als bestand staat erin (werkt via Filesystem + Share); passkeys staan er bewust niet in: die werken (nog) niet in de native app.
