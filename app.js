@@ -6878,7 +6878,8 @@ function dmSolve(P, front){
       const e = dmAdd(root, pr(ua, DM_LEN.ua)); return [e, dmAdd(e, pr(fa, DM_LEN.fa))];
     }
     if (hand || hr){ const tg = hand || rel(hr, root); return dmIk(root, tg, DM_LEN.ua * sc, DM_LEN.fa * sc, s); }
-    const e = dmAdd(root, dmDir(ua), DM_LEN.ua * sc); return [e, dmAdd(e, dmDir(fa), DM_LEN.fa * sc)];
+    // us: the upper arm seen shorter because it points partly towards you (front view, elbows up and forward)
+    const e = dmAdd(root, dmDir(ua), DM_LEN.ua * sc * (P.us || 1)); return [e, dmAdd(e, dmDir(fa), DM_LEN.fa * sc)];
   };
   const leg = (root, th, sh, foot, s, ts) => {
     if (foot) return dmIk(root, foot, DM_LEN.th * ts, DM_LEN.sh, s);
@@ -7024,8 +7025,8 @@ function dmCap(F, u, k, sg){
 }
 // One outline for a whole arm or leg (upper and lower part), so elbow and knee bend without a seam: round on the
 // outside of the bend, a crease on the inside.
-// Front and back view: does the arm hang or reach out to its own side (not across the body)?
-function dmArmOut(J, S, E, W){ const sd = Math.sign(S[0] - J.H[0]) || 1; return (E[0] - S[0]) * sd > -.5 && (W[0] - S[0]) * sd > -.5; }
+// Front and back view: does the arm hang or reach out to its own side (not across the body, hand not bent inwards)?
+function dmArmOut(J, S, E, W){ const sd = Math.sign(S[0] - J.H[0]) || 1; return (E[0] - S[0]) * sd > -.5 && (W[0] - S[0]) * sd > -.5 && (W[0] - E[0]) * sd > -5; }
 function dmLimbOutline(F1, F2, top = 1){
   const B = F1.b, inner = Math.sign(F1.n[0] * F2.d[0] + F1.n[1] * F2.d[1]) || 1;
   const side = x => {
@@ -7123,7 +7124,7 @@ function dmMuscles(name, pat){
 const DM_BACKSIDE = new Set(["rdelt", "tri", "lats", "upback", "traps", "lowback", "glutes", "hams", "calves", "abd"]);
 const DM_FRONTSIDE = new Set(["chest", "fdelt", "bi", "abs", "obl", "quads", "adds", "hipflex", "tib"]);
 // Front-view patterns that work the back of the body are shown from behind.
-const dmView = (pat, mus) => !pat.front ? "s" : [...mus.p].some(k => DM_BACKSIDE.has(k)) && ![...mus.p].some(k => DM_FRONTSIDE.has(k)) ? "b" : "f";
+const dmView = (pat, mus) => pat.view || (!pat.front ? "s" : [...mus.p].some(k => DM_BACKSIDE.has(k)) && ![...mus.p].some(k => DM_FRONTSIDE.has(k)) ? "b" : "f");
 
 // The head: skull, face in profile, ear and hair (side view); face or back of the head (front and back view).
 function dmHead(J, view){
@@ -7271,7 +7272,9 @@ function dmFigure(J, mus, gearBack, gearFront){
     const fwd = (S, E, W) => Math.hypot(E[0] - S[0], E[1] - S[1]) < 7;
     const o2 = !fwd(J.S2, J.E2, J.W2) && dmArmOut(J, J.S2, J.E2, J.W2), o1 = !fwd(J.S1, J.E1, J.W1) && dmArmOut(J, J.S1, J.E1, J.W1);
     const a2 = behindArm(J.S2, J.E2, J.W2, o2), a1 = behindArm(J.S1, J.E1, J.W1, o1);
-    const b2 = fwd(J.S2, J.E2, J.W2) || o2, b1 = fwd(J.S1, J.E1, J.W1) || o1;
+    // an arm across the chest is in front of the body too
+    const across = (S, E) => (E[0] - S[0]) * (Math.sign(S[0] - J.H[0]) || 1) < -2;
+    const b2 = fwd(J.S2, J.E2, J.W2) || o2 || across(J.S2, J.E2), b1 = fwd(J.S1, J.E1, J.W1) || o1 || across(J.S1, J.E1);
     s += (gearFront || "") + (b2 ? a2 : "") + (b1 ? a1 : "");
     s += leg(J.H2, J.K2, J.A2, J.T2, false) + leg(J.H1, J.K1, J.A1, J.T1, false);
     s += neck + neckM + torso() + (o2 ? shoulder(J.S2, J.E2) : "") + (o1 ? shoulder(J.S1, J.E1) : "") + dmHead(J, view);
@@ -7369,12 +7372,14 @@ const DEMOS = {
     { front: true, eq: "db", hl: ["ua"], ph: ["Zijwaarts heffen tot schouderhoogte", "Langzaam laten zakken"], tm: [1, 2] }),
   frontRaise: dmPair(Object.assign({}, DS, { ua: 86, fa: 88 }), Object.assign({}, DS, { ua: -4, fa: -6 }),
     { eq: "db", hl: ["ua"], ph: ["Voorwaarts heffen", "Langzaam laten zakken"], tm: [1, 2] }),
-  uprightRow: dmPair(Object.assign({}, DS, { hand: [84, 64], eb: -1 }), Object.assign({}, DS, { hand: [85, 30], eb: -1 }),
-    { eq: "bb", hl: ["ua"], ph: ["Ellebogen hoog optrekken", "Laten zakken"], tm: [1, 2] }),
+  // seen from the front: the elbows go up and out to the side, above the hands, the bar stays close to the body
+  uprightRow: dmPair({ x: 80, y: 59, t: -90, foot: [84, 105], ua: 88, fa: 93, us: 1 }, { x: 80, y: 59, t: -90, foot: [84, 105], ua: -15, fa: 148, us: .75 },
+    { front: true, view: "f", eq: "bb", hl: ["ua"], ph: ["Ellebogen hoog optrekken", "Laten zakken"], tm: [1, 2] }),
   shrug: dmPair({ x: 80, y: 59, t: -90, foot: [84, 105], ua: 86, fa: 88 }, { x: 80, y: 59, t: -90, foot: [84, 105], ua: 86, fa: 88, el: 5 },
     { front: true, eq: "db", hl: ["t"], ph: ["Schouders naar je oren", "Laten zakken"], tm: [1, 1.5] }),
-  facePull: dmPair(Object.assign({}, DS, { hand: [114, 18], eb: -1 }), Object.assign({}, DS, { hand: [90, 14], eb: -1 }),
-    { eq: "handle", anchor: [138, 14], back: () => DG.tower(142), straight: true, hl: ["ua"], ph: ["Naar je gezicht trekken, ellebogen hoog", "Gecontroleerd terug"], tm: [1, 2] }),
+  // elbows stay high and go out to the side (seen from the side the upper arm is short), hands end beside the face
+  facePull: dmPair(Object.assign({}, DS, { ua: -18, fa: -2, as: 1 }), Object.assign({}, DS, { ua: -20, fa: -75, as: .55 }),
+    { eq: "handle", anchor: [138, 14], back: () => DG.tower(142), hl: ["ua"], ph: ["Naar je gezicht trekken, ellebogen hoog", "Gecontroleerd terug"], tm: [1, 2] }),
   pushdown: dmPair(Object.assign({}, DS, { x: 77, t: -80, ua: 95, fa: -35 }), Object.assign({}, DS, { x: 77, t: -80, ua: 95, fa: 86 }),
     { eq: "handle", anchor: [94, -14], back: () => DG.tower(104), hl: ["ua"], ph: ["Naar beneden duwen", "Gecontroleerd terug"], tm: [1, 2] }),
   ohExt: dmPair(Object.assign({}, DS, { ua: -100, fa: 118 }), Object.assign({}, DS, { ua: -100, fa: -95 }),
@@ -7910,12 +7915,12 @@ function dmArc(pat, a, b){
   const key = a + ">" + b; pat.arc = pat.arc || {};
   if (pat.arc[key] !== undefined) return pat.arc[key];
   pat.arc[key] = false;
-  if (pat.straight) return false;
-  // closest the hands and elbows come to the head (a key pose may itself hold the hands at the face: a face pull)
-  const gap = u => { const J = dmSolve(dmTween(pat, a, b, u), false); return Math.min(...[J.W1, J.W2, J.E1, J.E2].map(p => Math.hypot(p[0] - J.head[0], p[1] - J.head[1]))); };
-  const lim = Math.min(9, gap(0), gap(1)) - 1.5;
+  // does a hand pass through the face on the way (not where a key pose itself holds it)?
+  const face = u => { const J = dmSolve(dmTween(pat, a, b, u), false), f = dmDir(J.t + 90);
+    return [J.W1, J.W2].some(p => { const dx = p[0] - J.head[0], dy = p[1] - J.head[1], fw = dx * f[0] + dy * f[1], up = Math.abs(dx * f[1] - dy * f[0]);
+      return fw < 9.5 && fw > -6 && up < 8; }); };
   let near = false;
-  for (let i = 1; i < 8 && !near; i++) near = gap(i / 8) < lim;
+  if (!face(0) && !face(1)) for (let i = 1; i < 8 && !near; i++) near = face(i / 8);
   return pat.arc[key] = near;
 }
 function dmTween(pat, a, b, u){

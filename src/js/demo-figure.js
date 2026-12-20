@@ -58,7 +58,8 @@ function dmSolve(P, front){
       const e = dmAdd(root, pr(ua, DM_LEN.ua)); return [e, dmAdd(e, pr(fa, DM_LEN.fa))];
     }
     if (hand || hr){ const tg = hand || rel(hr, root); return dmIk(root, tg, DM_LEN.ua * sc, DM_LEN.fa * sc, s); }
-    const e = dmAdd(root, dmDir(ua), DM_LEN.ua * sc); return [e, dmAdd(e, dmDir(fa), DM_LEN.fa * sc)];
+    // us: the upper arm seen shorter because it points partly towards you (front view, elbows up and forward)
+    const e = dmAdd(root, dmDir(ua), DM_LEN.ua * sc * (P.us || 1)); return [e, dmAdd(e, dmDir(fa), DM_LEN.fa * sc)];
   };
   const leg = (root, th, sh, foot, s, ts) => {
     if (foot) return dmIk(root, foot, DM_LEN.th * ts, DM_LEN.sh, s);
@@ -204,8 +205,8 @@ function dmCap(F, u, k, sg){
 }
 // One outline for a whole arm or leg (upper and lower part), so elbow and knee bend without a seam: round on the
 // outside of the bend, a crease on the inside.
-// Front and back view: does the arm hang or reach out to its own side (not across the body)?
-function dmArmOut(J, S, E, W){ const sd = Math.sign(S[0] - J.H[0]) || 1; return (E[0] - S[0]) * sd > -.5 && (W[0] - S[0]) * sd > -.5; }
+// Front and back view: does the arm hang or reach out to its own side (not across the body, hand not bent inwards)?
+function dmArmOut(J, S, E, W){ const sd = Math.sign(S[0] - J.H[0]) || 1; return (E[0] - S[0]) * sd > -.5 && (W[0] - S[0]) * sd > -.5 && (W[0] - E[0]) * sd > -5; }
 function dmLimbOutline(F1, F2, top = 1){
   const B = F1.b, inner = Math.sign(F1.n[0] * F2.d[0] + F1.n[1] * F2.d[1]) || 1;
   const side = x => {
@@ -303,7 +304,7 @@ function dmMuscles(name, pat){
 const DM_BACKSIDE = new Set(["rdelt", "tri", "lats", "upback", "traps", "lowback", "glutes", "hams", "calves", "abd"]);
 const DM_FRONTSIDE = new Set(["chest", "fdelt", "bi", "abs", "obl", "quads", "adds", "hipflex", "tib"]);
 // Front-view patterns that work the back of the body are shown from behind.
-const dmView = (pat, mus) => !pat.front ? "s" : [...mus.p].some(k => DM_BACKSIDE.has(k)) && ![...mus.p].some(k => DM_FRONTSIDE.has(k)) ? "b" : "f";
+const dmView = (pat, mus) => pat.view || (!pat.front ? "s" : [...mus.p].some(k => DM_BACKSIDE.has(k)) && ![...mus.p].some(k => DM_FRONTSIDE.has(k)) ? "b" : "f");
 
 // The head: skull, face in profile, ear and hair (side view); face or back of the head (front and back view).
 function dmHead(J, view){
@@ -451,7 +452,9 @@ function dmFigure(J, mus, gearBack, gearFront){
     const fwd = (S, E, W) => Math.hypot(E[0] - S[0], E[1] - S[1]) < 7;
     const o2 = !fwd(J.S2, J.E2, J.W2) && dmArmOut(J, J.S2, J.E2, J.W2), o1 = !fwd(J.S1, J.E1, J.W1) && dmArmOut(J, J.S1, J.E1, J.W1);
     const a2 = behindArm(J.S2, J.E2, J.W2, o2), a1 = behindArm(J.S1, J.E1, J.W1, o1);
-    const b2 = fwd(J.S2, J.E2, J.W2) || o2, b1 = fwd(J.S1, J.E1, J.W1) || o1;
+    // an arm across the chest is in front of the body too
+    const across = (S, E) => (E[0] - S[0]) * (Math.sign(S[0] - J.H[0]) || 1) < -2;
+    const b2 = fwd(J.S2, J.E2, J.W2) || o2 || across(J.S2, J.E2), b1 = fwd(J.S1, J.E1, J.W1) || o1 || across(J.S1, J.E1);
     s += (gearFront || "") + (b2 ? a2 : "") + (b1 ? a1 : "");
     s += leg(J.H2, J.K2, J.A2, J.T2, false) + leg(J.H1, J.K1, J.A1, J.T1, false);
     s += neck + neckM + torso() + (o2 ? shoulder(J.S2, J.E2) : "") + (o1 ? shoulder(J.S1, J.E1) : "") + dmHead(J, view);

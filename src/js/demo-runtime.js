@@ -36,12 +36,12 @@ function dmArc(pat, a, b){
   const key = a + ">" + b; pat.arc = pat.arc || {};
   if (pat.arc[key] !== undefined) return pat.arc[key];
   pat.arc[key] = false;
-  if (pat.straight) return false;
-  // closest the hands and elbows come to the head (a key pose may itself hold the hands at the face: a face pull)
-  const gap = u => { const J = dmSolve(dmTween(pat, a, b, u), false); return Math.min(...[J.W1, J.W2, J.E1, J.E2].map(p => Math.hypot(p[0] - J.head[0], p[1] - J.head[1]))); };
-  const lim = Math.min(9, gap(0), gap(1)) - 1.5;
+  // does a hand pass through the face on the way (not where a key pose itself holds it)?
+  const face = u => { const J = dmSolve(dmTween(pat, a, b, u), false), f = dmDir(J.t + 90);
+    return [J.W1, J.W2].some(p => { const dx = p[0] - J.head[0], dy = p[1] - J.head[1], fw = dx * f[0] + dy * f[1], up = Math.abs(dx * f[1] - dy * f[0]);
+      return fw < 9.5 && fw > -6 && up < 8; }); };
   let near = false;
-  for (let i = 1; i < 8 && !near; i++) near = gap(i / 8) < lim;
+  if (!face(0) && !face(1)) for (let i = 1; i < 8 && !near; i++) near = face(i / 8);
   return pat.arc[key] = near;
 }
 function dmTween(pat, a, b, u){
