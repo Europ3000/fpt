@@ -53,7 +53,7 @@ npm run aab                # android/app/build/outputs/bundle/release/app-releas
 ```
 
 Dan klopt `src/store/assetlinks.json` al en openen links naar fptfit.app in de app. Verhoog bij elke store-update
-`versionCode` in `android/app/build.gradle` (nu 2, boven de TWA met 1). `npm run apk`/`aab` vinden een JDK en SDK in
+`versionCode` in `android/app/build.gradle` (nu 2; de TWA-build had 1 maar is nooit naar Play gegaan). `npm run apk`/`aab` vinden een JDK en SDK in
 `%LOCALAPPDATA%\Android` zelf.
 
 ### iOS (alleen op een Mac)
@@ -122,9 +122,13 @@ E-mail met wachtwoord en de code uit de mail werken zonder dit alles.
       (2026-12-20, via de code-editor van het dashboard: de Supabase CLI wordt op de pc door Smart App Control geblokkeerd).
 - [ ] De debug-APK op een echt toestel zetten en testen (melding met scherm uit,
       Health Connect koppelen, inloggen met mail-link en met Google).
-- [ ] Signing key: de bestaande TWA-sleutel gebruiken (bewaar hem en de wachtwoorden buiten de repo) of een nieuwe
-      maken en `assetlinks.json` aanvullen.
-- [ ] Play Console: de app-bundel uploaden als update van `app.fptfit.twa`; het formulier **Health apps** invullen
+- [x] Signing key: de TWA-sleutel (`FPT-store/android-1.0.0-1/signing.keystore`) is die van de vingerafdruk
+      `60:11:75:F9:…:6E:E0` in `assetlinks.json` (nagekeken met `apksigner` op de TWA-apk, 2026-12-20). Nog te doen:
+      `android/keystore.properties` met de wachtwoorden, dan `npm run aab`.
+- [ ] Play-ontwikkelaarsaccount: bestaat nog niet (2026-12-20; Play Console vraagt eerst tweestapsverificatie op het
+      Google-account). De TWA is dus nooit geüpload: de native app wordt de eerste upload van `app.fptfit.twa`.
+      Daarna `src/store/checklist.md` vanaf stap 1 (persoonlijk account: gesloten test, 12 testers × 14 dagen).
+- [ ] Play Console: de app-bundel uploaden; het formulier **Health apps** invullen
       (Health Connect: waarom gewicht, trainingen, afstand en calorieën worden gelezen) en bij gegevensveiligheid
       gezondheidsgegevens aangeven; `SCHEDULE_EXACT_ALARM` verantwoorden (rusttimer). Link naar het privacybeleid:
       https://fptfit.app/privacy.html.

@@ -73,7 +73,11 @@ Alles moet kloppen met `src/privacy.html`. Voeg je later een functie toe die iet
 2. Webinhoud (de app zelf) update je gewoon via `git push`: de TWA laadt fptfit.app, dus geen nieuwe Play-versie nodig. Een nieuw `.aab` is alleen nodig voor wijzigingen aan het pakket (icoon, naam, snelkoppelingen, doel-API-niveau). Verhoog dan `versionCode` en teken met dezelfde uploadsleutel (pwabuilder.com, "ik heb al een sleutel").
 3. Doel-API-niveau verandert jaarlijks (rond 31 augustus): zonder bijgewerkt pakket kun je geen updates meer indienen.
 
+## Stand 20 december 2026
+- Er is nog **geen** Play-ontwikkelaarsaccount: Play Console vraagt eerst tweestapsverificatie op het Google-account. Begin bij stap 1.
+- De vingerafdruk `60:11:75:F9:…:6E:E0` in `assetlinks.json` hoort bij `FPT-store/android-1.0.0-1/signing.keystore` (nagekeken met `apksigner`): dat is je uploadsleutel.
+- Route B (native app) is gekozen: `npm run aab` in `native/` bouwt het ondertekende `.aab` (versionCode 2) en zet een kopie in `C:\Documents\Applicaties\Fitness Progress Tracker`.
+
 ## Open punten die ik niet kon controleren
-- Of de huidige vingerafdruk in `assetlinks.json` bij je uploadsleutel of een weggegooide sleutel hoort.
 - Of PWABuilder's pakket nu al op API 36 uitkomt (het script meldt het na de build).
 - Of Play je categorie "Gezondheidsapps" nog verder bevraagt: de declaratiepagina's wijzigen vaak; Play Console is leidend.

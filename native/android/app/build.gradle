@@ -7,7 +7,7 @@ android {
         applicationId "app.fptfit.twa"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        // above the TWA (versionCode 1) that is already in Google Play: raise it for every store update
+        // above the TWA build (versionCode 1, never uploaded to Play): raise it for every store update
         versionCode 2
         versionName "1.1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -18,7 +18,7 @@ android {
         }
     }
     // Release signing from android/keystore.properties (outside git; see keystore.properties.example).
-    // Use the TWA's key, so src/store/assetlinks.json already lists it and Play accepts the update.
+    // Use the TWA's key, so src/store/assetlinks.json already lists it (it becomes the Play upload key).
     def keyProps = new Properties()
     def keyFile = rootProject.file('keystore.properties')
     if (keyFile.exists()) keyFile.withInputStream { keyProps.load(it) }
