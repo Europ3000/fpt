@@ -998,44 +998,7 @@ body.big .badge{font-size:1rem}
 .wl-back{min-height:46px}
 .wl-next-btn{min-height:46px;white-space:nowrap}
 /* Onboarding: quick start (scheme pick), hint at the first set, account proposal after the first workout */
-.ob-film{position:relative;height:150px;flex:none;border-radius:14px;background:var(--paper);border:1.5px solid color-mix(in srgb,var(--ink) 14%,transparent);overflow:hidden}
-.ob-scene{position:absolute;inset:0;padding:12px 14px;display:flex;flex-direction:column;justify-content:center;gap:9px;opacity:0;transition:opacity .35s}
-.ob-film[data-step="0"] .ob-s1,.ob-film[data-step="1"] .ob-s2,.ob-film[data-step="2"] .ob-s3{opacity:1}
-.ob-lbl{font-size:.66rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ember)}
-.ob-chips{display:flex;gap:6px;overflow:hidden}
-.ob-chip{flex:none;font-size:.78rem;font-weight:700;padding:6px 11px;border-radius:999px;background:var(--card);color:var(--ink);border:1.5px solid var(--line);white-space:nowrap}
-.ob-chip.pick{background:var(--ember);color:var(--on-accent);border-color:var(--ember)}
-.ob-film[data-step="0"] .ob-chip.pick{animation:ob-pick 3s both}
-@keyframes ob-pick{0%,42%{background:var(--card);color:var(--ink);border-color:var(--line)}52%,100%{background:var(--ember);color:var(--on-accent);border-color:var(--ember)}}
-.ob-exh{display:flex;justify-content:space-between;align-items:baseline;font-size:.9rem}
-.ob-exh span{color:var(--muted);font-size:.78rem}
-.ob-row{display:grid;grid-template-columns:20px 1fr 1fr 38px;gap:8px;align-items:center}
-.ob-row i{font-style:normal;font-weight:800;color:var(--muted);text-align:center}
-.ob-in{padding:6px 0;text-align:center;border-radius:9px;background:var(--card);border:1.5px solid var(--line);color:var(--muted);font-size:.9rem;font-weight:700;font-variant-numeric:tabular-nums}
-.ob-ck{height:32px;border-radius:9px;border:1.5px solid var(--teal);color:var(--teal);display:grid;place-items:center;font-weight:800}
-.ob-row.dim{opacity:.45}
-.ob-row.dim .ob-ck{border-style:dashed;border-color:var(--line)}
-.ob-row.did .ob-in{color:var(--ink)}
-.ob-row.did .ob-ck{background:var(--teal);color:var(--on-accent)}
-.ob-film[data-step="1"] .ob-row.tap .ob-ck{animation:ob-ck 3s both}
-@keyframes ob-ck{0%,48%{background:transparent;color:var(--teal)}58%,100%{background:var(--teal);color:var(--on-accent)}}
-.ob-rest{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;background:var(--ember-soft);font-size:.85rem;font-weight:700;position:relative;overflow:hidden}
-.ob-rest b{margin-inline-start:auto;font-variant-numeric:tabular-nums}
-.ob-rest::after{content:"";position:absolute;inset-inline-start:0;bottom:0;height:3px;width:100%;background:var(--ember);transform-origin:left}
-.ob-film[data-step="2"] .ob-rest::after{animation:ob-rest 3s linear both}
-@keyframes ob-rest{from{transform:scaleX(1)}to{transform:scaleX(.3)}}
-.ob-finger{position:absolute;width:26px;height:26px;border-radius:50%;background:color-mix(in srgb,var(--ink) 38%,transparent);border:2px solid var(--card);opacity:0;pointer-events:none}
-.ob-s1 .ob-finger{inset-inline-start:44px;top:44px}
-.ob-s2 .ob-finger{inset-inline-end:20px;top:60px}
-.ob-film[data-step="0"] .ob-s1 .ob-finger,.ob-film[data-step="1"] .ob-s2 .ob-finger{animation:ob-tap 3s both}
-@keyframes ob-tap{0%{opacity:0;transform:translate(14px,46px)}32%{opacity:1;transform:none}45%{opacity:1;transform:scale(.72)}58%{opacity:1;transform:none}85%,100%{opacity:0;transform:none}}
-.ob-caps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px;counter-reset:ob}
-.ob-caps li{counter-increment:ob;display:flex;gap:9px;align-items:baseline;font-size:.88rem;line-height:1.35;color:var(--muted);transition:color .3s}
-.ob-caps li::before{content:counter(ob);flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:.72rem;font-weight:800;background:var(--line);color:var(--ink);transition:background .3s}
-.ob-caps li.on{color:var(--ink);font-weight:600}
-.ob-caps li.on::before{background:var(--ember);color:var(--on-accent)}
 .ob-go{min-height:48px;margin-top:auto}
-@media (prefers-reduced-motion:reduce){.ob-film *,.ob-film ::after{animation:none!important;transition:none!important}.ob-finger{display:none}}
 .ob-hint{margin:10px 0 6px;padding:9px 12px;border-radius:12px;background:var(--ember-soft);border:1.5px solid var(--ember);color:var(--ink);font-size:.9rem;font-weight:600;line-height:1.35;position:relative}
 .ob-hint::after{content:"";position:absolute;bottom:-7px;inset-inline-end:22px;width:12px;height:12px;background:var(--ember-soft);border:solid var(--ember);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
 .ob-first form.sr.act .sr-ck.go{animation:ob-pulse 1.6s ease-in-out infinite}
@@ -2049,35 +2012,6 @@ h1,h2,h3{overflow-wrap:anywhere}
         <div class="wl-globe" aria-hidden="true">🌐</div>
         <h2 id="wlLangTitle" translate="no"></h2>
         <div class="wl-langgrid" id="wlLangs" role="group" translate="no"></div>
-      </section>
-      <section class="wl-slide" data-wl="film">
-        <p class="wl-kicker">Zo werkt het</p>
-        <h2>Kies je schema, vink je sets af</h2>
-        <div class="ob-film" id="obFilm" data-step="0" aria-hidden="true">
-          <div class="ob-scene ob-s1">
-            <span class="ob-lbl">Schema</span>
-            <div class="ob-chips"><span class="ob-chip pick" translate="no">Push / Pull</span><span class="ob-chip" translate="no">Push / Pull / Legs</span><span class="ob-chip" translate="no">Upper / Lower</span></div>
-            <span class="ob-lbl">Dag</span>
-            <div class="ob-chips"><span class="ob-chip pick" translate="no">Push</span><span class="ob-chip" translate="no">Pull</span></div>
-            <span class="ob-finger"></span>
-          </div>
-          <div class="ob-scene ob-s2">
-            <div class="ob-exh"><b translate="no">Bench Press</b><span translate="no">3 × 8</span></div>
-            <div class="ob-row tap"><i>1</i><span class="ob-in">40</span><span class="ob-in">8</span><span class="ob-ck">✓</span></div>
-            <div class="ob-row dim"><i>2</i><span class="ob-in">40</span><span class="ob-in">8</span><span class="ob-ck"></span></div>
-            <span class="ob-finger"></span>
-          </div>
-          <div class="ob-scene ob-s3">
-            <div class="ob-rest"><span>Rust</span><b>1:30</b></div>
-            <div class="ob-row did"><i>1</i><span class="ob-in">40</span><span class="ob-in">8</span><span class="ob-ck">✓</span></div>
-            <div class="ob-row"><i>2</i><span class="ob-in">40</span><span class="ob-in">8</span><span class="ob-ck">✓</span></div>
-          </div>
-        </div>
-        <ol class="ob-caps" id="obCaps">
-          <li>Kies bij Training je schema en je dag.</li>
-          <li>Doe je set en tik op ✓. Het grijze voorstel staat al klaar.</li>
-          <li>De rusttimer start vanzelf. Daarna volgt je volgende set.</li>
-        </ol>
         <p class="note">Je begint met Push / Pull. Geen account nodig.</p>
         <button class="save ob-go" type="button" id="obGo">Start met je eerste set</button>
       </section>
@@ -5304,12 +5238,12 @@ const deviceLang = () => (navigator.languages || [navigator.language || ""]).map
 function renderLangSlide(){
   $("wlLangTitle").innerHTML = esc(LANG_PICK[lang]) + (lang !== "en" ? `<small>${esc(LANG_PICK.en)}</small>` : "");
   $("wlLangs").innerHTML = LANGS.map(([c, n]) => `<button type="button" class="wl-langbtn" data-l="${c}" lang="${c}" dir="${c === "ar" ? "rtl" : "ltr"}" aria-pressed="${c === lang}">${esc(n)}</button>`).join("");
-  $("wlLangs").querySelectorAll("[data-l]").forEach(b => b.onclick = () => { setLang(b.dataset.l); renderLangSlide(); wlGo(1); $("wlNext").focus({ preventScroll: true }); });
+  $("wlLangs").querySelectorAll("[data-l]").forEach(b => b.onclick = () => { setLang(b.dataset.l); renderLangSlide(); $("obGo").focus({ preventScroll: true }); });
 }
 // First open: skip the pitch slides (hero, trainen, vooruitgang, inzicht) and go straight to your profile.
 // "Uitleg opnieuw tonen" in Instellingen: show that pitch again, skip language/days/scheme (already set).
-// The first open is the quick start (language, then a short film: pick a scheme, tick off your sets): profile, goal and days per week are asked later in the app.
-const WL_SKIP_FIRST = ["summary", "hero", "trainen", "vooruitgang", "inzicht", "about", "goal", "days", "start"], WL_SKIP_REPLAY = ["lang", "film", "summary", "days", "start"];
+// The first open is the quick start (one language screen): profile, goal and days per week are asked later in the app.
+const WL_SKIP_FIRST = ["summary", "hero", "trainen", "vooruitgang", "inzicht", "about", "goal", "days", "start"], WL_SKIP_REPLAY = ["lang", "summary", "days", "start"];
 const wlSlides = () => [...document.querySelectorAll(".wl-slide")].filter(sl => !sl.hidden);
 function showWelcome(replay){
   const wireDays = () => $("wlDays").querySelectorAll("[data-days]").forEach(b => b.onclick = () => { setDaysPerWeek(+b.dataset.days); $("wlDays").innerHTML = dayButtons(); wireDays(); welcomeSchemeList(); wlGo(wlAt + 1); });
@@ -5336,17 +5270,17 @@ function wlGo(i){
   const slides = wlSlides(), n = slides.length;
   wlAt = Math.max(0, Math.min(n - 1, i));
   if (slides[wlAt].dataset.wl === "start") welcomeSchemeList();   // follows the goal picked a few slides earlier
-  obFilm(slides[wlAt].dataset.wl === "film");
   $("wlTrack").parentElement.scrollLeft = 0; // focus moving inside a slide must not shift the strip
   $("wlTrack").style.transform = `translateX(${(document.documentElement.dir === "rtl" ? 1 : -1) * wlAt * 100}%)`;
   slides.forEach((sl, j) => { sl.setAttribute("aria-hidden", j !== wlAt); sl.inert = j !== wlAt; });
   [...$("wlDots").children].forEach((d, j) => d.classList.toggle("on", j === wlAt));
   $("wlCount").textContent = `${wlAt + 1} / ${n}`;
+  $("wlCount").hidden = $("wlDots").parentElement.hidden = n < 2;   // the first start is a single screen
   $("wlBack").hidden = !wlAt;
   $("wlNext").hidden = wlAt === n - 1;
   $("wlNext").textContent = slides[wlAt].dataset.wl === "hero" ? "Laten we beginnen" : "Volgende";
 }
-function closeWelcome(){ $("welcome").hidden = true; obFilm(false); if (!lsGet("ppl.welcomed", false) || !(prefs.dev || {})["ppl.welcomed"]) devSet("ppl.welcomed", true); }
+function closeWelcome(){ $("welcome").hidden = true; if (!lsGet("ppl.welcomed", false) || !(prefs.dev || {})["ppl.welcomed"]) devSet("ppl.welcomed", true); }
 // "Over jou": the answers go through the same saving as the profile in Instellingen.
 [["wBirth", "pBirth"], ["wHeight", "pHeight"], ["wWeight", "pWeight"]].forEach(([w, p]) => $(w).addEventListener("change", () => { $(p).value = $(w).value; saveProfileField(p); }));
 $("wlNext").onclick = () => { if (document.activeElement && document.activeElement.closest(".wl-fields")) document.activeElement.blur(); wlGo(wlAt + 1); };
@@ -5358,21 +5292,11 @@ $("welcome").addEventListener("keydown", e => {
   if (e.key === "Escape") closeWelcome();
 });
 
-// ---------- Onboarding: first start in two steps (language, a short film), then straight to the first set ----------
+// ---------- Onboarding: first start is one screen (language + start), then straight to the first set ----------
 // No account needed, and the scheme is already there: a new device starts with Push / Pull (see the start-up code).
 // OB_HINT holds the moment you pressed start; the hint at the first set stays until a set is logged after it.
 // OB_ACCT is set once the account proposal (after a finished workout) was answered.
 const OB_HINT = "ppl.obHint", OB_ACCT = "ppl.obAcct", OB_SCHEME = "pp2";
-// The film: three scenes in a loop (pick scheme and day, tick off a set, rest timer); CSS draws each scene from data-step.
-let obFilmTimer = 0;
-function obFilm(on){
-  clearInterval(obFilmTimer); obFilmTimer = 0;
-  if (!on) return;
-  let i = 0;
-  const show = () => { $("obFilm").dataset.step = i; [...$("obCaps").children].forEach((li, j) => li.classList.toggle("on", j === i)); };
-  show();
-  obFilmTimer = setInterval(() => { i = (i + 1) % 3; show(); }, 3000);
-}
 function obStart(){
   editing = false;
   lsSet(OB_HINT, new Date().toISOString());

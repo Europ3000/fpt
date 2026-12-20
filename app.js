@@ -3113,12 +3113,12 @@ const deviceLang = () => (navigator.languages || [navigator.language || ""]).map
 function renderLangSlide(){
   $("wlLangTitle").innerHTML = esc(LANG_PICK[lang]) + (lang !== "en" ? `<small>${esc(LANG_PICK.en)}</small>` : "");
   $("wlLangs").innerHTML = LANGS.map(([c, n]) => `<button type="button" class="wl-langbtn" data-l="${c}" lang="${c}" dir="${c === "ar" ? "rtl" : "ltr"}" aria-pressed="${c === lang}">${esc(n)}</button>`).join("");
-  $("wlLangs").querySelectorAll("[data-l]").forEach(b => b.onclick = () => { setLang(b.dataset.l); renderLangSlide(); wlGo(1); $("wlNext").focus({ preventScroll: true }); });
+  $("wlLangs").querySelectorAll("[data-l]").forEach(b => b.onclick = () => { setLang(b.dataset.l); renderLangSlide(); $("obGo").focus({ preventScroll: true }); });
 }
 // First open: skip the pitch slides (hero, trainen, vooruitgang, inzicht) and go straight to your profile.
 // "Uitleg opnieuw tonen" in Instellingen: show that pitch again, skip language/days/scheme (already set).
-// The first open is the quick start (language, then a short film: pick a scheme, tick off your sets): profile, goal and days per week are asked later in the app.
-const WL_SKIP_FIRST = ["summary", "hero", "trainen", "vooruitgang", "inzicht", "about", "goal", "days", "start"], WL_SKIP_REPLAY = ["lang", "film", "summary", "days", "start"];
+// The first open is the quick start (one language screen): profile, goal and days per week are asked later in the app.
+const WL_SKIP_FIRST = ["summary", "hero", "trainen", "vooruitgang", "inzicht", "about", "goal", "days", "start"], WL_SKIP_REPLAY = ["lang", "summary", "days", "start"];
 const wlSlides = () => [...document.querySelectorAll(".wl-slide")].filter(sl => !sl.hidden);
 function showWelcome(replay){
   const wireDays = () => $("wlDays").querySelectorAll("[data-days]").forEach(b => b.onclick = () => { setDaysPerWeek(+b.dataset.days); $("wlDays").innerHTML = dayButtons(); wireDays(); welcomeSchemeList(); wlGo(wlAt + 1); });
@@ -3145,17 +3145,17 @@ function wlGo(i){
   const slides = wlSlides(), n = slides.length;
   wlAt = Math.max(0, Math.min(n - 1, i));
   if (slides[wlAt].dataset.wl === "start") welcomeSchemeList();   // follows the goal picked a few slides earlier
-  obFilm(slides[wlAt].dataset.wl === "film");
   $("wlTrack").parentElement.scrollLeft = 0; // focus moving inside a slide must not shift the strip
   $("wlTrack").style.transform = `translateX(${(document.documentElement.dir === "rtl" ? 1 : -1) * wlAt * 100}%)`;
   slides.forEach((sl, j) => { sl.setAttribute("aria-hidden", j !== wlAt); sl.inert = j !== wlAt; });
   [...$("wlDots").children].forEach((d, j) => d.classList.toggle("on", j === wlAt));
   $("wlCount").textContent = `${wlAt + 1} / ${n}`;
+  $("wlCount").hidden = $("wlDots").parentElement.hidden = n < 2;   // the first start is a single screen
   $("wlBack").hidden = !wlAt;
   $("wlNext").hidden = wlAt === n - 1;
   $("wlNext").textContent = slides[wlAt].dataset.wl === "hero" ? "Laten we beginnen" : "Volgende";
 }
-function closeWelcome(){ $("welcome").hidden = true; obFilm(false); if (!lsGet("ppl.welcomed", false) || !(prefs.dev || {})["ppl.welcomed"]) devSet("ppl.welcomed", true); }
+function closeWelcome(){ $("welcome").hidden = true; if (!lsGet("ppl.welcomed", false) || !(prefs.dev || {})["ppl.welcomed"]) devSet("ppl.welcomed", true); }
 // "Over jou": the answers go through the same saving as the profile in Instellingen.
 [["wBirth", "pBirth"], ["wHeight", "pHeight"], ["wWeight", "pWeight"]].forEach(([w, p]) => $(w).addEventListener("change", () => { $(p).value = $(w).value; saveProfileField(p); }));
 $("wlNext").onclick = () => { if (document.activeElement && document.activeElement.closest(".wl-fields")) document.activeElement.blur(); wlGo(wlAt + 1); };
@@ -3167,21 +3167,11 @@ $("welcome").addEventListener("keydown", e => {
   if (e.key === "Escape") closeWelcome();
 });
 
-// ---------- Onboarding: first start in two steps (language, a short film), then straight to the first set ----------
+// ---------- Onboarding: first start is one screen (language + start), then straight to the first set ----------
 // No account needed, and the scheme is already there: a new device starts with Push / Pull (see the start-up code).
 // OB_HINT holds the moment you pressed start; the hint at the first set stays until a set is logged after it.
 // OB_ACCT is set once the account proposal (after a finished workout) was answered.
 const OB_HINT = "ppl.obHint", OB_ACCT = "ppl.obAcct", OB_SCHEME = "pp2";
-// The film: three scenes in a loop (pick scheme and day, tick off a set, rest timer); CSS draws each scene from data-step.
-let obFilmTimer = 0;
-function obFilm(on){
-  clearInterval(obFilmTimer); obFilmTimer = 0;
-  if (!on) return;
-  let i = 0;
-  const show = () => { $("obFilm").dataset.step = i; [...$("obCaps").children].forEach((li, j) => li.classList.toggle("on", j === i)); };
-  show();
-  obFilmTimer = setInterval(() => { i = (i + 1) % 3; show(); }, 3000);
-}
 function obStart(){
   editing = false;
   lsSet(OB_HINT, new Date().toISOString());
