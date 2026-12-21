@@ -188,6 +188,8 @@ shutil.copyfile(ROOT / "privacy.html", OUT / "privacy.html")
 shutil.copyfile(ROOT / "terms.html", OUT / "terms.html")
 # Account deletion on the web (Google Play wants a URL that works without the app).
 shutil.copyfile(ROOT / "delete-account.html", OUT / "delete-account.html")
+# Instructions for the closed test on Google Play (sent to testers as one link).
+shutil.copyfile(ROOT / "testen.html", OUT / "testen.html")
 
 # Own domain for GitHub Pages; the Play Store check (Digital Asset Links) must sit at the root of that domain.
 if DOMAIN: (OUT / "CNAME").write_text(DOMAIN + "\n", encoding="utf-8")

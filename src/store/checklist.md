@@ -19,6 +19,8 @@ Eisen die hieraan ten grondslag liggen (zelf nagekeken, niet uit geheugen):
 2. Doorloop de verificatie (identiteitsbewijs, adres, telefoon, betaalmethode). Dat kan dagen duren; begin hier eerst mee.
 
 ## 2. Testers vinden (begin nu, het is de bottleneck)
+Alles hiervoor (stappenplan, Google Group, berichten om te versturen, lijst) staat in `testers.md`; de testers krijgen één link: https://fptfit.app/testen.html.
+
 Verzamel **minstens 12, liever 15–20** mensen met een Google-account (Gmail), in Europa/waar je de app aanbiedt. Ze hoeven pas in stap 6 mee te doen, maar je moet ze nu al vragen. Ze moeten 14 dagen lang ingeschreven blijven; schrijft er iemand uit en zakt je aantal onder 12, dan loopt de teller vast.
 
 ## 3. Pakket bouwen (Android App Bundle)
