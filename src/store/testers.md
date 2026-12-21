@@ -12,9 +12,9 @@ Eén link voor iedereen: **https://fptfit.app/testen.html** (NL + EN, zonder scr
 | Wanneer | Wat | Wie |
 | --- | --- | --- |
 | Nu | Tweestapsverificatie op je Google-account aanzetten, dan het Play-ontwikkelaarsaccount maken (25 USD, identiteitscontrole duurt soms dagen). | jij |
-| Nu | **Google Group maken**: https://groups.google.com → Groep maken. Naam `fptfit-testers`, e-mail `fptfit-testers@googlegroups.com`. Instellingen: *Wie kan zoeken*: iedereen op het web; *Wie kan lid worden*: iedereen kan lid worden; *Wie kan berichten bekijken / posten*: alleen eigenaars (dan krijgen testers geen mails). Is de naam al bezet, kies een andere en laat `testen.html` aanpassen. | jij |
+| Nu | **Google Group maken**: https://groups.google.com → Groep maken. Naam `fpt-testgroep`, e-mail `fpt-testgroep@googlegroups.com`. Instellingen: *Wie kan zoeken*: iedereen op het web; *Wie kan lid worden*: iedereen kan lid worden; *Wie kan berichten bekijken / posten*: alleen eigenaars (dan krijgen testers geen mails). Is de naam al bezet, kies een andere en laat `testen.html` aanpassen. | jij |
 | Nu | **Testers vragen** met het bericht hieronder (WhatsApp, mail, sportclub). Vraag alleen mensen met een **Android**-telefoon. Houd bij wie ja zei (tabel onderaan). | jij |
-| Na het account | Play Console → app maken (`app.fptfit`, gratis) → Testen → **Gesloten testen** → track maken → Testers: **Google Group** `fptfit-testers@googlegroups.com` toevoegen. | jij |
+| Na het account | Play Console → app maken (`app.fptfit`, gratis) → Testen → **Gesloten testen** → track maken → Testers: **Google Group** `fpt-testgroep@googlegroups.com` toevoegen. | jij |
 | Na het account | `npm run aab` in `native/` (ondertekend, versionCode 1), uploaden in die track, de verplichte formulieren invullen (App-inhoud, Gegevensveiligheid, Gezondheidsapps: alles staat in `listing.md`) en uitrollen. Eerste beoordeling: enkele dagen. | jij + Claude |
 | Na goedkeuring | Testers het tweede bericht sturen: "het kan nu". De 14 dagen tellen vanaf het moment dat er 12 ingeschreven zijn. | jij |
 | Dag 1–14 | Na een week een herinnering sturen (derde bericht). Fouten die binnenkomen oplossen en als nieuwe versie (versionCode +1) in dezelfde track zetten: dat telt mee als "je hebt iets met de feedback gedaan". | jij + Claude |
