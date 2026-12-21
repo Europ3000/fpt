@@ -125,13 +125,11 @@ E-mail met wachtwoord en de code uit de mail werken zonder dit alles.
 - [x] Signing key: de TWA-sleutel (`FPT-store/android-1.0.0-1/signing.keystore`) is die van de vingerafdruk
       `60:11:75:F9:…:6E:E0` in `assetlinks.json` (nagekeken met `apksigner` op de TWA-apk, 2026-12-20). Nog te doen:
       `android/keystore.properties` met de wachtwoorden, dan `npm run aab`.
-- [ ] Play-ontwikkelaarsaccount: bestaat nog niet (2026-12-20; Play Console vraagt eerst tweestapsverificatie op het
-      Google-account). De TWA is dus nooit geüpload: de native app wordt de eerste upload van `app.fptfit`.
-      Daarna `src/store/checklist.md` vanaf stap 1 (persoonlijk account: gesloten test, 12 testers × 14 dagen).
-- [ ] Play Console: de app-bundel uploaden; het formulier **Health apps** invullen
-      (Health Connect: waarom gewicht, trainingen, afstand en calorieën worden gelezen) en bij gegevensveiligheid
-      gezondheidsgegevens aangeven; `SCHEDULE_EXACT_ALARM` verantwoorden (rusttimer). Link naar het privacybeleid:
-      https://fptfit.app/privacy.html.
+- [x] Play Console (2026-12-21): app `app.fptfit` aangemaakt, alle verklaringen ingevuld (ook Health apps: waarom
+      gewicht, trainingen, afstand en calorieën), Store-vermelding nl-NL, gesloten test "Gesloten test - Alpha" met
+      testers `fpt-testgroep@googlegroups.com` in alle landen, `fpt-1.0.0-1.aab` (versie 1 / 1.0.0) geüpload en ter
+      beoordeling ingediend. Play App Signing: Googles sleutel `BD:03:3B:…:B8:CA` staat nu vóór de uploadsleutel in
+      `assetlinks.json`. Daarna: 12 testers 14 dagen, dan productietoegang aanvragen.
 - [ ] Apple: Apple Developer-account (99 USD per jaar), een Mac met Xcode, HealthKit-capability, app aanmaken in
       App Store Connect, privacy-vragenlijst (gezondheid en fitness) en screenshots.
 - [ ] Health Connect verder dan 30 dagen terug lezen vraagt de extra permissie `READ_HEALTH_DATA_HISTORY`
