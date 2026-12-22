@@ -17,6 +17,7 @@ function setLang(code){
   lang = code; lsSet("ppl.lang", code);
   prefs.lang = code; savePrefs();
   buildLang(); applyLangAttrs();
+  birthFill("pBirth"); birthFill("wBirth");   // month names
   trObserver.dirty = true; trTree(document.body); trObserver.dirty = false;
   fitTabs();
   render(); if (page === "stats") renderStats(); if (page === "today" && typeof renderToday === "function") renderToday();

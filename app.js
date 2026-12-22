@@ -3142,7 +3142,7 @@ function showWelcome(replay){
     view = { scheme: b.dataset.s, day: 0 }; lsSet(LS_VIEW, view); closeWelcome(); showPage("train"); render(); window.scrollTo(0, 0);
   });
   const pr = prefs.profile || {}, kg0 = latestBw();
-  $("wBirth").value = pr.birth || ""; $("wAgeNote").textContent = ageNote(pr); $("wHeight").value = pr.height || ""; $("wWeight").value = kg0 ? fmt(toU(kg0)) : ""; $("wWUnit").textContent = U();
+  birthShow("wBirth", pr.birth); $("wAgeNote").textContent = ageNote(pr); $("wHeight").value = pr.height || ""; $("wWeight").value = kg0 ? fmt(toU(kg0)) : ""; $("wWUnit").textContent = U();
   $("wlLogo").innerHTML = document.querySelector(".brand .logo").outerHTML;
   const skip = replay ? WL_SKIP_REPLAY : WL_SKIP_FIRST;
   document.querySelectorAll(".wl-slide").forEach(sl => { sl.hidden = skip.includes(sl.dataset.wl); });
@@ -3167,7 +3167,7 @@ function wlGo(i){
 }
 function closeWelcome(){ $("welcome").hidden = true; if (!lsGet("ppl.welcomed", false) || !(prefs.dev || {})["ppl.welcomed"]) devSet("ppl.welcomed", true); }
 // "Over jou": the answers go through the same saving as the profile in Instellingen.
-[["wBirth", "pBirth"], ["wHeight", "pHeight"], ["wWeight", "pWeight"]].forEach(([w, p]) => $(w).addEventListener("change", () => { $(p).value = $(w).value; saveProfileField(p); }));
+[["wBirth", "pBirth"], ["wHeight", "pHeight"], ["wWeight", "pWeight"]].forEach(([w, p]) => $(w).addEventListener("change", () => { $(p).value = $(w).value; saveProfileField(p); if (w === "wBirth") $("wAgeNote").textContent = ageNote(prefs.profile || {}); }));
 $("wlNext").onclick = () => { if (document.activeElement && document.activeElement.closest(".wl-fields")) document.activeElement.blur(); wlGo(wlAt + 1); };
 $("wlBack").onclick = () => wlGo(wlAt - 1);
 $("welcome").addEventListener("keydown", e => {
@@ -8399,12 +8399,44 @@ function profileAge(pr){
   return pr.age + Math.max(0, since);
 }
 const ageNote = pr => profileAge(pr) ? `${profileAge(pr)} jaar` : "";
+// Birth date as three lists (day, month, year), so nobody has to page back through a calendar.
+// The hidden input holds the yyyy-mm-dd value and gets the "change" once all three are chosen.
+const birthParts = id => ["bd-d", "bd-m", "bd-y"].map(c => $(id + "Pick").querySelector("." + c));
+function birthFill(id){
+  const [d, m, y] = birthParts(id), keep = [d.value, m.value, y.value];
+  const opt = (v, text, attr = "") => `<option value="${v}"${attr}>${text}</option>`, two = n => String(n).padStart(2, "0");
+  d.innerHTML = opt("", "Dag") + Array.from({ length: 31 }, (_, i) => opt(two(i + 1), i + 1)).join("");
+  m.innerHTML = opt("", "Maand") + Array.from({ length: 12 }, (_, i) => opt(two(i + 1), esc(new Date(2000, i, 15).toLocaleDateString(LOC(), { month: "long" })), ' translate="no"')).join("");
+  // The empty "Jaar" sits around age 30: the list opens there, so most people are only a few rows away.
+  const now = new Date().getFullYear();
+  y.innerHTML = Array.from({ length: 91 }, (_, i) => now - 10 - i).map(n => (n === now - 30 ? opt("", "Jaar") : "") + opt(n, n)).join("");
+  [d.value, m.value, y.value] = keep;
+}
+function birthShow(id, iso){
+  const parts = birthParts(id), [d, m, y] = parts;
+  if (parts.includes(document.activeElement)) return;
+  if (iso) [y.value, m.value, d.value] = iso.split("-");
+  else if ($(id).value) d.value = m.value = y.value = "";   // half-made choices stay
+  $(id).value = iso || "";
+}
+function birthPicked(id){
+  const [d, m, y] = birthParts(id);
+  if (d.value && m.value){   // 31 februari becomes the last day of February
+    const last = new Date(+y.value || 2000, +m.value, 0).getDate();
+    if (+d.value > last) d.value = String(last);
+  }
+  const all = d.value && m.value && y.value, none = !d.value && !m.value && !y.value;
+  if (!all && !none) return;
+  $(id).value = all ? `${y.value}-${m.value}-${d.value}` : "";
+  $(id).dispatchEvent(new Event("change"));
+}
+["pBirth", "wBirth"].forEach(id => { birthFill(id); birthParts(id).forEach(s => s.addEventListener("change", () => birthPicked(id))); });
 function renderProfile(){
   const pr = prefs.profile || {}, sex = sexOf(), kg = latestBw(), age = profileAge(pr), cm = pr.height;
   if (pr.age && !pr.ageSet){ pr.ageSet = today(); savePrefs(); }
   $("pWUnit").textContent = U();
   const setVal = (id, v) => { const el = $(id); if (document.activeElement !== el) el.value = v ? String(v).replace(".", ",") : ""; };
-  if (document.activeElement !== $("pBirth")) $("pBirth").value = pr.birth || "";
+  birthShow("pBirth", pr.birth);
   $("pAgeNote").textContent = ageNote(pr);
   setVal("pHeight", cm); setVal("pWeight", kg ? fmt(toU(kg)) : "");
   const waist = latestWaist();
@@ -8559,6 +8591,7 @@ function setLang(code){
   lang = code; lsSet("ppl.lang", code);
   prefs.lang = code; savePrefs();
   buildLang(); applyLangAttrs();
+  birthFill("pBirth"); birthFill("wBirth");   // month names
   trObserver.dirty = true; trTree(document.body); trObserver.dirty = false;
   fitTabs();
   render(); if (page === "stats") renderStats(); if (page === "today" && typeof renderToday === "function") renderToday();

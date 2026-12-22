@@ -44,7 +44,7 @@ body.big .badge{font-size:1rem}
 .wl-langs h2{font-size:1.35rem}
 .wl-langs h2 small{display:block;font-size:.8rem;font-weight:600;color:var(--muted);font-family:inherit;text-transform:none;font-style:normal;margin-top:4px}
 .wl-fields{display:grid;gap:10px}
-.wl-fields label{display:grid;gap:4px;font-weight:700}
+.wl-fields label,.wl-fields .bd-field{display:grid;gap:4px;font-weight:700}
 .wl-fields input{font:inherit;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:10px 8px;min-width:0;width:100%}
 .goal-pick{display:grid;gap:8px}
 .days-pick{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}

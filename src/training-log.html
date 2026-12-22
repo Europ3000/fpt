@@ -76,7 +76,7 @@
       <h3>Taal en profiel</h3>
           <div class="set-row"><span>Taal</span><select id="langSel" class="lang-sel" aria-label="Taal van de app"></select></div>
           <div class="prof-grid" id="profForm">
-            <label title="Je leeftijd telt op je verjaardag vanzelf één jaar bij">Geboortedatum<span class="g-in"><input id="pBirth" type="date"><b id="pAgeNote"></b></span></label>
+            <div class="bd-field" title="Je leeftijd telt op je verjaardag vanzelf één jaar bij"><span class="bd-head">Geboortedatum <b id="pAgeNote"></b></span><span class="g-in bd-pick" id="pBirthPick"><select class="bd-d" aria-label="Dag"></select><select class="bd-m" aria-label="Maand"></select><select class="bd-y" aria-label="Jaar"></select><input id="pBirth" type="hidden"></span></div>
             <label>Lengte<span class="g-in"><input id="pHeight" inputmode="decimal" autocomplete="off" placeholder="178"><b>cm</b></span></label>
             <label>Gewicht<span class="g-in"><input id="pWeight" inputmode="decimal" autocomplete="off" placeholder="78"><b id="pWUnit">kg</b></span></label>
           </div>
@@ -560,7 +560,7 @@
         <h2>Profiel</h2>
         <p>De app rekent hiermee je energie, krachtniveau en tips uit. Wijzigen kan later in Instellingen.</p>
         <div class="wl-fields">
-          <label>Geboortedatum<span class="g-in"><input id="wBirth" type="date"><b id="wAgeNote"></b></span></label>
+          <div class="bd-field"><span class="bd-head">Geboortedatum <b id="wAgeNote"></b></span><span class="g-in bd-pick" id="wBirthPick"><select class="bd-d" aria-label="Dag"></select><select class="bd-m" aria-label="Maand"></select><select class="bd-y" aria-label="Jaar"></select><input id="wBirth" type="hidden"></span></div>
           <label>Lengte<span class="g-in"><input id="wHeight" inputmode="decimal" autocomplete="off" placeholder="178"><b>cm</b></span></label>
           <label>Gewicht<span class="g-in"><input id="wWeight" inputmode="decimal" autocomplete="off" placeholder="78"><b id="wWUnit">kg</b></span></label>
         </div>
