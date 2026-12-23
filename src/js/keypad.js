@@ -103,7 +103,7 @@ $("goalForm").addEventListener("submit", e => {
   const goals = prefs.goals || [], same = g => g.name === name && (type !== "body" || g.date === goal.date), at = goals.findIndex(same);
   if (type === "race"){ goal.from = (at >= 0 && goals[at].from) || today(); if (at >= 0 && goals[at].adj) goal.adj = goals[at].adj; }
   prefs.goals = at < 0 ? goals.concat([goal]) : goals.map((g, i) => i === at ? goal : g).filter((g, i) => i === at || !same(g));
-  savePrefs(); $("gKg").value = ""; $("gV2").value = ""; if (type === "race") renderPlanning(); else renderGoals(); if (type === "body"){ renderBodyWeight(); renderFood(); } toast(at < 0 ? "Doel toegevoegd" : "Doel aangepast");
+  savePrefs(); clearGoalPick(); if (type === "race") renderPlanning(); else renderGoals(); if (type === "body"){ renderBodyWeight(); renderFood(); } toast(at < 0 ? "Doel toegevoegd" : "Doel aangepast");
 });
 $("shareSheetClose").onclick = () => { $("shareSheet").hidden = true; };
 $("shareSheet").addEventListener("click", e => { if (e.target.id === "shareSheet") $("shareSheet").hidden = true; });

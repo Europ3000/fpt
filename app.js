@@ -6298,10 +6298,16 @@ function pickGoal(n){
   if (!RACES[n]) $("gDate").value = addDays(today(), 84);
   goalFormSync(); renderGoalPicker();
 }
+// Nothing chosen any more: after "Wissen" and once the goal is in your list.
+function clearGoalPick(){
+  ["gEx", "gSearch", "gKg", "gV2", "gDate"].forEach(id => { $(id).value = ""; });
+  $("gType").dataset.for = ""; gPickOpen = false; gCat = "gen"; gMore = new Set();
+}
 function renderGoalPicker(){
   const cur = $("gEx").value, open = gPickOpen == null ? !cur : gPickOpen;
   $("gName").textContent = cur ? goalLabel(cur) : "Kies een doel";
   const tg = $("gPickToggle"); tg.setAttribute("aria-expanded", open); tg.textContent = open ? "Sluiten" : cur ? "Wissel" : "Kiezen";
+  $("gClear").hidden = !cur;
   $("gPicker").hidden = !open; $("goalForm").hidden = !cur || open;
   if (!open) return;
   const all = goalChoices(), q = normSearch($("gSearch").value.trim());
@@ -6323,6 +6329,7 @@ function renderGoalPicker(){
   $("gGrid").querySelectorAll("[data-gn]").forEach(b => b.onclick = () => pickGoal(b.dataset.gn));
   $("gGrid").querySelectorAll("[data-gmore]").forEach(b => b.onclick = () => { gMore.add(b.dataset.gmore); renderGoalPicker(); });
 }
+$("gClear").onclick = () => { clearGoalPick(); renderGoals(); };
 $("gPickToggle").onclick = () => { gPickOpen = $("gPicker").hidden; renderGoalPicker(); };
 $("gSearch").addEventListener("input", () => { gMore = new Set(); renderGoalPicker(); });
 // ---------- Cardio: its own scheme, with the metrics each machine shows ----------
@@ -10224,7 +10231,7 @@ $("goalForm").addEventListener("submit", e => {
   const goals = prefs.goals || [], same = g => g.name === name && (type !== "body" || g.date === goal.date), at = goals.findIndex(same);
   if (type === "race"){ goal.from = (at >= 0 && goals[at].from) || today(); if (at >= 0 && goals[at].adj) goal.adj = goals[at].adj; }
   prefs.goals = at < 0 ? goals.concat([goal]) : goals.map((g, i) => i === at ? goal : g).filter((g, i) => i === at || !same(g));
-  savePrefs(); $("gKg").value = ""; $("gV2").value = ""; if (type === "race") renderPlanning(); else renderGoals(); if (type === "body"){ renderBodyWeight(); renderFood(); } toast(at < 0 ? "Doel toegevoegd" : "Doel aangepast");
+  savePrefs(); clearGoalPick(); if (type === "race") renderPlanning(); else renderGoals(); if (type === "body"){ renderBodyWeight(); renderFood(); } toast(at < 0 ? "Doel toegevoegd" : "Doel aangepast");
 });
 $("shareSheetClose").onclick = () => { $("shareSheet").hidden = true; };
 $("shareSheet").addEventListener("click", e => { if (e.target.id === "shareSheet") $("shareSheet").hidden = true; });

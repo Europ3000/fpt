@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-ylc19afJrv/NSeOgMS3VxJlyl/7N9y7JyKJTMvgtJ2E=' 'sha256-P+Lo5f7Fe80UXt2rYfM2n2i7u/BQKQgSgM6fPQ4fMiY='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-ylc19afJrv/NSeOgMS3VxJlyl/7N9y7JyKJTMvgtJ2E=' 'sha256-aRK2kbXfHHrrwyedUPtOHfVp8+W+OT2AYAlUcZt9/Xo='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=0bec820722">
+<link rel="preload" as="script" href="app.js?v=f039d5025f">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
@@ -992,6 +992,7 @@ body.rest-each #restBar{display:none}
 .food-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .goal-name{display:block;font-size:1.1rem;overflow-wrap:anywhere}
 .goal-head{margin-bottom:10px}
+.goal-clear{border-color:var(--line);color:var(--muted)}
 .goal-picker{margin-bottom:12px}
 .goal-form{margin-bottom:14px}
 .goal-form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -2040,6 +2041,7 @@ h1,h2,h3{overflow-wrap:anywhere}
         <div class="mod-body">
           <div class="plan-head goal-head">
             <div class="plan-title"><span class="plan-lbl">Doel</span><b class="goal-name" id="gName"></b></div>
+            <button class="edit-toggle goal-clear" id="gClear" type="button" hidden>Wissen</button>
             <button class="edit-toggle" id="gPickToggle" type="button" aria-expanded="false" aria-controls="gPicker">Wissel</button>
           </div>
           <div class="picker goal-picker" id="gPicker" hidden>
@@ -2048,7 +2050,7 @@ h1,h2,h3{overflow-wrap:anywhere}
             <div class="pick-grid" id="gGrid" role="group" aria-label="Doelen"></div>
           </div>
           <form class="goal-form" id="goalForm" hidden>
-            <input id="gEx" type="hidden">
+            <input id="gEx" type="hidden" autocomplete="off">
             <label class="g-ex">Soort doel<select id="gType"></select></label>
             <label><span id="gVLab">Doel</span><span class="g-in"><input id="gKg" inputmode="decimal" autocomplete="off" placeholder="80"><b id="gUnit">kg</b></span></label>
             <label id="gV2Wrap" hidden><span id="gV2Lab">Reps</span><span class="g-in"><input id="gV2" inputmode="decimal" autocomplete="off" placeholder="8"><b id="gV2Unit">reps</b></span></label>
@@ -2453,6 +2455,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=0bec820722"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=f039d5025f"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

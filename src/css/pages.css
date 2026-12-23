@@ -369,6 +369,7 @@ body.rest-each #restBar{display:none}
 .food-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .goal-name{display:block;font-size:1.1rem;overflow-wrap:anywhere}
 .goal-head{margin-bottom:10px}
+.goal-clear{border-color:var(--line);color:var(--muted)}
 .goal-picker{margin-bottom:12px}
 .goal-form{margin-bottom:14px}
 .goal-form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
