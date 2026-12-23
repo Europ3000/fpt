@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-Y1PCNoO4WSwQAOuIhEjZoXxDxcqdzNmD1aIKF0SW5gQ=' 'sha256-1rG9pWzciG8HnJ0XK2yERhvCEL62kGLHC6CBLXEtRuE='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-Y1PCNoO4WSwQAOuIhEjZoXxDxcqdzNmD1aIKF0SW5gQ=' 'sha256-jv2vKC3WLEBd1ZNslT+1uAZEsc6naR/zQIIQ78kNVko='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=47e620a39d">
+<link rel="preload" as="script" href="app.js?v=f1ebb74e02">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
@@ -2124,6 +2124,15 @@ h1,h2,h3{overflow-wrap:anywhere}
   </section>
   </div>
 
+  <div class="focusbar" id="focusBar" hidden>
+    <button type="button" id="fPrev" aria-label="Vorige oefening">‹</button>
+    <span id="fPos"></span>
+    <button type="button" id="fNext" aria-label="Volgende oefening">›</button>
+  </div>
+  <ul class="list" id="exercises"></ul>
+  <div class="combo" id="combo"></div>
+  <button class="finish" id="finishBtn" type="button">Einde training</button>
+
   <section class="add" id="addPanel" hidden>
     <h2>Programma/oefening toevoegen</h2>
     <label class="add-prog">Programma
@@ -2162,15 +2171,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button class="reset" id="resetDay" type="button">Standaardvolgorde van deze dag herstellen</button>
     <button class="reset danger" id="schemeDelete" type="button" hidden>Dit eigen schema verwijderen</button>
   </section>
-
-  <div class="focusbar" id="focusBar" hidden>
-    <button type="button" id="fPrev" aria-label="Vorige oefening">‹</button>
-    <span id="fPos"></span>
-    <button type="button" id="fNext" aria-label="Volgende oefening">›</button>
-  </div>
-  <ul class="list" id="exercises"></ul>
-  <div class="combo" id="combo"></div>
-  <button class="finish" id="finishBtn" type="button">Einde training</button>
 
   </div>
 
@@ -2439,6 +2439,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=47e620a39d"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=f1ebb74e02"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

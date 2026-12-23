@@ -151,7 +151,10 @@ function addItems(items, label){
     return top ? items.map(x => x.slice()).concat(list) : list.concat(items.map(x => x.slice()));
   }));
   undoToast(days.length > 1 ? `${label} toegevoegd aan alle ${days.length} dagen` : `${label} toegevoegd`, sn);
+  // The form sits under the exercises: keep it where it is on the screen while the list above it grows.
+  const formTop = () => $("addPanel").getBoundingClientRect().top, y = editing ? formTop() : 0;
   renderExercises();
+  if (editing) window.scrollBy({ top: formTop() - y, behavior: "instant" });
 }
 // Programma/oefening toevoegen: pick a program from any category, unfold its parts, add a whole part or one exercise.
 let addProgOpen = null;
