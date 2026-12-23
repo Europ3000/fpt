@@ -46,6 +46,11 @@
 .dm-head{stroke:var(--teal);stroke-linecap:round}
 .dm-water{fill:color-mix(in srgb,var(--teal) 20%,transparent)}
 .dm-band{stroke:var(--ember);stroke-width:1.6;stroke-linecap:round;fill:none;opacity:.75}
+.dm-bold{stroke-width:1.3}
+.dm-towel{fill:none;stroke:color-mix(in srgb,var(--teal) 45%,var(--paper));stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.dm-stick{fill:none;stroke:color-mix(in srgb,#9a6b3f 75%,var(--muted));stroke-width:2.6;stroke-linecap:round}
+.dm-hub2{fill:color-mix(in srgb,#9a6b3f 75%,var(--muted));stroke:var(--paper);stroke-width:.6}
+.dm-blade{fill:color-mix(in srgb,var(--paper) 45%,transparent);stroke:var(--dm-out);stroke-width:.7;stroke-linejoin:round}
 .dm-handle,.dm-pulley{fill:var(--muted)}
 .dm-cable{stroke:var(--muted);stroke-width:1.2;fill:none}
 .dm-thick{stroke-width:2.4;stroke-linecap:round}

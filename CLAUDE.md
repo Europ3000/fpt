@@ -164,6 +164,8 @@ Phone-first training app (Dutch source text, translated in the page to 10 more l
 - `src/js/kine-phases.js`: the phase card in Training (`renderKine`, `src/css/kine.css`). `kineStatus` decides: goals reached or usual time
   over → next phase offered; goals reached too early with `op` → wait for the date (or "Mijn kinesitherapeut is akkoord"); pain 6+ → stay.
   State in `prefs.kine[id] = {start, phase, at, g, pain, done}` (objects, no arrays: the sync merges them). `nextDayIndex` returns your phase.
+- Animations: the last field of `KINE_EX` names the pattern in `DEMOS`; those of the kine exercises are in `src/js/demo-kine.js`
+  (close-ups of hand/foot with `draw`, `lie` = on the side, `plan` = seen from above, `top` = drawn over the figure).
 - The programs are general rehab practice, not reviewed by a physiotherapist. Old day names are in `KINE_WAS` / `was`.
   Tests: `tests/kine.test.js`.
 

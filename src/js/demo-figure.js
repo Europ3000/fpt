@@ -49,7 +49,7 @@ function dmSolve(P, front){
   const el = P.el || 0;
   J.S1 = dmAdd(dmAdd(S, perp, side[0]), [0, -el]); J.S2 = dmAdd(dmAdd(S, perp, -side[0]), [0, -el]);
   J.H1 = dmAdd(H, perp, side[1] * (front ? 1 : 0)); J.H2 = dmAdd(H, perp, -side[1] * (front ? 1 : 0));
-  if (front){ J.S1 = [S[0] + side[0] * .93, S[1] + 2.6 - el]; J.S2 = [S[0] - side[0] * .93, S[1] + 2.6 - el]; J.H1 = [H[0] + side[1], H[1]]; J.H2 = [H[0] - side[1], H[1]]; }
+  if (front){ J.S1 = [S[0] + side[0] * .93, S[1] + 2.6 - el]; J.S2 = [S[0] - side[0] * .93, S[1] + 2.6 - el]; J.H1 = [H[0] + side[1], H[1] - (P.pt || 0)]; J.H2 = [H[0] - side[1], H[1] + (P.pt || 0)]; }   // pt: the pelvis tilts
   const rel = (r, root) => dmAdd(dmAdd(root, fwd, r[0]), down, r[1]);
   const arm = (root, ua, fa, hand, hr, s, hz, mirror) => {
     const sc = P.as || 1;
@@ -166,10 +166,12 @@ function dmOpen(pts, cls){
   return `<path d="${s}" class="${cls}"/>`;
 }
 // The frame of a limb: at(u, x) is a point on it. In the front view the normal points away from the midline (lateral).
-function dmFrame(a, b, seg, J, sc){
+// hd: which side of the bone that is (1 or -1), to give a forearm the same outside as its upper arm: else a bent elbow twists.
+function dmFrame(a, b, seg, J, sc, hd){
   const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || .01, d = [dx / L, dy / L], P = DM_PROF[seg];
   let n = [d[1], -d[0]];
-  if (J.front){
+  if (hd) n = [-d[1] * hd, d[0] * hd];
+  else if (J.front){
     n = [-d[1], d[0]];
     if (seg === "ua" || seg === "fa"){
       // an arm: the outside is away from the middle of the chest (on top of an arm held out sideways)
@@ -285,7 +287,7 @@ function dmMuscleKeys(m){
   const map = { "Borst": "chest", "Voorkant schouders": "fdelt", "Zijkant schouders": "sdelt", "Achterkant schouders": "rdelt", "Triceps": "tri", "Biceps": "bi",
     "Onderarmen": "fore", "Lats": "lats", "Bovenrug": "upback", "Trapezius": "traps", "Onderrug": "lowback", "Buikspieren": "abs", "Schuine buikspieren": "obl",
     "Heupbuigers": "hipflex", "Quadriceps": "quads", "Hamstrings": "hams", "Billen": "glutes", "Abductoren": "abd", "Adductoren": "adds", "Kuiten": "calves",
-    "Scheenbeen": "tib", "Rotator cuff": "rdelt", "Nek": "traps", "Serratus": "obl" };
+    "Scheenbeen": "tib", "Rotator cuff": "rdelt", "Nek": "traps", "Serratus": "obl", "Voeten en enkels": "sole", "Voetzool": "sole" };
   if (map[g]) r.push(map[g]);
   else if (/^Schouders/.test(g)) r.push("fdelt", "sdelt", "rdelt");
   else if (/rug/i.test(g)) r.push("upback", "lowback");
@@ -326,12 +328,13 @@ function dmHead(J, view){
   }
   const face = [[0, 6.9], [3.9, 5.6], [5.5, 2.2], [5.3, -1.8], [4.1, -4.6], [2.1, -6.4], [0, -6.9], [-2.1, -6.4], [-4.1, -4.6], [-5.3, -1.8], [-5.5, 2.2], [-3.9, 5.6]];
   if (f) s += poly([[-6.2, 3], [-6.8, -4], [-5.6, -9.6], [-3.6, -8], [3.6, -8], [5.6, -9.6], [6.8, -4], [6.2, 3]], "dm-hairf");
-  s += poly([[-5, .8], [-6.4, 1.2], [-6.6, -1.2], [-5.4, -2.8]], "dm-body dm-ear") + poly([[5, .8], [6.4, 1.2], [6.6, -1.2], [5.4, -2.8]], "dm-body dm-ear");
+  const hy = J.P.hy || 0, turn = pts => pts.map(([x, y]) => [x + hy * 3.4, y]);   // hy: the head turns to a side (-1 to 1), the ear on that side disappears
+  s += [-1, 1].map(e => poly([[5, .8], [6.4, 1.2], [6.6, -1.2], [5.4, -2.8]].map(([x, y]) => [e * (x - 2.2 * Math.max(0, hy * e)), y]), "dm-body dm-ear")).join("");
   s += poly(face, "dm-body");
   if (view === "b") return s + poly(f ? [[0, 7.5], [4.4, 6], [6, 2], [5.8, -3], [3.6, -6.4], [0, -6], [-3.6, -6.4], [-5.8, -3], [-6, 2], [-4.4, 6]]
     : [[0, 7.5], [4.4, 6], [6, 2], [5.6, -2.6], [3.4, -4.8], [0, -5], [-3.4, -4.8], [-5.6, -2.6], [-6, 2], [-4.4, 6]], "dm-hairf");
-  s += dmCirc(L([-2.1, .3]), .55, "dm-eye") + dmCirc(L([2.1, .3]), .55, "dm-eye");
-  s += dmOpen([L([-.4, -.4]), L([0, -2.4]), L([.6, -2.6])], "dm-def") + dmOpen([L([-1.5, -4.1]), L([0, -4.4]), L([1.5, -4.1])], "dm-def");
+  s += dmCirc(L([-2.1 + hy * 3, .3]), .55, "dm-eye") + dmCirc(L([2.1 + hy * 3, .3]), .55, "dm-eye");
+  s += dmOpen(turn([[-.4, -.4], [hy, -2.4], [.6, -2.6]]).map(L), "dm-def") + dmOpen(turn([[-1.5, -4.1], [0, -4.4], [1.5, -4.1]]).map(L), "dm-def");
   return s + poly(f ? [[0, 7.6], [4.6, 6.2], [6.1, 2.4], [5.2, 1.6], [3.4, 4.6], [0, 4.4], [-3.4, 4.6], [-5.2, 1.6], [-6.1, 2.4], [-4.6, 6.2]]
     : [[0, 7.6], [4.5, 6.1], [5.9, 2.6], [5.1, 2.2], [3.2, 4.8], [0, 5], [-3.2, 4.8], [-5.1, 2.2], [-5.9, 2.6], [-4.5, 6.1]], "dm-hairf");
 }
@@ -383,7 +386,8 @@ function dmFigure(J, mus, gearBack, gearFront){
     return s;
   };
   const shorts = f ? .3 : .42;
-  const hand = (E, W) => { const v = dmDir(dmAng(E, W)); return dmLimb(dmAdd(W, v, -.6), dmAdd(W, v, 3.4), (f ? 1.7 : 1.9) * k, (f ? 1.4 : 1.6) * k, "dm-body", 1.05); };
+  // hw: the hand bends in the wrist (degrees, clockwise) and is drawn with its fingers
+  const hand = (E, W) => { const hw = W === J.W1 || !J.front ? J.P.hw : undefined, v = dmDir(dmAng(E, W) + (hw || 0)); return dmLimb(dmAdd(W, v, -.6), dmAdd(W, v, hw === undefined ? 3.4 : 7), (f ? 1.7 : 1.9) * k, (f ? 1.4 : 1.6) * k, "dm-body", 1.05); };
   // A trainer: drawn over the end of the shin, so the ankle disappears into the collar of the shoe.
   const shoe = (K, A, T) => {
     const z = f ? .92 : 1, open = pts => `<path d="M${pts.map(dmPt).join("L")}" class="dm-sole"/>`;
@@ -401,7 +405,7 @@ function dmFigure(J, mus, gearBack, gearFront){
       + `<path d="M${dmPt(P(A, 1.1, 1.9))}Q${dmPt(P(T, -1.6, 1.9))} ${dmPt(P(T, -.4, 1.2))}" class="dm-lace"/>`;
   };
   const arm = (S, E, W, far) => {
-    const U = dmFrame(S, E, "ua", J, SC.ua), Fo = dmFrame(E, W, "fa", J, SC.fa);
+    const U = dmFrame(S, E, "ua", J, SC.ua), Fo = dmFrame(E, W, "fa", J, SC.fa, J.front ? Math.sign(U.d[0] * U.n[1] - U.d[1] * U.n[0]) : 0);
     const s = limb(U, "ua", Fo, "fa", far, 0, hand(E, W));
     return far ? `<g class="dm-far">${s}</g>` : s;
   };

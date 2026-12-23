@@ -70,8 +70,9 @@ function demoPose(pat, sec){
   return { P: dmTween(pat, from, to, e), ph: i };
 }
 function demoSvg(pat, P, path = "", over = "", mus = null){
-  const J = dmSolve(P, !!pat.front);
   mus = mus || pat.mus || (pat.mus = dmMuscles("", pat));
+  if (pat.draw) return pat.draw(P, mus);   // a close-up of a hand or foot
+  const J = dmSolve(P, !!pat.front);
   J.view = dmView(pat, mus);
   let back = path + (pat.mat ? DG.mat(pat.mat[0], pat.mat[1]) : "") + (pat.back ? pat.back(J) : "");
   if (pat.anchor){ back += DG.cable(J.W1, pat.anchor); }
@@ -91,14 +92,19 @@ function demoSvg(pat, P, path = "", over = "", mus = null){
     back += `<path d="M${dmF(J.W1[0])} ${dmF(J.W1[1])}Q${dmF(c[0])} ${dmF(c[1])} ${dmF(J.W1[0] - 1)} ${dmF(J.W1[1])}" class="dm-cable dm-rope"/>`;
   }
   front += over;
-  const k = dmBody.k;
-  return dmScene(J) + `<g transform="translate(80 108.5) scale(${dmF(k * 100) / 100}) translate(-80 -108.5)">${dmFigure(J, mus, back, front)}</g>`;
+  const k = dmBody.k, top = pat.top ? pat.top(J) : "";
+  if (pat.lie) return dmFloor + DG.mat(8, 142) + `<g transform="matrix(0 -1 1 0 20 173)">${dmFigure(J, mus, back, front)}${top}</g>`;
+  if (pat.plan) return `<rect x="-90" y="-50" width="340" height="200" class="dm-floor"/><rect x="52" y="-4" width="56" height="122" rx="3" class="dm-mat"/>${dmFigure(J, mus, back, front)}${top}`;
+  return dmScene(J) + `<g transform="translate(80 108.5) scale(${dmF(k * 100) / 100}) translate(-80 -108.5)">${dmFigure(J, mus, back, front)}${top}</g>`;
 }
 const demoLive = new Set(), demoAll = new Set();
 // Frame the view to the movement (the top follows the highest point of figure and gear) and trace the path of
 // the bar or of the body part that moves most, so the range of motion stays visible.
 function demoFit(d){
   const pat = d.pat, n = pat.fn ? 8 : pat.k.length, front = !!pat.front;
+  // a fixed frame: close-ups, lying on the side, seen from above
+  const vb = pat.vb || (pat.lie ? "0 24 160 94" : pat.plan ? "0 -6 160 126" : "");
+  if (vb){ d.svg.setAttribute("viewBox", vb); d.path = ""; d.track = null; return; }
   let top = 108;
   for (let i = 0; i < n; i++){
     const P = pat.fn ? pat.fn(i / n) : dmTween(pat, i, i, 0), J = dmSolve(P, front);

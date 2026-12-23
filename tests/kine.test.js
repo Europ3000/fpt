@@ -40,3 +40,14 @@ test("kinetherapie: de volgende training is je fase, en oude namen tellen mee", 
     return [before.idx, nextDayIndex(s).idx, nextDayIndex(s).date]; })()`));
   assert.deepEqual(out, [1, 2, "2026-01-05"]);
 });
+
+test("kinetherapie: elke oefening gebruikt de animatie uit KINE_EX en die is in elke stand te tekenen", async () => {
+  const a = await loadApp({});
+  const bad = plain(a.ev(`KINE_EX.flatMap(([n, , , , , demo]) => {
+    const pat = DEMOS[demo], N = pat ? pat.fn ? 6 : pat.k.length : 0;
+    if (!pat || demoKey(n, "kine") !== demo) return [n + ": " + demo];
+    if (!pat.fn && ((pat.loop ? N : 2) !== pat.tm.length || pat.ph.length !== pat.tm.length)) return [n + ": aantal fases"];
+    return Array.from({ length: N * 2 }, (_, i) => demoSvg(pat, pat.fn ? pat.fn(i / 12) : dmTween(pat, i >> 1, ((i >> 1) + 1) % N, (i % 2) / 2), "", "", dmMuscles(n, pat))).some(s => /NaN|undefined/.test(s)) ? [n + ": NaN"] : [];
+  })`));
+  assert.deepEqual(bad, []);
+});
