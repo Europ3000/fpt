@@ -26,6 +26,7 @@ function renderExercisesNow(){
   $("editToggle").setAttribute("aria-pressed", editing);
   $("editToggle").textContent = editing ? "Klaar" : "Aanpassen";
   $("addPanel").hidden = !editing;
+  $("editFoot").hidden = !editing;
   if (editing){ renderAddNameList(); renderAddProg(); }
   $("finishBtn").hidden = editing || !items.length;
   $("focusToggle").hidden = editing || !items.length;
@@ -41,7 +42,7 @@ function renderExercisesNow(){
   renderDeload();
   let doneCount = 0, skipCount = 0;
   if (!items.length){
-    list.innerHTML = editing ? `<li class="empty-day">Nog geen oefeningen op deze dag. Kies hieronder een oefening uit de bibliotheek.</li>`
+    list.innerHTML = editing ? `<li class="empty-day">Nog geen oefeningen op deze dag. Kies hierboven een oefening uit de bibliotheek.</li>`
       : `<li class="empty-day"><p>Nog geen oefeningen op deze dag.</p><button type="button" class="save empty-add" id="emptyAdd">+ Oefening toevoegen</button></li>`;
     if ($("emptyAdd")) $("emptyAdd").onclick = openAddForm;
   }

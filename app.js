@@ -1068,10 +1068,7 @@ function addItems(items, label){
     return top ? items.map(x => x.slice()).concat(list) : list.concat(items.map(x => x.slice()));
   }));
   undoToast(days.length > 1 ? `${label} toegevoegd aan alle ${days.length} dagen` : `${label} toegevoegd`, sn);
-  // The form sits under the exercises: keep it where it is on the screen while the list above it grows.
-  const formTop = () => $("addPanel").getBoundingClientRect().top, y = editing ? formTop() : 0;
   renderExercises();
-  if (editing) window.scrollBy({ top: formTop() - y, behavior: "instant" });
 }
 // Programma/oefening toevoegen: pick a program from any category, unfold its parts, add a whole part or one exercise.
 let addProgOpen = null;
@@ -1121,27 +1118,43 @@ function buildAddCatalog(){
   const cat = exerciseCatalog(), label = n => tr(NL[n] ? NL[n][0] : n);
   addCatalog = [...cat].map(([n, g]) => { const l = label(n); return { n, g, label: l, hay: addNameHaystack(n, l) }; });
 }
-// The exercise picker: a text field to type a search or your own name into, and below it a drop-down
-// with the matching exercises, grouped by category. Typing a name with no match keeps it as a new custom exercise.
+// The exercise picker: a search field (or your own name), category chips and a list you tap to add.
+// The chip starts on the category most of this day's exercises are in.
+const ADD_CATS = { push: "Duwen", pull: "Trekken", legs: "Benen", core: "Core", cardio: "Cardio", class: "Les", mobility: "Mobiliteit", yoga: "Yoga", kine: "Kine", mind: "Meditatie" };
+const ADD_SHOWN = 5;
+let addCat = "", addCatAt = "", addAll = false;
+function dayCategory(){
+  const n = {};
+  dayItems().forEach(x => { const it = addCatalog.find(a => a.n === x[0]), g = it ? it.g : x[4]; if (ADD_CATS[g]) n[g] = (n[g] || 0) + 1; });
+  return Object.keys(n).sort((a, b) => n[b] - n[a])[0] || "push";
+}
 function renderAddNameList(){
   const input = $("addName"), box = $("addNameList"), val = input.value.trim();
   if (addCatalogLang !== lang) buildAddCatalog();
-  const chosen = val && addCatalog.find(it => it.n.toLowerCase() === val.toLowerCase());
-  const q = chosen ? "" : normSearch(val), byGroup = new Map();
-  addCatalog.forEach(it => {
-    if (q && !it.hay.includes(q)) return;
-    (byGroup.get(it.g) || byGroup.set(it.g, []).get(it.g)).push(it);
-  });
-  const groups = ADD_GROUPS.map(([g, title]) => {
-    const items = (byGroup.get(g) || []).sort((a, b) => a.label.localeCompare(b.label, LOC()));
-    return items.length ? `<optgroup label="${esc(tr(title))}">${items.map(it => `<option value="${esc(it.n)}"${it === chosen ? " selected" : ""}>${esc(it.label)}</option>`).join("")}</optgroup>` : "";
-  }).join("");
-  box.innerHTML = groups
-    ? `<select id="addNamePick" class="add-name-pick"><option value="">${esc(tr("Kies een oefening…"))}</option>${groups}</select>`
-    : `<p class="note">${esc(tr("Niets gevonden."))}</p>`;
-  const pick = $("addNamePick");
-  if (pick) pick.onchange = () => { if (pick.value) quickAdd(pick.value); };
-  $("addOwnBtn").hidden = !val;
+  const at = dayKey(scheme(), view.day);
+  if (addCatAt !== at){ addCatAt = at; addCat = dayCategory(); addAll = false; }
+  const q = normSearch(val);
+  $("addCats").innerHTML = ADD_GROUPS.filter(([g]) => addCatalog.some(it => it.g === g))
+    .map(([g]) => `<button type="button" class="chip" data-cat="${g}" aria-pressed="${!q && g === addCat}">${esc(tr(ADD_CATS[g]))}</button>`).join("");
+  $("addCats").querySelectorAll("[data-cat]").forEach(b => b.onclick = () => { addCat = b.dataset.cat; addAll = false; input.value = ""; renderAddNameList(); });
+  // The row scrolls sideways: keep the chosen category in sight.
+  const row = $("addCats"), cur = row.querySelector('[aria-pressed="true"]');
+  if (cur){ const r = row.getBoundingClientRect(), c = cur.getBoundingClientRect(); if (c.left < r.left || c.right > r.right) row.scrollLeft += c.left - r.left; }
+  // Typing searches every category.
+  const found = addCatalog.filter(it => q ? it.hay.includes(q) : it.g === addCat).sort((a, b) => a.label.localeCompare(b.label, LOC()));
+  const on = new Set(dayItems().map(x => x[0].toLowerCase()));
+  const shown = addAll ? found : found.slice(0, ADD_SHOWN);
+  box.innerHTML = shown.map(it => {
+    const has = on.has(it.n.toLowerCase()), mus = MUSCLES[it.n] ? MUSCLES[it.n][0].map(m => tr(m)).join(", ") : "";
+    return `<button type="button" class="add-hit" data-add="${esc(it.n)}"${has ? " disabled" : ""}><span><b>${esc(it.label)}</b>${mus ? `<small>${esc(mus)}</small>` : ""}</span><i aria-hidden="true">${has ? "✓" : "+"}</i></button>`;
+  }).join("") + (found.length > shown.length ? `<button type="button" class="reset add-all" data-more>${esc(tr(`Toon meer (${found.length - shown.length})`))}</button>` : "")
+    + (found.length ? "" : `<p class="note">${esc(tr("Niets gevonden."))}</p>`);
+  box.querySelectorAll("[data-add]").forEach(b => b.onclick = () => quickAdd(b.dataset.add));
+  const more = box.querySelector("[data-more]");
+  if (more) more.onclick = () => { addAll = true; renderAddNameList(); };
+  const own = $("addOwnBtn");
+  own.hidden = !val || addCatalog.some(it => it.n.toLowerCase() === val.toLowerCase() || it.label.toLowerCase() === val.toLowerCase());
+  own.textContent = tr(`“${val}” als eigen oefening toevoegen`);
 }
 // Fill the add form with the usual sets/reps when you pick a known exercise.
 function prefillKnown(){
@@ -1386,6 +1399,7 @@ function renderExercisesNow(){
   $("editToggle").setAttribute("aria-pressed", editing);
   $("editToggle").textContent = editing ? "Klaar" : "Aanpassen";
   $("addPanel").hidden = !editing;
+  $("editFoot").hidden = !editing;
   if (editing){ renderAddNameList(); renderAddProg(); }
   $("finishBtn").hidden = editing || !items.length;
   $("focusToggle").hidden = editing || !items.length;
@@ -1401,7 +1415,7 @@ function renderExercisesNow(){
   renderDeload();
   let doneCount = 0, skipCount = 0;
   if (!items.length){
-    list.innerHTML = editing ? `<li class="empty-day">Nog geen oefeningen op deze dag. Kies hieronder een oefening uit de bibliotheek.</li>`
+    list.innerHTML = editing ? `<li class="empty-day">Nog geen oefeningen op deze dag. Kies hierboven een oefening uit de bibliotheek.</li>`
       : `<li class="empty-day"><p>Nog geen oefeningen op deze dag.</p><button type="button" class="save empty-add" id="emptyAdd">+ Oefening toevoegen</button></li>`;
     if ($("emptyAdd")) $("emptyAdd").onclick = openAddForm;
   }
@@ -10171,7 +10185,7 @@ $("chartEx").addEventListener("change", e => { statsEx = e.target.value; renderS
 $("chartAllToggle").addEventListener("click", () => { statsAll = !statsAll; renderStats(); });
 let resizeTimer;
 // PC: the mouse wheel also scrolls the rows that only scroll sideways (day tabs, the jump bar in Analytics).
-["days", "statsJump"].forEach(id => $(id).addEventListener("wheel", e => {
+["days", "statsJump", "addCats"].forEach(id => $(id).addEventListener("wheel", e => {
   const row = e.currentTarget, max = row.scrollWidth - row.clientWidth;
   if (e.ctrlKey || !max || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
   if ((e.deltaY < 0 && row.scrollLeft <= 0) || (e.deltaY > 0 && row.scrollLeft >= max - 1)) return;

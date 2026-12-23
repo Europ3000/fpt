@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-Y1PCNoO4WSwQAOuIhEjZoXxDxcqdzNmD1aIKF0SW5gQ=' 'sha256-jv2vKC3WLEBd1ZNslT+1uAZEsc6naR/zQIIQ78kNVko='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-vyz+XhcMqJ/D9ljGgHcBycjOqRdy8uxDAZGUVnByqpM=' 'sha256-sR9VcRyub0kI5tJ54iwrfJCkoi/mxoTY/mcYA6CdE28='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=f1ebb74e02">
+<link rel="preload" as="script" href="app.js?v=450a51be8b">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=d1e93a6e22", "fr": "i18n/fr.js?v=f470397246", "es": "i18n/es.js?v=72c76a50fb", "de": "i18n/de.js?v=f45a0ec9f3", "it": "i18n/it.js?v=436cc8e548", "pt": "i18n/pt.js?v=bbd8f57039", "ru": "i18n/ru.js?v=ddc3ee77d9", "zh": "i18n/zh.js?v=1ea7f72425", "ar": "i18n/ar.js?v=c71c8ee798", "hi": "i18n/hi.js?v=6c529863a6"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=1e5c2af728", "fr": "i18n/fr.js?v=307eca962e", "es": "i18n/es.js?v=bd2baa925e", "de": "i18n/de.js?v=2db6962550", "it": "i18n/it.js?v=44f44ec0b5", "pt": "i18n/pt.js?v=79ef2369bb", "ru": "i18n/ru.js?v=8481014f88", "zh": "i18n/zh.js?v=0727c19e2b", "ar": "i18n/ar.js?v=b4e2d34e0f", "hi": "i18n/hi.js?v=fd6b6d72ac"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -201,20 +201,22 @@ button.mb.open span{font-weight:700;text-decoration:none}
 .add h2{font-family:var(--display);font-size:1.25rem;margin:0}
 .add-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 .add-grid label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:600;color:var(--muted);min-width:0}
-.add-grid input,.add-grid select{font:inherit;font-size:1rem;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:9px 10px;min-width:0}
-.add-grid .add-name,.add-grid .check,.add-grid .add-btn,.add-grid .add-name-list,.add-grid .add-days{grid-column:1/-1}
+.add-grid input,.add-grid select{width:100%;box-sizing:border-box;font:inherit;font-size:1rem;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:9px 10px;min-width:0}
+.add-grid .check,.add-grid .add-btn,.add-grid .add-name-list,.add-grid .add-days{grid-column:1/-1}
 .add-days{display:flex;flex-wrap:wrap;gap:6px}
 .add-days .chip{font:inherit;font-size:.85rem}
-.add-name-list{display:flex;flex-direction:column;gap:10px;margin-top:-4px}
-.add-name-pick{width:100%}
-.add-name-list:empty{display:none}
-.add-name-chosen{margin:0;font-size:.82rem;font-weight:600;color:var(--muted)}
-.add-name-group{display:flex;flex-direction:column;gap:6px}
-.add-name-group-title{margin:0;font-size:.72rem;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:var(--muted)}
-.add-name-opt{display:block;width:100%;text-align:left;font:inherit;font-size:.92rem;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;cursor:pointer;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.add-name-opt:hover,.add-name-opt:focus-visible{border-color:var(--ink)}
-.add-name-opt[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.add-search{grid-column:1/-1}
+.add-cats{grid-column:1/-1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;min-width:0}
+.add-cats .chip{flex:none;font-size:.85rem;padding:7px 12px}
+.add-name-list{display:flex;flex-direction:column;gap:6px;min-width:0}
+.add-hit{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;text-align:left;font:inherit;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:7px 8px 7px 12px;cursor:pointer}
+.add-hit span{flex:1;min-width:0;display:flex;flex-direction:column}
+.add-hit b{font-size:.95rem;font-weight:650;overflow-wrap:anywhere}
+.add-hit small{font-size:.76rem;color:var(--muted)}
+.add-hit i{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;font-style:normal;font-size:1.25rem;font-weight:700;background:var(--ember);color:var(--on-accent)}
+.add-hit:disabled{cursor:default;opacity:.6}
+.add-hit:disabled i{background:var(--teal)}
+.add-all{align-self:center}
 .add-name-list .note{margin:4px 0}
 .add-grid .check{flex-direction:row;align-items:center;gap:8px;font-size:.9rem;color:var(--ink)}
 .add-grid .check input{width:20px;height:20px}
@@ -447,7 +449,8 @@ body.focus .ex.focused{margin-top:0}
 .ns-opt[aria-pressed="true"]{border-color:var(--ember);background:var(--card);font-weight:600}
 .ns-opt small{color:var(--muted)}
 /* Quick add: the extra fields fold away */
-.add-quick-note{grid-column:1/-1;margin:0}
+.edit-foot{display:flex;flex-direction:column;align-items:center;gap:8px}
+.edit-foot[hidden],.edit-foot [hidden]{display:none}
 .add-more{grid-column:1/-1;border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:0 12px}
 .add-more summary{cursor:pointer;font-weight:600;padding:10px 0;color:var(--muted)}
 .add-more[open]{padding-bottom:12px}
@@ -2124,28 +2127,13 @@ h1,h2,h3{overflow-wrap:anywhere}
   </section>
   </div>
 
-  <div class="focusbar" id="focusBar" hidden>
-    <button type="button" id="fPrev" aria-label="Vorige oefening">‹</button>
-    <span id="fPos"></span>
-    <button type="button" id="fNext" aria-label="Volgende oefening">›</button>
-  </div>
-  <ul class="list" id="exercises"></ul>
-  <div class="combo" id="combo"></div>
-  <button class="finish" id="finishBtn" type="button">Einde training</button>
-
   <section class="add" id="addPanel" hidden>
-    <h2>Programma/oefening toevoegen</h2>
-    <label class="add-prog">Programma
-      <select id="addProg"></select>
-    </label>
-    <div class="add-subs" id="addSubs"></div>
+    <h2>Oefening toevoegen</h2>
     <form id="addForm" class="add-grid">
-      <label class="add-name">Oefening zoeken in bibliotheek
-        <input id="addName" type="search" autocomplete="off" placeholder="Eigen naam, of zoek bv. borst, curl, buik">
-      </label>
+      <input class="add-search" id="addName" type="search" autocomplete="off" placeholder="Zoek of typ een oefening, bv. borst, curl" aria-label="Oefening zoeken in bibliotheek">
+      <div class="add-cats" id="addCats" role="group" aria-label="Categorie" translate="no"></div>
       <div class="add-name-list" id="addNameList" translate="no"></div>
-      <p class="note add-quick-note">Kies een oefening en ze staat meteen op deze dag. Sets, herhalingen en rust pas je daarna op de kaart aan.</p>
-      <button class="save add-btn" type="submit" id="addOwnBtn" hidden>Toevoegen</button>
+      <button class="save add-btn" type="submit" id="addOwnBtn" translate="no" hidden></button>
       <details class="add-more" id="addMore">
       <summary>Meer opties</summary>
       <div class="add-grid add-more-grid">
@@ -2168,9 +2156,28 @@ h1,h2,h3{overflow-wrap:anywhere}
       </div>
       </details>
     </form>
+    <details class="add-more">
+      <summary>Heel programma toevoegen</summary>
+      <label class="add-prog">Programma
+        <select id="addProg"></select>
+      </label>
+      <div class="add-subs" id="addSubs"></div>
+    </details>
+  </section>
+
+  <div class="focusbar" id="focusBar" hidden>
+    <button type="button" id="fPrev" aria-label="Vorige oefening">‹</button>
+    <span id="fPos"></span>
+    <button type="button" id="fNext" aria-label="Volgende oefening">›</button>
+  </div>
+  <ul class="list" id="exercises"></ul>
+  <div class="combo" id="combo"></div>
+  <button class="finish" id="finishBtn" type="button">Einde training</button>
+
+  <div class="edit-foot" id="editFoot" hidden>
     <button class="reset" id="resetDay" type="button">Standaardvolgorde van deze dag herstellen</button>
     <button class="reset danger" id="schemeDelete" type="button" hidden>Dit eigen schema verwijderen</button>
-  </section>
+  </div>
 
   </div>
 
@@ -2439,6 +2446,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=f1ebb74e02"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=450a51be8b"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

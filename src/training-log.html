@@ -457,28 +457,13 @@
   </section>
   </div>
 
-  <div class="focusbar" id="focusBar" hidden>
-    <button type="button" id="fPrev" aria-label="Vorige oefening">‹</button>
-    <span id="fPos"></span>
-    <button type="button" id="fNext" aria-label="Volgende oefening">›</button>
-  </div>
-  <ul class="list" id="exercises"></ul>
-  <div class="combo" id="combo"></div>
-  <button class="finish" id="finishBtn" type="button">Einde training</button>
-
   <section class="add" id="addPanel" hidden>
-    <h2>Programma/oefening toevoegen</h2>
-    <label class="add-prog">Programma
-      <select id="addProg"></select>
-    </label>
-    <div class="add-subs" id="addSubs"></div>
+    <h2>Oefening toevoegen</h2>
     <form id="addForm" class="add-grid">
-      <label class="add-name">Oefening zoeken in bibliotheek
-        <input id="addName" type="search" autocomplete="off" placeholder="Eigen naam, of zoek bv. borst, curl, buik">
-      </label>
+      <input class="add-search" id="addName" type="search" autocomplete="off" placeholder="Zoek of typ een oefening, bv. borst, curl" aria-label="Oefening zoeken in bibliotheek">
+      <div class="add-cats" id="addCats" role="group" aria-label="Categorie" translate="no"></div>
       <div class="add-name-list" id="addNameList" translate="no"></div>
-      <p class="note add-quick-note">Kies een oefening en ze staat meteen op deze dag. Sets, herhalingen en rust pas je daarna op de kaart aan.</p>
-      <button class="save add-btn" type="submit" id="addOwnBtn" hidden>Toevoegen</button>
+      <button class="save add-btn" type="submit" id="addOwnBtn" translate="no" hidden></button>
       <details class="add-more" id="addMore">
       <summary>Meer opties</summary>
       <div class="add-grid add-more-grid">
@@ -501,9 +486,28 @@
       </div>
       </details>
     </form>
+    <details class="add-more">
+      <summary>Heel programma toevoegen</summary>
+      <label class="add-prog">Programma
+        <select id="addProg"></select>
+      </label>
+      <div class="add-subs" id="addSubs"></div>
+    </details>
+  </section>
+
+  <div class="focusbar" id="focusBar" hidden>
+    <button type="button" id="fPrev" aria-label="Vorige oefening">‹</button>
+    <span id="fPos"></span>
+    <button type="button" id="fNext" aria-label="Volgende oefening">›</button>
+  </div>
+  <ul class="list" id="exercises"></ul>
+  <div class="combo" id="combo"></div>
+  <button class="finish" id="finishBtn" type="button">Einde training</button>
+
+  <div class="edit-foot" id="editFoot" hidden>
     <button class="reset" id="resetDay" type="button">Standaardvolgorde van deze dag herstellen</button>
     <button class="reset danger" id="schemeDelete" type="button" hidden>Dit eigen schema verwijderen</button>
-  </section>
+  </div>
 
   </div>
 

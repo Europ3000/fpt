@@ -89,7 +89,7 @@ $("chartEx").addEventListener("change", e => { statsEx = e.target.value; renderS
 $("chartAllToggle").addEventListener("click", () => { statsAll = !statsAll; renderStats(); });
 let resizeTimer;
 // PC: the mouse wheel also scrolls the rows that only scroll sideways (day tabs, the jump bar in Analytics).
-["days", "statsJump"].forEach(id => $(id).addEventListener("wheel", e => {
+["days", "statsJump", "addCats"].forEach(id => $(id).addEventListener("wheel", e => {
   const row = e.currentTarget, max = row.scrollWidth - row.clientWidth;
   if (e.ctrlKey || !max || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
   if ((e.deltaY < 0 && row.scrollLeft <= 0) || (e.deltaY > 0 && row.scrollLeft >= max - 1)) return;
