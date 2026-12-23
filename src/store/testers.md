@@ -13,36 +13,62 @@ Eén link voor iedereen: **https://fptfit.app/testen.html** (NL + EN, zonder scr
 | --- | --- | --- |
 | Nu | Tweestapsverificatie op je Google-account aanzetten, dan het Play-ontwikkelaarsaccount maken (25 USD, identiteitscontrole duurt soms dagen). | jij |
 | Nu | **Google Group maken**: https://groups.google.com → Groep maken. Naam `fpt-testgroep`, e-mail `fpt-testgroep@googlegroups.com`. Instellingen: *Wie kan zoeken*: iedereen op het web; *Wie kan lid worden*: iedereen kan lid worden; *Wie kan berichten bekijken / posten*: alleen eigenaars (dan krijgen testers geen mails). Is de naam al bezet, kies een andere en laat `testen.html` aanpassen. | jij |
-| Nu | **Testers vragen** met het bericht hieronder (WhatsApp, mail, sportclub). Vraag alleen mensen met een **Android**-telefoon. Houd bij wie ja zei (tabel onderaan). | jij |
+| Nu | **Testers vragen** met het bericht hieronder (WhatsApp, mail, sportclub). Alleen mensen met een **Android**-telefoon tellen mee voor de 12; wie een iPhone heeft, kan testen op https://fptfit.app. Houd bij wie ja zei (tabel onderaan). | jij |
 | Na het account | Play Console → app maken (`app.fptfit`, gratis) → Testen → **Gesloten testen** → track maken → Testers: **Google Group** `fpt-testgroep@googlegroups.com` toevoegen. | jij |
 | Na het account | `npm run aab` in `native/` (ondertekend, versionCode 1), uploaden in die track, de verplichte formulieren invullen (App-inhoud, Gegevensveiligheid, Gezondheidsapps: alles staat in `listing.md`) en uitrollen. Eerste beoordeling: enkele dagen. | jij + Claude |
-| Na goedkeuring | Testers het tweede bericht sturen: "het kan nu". De 14 dagen tellen vanaf het moment dat er 12 ingeschreven zijn. | jij |
+| Bij 12 of meer aangemelde testers | Het startbericht (bericht 2) sturen. De 14 dagen tellen vanaf het moment dat er 12 ingeschreven zijn. | jij |
 | Dag 1–14 | Na een week een herinnering sturen (derde bericht). Fouten die binnenkomen oplossen en als nieuwe versie (versionCode +1) in dezelfde track zetten: dat telt mee als "je hebt iets met de feedback gedaan". | jij + Claude |
 | Dag 15 | Dashboard → **Productietoegang aanvragen**. Beantwoord eerlijk: hoeveel testers, wat ze deden, wat je veranderde (houd daarom de lijst met aanpassingen bij). | jij |
 
 Het opt-in-adres is altijd `https://play.google.com/apps/testing/app.fptfit`; het werkt pas als de gesloten track
 uitgerold is en de tester in de groep zit.
 
-## Bericht 1: vragen (nu)
+## Bericht 1: uitnodiging (nu)
 
-> Hoi! Ik heb een app gemaakt om je fitness bij te houden: FPT (schema's, sets afvinken, rusttimer, je vooruitgang).
-> Voor ik hem in de Play Store mag zetten, moeten 12 mensen hem 14 dagen testen. Heb jij een Android-telefoon en wil
-> je me helpen? Het kost je 5 minuten om te installeren, daarna moet je hem gewoon 2 weken laten staan (en als je
-> wil, eens gebruiken in de fitness). Ik stuur je de link zodra het zover is. 💪
+> Hoi! Ik heb een app gemaakt om je fitness bij te houden: FPT 💪
+>
+> *Wat is de bedoeling?*
+> Ik wil FPT in de Google Play Store zetten. Dat mag pas als minstens 12 mensen met een Android-telefoon de app 14 dagen na elkaar getest hebben. Wil jij me daarbij helpen?
+>
+> *Wat moet je doen?*
+> 1. Meld je nu al aan en installeer de app, dat duurt 5 minuten: https://fptfit.app/testen.html
+> 2. Wacht op mijn startbericht. De 14 dagen beginnen pas als alle testers aangemeld zijn.
+> 3. Laat de app vanaf dan 14 dagen op je telefoon staan en gebruik hem af en toe. Verwijder hem niet en meld je niet af.
+> 4. Laat me weten wat je goed, onduidelijk of fout vindt.
+>
+> *Heb je een iPhone?*
+> Dan mag je zeker ook testen! Open https://fptfit.app in Safari en stuur mij je feedback. Je telt niet mee voor de 12 van Google, maar je helpt me er wel mee.
+>
+> *Ken je nog iemand?*
+> Stuur dit bericht gerust door. Hoe meer testers, hoe beter!
+>
+> Alvast bedankt! 🙏
 
 Engels:
 
-> Hi! I built an app to track your workouts: FPT (programs, ticking off sets, rest timer, your progress). Before it
-> can go into the Play Store, 12 people need to test it for 14 days. Do you have an Android phone and want to help?
-> Installing takes 5 minutes, then just keep it for 2 weeks (and use it at the gym if you like). I'll send you the
-> link when it's ready. 💪
+> Hi! I built an app to track your workouts: FPT 💪
+>
+> *What is this about?*
+> I want to put FPT in the Google Play Store. That is only allowed once at least 12 people with an Android phone have tested the app for 14 days in a row. Will you help me?
+>
+> *What do you need to do?*
+> 1. Sign up and install the app now, it takes 5 minutes: https://fptfit.app/testen.html
+> 2. Wait for my start message. The 14 days only begin once all testers have signed up.
+> 3. From then on, keep the app on your phone for 14 days and use it now and then. Don't uninstall it or leave the test.
+> 4. Tell me what you like, what is unclear and what is broken.
+>
+> *Do you have an iPhone?*
+> You are very welcome to test too! Open https://fptfit.app in Safari and send me your feedback. You don't count towards Google's 12, but it does help me.
+>
+> *Know someone else?*
+> Feel free to forward this message. The more testers, the better!
+>
+> Thank you! 🙏
 
-## Bericht 2: het kan nu (na goedkeuring van de track)
+## Bericht 2: startbericht (zodra Play Console minstens 12 aangemelde testers toont)
 
-> Het is zover! Alles staat op deze pagina: https://fptfit.app/testen.html
-> 1) lid worden van de testgroep, 2) tester worden, 3) installeren. Gebruik het Google-account van je Play Store.
-> Laat de app 14 dagen staan, ook als je hem niet gebruikt. Iets raars gezien? Instellingen → Back-up en gegevens →
-> Probleem melden. Merci!
+> We zijn met genoeg, de 14 dagen beginnen vandaag! 🎉
+> Laat FPT tot en met [datum] op je telefoon staan en gebruik hem af en toe. Niet verwijderen en niet afmelden, anders kan de telling opnieuw beginnen. Iets raars of onduidelijks gezien? Stuur het me gerust. Merci!
 
 ## Bericht 3: herinnering (na 7 dagen)
 
