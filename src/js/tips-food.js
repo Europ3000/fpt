@@ -124,65 +124,13 @@ function openTips(){
 }
 
 
-// ---------- Target weight: a body-weight goal with its own quick form ----------
+// ---------- Target weight: the body-weight goals (set in Planning → Doelen) ----------
 const isBodyGoal = g => g.name === "__body" && g.type === "body";
 const bodyGoals = () => (prefs.goals || []).filter(isBodyGoal).sort((a, b) => (a.date || "9") < (b.date || "9") ? -1 : (a.date || "9") > (b.date || "9") ? 1 : 0);
 const bodyGoalDone = g => { const kg = latestBw(); if (!kg) return false; const st = g.start || kg; return st > g.v ? kg <= g.v + .05 : st < g.v ? kg >= g.v - .05 : true; };
 // The target you are working towards now: the first one that is not reached yet and not past its date;
 // otherwise the first unreached one, otherwise the last one.
 const bodyGoal = () => { const all = bodyGoals(); return all.find(g => !bodyGoalDone(g) && (!g.date || g.date >= today())) || all.find(g => !bodyGoalDone(g)) || all[all.length - 1]; };
-const LOSE_STRENGTH = ["Back Squat", "Romanian Deadlift", "Bench Press", "Barbell Row", "Overhead Press"];
-const LOSE_BURN = ["Kettlebell Swing", "Burpee", "Mountain Climber", "Walking Lunge", "Farmer's Walk"];
-const GAIN_LIFTS = ["Back Squat", "Deadlift", "Bench Press", "Barbell Row", "Overhead Press", "Pull-up (added weight)", "Chest Dip"];
-const exChips = (names, cls = "") => `<div class="ex-chips">${names.map(n => `<span class="ex-chip${cls}" translate="no">${esc(n)}</span>`).join("")}</div>`;
-function renderTargetWeight(){
-  const g = bodyGoal(), kg = latestBw(), all = bodyGoals(), open = !!prefs.twOpen;
-  $("twUnit").textContent = U();
-  $("twBody").hidden = !open; $("twToggle").setAttribute("aria-expanded", open);
-  $("twToggle").querySelector(".chev").textContent = open ? "▾" : "▸";
-  $("twCount").textContent = all.length ? `(${all.length})` : "";
-  $("twToggle").onclick = () => { prefs.twOpen = !prefs.twOpen; savePrefs(); renderTargetWeight(); };
-  if (document.activeElement !== $("twKg")) $("twKg").value = "";
-  if (document.activeElement !== $("twDate")) $("twDate").value = addDays(g && g.date && g.date >= today() ? g.date : today(), 84);
-  $("twList").innerHTML = all.map(t => {
-    const dn = bodyGoalDone(t), nx = t === g && !dn;
-    return `<div class="tw-item${nx ? " next" : ""}${dn ? " done" : ""}"><span><b>${fw(Math.round(t.v * 10) / 10)}</b>${t.date ? ` <small>${esc(shortDate(t.date))}</small>` : ""}${dn ? " ✓" : nx && all.length > 1 ? ` <small>${esc("Nu")}</small>` : ""}</span><button type="button" data-twx="${esc(t.date || "")}|${t.v}" aria-label="Streefgewicht verwijderen">×</button></div>`;
-  }).join("");
-  $("twList").querySelectorAll("[data-twx]").forEach(b => b.onclick = () => {
-    const sn = takeSnapshot(), key = b.dataset.twx;
-    prefs.goals = (prefs.goals || []).filter(t => !(isBodyGoal(t) && `${t.date || ""}|${t.v}` === key));
-    savePrefs(); renderGoals(); renderBodyWeight(); renderFood(); undoToast("Streefgewicht verwijderd", sn);
-  });
-  let note = "", ex = "";
-  if (g && kg){
-    const diff = g.v - kg, wks = g.date ? Math.max(1, Math.round((new Date(g.date + "T12:00") - new Date()) / 6048e5)) : 0;
-    if (Math.abs(diff) < .3) note = "Je zit op je streefgewicht. Hou het vast met je huidige voeding en training.";
-    else {
-      const amt = fw(Math.round(Math.abs(diff) * 10) / 10), per = fw(Math.round(Math.abs(diff) / Math.max(1, wks) * 10) / 10);
-      note = diff < 0 ? (wks ? `Nog ${amt} eraf in ${wks} weken: ±${per} per week.` : `Nog ${amt} eraf.`) : (wks ? `Nog ${amt} erbij in ${wks} weken: ±${per} per week.` : `Nog ${amt} erbij.`);
-    }
-    if (diff <= -.3) ex = `<div class="tw-ex"><p class="label">Oefeningen die helpen</p>
-        <p class="note">Krachttraining om je spieren te behouden:</p>${exChips(LOSE_STRENGTH)}
-        <p class="note">Extra verbranding als circuit: 3–4 rondes, 40 s werken en 20 s rust.</p>${exChips(LOSE_BURN, " burn")}
-        <p class="note">Cardio: 2× per week 20–30 minuten roeien, fietsen of hellingwandelen na je krachttraining.</p>
-        <p class="note">Wandel elke dag ±5 km tegen ±4,5 km/u (ongeveer een uur): dat verbrandt ±${Math.round(3.8 * kg * 67 / 60 / 10) * 10} kcal extra, vooral uit vet. Je vindt het bij Cardio → Wandelen.</p></div>`;
-    else if (diff >= .3) ex = `<div class="tw-ex"><p class="label">Oefeningen die helpen</p>
-        <p class="note">Zware basisoefeningen in 6–10 herhalingen, zodat je vooral spieren bijbouwt:</p>${exChips(GAIN_LIFTS)}
-        <p class="note">Hou cardio kort en eet ±250 kcal boven je verbruik.</p></div>`;
-  } else if (g) note = "Vul eerst je huidige gewicht in bij Lichaamsgewicht.";
-  else note = "Zet een streefgewicht; je ziet het dan ook als lijn in je gewichtsgrafiek. Met meerdere data werk je stap voor stap naar je einddoel.";
-  $("twNote").textContent = note;
-  $("twEx").innerHTML = ex;
-}
-$("twForm").addEventListener("submit", e => {
-  e.preventDefault();
-  const v = parseFloat($("twKg").value.trim().replace(",", ".")), kgT = fromU(v);
-  if (!(kgT >= 30 && kgT <= 300)){ toast(`Vul een streefgewicht in ${U()} in.`); return; }
-  const date = $("twDate").value || addDays(today(), 84);
-  // One target per date: adding a second one for the same date replaces it.
-  prefs.goals = (prefs.goals || []).filter(g => !(isBodyGoal(g) && g.date === date)).concat([{ name: "__body", type: "body", v: kgT, date, start: latestBw() || kgT }]);
-  savePrefs(); $("twKg").value = ""; renderGoals(); renderBodyWeight(); renderFood(); toast("Streefgewicht toegevoegd");
-});
 
 // ---------- Nutrition: calories, macros, how to tune your training, and food tips ----------
 function renderFood(){

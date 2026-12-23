@@ -144,7 +144,7 @@ function goalStatus(g, ev){
   return ok ? `Op schema: met je tempo (${per(rate)}/week) haal je het.` : `Iets achter: je hebt ongeveer ${per((ev.target - ev.cur) / Math.max(left, 0.1))} per week nodig.`;
 }
 function goalRow(g){
-  const ev = goalEval(g), name = g.name === "__body" ? "Lichaamsgewicht" : g.name === "__freq" ? "Trainingen per week" : RACES[g.name] ? RACES[g.name].label : g.name;
+  const ev = goalEval(g), name = goalLabel(g.name);
   return `<div class="goal${ev.done ? " done" : ""}"><div class="goal-top"><b>${esc(name)}</b><span>${esc(ev.curText)} / ${esc(ev.targetText)}${g.date ? ` · tegen ${esc(shortDate(g.date))}` : ""}</span></div>
     <small class="goal-type">${esc(GOAL_TYPES[ev.type].label)}</small>
     <div class="mb-track"><div class="mb-fill" style="width:${ev.pct}%"></div></div><p class="note">${esc(goalStatus(g, ev))}</p>
@@ -285,10 +285,12 @@ function goalCoachHtml(name){
   return `<div class="goal-coach"><span class="gc-h">Doel · ${esc(GOAL_TYPES[ev.type].label)}: ${esc(ev.curText)} → ${esc(ev.targetText)}${status ? ` · <i class="gc-st">${esc(status)}</i>` : ""}</span>${pl.next ? `<b>${esc(pl.next)}</b>` : ""}</div>`;
 }
 function goalFormSync(){
-  const name = $("gEx").value, types = goalTypesFor(name), sel = $("gType");
+  const name = $("gEx").value; if (!name) return;
+  const types = goalTypesFor(name), sel = $("gType");
   if (sel.dataset.for !== name){
     sel.innerHTML = types.map(t => `<option value="${t}">${esc(GOAL_TYPES[t].label)}</option>`).join("");
     sel.dataset.for = name;
+    sel.closest("label").hidden = types.length < 2;   // nothing to choose
     // A race: suggest a Sunday after the recommended number of weeks.
     if (RACES[name]) $("gDate").value = addDays(weekOf(today()), RACES[name].rec * 7 - 1);
   }
@@ -309,23 +311,8 @@ function goalFormSync(){
 }
 function renderGoals(){
   renderTrainGoalPick();
-  const sel = $("gEx");
-  if (!sel.options.length){
-    const logged = new Set(Object.values(log).flatMap(s => Object.values(s.ex).map(e => e.name)));
-    const names = allExerciseNames().concat(allSchemes().flatMap(c => c.days.flatMap(d => d.ex.map(x => x[0]))), [...logged]).filter(n => !cardioType(n));
-    const uniq = [...new Set(names)].filter(n => !isStretch(n));
-    const order = arr => arr.filter(n => logged.has(n)).concat(arr.filter(n => !logged.has(n)));
-    const group = (label, arr) => arr.length ? `<optgroup label="${esc(label)}">${order(arr).map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("")}</optgroup>` : "";
-    const by = k => uniq.filter(n => exKind(n) === k);
-    // General first, then Cardio (races with a running plan, then the cardio exercises), then strength.
-    sel.innerHTML = `<optgroup label="Algemeen"><option value="__body">Lichaamsgewicht</option><option value="__freq">Trainingen per week</option></optgroup>`
-      + `<optgroup label="Cardio">${Object.entries(RACES).map(([k, r]) => `<option value="${k}">${esc(r.label)}</option>`).join("")}${order(CARDIO_TYPES.map(c => c[0])).map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("")}</optgroup>`
-      + group("Kracht met gewicht", by("weight")) + group("Lichaamsgewicht-oefeningen", by("bw")) + group("Volhouden (tijd)", by("time"));
-    sel.value = logged.has("Bench Press") || uniq.includes("Bench Press") ? "Bench Press" : sel.options[0].value;
-    $("gDate").value = addDays(today(), 84);
-    goalFormSync();
-  }
-  renderTargetWeight();
+  if (!$("gDate").value) $("gDate").value = addDays(today(), 84);
+  renderGoalPicker();
   // Two goals for the same exercise (from before): keep the newest one.
   // (Body-weight targets are the exception: you can have several, one per date.)
   const dupKey = g => isBodyGoal(g) ? "__body|" + g.date : g.name;
@@ -334,7 +321,7 @@ function renderGoals(){
   }
   const goals = prefs.goals || [];
   $("goalList").innerHTML = goals.length ? goals.map((g, i) => goalRow(g).replace('<div class="goal-top">', `<div class="goal-top"><button type="button" class="goal-x" data-gi="${i}" aria-label="Doel verwijderen">×</button>`) + goalPlanNote(g)).join("")
-    : `<p class="note">Nog geen doelen. Kies een oefening, een soort doel en een datum.</p>`;
+    : `<p class="note">Nog geen doelen. Kies hierboven waar je naartoe werkt.</p>`;
   $("goalList").querySelectorAll("[data-gi]").forEach(b => b.onclick = () => { const sn = takeSnapshot(); prefs.goals = goals.filter((_, i) => i !== +b.dataset.gi); savePrefs(); renderPlanning(); undoToast("Doel verwijderd", sn); });
   renderRacePlan();
 }

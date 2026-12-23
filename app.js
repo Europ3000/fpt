@@ -2738,6 +2738,10 @@ function setupModulesIn(boxId, orderKey, closedKey){
   }
   // The tip of the day belongs at the bottom; once also for a Vandaag you arranged before.
   if (boxId === "todayMods" && prefs[orderKey] && !prefs.tipLast){ prefs[orderKey] = prefs[orderKey].filter(x => x !== "tip").concat(["tip"]); prefs.tipLast = true; savePrefs(); }
+  // Trainingsdoel became a block of its own, right above Doelen; also in a Planning you arranged before.
+  if (boxId === "planBody" && prefs[orderKey] && !prefs[orderKey].includes("traingoal")){
+    const o = prefs[orderKey].slice(), i = o.indexOf("goals"); o.splice(i < 0 ? o.length : i, 0, "traingoal"); prefs[orderKey] = o; savePrefs();
+  }
   const order = (prefs[orderKey] || (boxId === "statsBody" && !statsClassic() ? STATS_CORE.concat(statsIds().filter(id => !STATS_CORE.includes(id))) : [])).filter(id => box.querySelector(`.mod[data-mod="${id}"]`));
   order.forEach(id => box.appendChild(box.querySelector(`.mod[data-mod="${id}"]`)));
   const more = box.querySelector(".mod-more"); if (more) box.appendChild(more);
@@ -4283,7 +4287,7 @@ function goalAdjust(it){
 function setTrainGoal(g){ prefs.trainGoal = g; savePrefs(); render(); renderTrainGoalPick(); if (page === "stats"){ renderAdvice(); renderFood(); } }
 const goalButtons = () => Object.entries(TRAIN_GOALS).map(([k, [name, desc]]) =>
   `<button type="button" class="goal-opt" data-goal="${k}" aria-pressed="${!!prefs.trainGoal && trainGoal() === k}"><b>${esc(name)}</b><small>${esc(desc)}</small></button>`).join("");
-// The "Trainingsdoel" picker at the top of Doelen (Planning): same cards as the welcome carousel.
+// The block Trainingsdoel (Planning): same cards as the welcome carousel.
 function renderTrainGoalPick(){
   const box = $("trainGoalPick"); if (!box) return;
   box.innerHTML = goalButtons();
@@ -5701,65 +5705,13 @@ function openTips(){
 }
 
 
-// ---------- Target weight: a body-weight goal with its own quick form ----------
+// ---------- Target weight: the body-weight goals (set in Planning → Doelen) ----------
 const isBodyGoal = g => g.name === "__body" && g.type === "body";
 const bodyGoals = () => (prefs.goals || []).filter(isBodyGoal).sort((a, b) => (a.date || "9") < (b.date || "9") ? -1 : (a.date || "9") > (b.date || "9") ? 1 : 0);
 const bodyGoalDone = g => { const kg = latestBw(); if (!kg) return false; const st = g.start || kg; return st > g.v ? kg <= g.v + .05 : st < g.v ? kg >= g.v - .05 : true; };
 // The target you are working towards now: the first one that is not reached yet and not past its date;
 // otherwise the first unreached one, otherwise the last one.
 const bodyGoal = () => { const all = bodyGoals(); return all.find(g => !bodyGoalDone(g) && (!g.date || g.date >= today())) || all.find(g => !bodyGoalDone(g)) || all[all.length - 1]; };
-const LOSE_STRENGTH = ["Back Squat", "Romanian Deadlift", "Bench Press", "Barbell Row", "Overhead Press"];
-const LOSE_BURN = ["Kettlebell Swing", "Burpee", "Mountain Climber", "Walking Lunge", "Farmer's Walk"];
-const GAIN_LIFTS = ["Back Squat", "Deadlift", "Bench Press", "Barbell Row", "Overhead Press", "Pull-up (added weight)", "Chest Dip"];
-const exChips = (names, cls = "") => `<div class="ex-chips">${names.map(n => `<span class="ex-chip${cls}" translate="no">${esc(n)}</span>`).join("")}</div>`;
-function renderTargetWeight(){
-  const g = bodyGoal(), kg = latestBw(), all = bodyGoals(), open = !!prefs.twOpen;
-  $("twUnit").textContent = U();
-  $("twBody").hidden = !open; $("twToggle").setAttribute("aria-expanded", open);
-  $("twToggle").querySelector(".chev").textContent = open ? "▾" : "▸";
-  $("twCount").textContent = all.length ? `(${all.length})` : "";
-  $("twToggle").onclick = () => { prefs.twOpen = !prefs.twOpen; savePrefs(); renderTargetWeight(); };
-  if (document.activeElement !== $("twKg")) $("twKg").value = "";
-  if (document.activeElement !== $("twDate")) $("twDate").value = addDays(g && g.date && g.date >= today() ? g.date : today(), 84);
-  $("twList").innerHTML = all.map(t => {
-    const dn = bodyGoalDone(t), nx = t === g && !dn;
-    return `<div class="tw-item${nx ? " next" : ""}${dn ? " done" : ""}"><span><b>${fw(Math.round(t.v * 10) / 10)}</b>${t.date ? ` <small>${esc(shortDate(t.date))}</small>` : ""}${dn ? " ✓" : nx && all.length > 1 ? ` <small>${esc("Nu")}</small>` : ""}</span><button type="button" data-twx="${esc(t.date || "")}|${t.v}" aria-label="Streefgewicht verwijderen">×</button></div>`;
-  }).join("");
-  $("twList").querySelectorAll("[data-twx]").forEach(b => b.onclick = () => {
-    const sn = takeSnapshot(), key = b.dataset.twx;
-    prefs.goals = (prefs.goals || []).filter(t => !(isBodyGoal(t) && `${t.date || ""}|${t.v}` === key));
-    savePrefs(); renderGoals(); renderBodyWeight(); renderFood(); undoToast("Streefgewicht verwijderd", sn);
-  });
-  let note = "", ex = "";
-  if (g && kg){
-    const diff = g.v - kg, wks = g.date ? Math.max(1, Math.round((new Date(g.date + "T12:00") - new Date()) / 6048e5)) : 0;
-    if (Math.abs(diff) < .3) note = "Je zit op je streefgewicht. Hou het vast met je huidige voeding en training.";
-    else {
-      const amt = fw(Math.round(Math.abs(diff) * 10) / 10), per = fw(Math.round(Math.abs(diff) / Math.max(1, wks) * 10) / 10);
-      note = diff < 0 ? (wks ? `Nog ${amt} eraf in ${wks} weken: ±${per} per week.` : `Nog ${amt} eraf.`) : (wks ? `Nog ${amt} erbij in ${wks} weken: ±${per} per week.` : `Nog ${amt} erbij.`);
-    }
-    if (diff <= -.3) ex = `<div class="tw-ex"><p class="label">Oefeningen die helpen</p>
-        <p class="note">Krachttraining om je spieren te behouden:</p>${exChips(LOSE_STRENGTH)}
-        <p class="note">Extra verbranding als circuit: 3–4 rondes, 40 s werken en 20 s rust.</p>${exChips(LOSE_BURN, " burn")}
-        <p class="note">Cardio: 2× per week 20–30 minuten roeien, fietsen of hellingwandelen na je krachttraining.</p>
-        <p class="note">Wandel elke dag ±5 km tegen ±4,5 km/u (ongeveer een uur): dat verbrandt ±${Math.round(3.8 * kg * 67 / 60 / 10) * 10} kcal extra, vooral uit vet. Je vindt het bij Cardio → Wandelen.</p></div>`;
-    else if (diff >= .3) ex = `<div class="tw-ex"><p class="label">Oefeningen die helpen</p>
-        <p class="note">Zware basisoefeningen in 6–10 herhalingen, zodat je vooral spieren bijbouwt:</p>${exChips(GAIN_LIFTS)}
-        <p class="note">Hou cardio kort en eet ±250 kcal boven je verbruik.</p></div>`;
-  } else if (g) note = "Vul eerst je huidige gewicht in bij Lichaamsgewicht.";
-  else note = "Zet een streefgewicht; je ziet het dan ook als lijn in je gewichtsgrafiek. Met meerdere data werk je stap voor stap naar je einddoel.";
-  $("twNote").textContent = note;
-  $("twEx").innerHTML = ex;
-}
-$("twForm").addEventListener("submit", e => {
-  e.preventDefault();
-  const v = parseFloat($("twKg").value.trim().replace(",", ".")), kgT = fromU(v);
-  if (!(kgT >= 30 && kgT <= 300)){ toast(`Vul een streefgewicht in ${U()} in.`); return; }
-  const date = $("twDate").value || addDays(today(), 84);
-  // One target per date: adding a second one for the same date replaces it.
-  prefs.goals = (prefs.goals || []).filter(g => !(isBodyGoal(g) && g.date === date)).concat([{ name: "__body", type: "body", v: kgT, date, start: latestBw() || kgT }]);
-  savePrefs(); $("twKg").value = ""; renderGoals(); renderBodyWeight(); renderFood(); toast("Streefgewicht toegevoegd");
-});
 
 // ---------- Nutrition: calories, macros, how to tune your training, and food tips ----------
 function renderFood(){
@@ -6059,7 +6011,7 @@ function goalStatus(g, ev){
   return ok ? `Op schema: met je tempo (${per(rate)}/week) haal je het.` : `Iets achter: je hebt ongeveer ${per((ev.target - ev.cur) / Math.max(left, 0.1))} per week nodig.`;
 }
 function goalRow(g){
-  const ev = goalEval(g), name = g.name === "__body" ? "Lichaamsgewicht" : g.name === "__freq" ? "Trainingen per week" : RACES[g.name] ? RACES[g.name].label : g.name;
+  const ev = goalEval(g), name = goalLabel(g.name);
   return `<div class="goal${ev.done ? " done" : ""}"><div class="goal-top"><b>${esc(name)}</b><span>${esc(ev.curText)} / ${esc(ev.targetText)}${g.date ? ` · tegen ${esc(shortDate(g.date))}` : ""}</span></div>
     <small class="goal-type">${esc(GOAL_TYPES[ev.type].label)}</small>
     <div class="mb-track"><div class="mb-fill" style="width:${ev.pct}%"></div></div><p class="note">${esc(goalStatus(g, ev))}</p>
@@ -6200,10 +6152,12 @@ function goalCoachHtml(name){
   return `<div class="goal-coach"><span class="gc-h">Doel · ${esc(GOAL_TYPES[ev.type].label)}: ${esc(ev.curText)} → ${esc(ev.targetText)}${status ? ` · <i class="gc-st">${esc(status)}</i>` : ""}</span>${pl.next ? `<b>${esc(pl.next)}</b>` : ""}</div>`;
 }
 function goalFormSync(){
-  const name = $("gEx").value, types = goalTypesFor(name), sel = $("gType");
+  const name = $("gEx").value; if (!name) return;
+  const types = goalTypesFor(name), sel = $("gType");
   if (sel.dataset.for !== name){
     sel.innerHTML = types.map(t => `<option value="${t}">${esc(GOAL_TYPES[t].label)}</option>`).join("");
     sel.dataset.for = name;
+    sel.closest("label").hidden = types.length < 2;   // nothing to choose
     // A race: suggest a Sunday after the recommended number of weeks.
     if (RACES[name]) $("gDate").value = addDays(weekOf(today()), RACES[name].rec * 7 - 1);
   }
@@ -6224,23 +6178,8 @@ function goalFormSync(){
 }
 function renderGoals(){
   renderTrainGoalPick();
-  const sel = $("gEx");
-  if (!sel.options.length){
-    const logged = new Set(Object.values(log).flatMap(s => Object.values(s.ex).map(e => e.name)));
-    const names = allExerciseNames().concat(allSchemes().flatMap(c => c.days.flatMap(d => d.ex.map(x => x[0]))), [...logged]).filter(n => !cardioType(n));
-    const uniq = [...new Set(names)].filter(n => !isStretch(n));
-    const order = arr => arr.filter(n => logged.has(n)).concat(arr.filter(n => !logged.has(n)));
-    const group = (label, arr) => arr.length ? `<optgroup label="${esc(label)}">${order(arr).map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("")}</optgroup>` : "";
-    const by = k => uniq.filter(n => exKind(n) === k);
-    // General first, then Cardio (races with a running plan, then the cardio exercises), then strength.
-    sel.innerHTML = `<optgroup label="Algemeen"><option value="__body">Lichaamsgewicht</option><option value="__freq">Trainingen per week</option></optgroup>`
-      + `<optgroup label="Cardio">${Object.entries(RACES).map(([k, r]) => `<option value="${k}">${esc(r.label)}</option>`).join("")}${order(CARDIO_TYPES.map(c => c[0])).map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("")}</optgroup>`
-      + group("Kracht met gewicht", by("weight")) + group("Lichaamsgewicht-oefeningen", by("bw")) + group("Volhouden (tijd)", by("time"));
-    sel.value = logged.has("Bench Press") || uniq.includes("Bench Press") ? "Bench Press" : sel.options[0].value;
-    $("gDate").value = addDays(today(), 84);
-    goalFormSync();
-  }
-  renderTargetWeight();
+  if (!$("gDate").value) $("gDate").value = addDays(today(), 84);
+  renderGoalPicker();
   // Two goals for the same exercise (from before): keep the newest one.
   // (Body-weight targets are the exception: you can have several, one per date.)
   const dupKey = g => isBodyGoal(g) ? "__body|" + g.date : g.name;
@@ -6249,7 +6188,7 @@ function renderGoals(){
   }
   const goals = prefs.goals || [];
   $("goalList").innerHTML = goals.length ? goals.map((g, i) => goalRow(g).replace('<div class="goal-top">', `<div class="goal-top"><button type="button" class="goal-x" data-gi="${i}" aria-label="Doel verwijderen">×</button>`) + goalPlanNote(g)).join("")
-    : `<p class="note">Nog geen doelen. Kies een oefening, een soort doel en een datum.</p>`;
+    : `<p class="note">Nog geen doelen. Kies hierboven waar je naartoe werkt.</p>`;
   $("goalList").querySelectorAll("[data-gi]").forEach(b => b.onclick = () => { const sn = takeSnapshot(); prefs.goals = goals.filter((_, i) => i !== +b.dataset.gi); savePrefs(); renderPlanning(); undoToast("Doel verwijderd", sn); });
   renderRacePlan();
 }
@@ -6332,6 +6271,60 @@ function renderCardioStats(){
   $("cardioSum").textContent = total ? `Deze maand: ${monthMin} minuten${monthKm ? ", " + fmt(Math.round(monthKm * 10) / 10) + " km" : ""}. Richtlijn: 150 minuten matige beweging per week.` : "Nog geen cardio gelogd. Kies in Training het schema Cardio.";
 }
 
+// ---------- Picking what a goal is about: like the scheme picker, with categories, subgroups and a search field ----------
+// Categories: general, the exercise categories of "Oefening toevoegen" (ADD_CATS), then cardio.
+const GOAL_CATS = [["gen", "Algemeen"], ["push", ADD_CATS.push], ["pull", ADD_CATS.pull], ["legs", ADD_CATS.legs], ["core", ADD_CATS.core], ["cardio", ADD_CATS.cardio],
+  ["class", ADD_CATS.class], ["mobility", ADD_CATS.mobility], ["yoga", ADD_CATS.yoga], ["kine", ADD_CATS.kine], ["mind", ADD_CATS.mind]];
+const GOAL_SHOWN = 4;   // cards per subgroup before "⋯"
+let gPickOpen = null, gCat = "gen", gMore = new Set();   // gPickOpen null: open as long as nothing is chosen
+const cardioSub = n => /wandel/i.test(n) ? "Wandelen" : /lop|loop/i.test(n) && n !== "Traploper" ? "Lopen" : /zwem/i.test(n) ? "Zwemmen" : /fiets|spinning|air bike/i.test(n) ? "Fietsen" : "Toestellen";
+// Every possible goal as {n: stored name, c: category, s: subgroup, label, sub: small text}; what you logged comes first.
+function goalChoices(){
+  const logged = new Set(Object.values(log).flatMap(d => Object.values(d.ex).map(e => e.name).concat((d.cardio || []).map(c => c.type))));
+  const list = [{ n: "__body", c: "gen", s: "", sub: "Streefgewicht" }, { n: "__freq", c: "gen", s: "", sub: "Gemiddeld over de laatste 4 weken." }]
+    .concat(Object.keys(RACES).map(n => ({ n, c: "gen", s: "Wedstrijd", sub: "Loopschema" })), CARDIO_TYPES.map(t => ({ n: t[0], c: "cardio", s: cardioSub(t[0]), sub: t[1] })));
+  const cat = exerciseCatalog();
+  allSchemes().forEach(sc => sc.days.forEach(d => d.ex.forEach(x => { if (!cat.has(x[0])) cat.set(x[0], x[4]); })));
+  logged.forEach(n => { if (!cat.has(n)) cat.set(n, "core"); });
+  cat.forEach((g, n) => {
+    if (cardioType(n) || isStretch(n)) return;
+    list.push({ n, c: ADD_CATS[g] ? g : "core", s: MUSCLES[n] ? muscleGroup(MUSCLES[n][0][0]) : "Overige", sub: NL[n] ? NL[n][0] : "" });
+  });
+  list.forEach(o => { o.label = goalLabel(o.n); o.logged = logged.has(o.n); if (o.sub === o.label) o.sub = ""; });
+  return list.filter(o => o.logged).concat(list.filter(o => !o.logged));
+}
+function pickGoal(n){
+  $("gEx").value = n; gPickOpen = false; $("gSearch").value = ""; $("gKg").value = ""; $("gV2").value = "";
+  if (!RACES[n]) $("gDate").value = addDays(today(), 84);
+  goalFormSync(); renderGoalPicker();
+}
+function renderGoalPicker(){
+  const cur = $("gEx").value, open = gPickOpen == null ? !cur : gPickOpen;
+  $("gName").textContent = cur ? goalLabel(cur) : "Kies een doel";
+  const tg = $("gPickToggle"); tg.setAttribute("aria-expanded", open); tg.textContent = open ? "Sluiten" : cur ? "Wissel" : "Kiezen";
+  $("gPicker").hidden = !open; $("goalForm").hidden = !cur || open;
+  if (!open) return;
+  const all = goalChoices(), q = normSearch($("gSearch").value.trim());
+  $("gCats").innerHTML = GOAL_CATS.filter(([k]) => all.some(o => o.c === k))
+    .map(([k, label]) => `<button type="button" class="chip" data-gcat="${k}" aria-pressed="${!q && k === gCat}">${esc(label)}</button>`).join("");
+  $("gCats").querySelectorAll("[data-gcat]").forEach(b => b.onclick = () => { gCat = b.dataset.gcat; gMore = new Set(); $("gSearch").value = ""; renderGoalPicker(); });
+  // Searching looks through every category, also in the muscles; without a search you see one category.
+  const list = all.filter(o => q ? (normSearch([tr(o.label), tr(o.sub), tr(o.s)].join(" ")) + " " + addNameHaystack(o.n, o.label)).includes(q) : o.c === gCat);
+  const subs = new Map(); list.forEach(o => { if (!subs.has(o.s)) subs.set(o.s, []); subs.get(o.s).push(o); });
+  // The subgroup you searched for first, then the big ones, "Overige" last; the general category keeps its own order.
+  const hit = s => q && normSearch(tr(s)).includes(q) ? 1 : 0;
+  const order = [...subs.keys()].sort((a, b) => hit(b) - hit(a) ||(a === "Overige") - (b === "Overige") || (!q && gCat === "gen" ? 0 : subs.get(b).length - subs.get(a).length));
+  $("gGrid").innerHTML = order.map(s => {
+    const items = subs.get(s), full = s === "" || s === "Wedstrijd" || gMore.has(s) || items.length <= GOAL_SHOWN, shown = full ? items : items.slice(0, GOAL_SHOWN - 1);
+    return (s ? `<p class="label pick-region">${esc(s)}</p>` : "")
+      + shown.map(o => `<button type="button" class="pick-card" data-gn="${esc(o.n)}" aria-pressed="${o.n === cur}"><b>${esc(o.label)}</b>${o.sub ? `<small>${esc(o.sub)}</small>` : ""}</button>`).join("")
+      + (full ? "" : `<button type="button" class="pick-card pick-more" data-gmore="${esc(s)}" aria-label="${esc(`Nog ${items.length - shown.length} doelen tonen`)}">⋯ (${items.length - shown.length})</button>`);
+  }).join("") || `<p class="note">Niets gevonden.</p>`;
+  $("gGrid").querySelectorAll("[data-gn]").forEach(b => b.onclick = () => pickGoal(b.dataset.gn));
+  $("gGrid").querySelectorAll("[data-gmore]").forEach(b => b.onclick = () => { gMore.add(b.dataset.gmore); renderGoalPicker(); });
+}
+$("gPickToggle").onclick = () => { gPickOpen = $("gPicker").hidden; renderGoalPicker(); };
+$("gSearch").addEventListener("input", () => { gMore = new Set(); renderGoalPicker(); });
 // ---------- Cardio: its own scheme, with the metrics each machine shows ----------
 // Metric: [label, unit, input mode, step used for "a bit harder"]
 const CARDIO_METRICS = {
@@ -10213,7 +10206,6 @@ $("segVary").onclick = e => { const b = e.target.closest("button"); if (!b) retu
 $("segRestNote").onclick = e => { const b = e.target.closest("button"); if (b) setRestNote(b.dataset.v !== "off", b.dataset.v === "watch"); };
 $("csvFile").addEventListener("change", e => { const f = e.target.files[0]; if (f) importCsv(f); e.target.value = ""; });
 $("segUnit").onclick = e => { const b = e.target.closest("button"); if (!b) return; prefs.unit = b.dataset.v; savePrefs(); renderSettings(); render(); if (page === "stats") renderStats(); toast("Gewichten in " + U()); };
-$("gEx").addEventListener("change", goalFormSync);
 $("gType").addEventListener("change", goalFormSync);
 $("goalForm").addEventListener("submit", e => {
   e.preventDefault();
@@ -10224,6 +10216,7 @@ $("goalForm").addEventListener("submit", e => {
   if (!(v > 0)){ toast("Vul een doel in."); return; }
   if (gt.unit2 && !(v2 > 0)){ toast(gt.unit2 === "min" ? "Vul ook de tijd in minuten in." : "Vul ook het aantal reps in."); return; }
   if (gt.unit === "w") v = fromU(v);
+  if (type === "body" && !(v >= 30 && v <= 300)){ toast(`Vul een streefgewicht in ${U()} in.`); return; }
   const goal = { name, type, v, date: type === "freq" ? "" : $("gDate").value || addDays(today(), 84) };
   if (v2 != null) goal.v2 = v2;
   if (type === "body") goal.start = latestBw() || v;
@@ -10231,7 +10224,7 @@ $("goalForm").addEventListener("submit", e => {
   const goals = prefs.goals || [], same = g => g.name === name && (type !== "body" || g.date === goal.date), at = goals.findIndex(same);
   if (type === "race"){ goal.from = (at >= 0 && goals[at].from) || today(); if (at >= 0 && goals[at].adj) goal.adj = goals[at].adj; }
   prefs.goals = at < 0 ? goals.concat([goal]) : goals.map((g, i) => i === at ? goal : g).filter((g, i) => i === at || !same(g));
-  savePrefs(); $("gKg").value = ""; $("gV2").value = ""; if (type === "race") renderPlanning(); else renderGoals(); toast(at < 0 ? "Doel toegevoegd" : "Doel aangepast");
+  savePrefs(); $("gKg").value = ""; $("gV2").value = ""; if (type === "race") renderPlanning(); else renderGoals(); if (type === "body"){ renderBodyWeight(); renderFood(); } toast(at < 0 ? "Doel toegevoegd" : "Doel aangepast");
 });
 $("shareSheetClose").onclick = () => { $("shareSheet").hidden = true; };
 $("shareSheet").addEventListener("click", e => { if (e.target.id === "shareSheet") $("shareSheet").hidden = true; });

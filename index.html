@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-NVUC3TsuyzvLda/4co8z2hANyXbx65kuoZnhuUFXX3o=' 'sha256-Y8ZsJpVDc8z37DbF6kvEA6u2v4TGXfBtkhcdwmPBDuQ='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-ylc19afJrv/NSeOgMS3VxJlyl/7N9y7JyKJTMvgtJ2E=' 'sha256-P+Lo5f7Fe80UXt2rYfM2n2i7u/BQKQgSgM6fPQ4fMiY='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=38146d01ef">
+<link rel="preload" as="script" href="app.js?v=0bec820722">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=4d443d54a6", "fr": "i18n/fr.js?v=a9858071c4", "es": "i18n/es.js?v=7c3743e1ce", "de": "i18n/de.js?v=a4c2535eac", "it": "i18n/it.js?v=3fb4dcf78b", "pt": "i18n/pt.js?v=1aad82dbd0", "ru": "i18n/ru.js?v=8f552036c7", "zh": "i18n/zh.js?v=cebe8f3726", "ar": "i18n/ar.js?v=e99b7e1050", "hi": "i18n/hi.js?v=5951cbc11f"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=1a2fc84684", "fr": "i18n/fr.js?v=98af450c61", "es": "i18n/es.js?v=82643dcde6", "de": "i18n/de.js?v=e4567275a8", "it": "i18n/it.js?v=ea068092e6", "pt": "i18n/pt.js?v=15946039e9", "ru": "i18n/ru.js?v=eda94e9a3e", "zh": "i18n/zh.js?v=30ab04211e", "ar": "i18n/ar.js?v=a2080a3866", "hi": "i18n/hi.js?v=ebbae098e4"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -985,30 +985,15 @@ body.rest-each #restBar{display:none}
 .share-text{font:inherit;font-size:.85rem;width:100%;border:1.5px solid var(--line);border-radius:8px;padding:8px;background:var(--paper);color:var(--ink)}
 
 /* Goals, milestones, report */
-.tw-form{display:grid;gap:8px;margin-bottom:16px;padding-bottom:14px;border-bottom:1.5px solid var(--line)}
-.tw-form .label{margin:0}
-.tw-wrap{margin-bottom:16px;padding-bottom:10px;border-bottom:1.5px solid var(--line)}
-.tw-list{display:grid;gap:6px;margin:6px 0 10px}
-.tw-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--paper)}
-.tw-item.next{border-color:var(--ink)}
-.tw-item.done{opacity:.6}
-.tw-item span{flex:1;min-width:0}
-.tw-item small{color:var(--muted);font-weight:600}
-.tw-item button{font:inherit;background:none;border:0;color:var(--muted);font-size:1.2rem;cursor:pointer;padding:0 4px}
-.tw-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.tw-row .g-in{flex:1 1 110px;min-width:0}
-.tw-row input{font:inherit;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:9px 8px;min-width:0;width:100%}
-.tw-row input[type="date"]{flex:1 1 140px;width:auto}
-.tw-ex .label{margin:10px 0 4px}
-.tw-ex .note{margin:8px 0 6px}
-.ex-chips{display:flex;flex-wrap:wrap;gap:6px}
-.ex-chip{font-size:.82rem;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--teal-soft);color:var(--teal)}
-.ex-chip.burn{background:var(--ember-soft);color:var(--ember)}
 .c-tgt{stroke:var(--teal);stroke-width:2;stroke-dasharray:6 5}
 .c-tgt-lab{fill:var(--teal);font-size:12px;font-weight:700}
 .food-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0 4px}
 .food-sec h3{margin:16px 0 8px;font-size:1rem}
 .food-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.goal-name{display:block;font-size:1.1rem;overflow-wrap:anywhere}
+.goal-head{margin-bottom:10px}
+.goal-picker{margin-bottom:12px}
+.goal-form{margin-bottom:14px}
 .goal-form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .goal-form label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:600;color:var(--muted);min-width:0}
 .goal-form .g-ex,.goal-form .save{grid-column:1/-1}
@@ -2038,28 +2023,32 @@ h1,h2,h3{overflow-wrap:anywhere}
           </div>
         </div>
       </section>
-      <section class="panel mod" data-mod="goals">
+      <section class="panel mod" data-mod="traingoal">
         <div class="mod-head">
-          <button class="mod-toggle" type="button" aria-expanded="true"><h2>Doelen</h2><span class="chev" aria-hidden="true">▾</span></button>
+          <button class="mod-toggle" type="button" aria-expanded="true"><h2>Trainingsdoel</h2><span class="chev" aria-hidden="true">▾</span></button>
           <span class="mod-order"><button class="mod-order-btn mod-order-toggle" type="button" aria-label="Volgorde aanpassen" title="Volgorde aanpassen"><span aria-hidden="true">⌃</span><span aria-hidden="true">⌄</span></button><button class="mod-order-btn mod-up" type="button" aria-label="Omhoog" title="Omhoog" hidden>▲</button><button class="mod-order-btn mod-down" type="button" aria-label="Omlaag" title="Omlaag" hidden>▼</button></span>
         </div>
         <div class="mod-body">
-          <p class="label">Trainingsdoel</p>
           <div class="goal-pick" id="trainGoalPick"></div>
-          <div class="tw-wrap">
-          <button type="button" class="plan-h plan-toggle" id="twToggle" aria-expanded="false" aria-controls="twBody"><span class="chev" aria-hidden="true">▸</span> <span>Streefgewicht</span> <small id="twCount"></small></button>
-          <div id="twBody" hidden>
-          <div class="tw-list" id="twList"></div>
-          <form class="tw-form" id="twForm">
-            <p class="label">Streefgewicht toevoegen</p>
-            <div class="tw-row"><span class="g-in"><input id="twKg" inputmode="decimal" autocomplete="off" placeholder="75" aria-label="Streefgewicht"><b id="twUnit">kg</b></span><input id="twDate" type="date" aria-label="Tegen"><button class="save" type="submit">Toevoegen</button></div>
-          </form>
-          <p class="note" id="twNote"></p>
-          <div id="twEx"></div>
+        </div>
+      </section>
+      <section class="panel mod" data-mod="goals">
+        <div class="mod-head">
+          <button class="mod-toggle" type="button" aria-expanded="true"><h2><span class="mod-ic" aria-hidden="true">🎯</span> <span>Doelen</span></h2><span class="chev" aria-hidden="true">▾</span></button>
+          <span class="mod-order"><button class="mod-order-btn mod-order-toggle" type="button" aria-label="Volgorde aanpassen" title="Volgorde aanpassen"><span aria-hidden="true">⌃</span><span aria-hidden="true">⌄</span></button><button class="mod-order-btn mod-up" type="button" aria-label="Omhoog" title="Omhoog" hidden>▲</button><button class="mod-order-btn mod-down" type="button" aria-label="Omlaag" title="Omlaag" hidden>▼</button></span>
+        </div>
+        <div class="mod-body">
+          <div class="plan-head goal-head">
+            <div class="plan-title"><span class="plan-lbl">Doel</span><b class="goal-name" id="gName"></b></div>
+            <button class="edit-toggle" id="gPickToggle" type="button" aria-expanded="false" aria-controls="gPicker">Wissel</button>
           </div>
+          <div class="picker goal-picker" id="gPicker" hidden>
+            <input class="pick-search" id="gSearch" type="search" autocomplete="off" placeholder="Zoek een doel" aria-label="Zoek een doel">
+            <div class="chips pick-cats" id="gCats" role="group" aria-label="Categorie"></div>
+            <div class="pick-grid" id="gGrid" role="group" aria-label="Doelen"></div>
           </div>
-          <form class="goal-form" id="goalForm">
-            <label class="g-ex">Oefening<select id="gEx"></select></label>
+          <form class="goal-form" id="goalForm" hidden>
+            <input id="gEx" type="hidden">
             <label class="g-ex">Soort doel<select id="gType"></select></label>
             <label><span id="gVLab">Doel</span><span class="g-in"><input id="gKg" inputmode="decimal" autocomplete="off" placeholder="80"><b id="gUnit">kg</b></span></label>
             <label id="gV2Wrap" hidden><span id="gV2Lab">Reps</span><span class="g-in"><input id="gV2" inputmode="decimal" autocomplete="off" placeholder="8"><b id="gV2Unit">reps</b></span></label>
@@ -2354,11 +2343,11 @@ h1,h2,h3{overflow-wrap:anywhere}
       <section class="wl-slide" data-wl="doelen">
         <p class="wl-kicker">Doelen</p>
         <h2>Zo kies je je doelen</h2>
-        <p>Je vindt ze op het tabblad Planning, in het blok Doelen.</p>
+        <p>Je vindt ze op het tabblad Planning, in de blokken Trainingsdoel en Doelen.</p>
         <ul class="wl-tabs wl-stack">
           <li><b>Trainingsdoel</b><small>Spieropbouw, kracht, vetverlies, conditie of atletisch. FPT past herhalingen, rust en voorstellen eraan aan.</small></li>
-          <li><b>Streefgewicht</b><small>Vul in wat je wil wegen en tegen wanneer.</small></li>
-          <li><b>Oefening</b><small>Kies een oefening, een soort doel (bv. je zwaarste set) en een datum.</small></li>
+          <li><b>Lichaamsgewicht</b><small>Vul in wat je wil wegen en tegen wanneer.</small></li>
+          <li><b>Oefening</b><small>Kies een spiergroep, een oefening, een soort doel (bv. je zwaarste set) en een datum.</small></li>
           <li><b>Wedstrijd</b><small>Loop je een wedstrijd? Dan krijg je een loopschema per week.</small></li>
         </ul>
         <p class="note">Bij elk doel zie je hoe ver je staat, met een plan en tips.</p>
@@ -2464,6 +2453,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=38146d01ef"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=0bec820722"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>
