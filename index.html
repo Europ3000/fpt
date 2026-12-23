@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-mKuIBelf/GkzRbZV1w5BIFuJUeBfEfSbqZSRX7IuHw4=' 'sha256-gcAwrZ7QIUpZjTsQBX60twRO4QVTEhJpb93bxAm/mvw='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-02zfa3NxS9qoCs26RxrMRsyN4cZN23Wjco0snmkTbfg=' 'sha256-f9sxwaEC3FCd8QTUKJXwhhmytENHB4YBWeZQp9xnbfs='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=8ee6c894b1">
+<link rel="preload" as="script" href="app.js?v=cc8c2fa955">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=f17c632fc0", "fr": "i18n/fr.js?v=4eea0041b9", "es": "i18n/es.js?v=216d873137", "de": "i18n/de.js?v=5495b255f9", "it": "i18n/it.js?v=120a6ef260", "pt": "i18n/pt.js?v=ae0cc636db", "ru": "i18n/ru.js?v=631d324f67", "zh": "i18n/zh.js?v=242dcc8c2a", "ar": "i18n/ar.js?v=11c4d45e00", "hi": "i18n/hi.js?v=a50de96d0f"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=cb5ce61b50", "fr": "i18n/fr.js?v=fd311610ef", "es": "i18n/es.js?v=bea4685db2", "de": "i18n/de.js?v=6d398d4f51", "it": "i18n/it.js?v=8c186c0c8d", "pt": "i18n/pt.js?v=6c13672c5e", "ru": "i18n/ru.js?v=fc05ef33f8", "zh": "i18n/zh.js?v=e23abd7cf9", "ar": "i18n/ar.js?v=389027d273", "hi": "i18n/hi.js?v=66550acc15"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -1060,16 +1060,19 @@ body.big .badge{font-size:1rem}
 .wl-langbtn{font:inherit;font-weight:700;font-size:.95rem;padding:12px 10px;border-radius:12px;cursor:pointer;background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
 .wl-langbtn[aria-pressed="true"]{border-color:var(--ember);background:var(--ember-soft);box-shadow:2px 2px 0 var(--ember)}
 .wl-langbtn:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
-.wl-demo{align-self:center;max-width:300px}
 .wl-mock{background:var(--paper);border:1.5px solid color-mix(in srgb,var(--ink) 14%,transparent);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
-.wl-row{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:.9rem;color:var(--muted)}
-.wl-row b{color:var(--ink);font-variant-numeric:tabular-nums}
-.wl-next{background:var(--ember-soft);border-radius:10px;padding:8px 10px;color:var(--ember)}
-.wl-next b{color:var(--ember);font-size:1.05rem}
 .wl-arrow{text-align:center;color:var(--ember);font-weight:800;line-height:1}
-.wl-spark{width:100%;height:46px;margin-top:4px}
-.wl-spark polyline{fill:none;stroke:var(--teal);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
-.wl-spark circle{fill:var(--ember)}
+.wl-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.wl-chips span{padding:6px 12px;border-radius:999px;background:var(--card);border:1.5px solid var(--line);font-size:.85rem;font-weight:700}
+.wl-chips span.on{background:var(--ember-soft);border-color:var(--ember);color:var(--ember)}
+.wl-chips.days span{border-radius:8px}
+.wl-slide .wl-body svg{max-width:220px}
+.wl-body .bm{cursor:default;pointer-events:none}
+.wl-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wl-week span{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:8px;background:var(--card);border:1.5px solid var(--line);font-size:.7rem;font-weight:700;color:var(--muted);min-width:0;overflow:hidden}
+.wl-week small{font-size:.65rem;font-weight:600}
+.wl-week span.on{background:var(--ember-soft);border-color:var(--ember);color:var(--ember)}
+.wl-week span.on.two{background:var(--teal-soft);border-color:var(--teal);color:var(--teal)}
 .wl-bars{display:flex;align-items:flex-end;gap:8px;height:110px;padding:10px 12px 0;background:var(--paper);border-radius:14px;border:1.5px solid color-mix(in srgb,var(--ink) 14%,transparent)}
 .wl-bars i{flex:1;height:var(--h);border-radius:6px 6px 0 0;background:linear-gradient(var(--ember),color-mix(in srgb,var(--ember) 60%,var(--mustard)))}
 .wl-bars i:last-child{background:var(--teal)}
@@ -1105,9 +1108,9 @@ body.big .badge{font-size:1rem}
 .ob-acct b{font-size:1rem}
 .ob-acct p{margin:0;font-size:.88rem;line-height:1.4}
 .ob-acct .entry-row{margin-top:4px}
-.wl-dots{display:flex;gap:6px}
-.wl-dots i{width:8px;height:8px;border-radius:50%;background:var(--line);transition:width .2s}
-.wl-dots i.on{width:22px;border-radius:5px;background:var(--ember)}
+.wl-dots{display:flex;gap:3px;min-width:0}
+.wl-dots i{flex:none;width:6px;height:6px;border-radius:50%;background:var(--line);transition:width .2s}
+.wl-dots i.on{width:18px;border-radius:5px;background:var(--ember)}
 @media (prefers-reduced-motion:reduce){.wl-track,.wl-dots i{transition:none}}
 .done-btn{color:var(--teal);border-color:var(--teal)}
 .how + .how{margin-top:-6px}
@@ -2177,22 +2180,40 @@ h1,h2,h3{overflow-wrap:anywhere}
         <p class="note">Rechtsboven zit Instellingen: taal, profiel, account en back-up.</p>
         <p class="wl-swipe" aria-hidden="true">Swipe naar links voor de volgende uitleg →</p>
       </section>
-      <section class="wl-slide" data-wl="trainen">
-        <p class="wl-kicker">1 · Trainen</p>
-        <h2>Eén oefening tegelijk</h2>
-        <div class="wl-demo demo-stage" id="wlDemo"></div>
-        <p>Volg het voorbeeld, doe je set en tik op <b>✓</b>. Het grijze voorstel staat al klaar en de rusttimer start vanzelf.</p>
-      </section>
-      <section class="wl-slide" data-wl="vooruitgang">
-        <p class="wl-kicker">2 · Vooruitgang</p>
-        <h2>Elke week een beetje sterker</h2>
+      <section class="wl-slide" data-wl="schema">
+        <p class="wl-kicker">1 · Schema kiezen</p>
+        <h2>Zo kies je je schema</h2>
+        <p>Open het tabblad <b>Training</b>. Bovenaan staat het blok <b>Programma's</b>.</p>
         <div class="wl-mock" aria-hidden="true">
-          <div class="wl-row"><span>Vorige keer</span><b>80 kg × 8 · 8 · 8</b></div>
+          <div class="wl-chips" id="wlPick"></div>
           <div class="wl-arrow">↓</div>
-          <div class="wl-row wl-next"><span>Voorstel vandaag</span><b>82,5 kg × 6</b></div>
-          <svg class="wl-spark" viewBox="0 0 200 50"><polyline points="4,44 36,40 68,36 100,30 132,26 164,16 196,8"/><circle cx="196" cy="8" r="4.5"/></svg>
+          <div class="wl-chips days" id="wlPickDays"></div>
         </div>
-        <p>De app berekent je volgende gewicht en reps, en zegt het wanneer een lichtere week je sneller vooruit helpt.</p>
+        <ul class="wl-list">
+          <li><span>Tik op een schema en daarna op de dag die je gaat doen.</span></li>
+          <li><span>Onder <b>Uitleg</b> lees je hoe vaak je het doet.</span></li>
+          <li><span>Met <b>+</b> maak je een eigen schema.</span></li>
+        </ul>
+      </section>
+      <section class="wl-slide" data-wl="spieren">
+        <p class="wl-kicker">2 · Voortgang</p>
+        <h2>Zie welke spieren je traint</h2>
+        <div class="bodymap wl-body" id="wlBody" aria-hidden="true"></div>
+        <p>Tabblad <b>Voortgang</b>, blok <b>Sets per spiergroep</b>: je laatste 7 dagen: hoe donkerder de spier, hoe meer sets. Richtlijn: 10–20 per week. Tik op een spier voor het aantal.</p>
+        <p class="note">Zie je het blok nog niet? Tik onderaan op <b>Meer blokken tonen</b>.</p>
+      </section>
+      <section class="wl-slide" data-wl="planning">
+        <p class="wl-kicker">3 · Planning</p>
+        <h2>Zo plan je je week</h2>
+        <div class="wl-mock" aria-hidden="true">
+          <div class="wl-week"><span class="on"><small>ma</small>Push</span><span><small>di</small>Rust</span><span class="on two"><small>wo</small>Pull</span><span><small>do</small>Rust</span><span class="on"><small>vr</small>Push</span><span><small>za</small>Rust</span><span><small>zo</small>Rust</span></div>
+        </div>
+        <ul class="wl-list">
+          <li><span><b>Weekplanning</b>: tik aan op welke dagen je traint. FPT zet je trainingen om de beurt klaar.</span></li>
+          <li><span><b>Vast schema per dag</b>: bijvoorbeeld altijd Push op maandag.</span></li>
+          <li><span><b>Kalender</b>: tik op een dag om te zien wat je deed of wat gepland staat.</span></li>
+          <li><span><b>Doelen</b>: kies een gewicht of prestatie met een einddatum.</span></li>
+        </ul>
       </section>
       <section class="wl-slide" data-wl="tips">
         <p class="wl-kicker">Handig om te weten</p>
@@ -2201,12 +2222,11 @@ h1,h2,h3{overflow-wrap:anywhere}
           <li>Leeg vakje? Dan telt het grijze voorstel.</li>
           <li><span><b>Aanpassen</b>: oefeningen toevoegen, wisselen of verwijderen.</span></li>
           <li><span><b>Einde training</b> onderaan bewaart je training en toont je records.</span></li>
-          <li>Een ander schema kiezen kan bovenaan in Training.</li>
         </ul>
         <p class="note">Geen account nodig. Met een gratis account staan je gegevens op al je toestellen.</p>
       </section>
       <section class="wl-slide" data-wl="inzicht">
-        <p class="wl-kicker">3 · Inzicht</p>
+        <p class="wl-kicker">Inzicht</p>
         <h2>Zie wat je bereikt</h2>
         <div class="wl-bars" aria-hidden="true"><i style="--h:34%"></i><i style="--h:52%"></i><i style="--h:46%"></i><i style="--h:68%"></i><i style="--h:60%"></i><i style="--h:84%"></i><i style="--h:100%"></i></div>
         <ul class="wl-list">
@@ -2280,6 +2300,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=8ee6c894b1"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=cc8c2fa955"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

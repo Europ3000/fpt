@@ -229,8 +229,19 @@ function showWelcome(replay){
   document.querySelectorAll(".wl-slide").forEach(sl => { sl.hidden = skip.includes(sl.dataset.wl); });
   $("wlDots").innerHTML = wlSlides().map(() => "<i></i>").join("");
   $("welcome").hidden = false;
-  mountDemo($("wlDemo"), "Bench Press", "push");
+  wlPictures();
   wlGo(0);
+}
+// The pictures on the how-to slides: the first schemes and days as chips, and the muscle map of an example week.
+const WL_SAMPLE = { "Borst": 12, "Voorkant schouders": 11, "Zijkant schouders": 8, "Biceps": 14, "Triceps": 12, "Lats": 11, "Bovenrug": 9,
+  "Trapezius": 6, "Achterkant schouders": 7, "Onderarmen": 6, "Buikspieren": 5, "Quadriceps": 7, "Hamstrings": 4, "Billen": 4, "Kuiten": 2 };
+function wlPictures(){
+  const chips = (names) => names.map((n, i) => `<span${i ? "" : ' class="on"'}>${esc(n)}</span>`).join("");
+  const list = ["pp2", "ul", "ppl"].map(findScheme).filter(Boolean);
+  $("wlPick").innerHTML = chips(list.map(s => s.name));
+  $("wlPickDays").innerHTML = chips(list[0].days.map(d => d.name));
+  // the map and its colour key, without the "tap a muscle" line (that one has an id of the real map)
+  $("wlBody").innerHTML = bodyMapSvg(WL_SAMPLE).replace(/<p class="bm-info"[\s\S]*?<\/p>/, "");
 }
 function wlGo(i){
   const slides = wlSlides(), n = slides.length;

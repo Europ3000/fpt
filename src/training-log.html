@@ -556,22 +556,40 @@
         <p class="note">Rechtsboven zit Instellingen: taal, profiel, account en back-up.</p>
         <p class="wl-swipe" aria-hidden="true">Swipe naar links voor de volgende uitleg →</p>
       </section>
-      <section class="wl-slide" data-wl="trainen">
-        <p class="wl-kicker">1 · Trainen</p>
-        <h2>Eén oefening tegelijk</h2>
-        <div class="wl-demo demo-stage" id="wlDemo"></div>
-        <p>Volg het voorbeeld, doe je set en tik op <b>✓</b>. Het grijze voorstel staat al klaar en de rusttimer start vanzelf.</p>
-      </section>
-      <section class="wl-slide" data-wl="vooruitgang">
-        <p class="wl-kicker">2 · Vooruitgang</p>
-        <h2>Elke week een beetje sterker</h2>
+      <section class="wl-slide" data-wl="schema">
+        <p class="wl-kicker">1 · Schema kiezen</p>
+        <h2>Zo kies je je schema</h2>
+        <p>Open het tabblad <b>Training</b>. Bovenaan staat het blok <b>Programma's</b>.</p>
         <div class="wl-mock" aria-hidden="true">
-          <div class="wl-row"><span>Vorige keer</span><b>80 kg × 8 · 8 · 8</b></div>
+          <div class="wl-chips" id="wlPick"></div>
           <div class="wl-arrow">↓</div>
-          <div class="wl-row wl-next"><span>Voorstel vandaag</span><b>82,5 kg × 6</b></div>
-          <svg class="wl-spark" viewBox="0 0 200 50"><polyline points="4,44 36,40 68,36 100,30 132,26 164,16 196,8"/><circle cx="196" cy="8" r="4.5"/></svg>
+          <div class="wl-chips days" id="wlPickDays"></div>
         </div>
-        <p>De app berekent je volgende gewicht en reps, en zegt het wanneer een lichtere week je sneller vooruit helpt.</p>
+        <ul class="wl-list">
+          <li><span>Tik op een schema en daarna op de dag die je gaat doen.</span></li>
+          <li><span>Onder <b>Uitleg</b> lees je hoe vaak je het doet.</span></li>
+          <li><span>Met <b>+</b> maak je een eigen schema.</span></li>
+        </ul>
+      </section>
+      <section class="wl-slide" data-wl="spieren">
+        <p class="wl-kicker">2 · Voortgang</p>
+        <h2>Zie welke spieren je traint</h2>
+        <div class="bodymap wl-body" id="wlBody" aria-hidden="true"></div>
+        <p>Tabblad <b>Voortgang</b>, blok <b>Sets per spiergroep</b>: je laatste 7 dagen: hoe donkerder de spier, hoe meer sets. Richtlijn: 10–20 per week. Tik op een spier voor het aantal.</p>
+        <p class="note">Zie je het blok nog niet? Tik onderaan op <b>Meer blokken tonen</b>.</p>
+      </section>
+      <section class="wl-slide" data-wl="planning">
+        <p class="wl-kicker">3 · Planning</p>
+        <h2>Zo plan je je week</h2>
+        <div class="wl-mock" aria-hidden="true">
+          <div class="wl-week"><span class="on"><small>ma</small>Push</span><span><small>di</small>Rust</span><span class="on two"><small>wo</small>Pull</span><span><small>do</small>Rust</span><span class="on"><small>vr</small>Push</span><span><small>za</small>Rust</span><span><small>zo</small>Rust</span></div>
+        </div>
+        <ul class="wl-list">
+          <li><span><b>Weekplanning</b>: tik aan op welke dagen je traint. FPT zet je trainingen om de beurt klaar.</span></li>
+          <li><span><b>Vast schema per dag</b>: bijvoorbeeld altijd Push op maandag.</span></li>
+          <li><span><b>Kalender</b>: tik op een dag om te zien wat je deed of wat gepland staat.</span></li>
+          <li><span><b>Doelen</b>: kies een gewicht of prestatie met een einddatum.</span></li>
+        </ul>
       </section>
       <section class="wl-slide" data-wl="tips">
         <p class="wl-kicker">Handig om te weten</p>
@@ -580,12 +598,11 @@
           <li>Leeg vakje? Dan telt het grijze voorstel.</li>
           <li><span><b>Aanpassen</b>: oefeningen toevoegen, wisselen of verwijderen.</span></li>
           <li><span><b>Einde training</b> onderaan bewaart je training en toont je records.</span></li>
-          <li>Een ander schema kiezen kan bovenaan in Training.</li>
         </ul>
         <p class="note">Geen account nodig. Met een gratis account staan je gegevens op al je toestellen.</p>
       </section>
       <section class="wl-slide" data-wl="inzicht">
-        <p class="wl-kicker">3 · Inzicht</p>
+        <p class="wl-kicker">Inzicht</p>
         <h2>Zie wat je bereikt</h2>
         <div class="wl-bars" aria-hidden="true"><i style="--h:34%"></i><i style="--h:52%"></i><i style="--h:46%"></i><i style="--h:68%"></i><i style="--h:60%"></i><i style="--h:84%"></i><i style="--h:100%"></i></div>
         <ul class="wl-list">
