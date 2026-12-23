@@ -1467,6 +1467,15 @@ function renderExercisesNow(){
       }
     }
 
+    const recHtml = `
+        <button type="button" class="sub-toggle rec-toggle" data-recs aria-expanded="${recsOpen}"><span aria-hidden="true">${recsOpen ? "▾" : "▸"}</span> Records</button>
+        <div class="records"${recsOpen ? "" : " hidden"}>${mode ? `
+          <div class="rec best"><small>Beste</small><strong>${bw ? bw.best + " " + unit : "—"}</strong></div>
+          <div class="rec"><small>Vorige</small><strong>${bw ? bw.last + " " + unit : "—"}</strong>${bw ? `<em>${esc(shortDate(bw.date))}</em>` : ""}</div>` : `
+          <div class="rec best"><small>Beste</small><strong>${r ? fw(r.best) : "—"}</strong></div>
+          <div class="rec"><small>Vorige</small><strong>${r ? fw(r.last) : "—"}</strong>${r && r.date ? `<em>${fmtDate(r.date)}</em>` : ""}</div>`}
+        </div>`;
+
     li.innerHTML = (editing ? `
       <div class="edit-fields">
         <label>Sets<input id="es-${k}" data-f="1" inputmode="numeric" value="${esc(sets)}"></label>
@@ -1486,18 +1495,11 @@ function renderExercisesNow(){
         ${vary === "rot" ? `<p class="ex-swapped">Ter afwisseling in plaats van <b>${esc(orig)}</b>, tot ${esc(shortDate(item[9]))} · <button type="button" class="link" data-endrot>Niet afwisselen</button></p>`
           : vary === "back" ? `<p class="ex-swapped">Vandaag de vorige oefening, in plaats van <b>${esc(item[9])}</b> · <button type="button" class="link" data-unswap>Terugzetten</button></p>`
           : orig ? `<p class="ex-swapped">Vervangt vandaag <b>${esc(orig)}</b> · <button type="button" class="link" data-unswap>Terugzetten</button></p>` : ""}
-        <button type="button" class="sub-toggle rec-toggle" data-recs aria-expanded="${recsOpen}"><span aria-hidden="true">${recsOpen ? "▾" : "▸"}</span> Records</button>
-        <div class="records"${recsOpen ? "" : " hidden"}>${mode ? `
-          <div class="rec best"><small>Beste</small><strong>${bw ? bw.best + " " + unit : "—"}</strong></div>
-          <div class="rec"><small>Vorige</small><strong>${bw ? bw.last + " " + unit : "—"}</strong>${bw ? `<em>${esc(shortDate(bw.date))}</em>` : ""}</div>` : `
-          <div class="rec best"><small>Beste</small><strong>${r ? fw(r.best) : "—"}</strong></div>
-          <div class="rec"><small>Vorige</small><strong>${r ? fw(r.last) : "—"}</strong>${r && r.date ? `<em>${fmtDate(r.date)}</em>` : ""}</div>`}
-        </div>
         ${skipped || done ? "" : `<div class="suggest${sg.up ? " up" : ""}">
           <details class="sg-why" data-sg="${esc(name)}"${sgOpen.has(name) ? " open" : ""}><summary><b>${sg.up ? "▲ " : ""}Voorstel: ${wHint && !mode ? wHint + " " + U() + " × " : ""}${esc(rHint)} ${unit}</b></summary>
           <span>${esc(sg.why)}</span>${sg.note ? `<span class="trend-note">${esc(sg.note)}</span>` : ""}</details>${goalCoachHtml(name)}
         </div>`}
-        ${skipped ? `<div class="entry-row"><button class="ghost wide" type="button" data-unskip>Toch doen</button></div>` : `
+        ${skipped ? `${recHtml}<div class="entry-row"><button class="ghost wide" type="button" data-unskip>Toch doen</button></div>` : `
         <div class="sets">${rows}</div>
         <div class="tools">${mode ? "" : `
           <span class="tool-group"><small>${U()}</small>
@@ -1508,6 +1510,7 @@ function renderExercisesNow(){
           <button class="pill rp" type="button" data-rstep="${mode === "time" ? 5 : 1}" aria-label="${mode === "time" ? "5 seconden" : "1 rep"} meer">${mode === "time" ? "+5" : "+1"}</button></span>
           ${mode ? "" : `<span class="plates" aria-live="polite"></span>`}
         </div>
+        ${recHtml}
         ${todaySets.length ? `<button class="undo" type="button" data-undo>↶ Laatste set wissen</button>` : ""}
         <div class="entry-row">
           ${editing || done ? "" : todaySets.length ? `<button class="ghost done-btn" type="button" data-done>✓ Klaar</button>` : `<button class="ghost" type="button" data-skip>Overslaan</button>`}

@@ -4,7 +4,7 @@
 .ex-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;font:inherit;color:inherit;text-align:left;
   background:none;border:0;padding:0;width:100%}
 button.ex-head{cursor:pointer}
-.ex-title{display:flex;flex-direction:column;gap:1px;min-width:0}
+.ex-title{display:flex;flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:10px;row-gap:1px;min-width:0}
 .ex-name{display:block}
 .ex-nl{display:block}
 .ex-body{display:flex;flex-direction:column;gap:10px}

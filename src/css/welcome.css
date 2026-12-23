@@ -145,7 +145,7 @@
 .list{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none}
 .ex{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .ex-top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
-.ex-title{min-width:0;display:flex;flex-direction:column;gap:1px}
+.ex-title{display:flex;flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:10px;row-gap:1px;min-width:0}
 .ex-name{font-weight:600;font-size:1.05rem;margin:0}
 .ex-nl{margin:0;color:var(--teal);font-weight:600;font-size:.9rem}
 .ex-desc{margin:0;color:var(--muted);font-size:.88rem;max-width:60ch}
