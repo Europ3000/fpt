@@ -99,6 +99,8 @@
 .mod-order-toggle{flex-direction:column;gap:0;font-size:.7rem;line-height:1}
 .mod-order-toggle span{display:block}
 .mod-hint{text-align:center}
+.mods-less > .mod-extra{display:none}
+.mod-more[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){.chev{transition:none}}
 /* Analytics: a row of chips in the sticky header to jump to a block */
 .mod-jump{position:relative;display:flex;gap:6px;overflow-x:auto;padding:3px 2px;scrollbar-width:none;

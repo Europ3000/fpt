@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-o3XYqLWFt2rDOA8Cm/lHFCZt1E95HNHPDKihLdgxIIo=' 'sha256-lxXhGjd+B+lEEdWrv048p3qwXkeT/h8CISNdJPhHPT4='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-LmKCTxQ/WKsC7fPLJu0mcZv6TwPdkhMc4aH9ewTIIVc=' 'sha256-qS7Pj+J81L1aRXDI8vuqS8jqojWujFLcJN5Xlz7m9ok='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=2b15d01041">
+<link rel="preload" as="script" href="app.js?v=5e4844499f">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=1b2215c4ae", "fr": "i18n/fr.js?v=8d6fc57138", "es": "i18n/es.js?v=107f707cd9", "de": "i18n/de.js?v=8bdb83bacc", "it": "i18n/it.js?v=9416af793b", "pt": "i18n/pt.js?v=8a31a96449", "ru": "i18n/ru.js?v=3022447ae9", "zh": "i18n/zh.js?v=0039d87f29", "ar": "i18n/ar.js?v=c74dd99c11", "hi": "i18n/hi.js?v=15a0e71340"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=a30c712dfd", "fr": "i18n/fr.js?v=89be0049ef", "es": "i18n/es.js?v=c00689726e", "de": "i18n/de.js?v=fcf1da19f5", "it": "i18n/it.js?v=c9594642ea", "pt": "i18n/pt.js?v=f1c9cf25fb", "ru": "i18n/ru.js?v=d3cf642298", "zh": "i18n/zh.js?v=d3ebb01096", "ar": "i18n/ar.js?v=4e6168dffe", "hi": "i18n/hi.js?v=ff9bb20791"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -511,6 +511,8 @@ body.focus .ex.focused{margin-top:0}
 .mod-order-toggle{flex-direction:column;gap:0;font-size:.7rem;line-height:1}
 .mod-order-toggle span{display:block}
 .mod-hint{text-align:center}
+.mods-less > .mod-extra{display:none}
+.mod-more[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){.chev{transition:none}}
 /* Analytics: a row of chips in the sticky header to jump to a block */
 .mod-jump{position:relative;display:flex;gap:6px;overflow-x:auto;padding:3px 2px;scrollbar-width:none;
@@ -593,6 +595,9 @@ body.focus .ex.focused{margin-top:0}
 .lk-form{display:flex;flex-direction:column;gap:8px;width:100%}
 .lk-form input{font:inherit;font-size:1rem;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:9px 10px;min-width:0;width:100%}
 .set-data .store{margin:8px 0}
+.set-more{margin-top:16px;border-top:1.5px solid var(--line)}
+.set-more h3{margin:10px 0 0;font-size:1rem}
+.set-more h3:first-child{margin-top:0}
 .icon-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .settings{border:2px solid var(--ember)}
 .set-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
@@ -1641,18 +1646,6 @@ h1,h2,h3{overflow-wrap:anywhere}
 
   <section class="panel settings" id="settings" hidden>
     <h2>Instellingen</h2>
-    <div class="set-row"><span>Stijl</span><div class="seg" id="segStyle"><button type="button" data-v="retro">Retro</button><button type="button" data-v="plain">Standaard</button><button type="button" data-v="future">Future</button></div></div>
-    <div class="set-row"><span>Licht of donker</span><div class="seg" id="segTheme"><button type="button" data-v="system">Systeem</button><button type="button" data-v="light">Licht</button><button type="button" data-v="dark">Donker</button></div></div>
-    <div class="set-row"><span>Gewicht in</span><div class="seg" id="segUnit"><button type="button" data-v="kg">kg</button><button type="button" data-v="lb">lb</button></div></div>
-    <div class="set-row"><span>Grote knoppen</span><div class="seg" id="segBig"><button type="button" data-v="off">Uit</button><button type="button" data-v="on">Aan</button></div></div>
-    <p class="note">Grote knoppen maakt cijfers, invulvakken en knoppen groter, handig in de fitness. Thema en grote knoppen gelden voor dit toestel; kg of lb voor je account.</p>
-    <div class="set-row"><span>Eigen cijfertoetsenbord</span><div class="seg" id="segKb"><button type="button" data-v="off">Uit</button><button type="button" data-v="on">Aan</button></div></div>
-    <div class="set-row"><span>Oefeningen vanzelf afwisselen</span><div class="seg" id="segVary"><button type="button" data-v="off">Uit</button><button type="button" data-v="on">Aan</button></div></div>
-    <p class="note">Met ⇄ boven je oefeningen vervang je zelf één oefening een maand lang door een gelijkaardige, tegen stagnatie. Staat dit aan, dan doet de app dat om de paar weken vanzelf. Nooit meer dan één per training.</p>
-    <div class="set-row"><span>Melding na je rust</span><div class="seg" id="segRestNote"><button type="button" data-v="off">Uit</button><button type="button" data-v="on">Aan</button></div></div>
-    <p class="note" id="restNoteHelp">Tijdens je training blijft het scherm vanzelf aan en trilt je telefoon als de rusttijd om is. Met de melding weet je het ook als FPT op de achtergrond staat, bv. achter je muziekapp. Op iPhone en iPad kan dat alleen als FPT op je beginscherm staat, en iOS zet de timer stil zodra het scherm vergrendelt: houd FPT daar open.</p>
-    <div class="set-row" id="installRow" hidden><span>App installeren</span><button class="save" type="button" id="installBtn" hidden>Installeren</button></div>
-    <p class="note" id="installNote" hidden></p>
     <div class="set-profile">
       <h3>Taal en profiel</h3>
           <div class="set-row"><span>Taal</span><select id="langSel" class="lang-sel" aria-label="Taal van de app"></select></div>
@@ -1665,22 +1658,46 @@ h1,h2,h3{overflow-wrap:anywhere}
           <p class="note">Je profiel blijft privé en wordt alleen gebruikt voor de berekeningen in Voortgang (Lichaam). Een nieuw gewicht komt ook in je gewichtsgrafiek.</p>
     </div>
     <div class="set-data">
-      <h3>Back-up en gegevens</h3>
       <div class="store"><span class="dot" id="storeDot"></span><span id="storeText">Verbinden met je opgeslagen gegevens…</span></div>
     <div class="acct" id="acctBox" hidden></div>
-    <div class="set-row" id="backupRow" hidden><span>Back-up</span><div class="bk-btns"><button class="ghost" type="button" id="backupDl">Downloaden</button><label class="ghost file-btn">Terugzetten<input type="file" id="backupFile" accept="application/json,.json" hidden></label></div></div>
-    <div class="set-row"><span>Importeren</span><div class="bk-btns"><label class="ghost file-btn">Csv-bestand kiezen<input type="file" id="csvFile" accept=".csv,text/csv,text/comma-separated-values,text/plain" hidden></label></div></div>
-    <p class="note">Neem je trainingen mee uit Hevy, Strong, FitNotes of JEFIT: exporteer ze daar als csv-bestand en kies dat bestand hier. Wat al in je logboek staat, blijft zoals het is.</p>
-    <div class="set-row" id="wipeRow" hidden><span>Gegevens op dit toestel</span><button class="ghost danger-btn" type="button" id="wipeBtn">Wissen</button></div>
-    <div class="set-row"><span>Probleem melden</span><button class="ghost" type="button" id="errMail">Mail sturen</button></div>
-    <p class="note" id="errNote">Je mailapp opent met je toestel, je app-versie en de laatste foutmeldingen van de app erin. Je ziet alles voor je verstuurt.</p>
-    <p class="note" id="privacyNote" hidden><a href="privacy.html" target="_blank" rel="noopener">Privacybeleid</a> · wat FPT bewaart, waar, en hoe je alles verwijdert.</p>
-    <p class="note" id="termsNote" hidden><a href="terms.html" target="_blank" rel="noopener">Gebruiksvoorwaarden</a> · regels voor gebruik, sport- en blessurerisico, abonnement en opzeggen.</p>
-    <p class="note" id="backupNote" hidden>Je gegevens staan alleen op dit toestel, in deze browser. Download af en toe een back-up (bv. naar Google Drive) zodat je niets verliest als je van telefoon wisselt.</p>
     </div>
-    <div class="entry-row"><button class="ghost wide sum-btn" type="button" id="settingsSummary">Samenvatting</button></div>
-    <div class="entry-row"><button class="ghost wide" type="button" id="obRestartBtn">Snelle start opnieuw doen</button></div>
-    <div class="entry-row"><button class="ghost wide" type="button" id="showWelcomeBtn">Uitleg opnieuw tonen</button><button class="save" type="button" id="settingsClose">Klaar</button></div>
+    <div class="set-data">
+      <h3>Trainen</h3>
+    <div class="set-row"><span>Gewicht in</span><div class="seg" id="segUnit"><button type="button" data-v="kg">kg</button><button type="button" data-v="lb">lb</button></div></div>
+    <div class="set-row"><span>Melding na je rust</span><div class="seg" id="segRestNote"><button type="button" data-v="off">Uit</button><button type="button" data-v="on">Aan</button></div></div>
+    <p class="note" id="restNoteHelp">Tijdens je training blijft het scherm vanzelf aan en trilt je telefoon als de rusttijd om is. Met de melding weet je het ook als FPT op de achtergrond staat, bv. achter je muziekapp. Op iPhone en iPad kan dat alleen als FPT op je beginscherm staat, en iOS zet de timer stil zodra het scherm vergrendelt: houd FPT daar open.</p>
+    <div class="set-row" id="installRow" hidden><span>App installeren</span><button class="save" type="button" id="installBtn" hidden>Installeren</button></div>
+    <p class="note" id="installNote" hidden></p>
+    </div>
+    <details class="bd set-more" id="setMore">
+      <summary>Meer instellingen</summary>
+      <div class="bd-body set-more-body">
+      <h3>Weergave</h3>
+      <div class="set-row"><span>Stijl</span><div class="seg" id="segStyle"><button type="button" data-v="retro">Retro</button><button type="button" data-v="plain">Standaard</button><button type="button" data-v="future">Future</button></div></div>
+      <div class="set-row"><span>Licht of donker</span><div class="seg" id="segTheme"><button type="button" data-v="system">Systeem</button><button type="button" data-v="light">Licht</button><button type="button" data-v="dark">Donker</button></div></div>
+      <div class="set-row"><span>Grote knoppen</span><div class="seg" id="segBig"><button type="button" data-v="off">Uit</button><button type="button" data-v="on">Aan</button></div></div>
+      <p class="note">Grote knoppen maakt cijfers, invulvakken en knoppen groter, handig in de fitness. Thema en grote knoppen gelden voor dit toestel; kg of lb voor je account.</p>
+      <div class="set-row"><span>Eigen cijfertoetsenbord</span><div class="seg" id="segKb"><button type="button" data-v="off">Uit</button><button type="button" data-v="on">Aan</button></div></div>
+      <h3>Oefeningen</h3>
+      <div class="set-row"><span>Oefeningen vanzelf afwisselen</span><div class="seg" id="segVary"><button type="button" data-v="off">Uit</button><button type="button" data-v="on">Aan</button></div></div>
+      <p class="note">Met ⇄ boven je oefeningen vervang je zelf één oefening een maand lang door een gelijkaardige, tegen stagnatie. Staat dit aan, dan doet de app dat om de paar weken vanzelf. Nooit meer dan één per training.</p>
+      <h3>Back-up en gegevens</h3>
+      <div class="set-row" id="backupRow" hidden><span>Back-up</span><div class="bk-btns"><button class="ghost" type="button" id="backupDl">Downloaden</button><label class="ghost file-btn">Terugzetten<input type="file" id="backupFile" accept="application/json,.json" hidden></label></div></div>
+      <div class="set-row"><span>Importeren</span><div class="bk-btns"><label class="ghost file-btn">Csv-bestand kiezen<input type="file" id="csvFile" accept=".csv,text/csv,text/comma-separated-values,text/plain" hidden></label></div></div>
+      <p class="note">Neem je trainingen mee uit Hevy, Strong, FitNotes of JEFIT: exporteer ze daar als csv-bestand en kies dat bestand hier. Wat al in je logboek staat, blijft zoals het is.</p>
+      <div class="set-row" id="wipeRow" hidden><span>Gegevens op dit toestel</span><button class="ghost danger-btn" type="button" id="wipeBtn">Wissen</button></div>
+      <p class="note" id="backupNote" hidden>Je gegevens staan alleen op dit toestel, in deze browser. Download af en toe een back-up (bv. naar Google Drive) zodat je niets verliest als je van telefoon wisselt.</p>
+      <h3>Hulp</h3>
+      <div class="set-row"><span>Probleem melden</span><button class="ghost" type="button" id="errMail">Mail sturen</button></div>
+      <p class="note" id="errNote">Je mailapp opent met je toestel, je app-versie en de laatste foutmeldingen van de app erin. Je ziet alles voor je verstuurt.</p>
+      <div class="entry-row"><button class="ghost wide sum-btn" type="button" id="settingsSummary">Samenvatting</button></div>
+      <div class="entry-row"><button class="ghost wide" type="button" id="obRestartBtn">Snelle start opnieuw doen</button></div>
+      <div class="entry-row"><button class="ghost wide" type="button" id="showWelcomeBtn">Uitleg opnieuw tonen</button></div>
+      <p class="note" id="privacyNote" hidden><a href="privacy.html" target="_blank" rel="noopener">Privacybeleid</a> · wat FPT bewaart, waar, en hoe je alles verwijdert.</p>
+      <p class="note" id="termsNote" hidden><a href="terms.html" target="_blank" rel="noopener">Gebruiksvoorwaarden</a> · regels voor gebruik, sport- en blessurerisico, abonnement en opzeggen.</p>
+      </div>
+    </details>
+    <div class="entry-row"><button class="save" type="button" id="settingsClose">Klaar</button></div>
   </section>
 
   <section class="panel settings friends" id="friends" hidden>
@@ -1895,6 +1912,7 @@ h1,h2,h3{overflow-wrap:anywhere}
           <div class="log-list" id="logList"></div>
         </div>
       </section>
+      <button class="ghost wide mod-more" type="button" id="modMore" aria-expanded="false" hidden>Meer blokken tonen</button>
       <p class="note mod-hint">Tik op een titel om een blok in of uit te klappen. Sleep aan ⋮⋮ om de volgorde te veranderen.</p>
     </div>
   </section>
@@ -2222,6 +2240,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=2b15d01041"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=5e4844499f"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

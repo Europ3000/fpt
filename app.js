@@ -2538,7 +2538,17 @@ function foldPlanAfterOpens(){
   savePrefs();
 }
 const TRAIN_CLOSED = ["cardio", "recovery", "week"], STATS_CLOSED = ["week", "cal"], TODAY_CLOSED = ["rec"];
-const closedDefault = boxId => boxId === "trainMods" ? TRAIN_CLOSED : boxId === "planBody" ? [] : boxId === "todayMods" ? TODAY_CLOSED : STATS_CLOSED;
+// Analytics for a new user: only the core blocks show, on top (the first three open, the logbook folded);
+// "Meer blokken tonen" brings back the rest (folded). Someone who already arranged or folded blocks before this (modOrder/modClosed without modNew)
+// keeps the old view: everything shown, the old defaults. modNew marks the new view once you change something.
+const STATS_CORE = ["progress", "overview", "body", "history"], STATS_OPEN = ["progress", "overview", "body"];
+const statsClassic = () => !prefs.modNew && !!(prefs.modOrder || prefs.modClosed);
+const statsLess = () => !statsClassic() && !prefs.modMore;
+const statsIds = () => [...$("statsBody").querySelectorAll(".mod")].map(m => m.dataset.mod);
+const closedDefault = boxId => boxId === "trainMods" ? TRAIN_CLOSED : boxId === "planBody" ? [] : boxId === "todayMods" ? TODAY_CLOSED
+  : statsClassic() ? STATS_CLOSED : statsIds().filter(id => !STATS_OPEN.includes(id));
+const markStatsNew = () => { if (!statsClassic()) prefs.modNew = true; };
+const modShown = m => !m.hidden && !(m.classList.contains("mod-extra") && m.parentNode.classList.contains("mods-less"));
 function setupModulesIn(boxId, orderKey, closedKey){
   const box = $(boxId);
   // Recovery per muscle and the week plan start folded; once also for lists you already arranged.
@@ -2554,9 +2564,11 @@ function setupModulesIn(boxId, orderKey, closedKey){
   if (boxId === "statsBody" && prefs[orderKey] && !prefs.orderV6){ const o = prefs[orderKey].filter(x => x !== "balance"); o.splice(Math.min(1, o.length), 0, "balance"); prefs[orderKey] = o; prefs.orderV6 = true; savePrefs(); }
   if (boxId === "statsBody" && prefs[orderKey] && !prefs[orderKey].includes("food")){ const o = prefs[orderKey].slice(), i = o.indexOf("kcal"); o.splice(i < 0 ? 0 : i + 1, 0, "food"); prefs[orderKey] = o; savePrefs(); }
   if (boxId === "statsBody" && prefs[orderKey] && !prefs[orderKey].includes("recovery")){ const o = prefs[orderKey].slice(), i = o.indexOf("muscles"); o.splice(i < 0 ? 0 : i + 1, 0, "recovery"); prefs[orderKey] = o; savePrefs(); }
-  const order = (prefs[orderKey] || []).filter(id => box.querySelector(`.mod[data-mod="${id}"]`));
+  const order = (prefs[orderKey] || (boxId === "statsBody" && !statsClassic() ? STATS_CORE.concat(statsIds().filter(id => !STATS_CORE.includes(id))) : [])).filter(id => box.querySelector(`.mod[data-mod="${id}"]`));
   order.forEach(id => box.appendChild(box.querySelector(`.mod[data-mod="${id}"]`)));
+  const more = box.querySelector(".mod-more"); if (more) box.appendChild(more);
   const hint = box.querySelector(".mod-hint"); if (hint) box.appendChild(hint);
+  if (boxId === "statsBody") renderStatsLess();
   box.querySelectorAll(".mod").forEach(m => {
     const id = m.dataset.mod, closed = (prefs[closedKey] || closedDefault(boxId)).includes(id);
     m.classList.toggle("closed", closed);
@@ -2566,6 +2578,7 @@ function setupModulesIn(boxId, orderKey, closedKey){
       const now = !m.classList.contains("closed");
       m.classList.toggle("closed", now); t.setAttribute("aria-expanded", !now);
       const cur = prefs[closedKey] || closedDefault(boxId);
+      if (boxId === "statsBody") markStatsNew();
       prefs[closedKey] = cur.filter(x => x !== id).concat(now ? [id] : []);
       if (boxId === "trainMods" && id === "plan") prefs.planUserSet = true;
       savePrefs();
@@ -2574,13 +2587,26 @@ function setupModulesIn(boxId, orderKey, closedKey){
     wireModOrder(m, box, orderKey);
   });
 }
-function saveModOrder(box, orderKey){ prefs[orderKey] = [...box.querySelectorAll(".mod")].map(m => m.dataset.mod); savePrefs(); if (box.id === "statsBody") renderJump(); }
+// Show only the core blocks (new users) or all of them; the button under the blocks switches.
+function renderStatsLess(){
+  const box = $("statsBody"), less = statsLess(), btn = $("modMore");
+  box.querySelectorAll(".mod").forEach(m => m.classList.toggle("mod-extra", !STATS_CORE.includes(m.dataset.mod)));
+  box.classList.toggle("mods-less", less);
+  btn.hidden = statsClassic();
+  btn.textContent = less ? "Meer blokken tonen" : "Minder blokken tonen";
+  btn.setAttribute("aria-expanded", !less);
+}
+$("modMore").onclick = () => {
+  markStatsNew(); prefs.modMore = statsLess(); savePrefs(); renderStatsLess();
+  jumpSig = ""; prefs.modMore ? renderStats() : renderJump();
+};
+function saveModOrder(box, orderKey){ if (box.id === "statsBody") markStatsNew(); prefs[orderKey] = [...box.querySelectorAll(".mod")].map(m => m.dataset.mod); savePrefs(); if (box.id === "statsBody") renderJump(); }
 // Tap the stacked-chevron button to reveal a separate up and down arrow; each swaps the module
 // with its visible neighbour in that direction. Collapses back to the single button after a move.
 function wireModOrder(m, box, orderKey){
   const toggle = m.querySelector(".mod-order-toggle"), up = m.querySelector(".mod-up"), down = m.querySelector(".mod-down");
   if (!toggle) return;
-  const visible = () => [...box.querySelectorAll(".mod")].filter(x => !x.hidden);
+  const visible = () => [...box.querySelectorAll(".mod")].filter(modShown);
   const refresh = () => { const vis = visible(), i = vis.indexOf(m); up.disabled = i <= 0; down.disabled = i < 0 || i === vis.length - 1; };
   const collapse = () => { toggle.hidden = false; up.hidden = true; down.hidden = true; };
   toggle.onclick = () => { toggle.hidden = true; up.hidden = false; down.hidden = false; refresh(); };
@@ -2599,7 +2625,7 @@ function wireModOrder(m, box, orderKey){
 // the chip of the block you are reading lights up. The first chip folds all blocks in or out.
 let jumpSig = "", jumpLock = "";
 const nlText = el => [...el.childNodes].map(n => n.nodeType === 3 ? (trOrig.has(n) ? trOrig.get(n) : n.nodeValue) : nlText(n)).join("");
-const statsMods = () => [...$("statsBody").querySelectorAll(".mod")].filter(m => !m.hidden);
+const statsMods = () => [...$("statsBody").querySelectorAll(".mod")].filter(modShown);
 function renderJump(){
   const mods = statsMods(), open = mods.some(m => !m.classList.contains("closed"));
   const sig = open + "|" + mods.map(m => m.dataset.mod).join(",");
@@ -2613,6 +2639,7 @@ function headerOffset(){ const top = document.querySelector(".top"); return top 
 function setAllMods(closed){
   const mods = statsMods();
   mods.forEach(m => { m.classList.toggle("closed", closed); m.querySelector(".mod-toggle").setAttribute("aria-expanded", !closed); });
+  markStatsNew();
   const ids = mods.map(m => m.dataset.mod), cur = (prefs.modClosed || closedDefault("statsBody")).filter(x => !ids.includes(x));
   prefs.modClosed = closed ? cur.concat(ids) : cur; savePrefs();
   jumpLock = ""; closed ? renderJump() : renderStats();
