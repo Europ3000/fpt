@@ -29,7 +29,7 @@ const statsClassic = () => !prefs.modNew && !!(prefs.modOrder || prefs.modClosed
 const statsLess = () => !statsClassic() && !prefs.modMore;
 const statsIds = () => [...$("statsBody").querySelectorAll(".mod")].map(m => m.dataset.mod);
 const closedDefault = boxId => boxId === "trainMods" ? TRAIN_CLOSED : boxId === "planBody" ? [] : boxId === "todayMods" ? TODAY_CLOSED
-  : statsClassic() ? STATS_CLOSED : statsIds().filter(id => !STATS_OPEN.includes(id));
+  : statsClassic() ? STATS_CLOSED.concat("milestones") : statsIds().filter(id => !STATS_OPEN.includes(id));
 const markStatsNew = () => { if (!statsClassic()) prefs.modNew = true; };
 const modShown = m => !m.hidden && !(m.classList.contains("mod-extra") && m.parentNode.classList.contains("mods-less"));
 function setupModulesIn(boxId, orderKey, closedKey){
@@ -47,6 +47,12 @@ function setupModulesIn(boxId, orderKey, closedKey){
   if (boxId === "statsBody" && prefs[orderKey] && !prefs.orderV6){ const o = prefs[orderKey].filter(x => x !== "balance"); o.splice(Math.min(1, o.length), 0, "balance"); prefs[orderKey] = o; prefs.orderV6 = true; savePrefs(); }
   if (boxId === "statsBody" && prefs[orderKey] && !prefs[orderKey].includes("food")){ const o = prefs[orderKey].slice(), i = o.indexOf("kcal"); o.splice(i < 0 ? 0 : i + 1, 0, "food"); prefs[orderKey] = o; savePrefs(); }
   if (boxId === "statsBody" && prefs[orderKey] && !prefs[orderKey].includes("recovery")){ const o = prefs[orderKey].slice(), i = o.indexOf("muscles"); o.splice(i < 0 ? 0 : i + 1, 0, "recovery"); prefs[orderKey] = o; savePrefs(); }
+  // Milestones sit folded at the bottom; once also for arranged or folded Analytics.
+  if (boxId === "statsBody" && !prefs.milestonesLast){
+    if (prefs[orderKey]) prefs[orderKey] = prefs[orderKey].filter(x => x !== "milestones").concat(["milestones"]);
+    if (prefs[closedKey]) prefs[closedKey] = [...new Set(prefs[closedKey].concat(["milestones"]))];
+    prefs.milestonesLast = true; savePrefs();
+  }
   const order = (prefs[orderKey] || (boxId === "statsBody" && !statsClassic() ? STATS_CORE.concat(statsIds().filter(id => !STATS_CORE.includes(id))) : [])).filter(id => box.querySelector(`.mod[data-mod="${id}"]`));
   order.forEach(id => box.appendChild(box.querySelector(`.mod[data-mod="${id}"]`)));
   const more = box.querySelector(".mod-more"); if (more) box.appendChild(more);

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-25du64iwi5q97zHJlU2zZ6iGJoSZNqHwFhM2ae4T2+c=' 'sha256-yuhKR7M4YBzAuxao8RMrhVaDdcnjb+S7R+XTPu4uIEw='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-25du64iwi5q97zHJlU2zZ6iGJoSZNqHwFhM2ae4T2+c=' 'sha256-/GMlJoHp2FutTqH/tFV8+ECxUddSkZTLpGR6xu5K6W0='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=a985306aa0">
+<link rel="preload" as="script" href="app.js?v=a94e37f176">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
@@ -1894,15 +1894,6 @@ h1,h2,h3{overflow-wrap:anywhere}
           <div id="report"></div>
         </div>
       </section>
-      <section class="panel mod" data-mod="milestones" data-need>
-        <div class="mod-head">
-          <button class="mod-toggle" type="button" aria-expanded="true"><h2>Mijlpalen</h2><span class="chev" aria-hidden="true">▾</span></button>
-          <span class="mod-order"><button class="mod-order-btn mod-order-toggle" type="button" aria-label="Volgorde aanpassen" title="Volgorde aanpassen"><span aria-hidden="true">⌃</span><span aria-hidden="true">⌄</span></button><button class="mod-order-btn mod-up" type="button" aria-label="Omhoog" title="Omhoog" hidden>▲</button><button class="mod-order-btn mod-down" type="button" aria-label="Omlaag" title="Omlaag" hidden>▼</button></span>
-        </div>
-        <div class="mod-body">
-          <div class="badges" id="badges"></div>
-        </div>
-      </section>
       <section class="panel mod" data-mod="food">
         <div class="mod-head">
           <button class="mod-toggle" type="button" aria-expanded="true"><h2>Voeding</h2><span class="chev" aria-hidden="true">▾</span></button>
@@ -1924,6 +1915,15 @@ h1,h2,h3{overflow-wrap:anywhere}
           <p class="note" id="logHits"></p>
           <p class="note">Al je uitgevoerde trainingen, per maand. Tik op een training om te zien wat je toen deed; met Aanpassen wijzig je gewicht, herhalingen of cardio, of verwijder je iets.</p>
           <div class="log-list" id="logList"></div>
+        </div>
+      </section>
+      <section class="panel mod" data-mod="milestones" data-need>
+        <div class="mod-head">
+          <button class="mod-toggle" type="button" aria-expanded="true"><h2>Mijlpalen</h2><span class="chev" aria-hidden="true">▾</span></button>
+          <span class="mod-order"><button class="mod-order-btn mod-order-toggle" type="button" aria-label="Volgorde aanpassen" title="Volgorde aanpassen"><span aria-hidden="true">⌃</span><span aria-hidden="true">⌄</span></button><button class="mod-order-btn mod-up" type="button" aria-label="Omhoog" title="Omhoog" hidden>▲</button><button class="mod-order-btn mod-down" type="button" aria-label="Omlaag" title="Omlaag" hidden>▼</button></span>
+        </div>
+        <div class="mod-body">
+          <div class="badges" id="badges"></div>
         </div>
       </section>
       <button class="ghost wide mod-more" type="button" id="modMore" aria-expanded="false" hidden>Meer blokken tonen</button>
@@ -2356,6 +2356,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=a985306aa0"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=a94e37f176"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>
