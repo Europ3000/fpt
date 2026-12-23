@@ -58,6 +58,11 @@
 .wl-langbtn[aria-pressed="true"]{border-color:var(--ember);background:var(--ember-soft);box-shadow:2px 2px 0 var(--ember)}
 .wl-langbtn:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
 .wl-mock{background:var(--paper);border:1.5px solid color-mix(in srgb,var(--ink) 14%,transparent);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.wl-set{gap:12px}
+.wl-set>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 10px;font-weight:700;font-size:.9rem}
+.wl-set .seg{margin-inline-start:auto}
+.wl-set .seg span{font-size:.82rem;font-weight:600;border-radius:8px;padding:6px 10px;color:var(--muted)}
+.wl-set .seg span.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
 .wl-arrow{text-align:center;color:var(--ember);font-weight:800;line-height:1}
 .wl-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .wl-chips span{padding:6px 12px;border-radius:999px;background:var(--card);border:1.5px solid var(--line);font-size:.85rem;font-weight:700}

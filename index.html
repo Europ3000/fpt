@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-DlrrtINWXrLsZe1R1BlkoahYIWHR6RiwmCdjUT26EEo=' 'sha256-/GMlJoHp2FutTqH/tFV8+ECxUddSkZTLpGR6xu5K6W0='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-P05ot7lnlDy+sGTWPCBRN2ZtZ1LmMzYnVvPgr6T/SBk=' 'sha256-Jwpe4tnJScMK0YSooBRNn32g+iJPbwt9RoBbBfUWBwY='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=a94e37f176">
+<link rel="preload" as="script" href="app.js?v=94b0c85241">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=cb3ccc69af", "fr": "i18n/fr.js?v=b65a349593", "es": "i18n/es.js?v=0d5b8d5e35", "de": "i18n/de.js?v=04851f35a2", "it": "i18n/it.js?v=6a36e0f14e", "pt": "i18n/pt.js?v=dcb605e0d6", "ru": "i18n/ru.js?v=af3e482d02", "zh": "i18n/zh.js?v=d5f198b6c8", "ar": "i18n/ar.js?v=b48ce75823", "hi": "i18n/hi.js?v=eb3d9f2bdf"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=d649f98c48", "fr": "i18n/fr.js?v=c7d3ebf409", "es": "i18n/es.js?v=099abf9049", "de": "i18n/de.js?v=d07ff840e1", "it": "i18n/it.js?v=1049114414", "pt": "i18n/pt.js?v=82fa4eb6d3", "ru": "i18n/ru.js?v=8da539e148", "zh": "i18n/zh.js?v=75ae986e8e", "ar": "i18n/ar.js?v=4cfb70a001", "hi": "i18n/hi.js?v=c604f33ceb"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -1047,6 +1047,11 @@ body.rest-each #restBar{display:none}
 .wl-langbtn[aria-pressed="true"]{border-color:var(--ember);background:var(--ember-soft);box-shadow:2px 2px 0 var(--ember)}
 .wl-langbtn:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
 .wl-mock{background:var(--paper);border:1.5px solid color-mix(in srgb,var(--ink) 14%,transparent);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.wl-set{gap:12px}
+.wl-set>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 10px;font-weight:700;font-size:.9rem}
+.wl-set .seg{margin-inline-start:auto}
+.wl-set .seg span{font-size:.82rem;font-weight:600;border-radius:8px;padding:6px 10px;color:var(--muted)}
+.wl-set .seg span.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
 .wl-arrow{text-align:center;color:var(--ember);font-weight:800;line-height:1}
 .wl-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .wl-chips span{padding:6px 12px;border-radius:999px;background:var(--card);border:1.5px solid var(--line);font-size:.85rem;font-weight:700}
@@ -2281,6 +2286,20 @@ h1,h2,h3{overflow-wrap:anywhere}
           <li><span>Met de deelknop rechtsboven deel je schema's en doelen met vrienden en koppel je andere sport-apps.</span></li>
         </ul>
       </section>
+      <section class="wl-slide" data-wl="weergave">
+        <p class="wl-kicker">Instellingen</p>
+        <h2>Maak de app van jou</h2>
+        <div class="wl-mock wl-set" aria-hidden="true">
+          <div><span>Stijl</span><div class="seg"><span class="on">Retro</span><span>Standaard</span><span>Future</span></div></div>
+          <div><span>Licht of donker</span><div class="seg"><span>Systeem</span><span>Licht</span><span class="on">Donker</span></div></div>
+          <div><span>Eigen cijfertoetsenbord</span><div class="seg"><span>Uit</span><span class="on">Aan</span></div></div>
+        </div>
+        <ul class="wl-list">
+          <li><span>Kies je stijl, in licht of donker. Deze slide toont Retro in het donker.</span></li>
+          <li><span>Met het eigen cijfertoetsenbord tik je gewicht en herhalingen in met grote knoppen.</span></li>
+        </ul>
+        <p class="note">Je past dit aan bij Instellingen → Meer instellingen.</p>
+      </section>
       <section class="wl-slide" data-wl="inzicht">
         <p class="wl-kicker">Inzicht</p>
         <h2>Zie wat je bereikt</h2>
@@ -2356,6 +2375,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=a94e37f176"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=94b0c85241"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

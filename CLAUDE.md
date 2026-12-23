@@ -155,7 +155,7 @@ Phone-first training app (Dutch source text, translated in the page to 10 more l
 
 ## Uitleg and Samenvatting
 
-- `showWelcome(true)` ("Uitleg opnieuw tonen", in Instellingen and on top of the Samenvatting) is the full tour of 12 slides;
+- `showWelcome(true)` ("Uitleg opnieuw tonen", in Instellingen and on top of the Samenvatting) is the full tour of 13 slides;
   the first start skips the slides in `WL_MORE` (`src/js/welcome.js`) and stays short. `SUMMARY` (`src/js/share-strava.js`)
   holds the points of the Samenvatting. Keep both in line with the app when a tab, block or button changes.
 
