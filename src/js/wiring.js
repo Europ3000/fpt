@@ -24,7 +24,6 @@ delBtns().forEach(b => b.onclick = deleteScheme);
 $("orderScheme").onclick = () => { if (orderEditing){ orderEditing = false; pickMode = ""; renderCatPick(); renderSchemes(); return; } pickMode = pickMode === "order" ? "" : "order"; renderCatPick(); };
 $("addProg").addEventListener("change", () => { addProgOpen = null; renderAddProg(); });
 setupModules();
-$("welcomeSkip").onclick = closeWelcome;
 document.querySelectorAll(".mod-today").forEach(b => b.onclick = () => selectDay(today(), b.dataset.from));
 $("calIcsMonth").onclick = () => { const [y, m] = calMonth.split("-").map(Number), last = `${calMonth}-${String(new Date(y, m, 0).getDate()).padStart(2, "0")}`; exportIcs(`${calMonth}-01` < today() ? today() : `${calMonth}-01`, last, `fpt-${calMonth}.ics`); };
 $("calPrev").onclick = () => { const [y, m] = calMonth.split("-").map(Number); const d = new Date(y, m - 2, 1); calMonth = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); renderCalendar(); };

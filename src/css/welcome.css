@@ -46,6 +46,17 @@ body.big .badge{font-size:1rem}
 .wl-fields{display:grid;gap:10px}
 .wl-fields label,.wl-fields .bd-field{display:grid;gap:4px;font-weight:700}
 .wl-fields input{font:inherit;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:10px 8px;min-width:0;width:100%}
+.wl-field{display:grid;gap:4px;font-weight:700}
+.wl-field .seg{display:flex}
+.wl-field .seg button{flex:1}
+.wl-about{gap:8px}
+.wl-about .wl-fields{gap:8px}
+.wl-tabs{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.wl-tabs li{display:grid;grid-template-columns:6.2rem minmax(0,1fr);gap:10px;align-items:center;padding:9px 12px;border-radius:12px;background:var(--paper);border:1.5px solid var(--line)}
+.wl-tabs b{color:var(--ember);font-size:.95rem}
+.wl-tabs small{color:var(--muted);font-size:.82rem;line-height:1.35}
+.wl-swipe{margin-top:auto!important;text-align:center;font-size:.8rem!important;font-weight:700;color:var(--muted)}
+.wl-list b{color:var(--ink)}
 .goal-pick{display:grid;gap:8px}
 .days-pick{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .day-opt{font:inherit;font-weight:800;font-size:1.15rem;padding:12px 0;min-width:0;border-radius:12px;cursor:pointer;background:var(--card);color:var(--ink);border:1.5px solid var(--line)}

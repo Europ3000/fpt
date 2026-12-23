@@ -73,14 +73,17 @@ const deviceLang = () => (navigator.languages || [navigator.language || ""]).map
 function renderLangSlide(){
   $("wlLangTitle").innerHTML = esc(LANG_PICK[lang]) + (lang !== "en" ? `<small>${esc(LANG_PICK.en)}</small>` : "");
   $("wlLangs").innerHTML = LANGS.map(([c, n]) => `<button type="button" class="wl-langbtn" data-l="${c}" lang="${c}" dir="${c === "ar" ? "rtl" : "ltr"}" aria-pressed="${c === lang}">${esc(n)}</button>`).join("");
-  $("wlLangs").querySelectorAll("[data-l]").forEach(b => b.onclick = () => { setLang(b.dataset.l); renderLangSlide(); $("obGo").focus({ preventScroll: true }); });
+  $("wlLangs").querySelectorAll("[data-l]").forEach(b => b.onclick = () => { setLang(b.dataset.l); renderLangSlide(); $("wlNext").focus({ preventScroll: true }); });
 }
-// First open: skip the pitch slides (hero, trainen, vooruitgang, inzicht) and go straight to your profile.
-// "Uitleg opnieuw tonen" in Instellingen: show that pitch again, skip language/days/scheme (already set).
-// The first open is the quick start (one language screen): profile, goal and days per week are asked later in the app.
-const WL_SKIP_FIRST = ["summary", "hero", "trainen", "vooruitgang", "inzicht", "about", "goal", "days", "start"], WL_SKIP_REPLAY = ["lang", "summary", "days", "start"];
+// First open: language, a short how-to you swipe through (tabs, training, progress, tips), then your profile
+// (birth date, sex, height) with the start button. Goal and days per week are asked later in the app.
+// "Uitleg opnieuw tonen" in Instellingen: the how-to and the pitch again, skip language/days/scheme (already set).
+const WL_SKIP_FIRST = ["summary", "hero", "inzicht", "goal", "days", "start"], WL_SKIP_REPLAY = ["lang", "summary", "days", "start"];
+let wlReplay = false;
+const wlSex = () => $("wSex").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === sexOf()));
 const wlSlides = () => [...document.querySelectorAll(".wl-slide")].filter(sl => !sl.hidden);
 function showWelcome(replay){
+  wlReplay = !!replay;
   const wireDays = () => $("wlDays").querySelectorAll("[data-days]").forEach(b => b.onclick = () => { setDaysPerWeek(+b.dataset.days); $("wlDays").innerHTML = dayButtons(); wireDays(); welcomeSchemeList(); wlGo(wlAt + 1); });
   $("wlDays").innerHTML = dayButtons(); wireDays();
   $("wlGoals").innerHTML = goalButtons();
@@ -92,7 +95,8 @@ function showWelcome(replay){
     view = { scheme: b.dataset.s, day: 0 }; lsSet(LS_VIEW, view); closeWelcome(); showPage("train"); render(); window.scrollTo(0, 0);
   });
   const pr = prefs.profile || {}, kg0 = latestBw();
-  birthShow("wBirth", pr.birth); $("wAgeNote").textContent = ageNote(pr); $("wHeight").value = pr.height || ""; $("wWeight").value = kg0 ? fmt(toU(kg0)) : ""; $("wWUnit").textContent = U();
+  birthShow("wBirth", pr.birth); $("wAgeNote").textContent = ageNote(pr); $("wHeight").value = pr.height || ""; $("wWeight").value = kg0 ? fmt(toU(kg0)) : ""; $("wWUnit").textContent = U(); wlSex();
+  $("obGo").hidden = wlReplay;   // the first open ends on the profile: start from there
   $("wlLogo").innerHTML = document.querySelector(".brand .logo").outerHTML;
   const skip = replay ? WL_SKIP_REPLAY : WL_SKIP_FIRST;
   document.querySelectorAll(".wl-slide").forEach(sl => { sl.hidden = skip.includes(sl.dataset.wl); });
@@ -120,6 +124,9 @@ function closeWelcome(){ $("welcome").hidden = true; if (!lsGet("ppl.welcomed", 
 [["wBirth", "pBirth"], ["wHeight", "pHeight"], ["wWeight", "pWeight"]].forEach(([w, p]) => $(w).addEventListener("change", () => { $(p).value = $(w).value; saveProfileField(p); if (w === "wBirth") $("wAgeNote").textContent = ageNote(prefs.profile || {}); }));
 $("wlNext").onclick = () => { if (document.activeElement && document.activeElement.closest(".wl-fields")) document.activeElement.blur(); wlGo(wlAt + 1); };
 $("wlBack").onclick = () => wlGo(wlAt - 1);
+$("wSex").onclick = e => { const b = e.target.closest("button"); if (!b) return; $("pSex").querySelector(`[data-v="${b.dataset.v}"]`).click(); wlSex(); };
+// Overslaan: the first open still starts at the first set, the replay just closes.
+$("welcomeSkip").onclick = () => wlReplay ? closeWelcome() : obStart();
 $("welcome").addEventListener("keydown", e => {
   const rtl = document.documentElement.dir === "rtl";
   if (e.key === "ArrowRight") wlGo(wlAt + (rtl ? -1 : 1));
@@ -174,12 +181,26 @@ function obAccount(){
 new MutationObserver(obAccount).observe($("finishPanel"), { childList: true, attributes: true, attributeFilter: ["hidden"] });
 $("obRestartBtn").onclick = () => { $("settings").hidden = true; $("settingsBtn").setAttribute("aria-expanded", false); showWelcome(); };
 
-let wlX = null;
-$("wlTrack").addEventListener("touchstart", e => { wlX = e.touches[0].clientX; }, { passive: true });
-$("wlTrack").addEventListener("touchend", e => {
+// Swipe: the strip follows your finger, a short flick or a third of the width turns the page.
+let wlX = null, wlY = 0, wlT = 0, wlDrag = false;
+const wlTrackEl = $("wlTrack");
+wlTrackEl.addEventListener("touchstart", e => { if (e.touches.length > 1) return; wlX = e.touches[0].clientX; wlY = e.touches[0].clientY; wlT = Date.now(); wlDrag = false; }, { passive: true });
+wlTrackEl.addEventListener("touchmove", e => {
   if (wlX == null) return;
-  const dx = e.changedTouches[0].clientX - wlX, rtl = document.documentElement.dir === "rtl"; wlX = null;
-  if (Math.abs(dx) > 50) wlGo(wlAt + ((dx < 0) !== rtl ? 1 : -1));
+  const dx = e.touches[0].clientX - wlX, dy = e.touches[0].clientY - wlY;
+  if (!wlDrag){ if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)){ wlX = null; return; } if (Math.abs(dx) < 10) return; wlDrag = true; wlTrackEl.style.transition = "none"; }
+  const rtl = document.documentElement.dir === "rtl", n = wlSlides().length;
+  const edge = (dx > 0) !== rtl ? wlAt === 0 : wlAt === n - 1;   // past the first or last page: resist
+  wlTrackEl.style.transform = `translateX(calc(${(rtl ? 1 : -1) * wlAt * 100}% + ${edge ? dx / 3 : dx}px))`;
 }, { passive: true });
+wlTrackEl.addEventListener("touchend", e => {
+  if (wlX == null) return;
+  const dx = e.changedTouches[0].clientX - wlX, rtl = document.documentElement.dir === "rtl", w = wlTrackEl.parentElement.clientWidth || 300;
+  const fast = Date.now() - wlT < 300 && Math.abs(dx) > 30;
+  wlX = null; wlTrackEl.style.transition = "";
+  if (wlDrag && (fast || Math.abs(dx) > w / 3)) wlGo(wlAt + ((dx < 0) !== rtl ? 1 : -1)); else if (wlDrag) wlGo(wlAt);
+  wlDrag = false;
+}, { passive: true });
+wlTrackEl.addEventListener("touchcancel", () => { if (wlDrag){ wlTrackEl.style.transition = ""; wlGo(wlAt); } wlX = null; wlDrag = false; }, { passive: true });
 
 

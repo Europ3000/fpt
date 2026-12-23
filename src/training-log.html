@@ -510,7 +510,6 @@
         <h2 id="wlLangTitle" translate="no"></h2>
         <div class="wl-langgrid" id="wlLangs" role="group" translate="no"></div>
         <p class="note">Je begint met Push / Pull. Geen account nodig.</p>
-        <button class="save ob-go" type="button" id="obGo">Start met je eerste set</button>
       </section>
       <section class="wl-slide wl-sum" data-wl="summary">
         <p class="wl-kicker">Fitness Progress Tracker</p>
@@ -526,6 +525,18 @@
         <div class="wl-logo" id="wlLogo"></div>
         <h2 id="welcomeTitle">Welkom bij <span>Fitness Progress Tracker</span></h2>
         <p>Je persoonlijke trainingscoach: schema's, slimme voorstellen en al je vooruitgang in één app.</p>
+      </section>
+      <section class="wl-slide" data-wl="nav">
+        <p class="wl-kicker">Zo werkt FPT</p>
+        <h2>Vier tabbladen</h2>
+        <ul class="wl-tabs">
+          <li><b>Vandaag</b><small>Wat er vandaag op het programma staat, met een tip.</small></li>
+          <li><b>Training</b><small>Hier train je: kies je dag en log je sets.</small></li>
+          <li><b>Analytics</b><small>Grafieken, records, gewicht en herstel.</small></li>
+          <li><b>Planning</b><small>Je week, de kalender en je doelen.</small></li>
+        </ul>
+        <p class="note">Rechtsboven zit Instellingen: taal, profiel, account en back-up.</p>
+        <p class="wl-swipe" aria-hidden="true">Swipe naar links voor de volgende uitleg →</p>
       </section>
       <section class="wl-slide" data-wl="trainen">
         <p class="wl-kicker">1 · Trainen</p>
@@ -544,6 +555,17 @@
         </div>
         <p>De app berekent je volgende gewicht en reps, en zegt het wanneer een lichtere week je sneller vooruit helpt.</p>
       </section>
+      <section class="wl-slide" data-wl="tips">
+        <p class="wl-kicker">Handig om te weten</p>
+        <h2>Zo pas je alles aan</h2>
+        <ul class="wl-list">
+          <li>Leeg vakje? Dan telt het grijze voorstel.</li>
+          <li><span><b>Aanpassen</b>: oefeningen toevoegen, wisselen of verwijderen.</span></li>
+          <li><span><b>Einde training</b> onderaan bewaart je training en toont je records.</span></li>
+          <li>Een ander schema kiezen kan bovenaan in Training.</li>
+        </ul>
+        <p class="note">Geen account nodig. Met een gratis account staan je gegevens op al je toestellen.</p>
+      </section>
       <section class="wl-slide" data-wl="inzicht">
         <p class="wl-kicker">3 · Inzicht</p>
         <h2>Zie wat je bereikt</h2>
@@ -558,12 +580,14 @@
       <section class="wl-slide wl-about" data-wl="about">
         <p class="wl-kicker">Over jou</p>
         <h2>Profiel</h2>
-        <p>De app rekent hiermee je energie, krachtniveau en tips uit. Wijzigen kan later in Instellingen.</p>
+        <p>De app rekent hiermee je energie, krachtniveau en tips uit. Niet verplicht: wijzigen kan later in Instellingen.</p>
         <div class="wl-fields">
           <div class="bd-field"><span class="bd-head">Geboortedatum <b id="wAgeNote"></b></span><span class="g-in bd-pick" id="wBirthPick"><select class="bd-d" aria-label="Dag"></select><select class="bd-m" aria-label="Maand"></select><select class="bd-y" aria-label="Jaar"></select><input id="wBirth" type="hidden"></span></div>
+          <div class="wl-field"><span>Geslacht</span><div class="seg" id="wSex"><button type="button" data-v="man" aria-pressed="true">Man</button><button type="button" data-v="vrouw" aria-pressed="false">Vrouw</button><button type="button" data-v="anders" aria-pressed="false">Anders</button></div></div>
           <label>Lengte<span class="g-in"><input id="wHeight" inputmode="decimal" autocomplete="off" placeholder="178"><b>cm</b></span></label>
           <label>Gewicht<span class="g-in"><input id="wWeight" inputmode="decimal" autocomplete="off" placeholder="78"><b id="wWUnit">kg</b></span></label>
         </div>
+        <button class="save ob-go" type="button" id="obGo">Start met je eerste set</button>
       </section>
       <section class="wl-slide wl-goal" data-wl="goal">
         <p class="wl-kicker">Je doel</p>

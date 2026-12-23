@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-D7A10rDJxyUTYXooD1YUSUAdiPWPPsHuF8QXBzkHVxU=' 'sha256-Jh9CAP87pSdKHQ4I55fHm/UAdE+NLqUr1/Ius40QEKg='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-/Z0lA70RR62jGYhP6zwphAAS1tnRxXcaTfOHU5rCIUU=' 'sha256-JXfe8TiW2OD6YCCAruym6Hf3vkKXDmCLdc0gSZ7g4yk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=afd8ff3a29">
+<link rel="preload" as="script" href="app.js?v=e923b382cd">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=9b385ea2d4", "fr": "i18n/fr.js?v=31a7e38fdd", "es": "i18n/es.js?v=4e408adbd1", "de": "i18n/de.js?v=367b9d68a4", "it": "i18n/it.js?v=be6f095908", "pt": "i18n/pt.js?v=22712cf40e", "ru": "i18n/ru.js?v=4c700a04fc", "zh": "i18n/zh.js?v=9d43eacf07", "ar": "i18n/ar.js?v=58aaa2c02c", "hi": "i18n/hi.js?v=46878978ea"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=887a2f53ce", "fr": "i18n/fr.js?v=02f67c6f37", "es": "i18n/es.js?v=6797fcffe2", "de": "i18n/de.js?v=1b515690ca", "it": "i18n/it.js?v=b315ca3235", "pt": "i18n/pt.js?v=11653c92fb", "ru": "i18n/ru.js?v=d68dc75bc1", "zh": "i18n/zh.js?v=7d1de41850", "ar": "i18n/ar.js?v=b774624d21", "hi": "i18n/hi.js?v=22cafb9146"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -995,6 +995,17 @@ body.big .badge{font-size:1rem}
 .wl-fields{display:grid;gap:10px}
 .wl-fields label,.wl-fields .bd-field{display:grid;gap:4px;font-weight:700}
 .wl-fields input{font:inherit;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:10px 8px;min-width:0;width:100%}
+.wl-field{display:grid;gap:4px;font-weight:700}
+.wl-field .seg{display:flex}
+.wl-field .seg button{flex:1}
+.wl-about{gap:8px}
+.wl-about .wl-fields{gap:8px}
+.wl-tabs{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.wl-tabs li{display:grid;grid-template-columns:6.2rem minmax(0,1fr);gap:10px;align-items:center;padding:9px 12px;border-radius:12px;background:var(--paper);border:1.5px solid var(--line)}
+.wl-tabs b{color:var(--ember);font-size:.95rem}
+.wl-tabs small{color:var(--muted);font-size:.82rem;line-height:1.35}
+.wl-swipe{margin-top:auto!important;text-align:center;font-size:.8rem!important;font-weight:700;color:var(--muted)}
+.wl-list b{color:var(--ink)}
 .goal-pick{display:grid;gap:8px}
 .days-pick{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .day-opt{font:inherit;font-weight:800;font-size:1.15rem;padding:12px 0;min-width:0;border-radius:12px;cursor:pointer;background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
@@ -2079,7 +2090,6 @@ h1,h2,h3{overflow-wrap:anywhere}
         <h2 id="wlLangTitle" translate="no"></h2>
         <div class="wl-langgrid" id="wlLangs" role="group" translate="no"></div>
         <p class="note">Je begint met Push / Pull. Geen account nodig.</p>
-        <button class="save ob-go" type="button" id="obGo">Start met je eerste set</button>
       </section>
       <section class="wl-slide wl-sum" data-wl="summary">
         <p class="wl-kicker">Fitness Progress Tracker</p>
@@ -2095,6 +2105,18 @@ h1,h2,h3{overflow-wrap:anywhere}
         <div class="wl-logo" id="wlLogo"></div>
         <h2 id="welcomeTitle">Welkom bij <span>Fitness Progress Tracker</span></h2>
         <p>Je persoonlijke trainingscoach: schema's, slimme voorstellen en al je vooruitgang in één app.</p>
+      </section>
+      <section class="wl-slide" data-wl="nav">
+        <p class="wl-kicker">Zo werkt FPT</p>
+        <h2>Vier tabbladen</h2>
+        <ul class="wl-tabs">
+          <li><b>Vandaag</b><small>Wat er vandaag op het programma staat, met een tip.</small></li>
+          <li><b>Training</b><small>Hier train je: kies je dag en log je sets.</small></li>
+          <li><b>Analytics</b><small>Grafieken, records, gewicht en herstel.</small></li>
+          <li><b>Planning</b><small>Je week, de kalender en je doelen.</small></li>
+        </ul>
+        <p class="note">Rechtsboven zit Instellingen: taal, profiel, account en back-up.</p>
+        <p class="wl-swipe" aria-hidden="true">Swipe naar links voor de volgende uitleg →</p>
       </section>
       <section class="wl-slide" data-wl="trainen">
         <p class="wl-kicker">1 · Trainen</p>
@@ -2113,6 +2135,17 @@ h1,h2,h3{overflow-wrap:anywhere}
         </div>
         <p>De app berekent je volgende gewicht en reps, en zegt het wanneer een lichtere week je sneller vooruit helpt.</p>
       </section>
+      <section class="wl-slide" data-wl="tips">
+        <p class="wl-kicker">Handig om te weten</p>
+        <h2>Zo pas je alles aan</h2>
+        <ul class="wl-list">
+          <li>Leeg vakje? Dan telt het grijze voorstel.</li>
+          <li><span><b>Aanpassen</b>: oefeningen toevoegen, wisselen of verwijderen.</span></li>
+          <li><span><b>Einde training</b> onderaan bewaart je training en toont je records.</span></li>
+          <li>Een ander schema kiezen kan bovenaan in Training.</li>
+        </ul>
+        <p class="note">Geen account nodig. Met een gratis account staan je gegevens op al je toestellen.</p>
+      </section>
       <section class="wl-slide" data-wl="inzicht">
         <p class="wl-kicker">3 · Inzicht</p>
         <h2>Zie wat je bereikt</h2>
@@ -2127,12 +2160,14 @@ h1,h2,h3{overflow-wrap:anywhere}
       <section class="wl-slide wl-about" data-wl="about">
         <p class="wl-kicker">Over jou</p>
         <h2>Profiel</h2>
-        <p>De app rekent hiermee je energie, krachtniveau en tips uit. Wijzigen kan later in Instellingen.</p>
+        <p>De app rekent hiermee je energie, krachtniveau en tips uit. Niet verplicht: wijzigen kan later in Instellingen.</p>
         <div class="wl-fields">
           <div class="bd-field"><span class="bd-head">Geboortedatum <b id="wAgeNote"></b></span><span class="g-in bd-pick" id="wBirthPick"><select class="bd-d" aria-label="Dag"></select><select class="bd-m" aria-label="Maand"></select><select class="bd-y" aria-label="Jaar"></select><input id="wBirth" type="hidden"></span></div>
+          <div class="wl-field"><span>Geslacht</span><div class="seg" id="wSex"><button type="button" data-v="man" aria-pressed="true">Man</button><button type="button" data-v="vrouw" aria-pressed="false">Vrouw</button><button type="button" data-v="anders" aria-pressed="false">Anders</button></div></div>
           <label>Lengte<span class="g-in"><input id="wHeight" inputmode="decimal" autocomplete="off" placeholder="178"><b>cm</b></span></label>
           <label>Gewicht<span class="g-in"><input id="wWeight" inputmode="decimal" autocomplete="off" placeholder="78"><b id="wWUnit">kg</b></span></label>
         </div>
+        <button class="save ob-go" type="button" id="obGo">Start met je eerste set</button>
       </section>
       <section class="wl-slide wl-goal" data-wl="goal">
         <p class="wl-kicker">Je doel</p>
@@ -2186,6 +2221,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=afd8ff3a29"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=e923b382cd"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>
