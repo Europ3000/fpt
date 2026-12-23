@@ -206,7 +206,7 @@ function renderLangSlide(){
 // where to find this again), then your profile with the start button. Goal and days per week are asked later in the app.
 // "Uitleg opnieuw tonen" (Instellingen, and on top of the Samenvatting) is the full tour: it opens on the same welcome slide (no
 // language choice) and has extra slides (WL_MORE) on the features and the planning tools. The first start stays short.
-const WL_SKIP = ["summary", "inzicht", "goal", "days", "start"], WL_MORE = ["knoppen", "eigen", "oefening", "meer", "volgen", "kalender", "vast", "doelen", "gegevens"];
+const WL_SKIP = ["summary", "inzicht", "goal", "days", "start"], WL_MORE = ["knoppen", "rust", "eigen", "oefening", "meer", "volgen", "kalender", "vast", "doelen", "gegevens"];
 const WL_SKIP_FIRST = [...WL_SKIP, ...WL_MORE], WL_SKIP_REPLAY = ["lang", ...WL_SKIP];
 let wlReplay = false;
 const wlSex = () => $("wSex").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === sexOf()));

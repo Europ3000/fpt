@@ -53,7 +53,7 @@ const GENERAL_TIPS = [
   ["train", "Trek met je ellebogen, niet met je handen. Je rug doet dan het werk bij roeien en pulldowns.", "gym"],
   ["train", "Leg na een zware week niet meteen gewicht bij. Dezelfde gewichten met betere techniek is ook vooruitgang.", "gym"],
   ["train", "Elke sterke atleet was ooit een beginner die bleef komen."],
-  ["train", "Probeer vandaag de shuffleknop: een andere volgorde voelt als een nieuwe training."],
+  ["train", "Probeer vandaag ⋯ → Volgorde husselen: een andere volgorde voelt als een nieuwe training."],
   ["train", "Superset: wissel twee oefeningen voor verschillende spieren af en win tijd zonder kwaliteit te verliezen.", "gym"],
   ["train", "Je grip geeft het als eerste op? Hang na je training 30 seconden aan een stang.", "gym"],
   ["train", "Rug pijn bij deadlifts? Vaak helpt het om de halter dichter bij je benen te houden.", "gym"],
@@ -251,7 +251,7 @@ const FOR_TIPS = {
   ],
   "lvl:new": [
     ["train", "Begin lichter dan je denkt te kunnen. De eerste weken leer je de beweging, het gewicht komt vanzelf."],
-    ["train", "Je hoeft niet alles te kennen. Tik bij een oefening op de animatie en doe gewoon mee."],
+    ["train", "Je hoeft niet alles te kennen. Open bij een oefening Voorbeeld en uitleg en doe gewoon mee."],
     ["rest", "Spierpijn na je eerste trainingen is normaal en wordt elke week minder. Beloofd."],
     ["mind", "De moeilijkste training is de eerste. Die heb je al achter de rug of je staat er vlak voor. Top!"]
   ],

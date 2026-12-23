@@ -41,7 +41,7 @@ function renderLinks(){
           : "<small>Haalt je gewicht en je activiteiten (lopen, fietsen, zwemmen …) van je horloge of andere apps op. Ze blijven op je toestel en in je eigen account.</small>",
         H ? "Gekoppeld" : "Niet gekoppeld", !!H,
         H ? `<button class="ghost" type="button" id="lkHealthGet">Nu ophalen</button><button class="ghost" type="button" id="lkHealthOff">Ontkoppelen</button>` : `<button class="save" type="button" id="lkHealthOn">Koppelen</button>`)
-      : row("♥", "hc", "Samsung Health · Health Connect", "<small>Komt met de Android-app van FPT: je training gaat dan vanzelf naar Health Connect, en Samsung Health en Google Fit nemen ze daar over. Een website kan daar niet bij.</small>",
+      : row("♥", "hc", "Samsung Health · Health Connect", "<small>Werkt in de Android-app van FPT: je gewicht en je activiteiten uit Samsung Health en andere apps komen dan vanzelf in FPT. Een website kan daar niet bij.</small>",
           "Android-app", false) +
         row("♥", "apple", "Apple Health", "<small>Komt met de iPhone-app van FPT.</small>", "iPhone-app", false)) +
     (showStrava ? row("⇄", "other", "Andere apps", "<small>Veel apps, zoals TrainingPeaks, halen je trainingen uit Strava. Anders werkt het bestand (.tcx) bij bijna elke sport-app.</small>", "Via Strava", false)

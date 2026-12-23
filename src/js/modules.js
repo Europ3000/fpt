@@ -1,6 +1,4 @@
 // ---------- Analytics modules: collapse and drag to reorder ----------
-const MOD_TITLES = { profile: "Taal en profiel", overview: "Overzicht", cal: "Kalender", muscles: "Sets per spiergroep", recovery: "Herstel per spier", progress: "Vooruitgang",
-  body: "Lichaam", food: "Voeding", history: "Logboek" };
 function setupModules(){
   setupModulesIn("statsBody", "modOrder", "modClosed");
   setupModulesIn("planBody", "planOrder", "planClosed");

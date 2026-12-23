@@ -57,7 +57,7 @@ function renderKcal(){
   const kg = latestBw();
   if (!kg){
     $("kcalWeeks").innerHTML = ""; $("kcalSplit").innerHTML = "";
-    $("kcalNote").textContent = "Vul je lichaamsgewicht in (Instellingen → Taal en profiel, of Lichaamsgewicht), dan berekent de app je calorieverbruik.";
+    $("kcalNote").textContent = "Vul je lichaamsgewicht in (Instellingen → Taal en profiel, of Voortgang → Lichaam), dan berekent de app je calorieverbruik.";
     return;
   }
   const per = {};

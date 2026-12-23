@@ -118,7 +118,7 @@ function renderStrength(){
   const sex = sexOf(), bw = Object.entries(prefs.body || {}).sort((a, b) => a[0] < b[0] ? -1 : 1).pop(), box = $("strength");
   const lifts = Object.keys(STANDARDS[sex]).concat(Object.keys(MORE_STANDARDS)).filter(l => statsAll || keyOf(l) === statsEx);
   if (!lifts.length){ box.innerHTML = `<p class="note">Voor deze oefening zijn er geen niveaus. Die bestaan voor de meeste oefeningen met gewicht, en voor optrekken en dips.</p>`; return; }
-  if (!bw){ box.innerHTML = `<p class="note">Vul eerst je lichaamsgewicht in (blok Lichaamsgewicht). Je kracht wordt vergeleken met wat gebruikelijk is voor jouw gewicht.</p>`; return; }
+  if (!bw){ box.innerHTML = `<p class="note">Vul eerst je lichaamsgewicht in (blok Lichaam). Je kracht wordt vergeleken met wat gebruikelijk is voor jouw gewicht.</p>`; return; }
   const rows = lifts.map(lift => {
     const { kind, th } = levelStd(lift, sex), best = levelBest(lift, kind, bw[1]);
     if (!best) return statsAll && MORE_STANDARDS[lift] ? "" : `<div class="lvl"><div class="goal-top"><b>${esc(lift)}</b><span>${statsAll ? "nog niet gelogd" : "geen sets in de laatste 4 maanden"}</span></div></div>`;

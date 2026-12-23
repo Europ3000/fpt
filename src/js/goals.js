@@ -46,7 +46,7 @@ const GOAL_TYPES = {
   dist: { label: "Afstand in één sessie", unit: "dist", hint: "De grootste afstand in één training." },
   dur:  { label: "Duur in één sessie", unit: "min", hint: "Je langste sessie in minuten." },
   pace: { label: "Afstand binnen tijd", unit: "km", unit2: "min", hint: "Deze afstand afleggen binnen deze tijd. Berekend uit je tempo, ook als je een andere afstand liep." },
-  body: { label: "Lichaamsgewicht", unit: "w", hint: "Je gewicht uit het blok Lichaamsgewicht. Werkt om af te vallen en om aan te komen." },
+  body: { label: "Lichaamsgewicht", unit: "w", hint: "Je gewicht uit Voortgang → Lichaam. Werkt om af te vallen en om aan te komen." },
   freq: { label: "Trainingen per week", unit: "", hint: "Gemiddeld over de laatste 4 weken." },
   race: { label: "Wedstrijd", unit: "km", hint: "Kies de datum van je wedstrijd. In Planning krijg je een loopschema per week, afgestemd op je trainingsdagen." }
 };

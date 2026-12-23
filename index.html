@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-a/67DqnFRaywXxa3XZ6XNeaXLHCrvRHZ/6Cq1pOC4Yw=' 'sha256-R2+g/Ps2A4rPQcpzS8swPReQs2vTN5l9VLbzs8hTE7U='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-65++gjTdhYZmDJGYs1HbjBWdU3c7bCnBmS26swWB4sg=' 'sha256-BddHfenlyF8+kPFG+MTZYmWqqInIwSYX/7UPr68EFvc='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=ced498a992">
+<link rel="preload" as="script" href="app.js?v=39edff73e5">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=6257eb54e3", "fr": "i18n/fr.js?v=c1836725f9", "es": "i18n/es.js?v=19761e40be", "de": "i18n/de.js?v=59a216a281", "it": "i18n/it.js?v=7854a35d8d", "pt": "i18n/pt.js?v=799e46a264", "ru": "i18n/ru.js?v=13aa77bfb5", "zh": "i18n/zh.js?v=6ddc287137", "ar": "i18n/ar.js?v=c344ccaa96", "hi": "i18n/hi.js?v=46e10ceb99"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=faafb4e97d", "fr": "i18n/fr.js?v=9983290419", "es": "i18n/es.js?v=722670e057", "de": "i18n/de.js?v=2552422283", "it": "i18n/it.js?v=65e27a2cd9", "pt": "i18n/pt.js?v=ed421302d0", "ru": "i18n/ru.js?v=b26d89436b", "zh": "i18n/zh.js?v=eeb494b921", "ar": "i18n/ar.js?v=9f38432029", "hi": "i18n/hi.js?v=834f7aee28"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -1788,7 +1788,7 @@ h1,h2,h3{overflow-wrap:anywhere}
   <section class="today" id="todayView" hidden></section>
 
   <section class="log" id="statsView" hidden>
-    <p class="log-empty" id="statsEmpty">Nog geen trainingen. Ga naar Training, controleer gewicht en reps en tik op "Set opslaan". Je grafieken en je trainingsoverzicht verschijnen dan hier.</p>
+    <p class="log-empty" id="statsEmpty">Nog geen trainingen. Ga naar Training, controleer gewicht en reps en tik op ✓. Je grafieken en je trainingsoverzicht verschijnen dan hier.</p>
     <div class="log" id="statsBody">
       <section class="panel mod" data-mod="muscles">
         <div class="mod-head">
@@ -1977,7 +1977,7 @@ h1,h2,h3{overflow-wrap:anywhere}
         </div>
       </section>
       <button class="ghost wide mod-more" type="button" id="modMore" aria-expanded="false" hidden>Meer blokken tonen</button>
-      <p class="note mod-hint">Tik op een titel om een blok in of uit te klappen. Sleep aan ⋮⋮ om de volgorde te veranderen.</p>
+      <p class="note mod-hint">Tik op een titel om een blok in of uit te klappen. Met de pijltjes naast de titel verander je de volgorde.</p>
     </div>
   </section>
 
@@ -2210,12 +2210,12 @@ h1,h2,h3{overflow-wrap:anywhere}
         <p class="wl-kicker">Zo werkt FPT</p>
         <h2>Vier tabbladen</h2>
         <ul class="wl-tabs">
-          <li><b>Vandaag</b><small>Wat er vandaag op het programma staat, met een tip.</small></li>
+          <li><b>Vandaag</b><small>Je volgende training, je week, je doelen en een tip van de dag.</small></li>
           <li><b>Training</b><small>Hier train je: kies je dag en log je sets.</small></li>
           <li><b>Voortgang</b><small>Grafieken, records, gewicht en herstel.</small></li>
           <li><b>Planning</b><small>Je week, de kalender en je doelen.</small></li>
         </ul>
-        <p class="note">Rechtsboven zit Instellingen: taal, profiel, account en back-up.</p>
+        <p class="note">Rechtsboven zitten Delen en Instellingen: taal, profiel, account en back-up.</p>
       </section>
       <section class="wl-slide" data-wl="schema">
         <p class="wl-kicker">Schema kiezen</p>
@@ -2255,6 +2255,16 @@ h1,h2,h3{overflow-wrap:anywhere}
           <li><b>Aanpassen</b><small>Oefeningen toevoegen, verplaatsen of verwijderen.</small></li>
           <li><b>⋯</b><small>Alles tonen of één per keer, volgorde husselen, rusttimer bij elke oefening, duur van de training en een oefening vervangen.</small></li>
         </ul>
+      </section>
+      <section class="wl-slide" data-wl="rust">
+        <p class="wl-kicker">Training</p>
+        <h2>Rust en je horloge</h2>
+        <p>Kies bij Instellingen → Melding na je rust wat je wil:</p>
+        <ul class="wl-tabs wl-stack">
+          <li><b>Telefoon</b><small>Een melding als je rust voorbij is, ook als FPT op de achtergrond staat.</small></li>
+          <li><b>+ Horloge</b><small>Je ziet je volgende set op je horloge en vinkt ze daar af.</small></li>
+        </ul>
+        <p class="note">Tijdens je rust kan je ook +30 s toevoegen of stoppen, onderaan je scherm.</p>
       </section>
       <section class="wl-slide" data-wl="eigen">
         <p class="wl-kicker">Eigen schema</p>
@@ -2308,7 +2318,7 @@ h1,h2,h3{overflow-wrap:anywhere}
           <li><b>Lichaam</b><small>Je gewicht en hoe het verloopt per week, maand of jaar.</small></li>
           <li><b>Logboek</b><small>Al je trainingen. Tik er een aan om ze te bekijken of te verbeteren.</small></li>
         </ul>
-        <p class="note">Onder Meer blokken tonen vind je ook herstel, spierbalans en mijlpalen.</p>
+        <p class="note">Onder Meer blokken tonen vind je ook herstel, spierbalans, voeding, een maandrapport en mijlpalen.</p>
       </section>
       <section class="wl-slide" data-wl="planning">
         <p class="wl-kicker">Planning</p>
@@ -2350,6 +2360,7 @@ h1,h2,h3{overflow-wrap:anywhere}
         <ul class="wl-tabs wl-stack">
           <li><b>Trainingsdoel</b><small>Spieropbouw, kracht, vetverlies, conditie of atletisch. FPT past herhalingen, rust en voorstellen eraan aan.</small></li>
           <li><b>Lichaamsgewicht</b><small>Vul in wat je wil wegen en tegen wanneer.</small></li>
+          <li><b>Trainingen per week</b><small>Kies hoe vaak je wil trainen.</small></li>
           <li><b>Oefening</b><small>Kies een spiergroep, een oefening, een soort doel (bv. je zwaarste set) en een datum.</small></li>
           <li><b>Wedstrijd</b><small>Loop je een wedstrijd? Dan krijg je een loopschema per week.</small></li>
         </ul>
@@ -2456,6 +2467,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=ced498a992"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=39edff73e5"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

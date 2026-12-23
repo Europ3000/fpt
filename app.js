@@ -2701,8 +2701,6 @@ function wireBodyMap(mus){
 }
 
 // ---------- Analytics modules: collapse and drag to reorder ----------
-const MOD_TITLES = { profile: "Taal en profiel", overview: "Overzicht", cal: "Kalender", muscles: "Sets per spiergroep", recovery: "Herstel per spier", progress: "Vooruitgang",
-  body: "Lichaam", food: "Voeding", history: "Logboek" };
 function setupModules(){
   setupModulesIn("statsBody", "modOrder", "modClosed");
   setupModulesIn("planBody", "planOrder", "planClosed");
@@ -3460,7 +3458,7 @@ function renderLangSlide(){
 // where to find this again), then your profile with the start button. Goal and days per week are asked later in the app.
 // "Uitleg opnieuw tonen" (Instellingen, and on top of the Samenvatting) is the full tour: it opens on the same welcome slide (no
 // language choice) and has extra slides (WL_MORE) on the features and the planning tools. The first start stays short.
-const WL_SKIP = ["summary", "inzicht", "goal", "days", "start"], WL_MORE = ["knoppen", "eigen", "oefening", "meer", "volgen", "kalender", "vast", "doelen", "gegevens"];
+const WL_SKIP = ["summary", "inzicht", "goal", "days", "start"], WL_MORE = ["knoppen", "rust", "eigen", "oefening", "meer", "volgen", "kalender", "vast", "doelen", "gegevens"];
 const WL_SKIP_FIRST = [...WL_SKIP, ...WL_MORE], WL_SKIP_REPLAY = ["lang", ...WL_SKIP];
 let wlReplay = false;
 const wlSex = () => $("wSex").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === sexOf()));
@@ -5913,7 +5911,7 @@ const GOAL_TYPES = {
   dist: { label: "Afstand in één sessie", unit: "dist", hint: "De grootste afstand in één training." },
   dur:  { label: "Duur in één sessie", unit: "min", hint: "Je langste sessie in minuten." },
   pace: { label: "Afstand binnen tijd", unit: "km", unit2: "min", hint: "Deze afstand afleggen binnen deze tijd. Berekend uit je tempo, ook als je een andere afstand liep." },
-  body: { label: "Lichaamsgewicht", unit: "w", hint: "Je gewicht uit het blok Lichaamsgewicht. Werkt om af te vallen en om aan te komen." },
+  body: { label: "Lichaamsgewicht", unit: "w", hint: "Je gewicht uit Voortgang → Lichaam. Werkt om af te vallen en om aan te komen." },
   freq: { label: "Trainingen per week", unit: "", hint: "Gemiddeld over de laatste 4 weken." },
   race: { label: "Wedstrijd", unit: "km", hint: "Kies de datum van je wedstrijd. In Planning krijg je een loopschema per week, afgestemd op je trainingsdagen." }
 };
@@ -9181,7 +9179,7 @@ const GENERAL_TIPS = [
   ["train", "Trek met je ellebogen, niet met je handen. Je rug doet dan het werk bij roeien en pulldowns.", "gym"],
   ["train", "Leg na een zware week niet meteen gewicht bij. Dezelfde gewichten met betere techniek is ook vooruitgang.", "gym"],
   ["train", "Elke sterke atleet was ooit een beginner die bleef komen."],
-  ["train", "Probeer vandaag de shuffleknop: een andere volgorde voelt als een nieuwe training."],
+  ["train", "Probeer vandaag ⋯ → Volgorde husselen: een andere volgorde voelt als een nieuwe training."],
   ["train", "Superset: wissel twee oefeningen voor verschillende spieren af en win tijd zonder kwaliteit te verliezen.", "gym"],
   ["train", "Je grip geeft het als eerste op? Hang na je training 30 seconden aan een stang.", "gym"],
   ["train", "Rug pijn bij deadlifts? Vaak helpt het om de halter dichter bij je benen te houden.", "gym"],
@@ -9379,7 +9377,7 @@ const FOR_TIPS = {
   ],
   "lvl:new": [
     ["train", "Begin lichter dan je denkt te kunnen. De eerste weken leer je de beweging, het gewicht komt vanzelf."],
-    ["train", "Je hoeft niet alles te kennen. Tik bij een oefening op de animatie en doe gewoon mee."],
+    ["train", "Je hoeft niet alles te kennen. Open bij een oefening Voorbeeld en uitleg en doe gewoon mee."],
     ["rest", "Spierpijn na je eerste trainingen is normaal en wordt elke week minder. Beloofd."],
     ["mind", "De moeilijkste training is de eerste. Die heb je al achter de rug of je staat er vlak voor. Top!"]
   ],
@@ -9598,7 +9596,7 @@ function renderKcal(){
   const kg = latestBw();
   if (!kg){
     $("kcalWeeks").innerHTML = ""; $("kcalSplit").innerHTML = "";
-    $("kcalNote").textContent = "Vul je lichaamsgewicht in (Instellingen → Taal en profiel, of Lichaamsgewicht), dan berekent de app je calorieverbruik.";
+    $("kcalNote").textContent = "Vul je lichaamsgewicht in (Instellingen → Taal en profiel, of Voortgang → Lichaam), dan berekent de app je calorieverbruik.";
     return;
   }
   const per = {};
@@ -9930,7 +9928,7 @@ function renderStrength(){
   const sex = sexOf(), bw = Object.entries(prefs.body || {}).sort((a, b) => a[0] < b[0] ? -1 : 1).pop(), box = $("strength");
   const lifts = Object.keys(STANDARDS[sex]).concat(Object.keys(MORE_STANDARDS)).filter(l => statsAll || keyOf(l) === statsEx);
   if (!lifts.length){ box.innerHTML = `<p class="note">Voor deze oefening zijn er geen niveaus. Die bestaan voor de meeste oefeningen met gewicht, en voor optrekken en dips.</p>`; return; }
-  if (!bw){ box.innerHTML = `<p class="note">Vul eerst je lichaamsgewicht in (blok Lichaamsgewicht). Je kracht wordt vergeleken met wat gebruikelijk is voor jouw gewicht.</p>`; return; }
+  if (!bw){ box.innerHTML = `<p class="note">Vul eerst je lichaamsgewicht in (blok Lichaam). Je kracht wordt vergeleken met wat gebruikelijk is voor jouw gewicht.</p>`; return; }
   const rows = lifts.map(lift => {
     const { kind, th } = levelStd(lift, sex), best = levelBest(lift, kind, bw[1]);
     if (!best) return statsAll && MORE_STANDARDS[lift] ? "" : `<div class="lvl"><div class="goal-top"><b>${esc(lift)}</b><span>${statsAll ? "nog niet gelogd" : "geen sets in de laatste 4 maanden"}</span></div></div>`;
@@ -11613,7 +11611,7 @@ function pullLinks(){ if (!STANDALONE) return; stravaPull(); icuPull(); healthPu
 function statsSync(){ if (!STANDALONE) return; bodySync(); if (!(prefs.links || {}).intervals || Date.now() - icuAt < 60000) return; icuAt = 0; icuPull(); }
 setInterval(() => { if (!document.hidden) pullLinks(); }, 5 * 60000);
 async function stravaConnect(){
-  if (!sbSession){ toast("Log eerst in bij Account (onderaan in Instellingen). Zo blijft je koppeling bewaard."); return; }
+  if (!sbSession){ toast("Log eerst in bij Instellingen → Account. Zo blijft je koppeling bewaard."); return; }
   let cfg = {}; try { cfg = await sbFn("strava", { action: "config" }); } catch {}
   if (!cfg.client_id){ toast("De Strava-koppeling is nog niet ingesteld op de server."); return; }
   linksChecked = 0;
@@ -11686,7 +11684,7 @@ function renderLinks(){
           : "<small>Haalt je gewicht en je activiteiten (lopen, fietsen, zwemmen …) van je horloge of andere apps op. Ze blijven op je toestel en in je eigen account.</small>",
         H ? "Gekoppeld" : "Niet gekoppeld", !!H,
         H ? `<button class="ghost" type="button" id="lkHealthGet">Nu ophalen</button><button class="ghost" type="button" id="lkHealthOff">Ontkoppelen</button>` : `<button class="save" type="button" id="lkHealthOn">Koppelen</button>`)
-      : row("♥", "hc", "Samsung Health · Health Connect", "<small>Komt met de Android-app van FPT: je training gaat dan vanzelf naar Health Connect, en Samsung Health en Google Fit nemen ze daar over. Een website kan daar niet bij.</small>",
+      : row("♥", "hc", "Samsung Health · Health Connect", "<small>Werkt in de Android-app van FPT: je gewicht en je activiteiten uit Samsung Health en andere apps komen dan vanzelf in FPT. Een website kan daar niet bij.</small>",
           "Android-app", false) +
         row("♥", "apple", "Apple Health", "<small>Komt met de iPhone-app van FPT.</small>", "iPhone-app", false)) +
     (showStrava ? row("⇄", "other", "Andere apps", "<small>Veel apps, zoals TrainingPeaks, halen je trainingen uit Strava. Anders werkt het bestand (.tcx) bij bijna elke sport-app.</small>", "Via Strava", false)
