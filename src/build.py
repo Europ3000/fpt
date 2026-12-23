@@ -154,7 +154,7 @@ manifest = {
     "shortcuts": [
         {"name": "Training starten", "short_name": "Training", "description": "Open je training van vandaag", "url": "./?tab=train", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}]},
         {"name": "Vandaag", "short_name": "Vandaag", "description": "Je volgende training en tip", "url": "./?tab=today", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}]},
-        {"name": "Vooruitgang", "short_name": "Analytics", "description": "Sets per spiergroep en records", "url": "./?tab=stats", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}]},
+        {"name": "Voortgang", "short_name": "Voortgang", "description": "Sets per spiergroep en records", "url": "./?tab=stats", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}]},
         {"name": "Planning", "short_name": "Planning", "description": "Kalender en schema", "url": "./?tab=plan", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}]}
     ],
     "icons": [
@@ -166,7 +166,7 @@ manifest = {
 # Screenshots (tools/screenshots.py) give the richer install window in Chrome and Edge, on phones and on PCs,
 # and are the store screenshots. "wide" in the name: PC (16:9), otherwise phone (9:16).
 LABELS = {"screenshot-phone.png": "Vandaag: je volgende training, tip en week", "screenshot-phone-2.png": "Training: voorstel voor gewicht en reps",
-          "screenshot-phone-3.png": "Analytics: sets per spiergroep", "screenshot-wide.png": "Analytics op een pc", "screenshot-wide-2.png": "Training op een pc"}
+          "screenshot-phone-3.png": "Voortgang: je grafieken per oefening", "screenshot-wide.png": "Voortgang op een pc", "screenshot-wide-2.png": "Training op een pc"}
 for old in OUT.glob("screenshot-*.png"): old.unlink()
 for shot in sorted((ROOT / "screenshots").glob("screenshot-*.png"), key=lambda p: p.stem):
     shutil.copyfile(shot, OUT / shot.name)

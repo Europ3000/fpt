@@ -126,7 +126,7 @@ def run():
         for name, w, h, scale, page in SHOTS:
             load(w, h, scale)
             js(f"""(async () => {{ document.getElementById({json.dumps('view' + page.capitalize())}).click(); window.scrollTo(0, 0);
-                 document.getElementById("toast").classList.remove("show"); await new Promise(r => setTimeout(r, 900)); }})()""")
+                 document.getElementById("toast").classList.remove("show"); document.getElementById("moveCard").style.display = "none"; await new Promise(r => setTimeout(r, 900)); }})()""")
             png = base64.b64decode(ws.call("Page.captureScreenshot", format="png")["data"])
             (OUT / name).write_bytes(png)
             print(name, f"{int(w * scale)}x{int(h * scale)}")

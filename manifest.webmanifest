@@ -44,8 +44,8 @@
       ]
     },
     {
-      "name": "Vooruitgang",
-      "short_name": "Analytics",
+      "name": "Voortgang",
+      "short_name": "Voortgang",
       "description": "Sets per spiergroep en records",
       "url": "./?tab=stats",
       "icons": [
@@ -110,14 +110,14 @@
       "sizes": "1080x1920",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Analytics: sets per spiergroep"
+      "label": "Voortgang: je grafieken per oefening"
     },
     {
       "src": "screenshot-wide.png",
       "sizes": "1920x1080",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "Analytics op een pc"
+      "label": "Voortgang op een pc"
     },
     {
       "src": "screenshot-wide-2.png",
