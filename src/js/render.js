@@ -16,15 +16,6 @@ function toast(msg, undoFn, undoLabel = "Ongedaan maken"){
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), undoFn ? 6000 : 2400);
 }
 
-// ---------- Mini chart in each exercise card: the last 8 trainings ----------
-let progCache = {};
-function miniTrend(p){
-  if (!p || p.pts.length < 2) return "";
-  const pts = p.pts.slice(-8), a = pts[0].w, b = pts[pts.length - 1].w;
-  const show = v => p.unit === "kg" ? fw(v) : fmt(v) + " " + p.unit, d = b - a;
-  return `<div class="mini-trend">${sparkline(pts)}<span>${pts.length} trainingen: <b>${esc(show(a))} → ${esc(show(b))}</b>${d ? ` <small class="${d > 0 ? "up" : "down"}">${d > 0 ? "▲" : "▼"}</small>` : ""}</span></div>`;
-}
-
 // ---------- Auto-close a workout you forgot to finish (3 hours after its last set) ----------
 function autoCloseWorkout(){
   const t = log[today()]; if (!t) return false;

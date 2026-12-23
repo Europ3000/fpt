@@ -201,7 +201,6 @@ function cardioCard(item, i, items){
     ${finished && !editing ? `<button class="ex-head" type="button" aria-expanded="${!collapsed}">${head}</button>` : `<div class="ex-head">${head}</div>`}
     <div class="ex-body">
       <div class="prescription"><span><b>${esc(target)} min</b> · ${esc(t[3].filter(m => !["hr", "kcal"].includes(m)).map(metricName).join(", "))}</span><span class="tag cardio">cardio</span></div>
-      ${miniTrend(progCache["c-" + k])}
       ${sg.prevText ? `<p class="today prev-c">Vorige keer (${esc(relDate(sg.prevDate).toLowerCase())}): ${esc(sg.prevText.replace(/^[^:]+: /, ""))}</p>` : ""}
       ${today_.length ? `<div class="bw-list">${today_.map(c => `<span class="set-pill">${esc(cardioText(c).replace(/^[^:]+: /, ""))}<button type="button" data-ct="${c.t}" aria-label="Verwijder deze cardio">×</button></span>`).join("")}</div>` : ""}
       ${skipped ? `<div class="entry-row"><button class="ghost wide" type="button" data-unskip>Toch doen</button></div>` : `

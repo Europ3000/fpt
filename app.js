@@ -1395,7 +1395,6 @@ function renderExercises(){ keepScroll(renderExercisesNow); }
 function renderExercisesNow(){
   const list = $("exercises"); list.innerHTML = "";
   const s = scheme(), items = dayItems(), pw = programWeek(s);
-  progCache = progressByExercise();
   $("editToggle").setAttribute("aria-pressed", editing);
   $("editToggle").textContent = editing ? "Klaar" : "Aanpassen";
   $("addPanel").hidden = !editing;
@@ -1484,12 +1483,11 @@ function renderExercisesNow(){
       </div>` : "") + `
       ${finished && !editing ? `<button class="ex-head" type="button" aria-expanded="${!collapsed}">${head}</button>` : `<div class="ex-head">${head}</div>`}
       <div class="ex-body">
-        <div class="prescription"><span><b>${planned} × ${esc(reps)}${mode === "time" ? " sec" : ""}</b> · rust ${esc(rest)}${deloadActive() ? " · deload" : ""}${pw && pw.light ? " · lichte week" : ""}</span><span class="tag ${esc(type)}">${esc(({ mobility: "mobiliteit" })[type] || type)}</span></div>
+        ${deloadActive() || (pw && pw.light) ? `<div class="prescription">${deloadActive() ? "Deload" : "Lichte week"}</div>` : ""}
         ${vary === "rot" ? `<p class="ex-swapped">Ter afwisseling in plaats van <b>${esc(orig)}</b>, tot ${esc(shortDate(item[9]))} · <button type="button" class="link" data-endrot>Niet afwisselen</button></p>`
           : vary === "back" ? `<p class="ex-swapped">Vandaag de vorige oefening, in plaats van <b>${esc(item[9])}</b> · <button type="button" class="link" data-unswap>Terugzetten</button></p>`
           : orig ? `<p class="ex-swapped">Vervangt vandaag <b>${esc(orig)}</b> · <button type="button" class="link" data-unswap>Terugzetten</button></p>` : ""}
         ${note ? `<p class="ex-note"><b>Notitie:</b> <span></span></p>` : ""}
-        ${miniTrend(progCache[k])}
         <button type="button" class="sub-toggle rec-toggle" data-recs aria-expanded="${recsOpen}"><span aria-hidden="true">${recsOpen ? "▾" : "▸"}</span> Records</button>
         <div class="records"${recsOpen ? "" : " hidden"}>${mode ? `
           <div class="rec best"><small>Beste</small><strong>${bw ? bw.best + " " + unit : "—"}</strong></div>
@@ -1645,8 +1643,7 @@ function renderExercisesNow(){
       const sc = scheme(), idx = +f.dataset.f, v = f.value.trim();
       if (!v) { f.value = exercisesFor(sc, view.day)[i][idx]; return; }
       changeDay(sc, view.day, list => { list[i][idx] = v; return list; });
-      const [, ns, nr, nt] = exercisesFor(sc, view.day)[i];
-      li.querySelector(".prescription span").innerHTML = `<b>${esc(ns)} × ${esc(nr)}</b> · rust ${esc(nt)}`;
+      const [, ns, nr] = exercisesFor(sc, view.day)[i];
       toast("Aangepast: " + ns + " × " + nr);
     }));
     li.querySelectorAll("[data-act]").forEach(b => b.onclick = () => moveExercise(i, b.dataset.act));
@@ -6393,7 +6390,6 @@ function cardioCard(item, i, items){
     ${finished && !editing ? `<button class="ex-head" type="button" aria-expanded="${!collapsed}">${head}</button>` : `<div class="ex-head">${head}</div>`}
     <div class="ex-body">
       <div class="prescription"><span><b>${esc(target)} min</b> · ${esc(t[3].filter(m => !["hr", "kcal"].includes(m)).map(metricName).join(", "))}</span><span class="tag cardio">cardio</span></div>
-      ${miniTrend(progCache["c-" + k])}
       ${sg.prevText ? `<p class="today prev-c">Vorige keer (${esc(relDate(sg.prevDate).toLowerCase())}): ${esc(sg.prevText.replace(/^[^:]+: /, ""))}</p>` : ""}
       ${today_.length ? `<div class="bw-list">${today_.map(c => `<span class="set-pill">${esc(cardioText(c).replace(/^[^:]+: /, ""))}<button type="button" data-ct="${c.t}" aria-label="Verwijder deze cardio">×</button></span>`).join("")}</div>` : ""}
       ${skipped ? `<div class="entry-row"><button class="ghost wide" type="button" data-unskip>Toch doen</button></div>` : `
@@ -9837,15 +9833,6 @@ function toast(msg, undoFn, undoLabel = "Ongedaan maken"){
   }
   t.classList.toggle("has-undo", !!undoFn); t.classList.add("show");
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), undoFn ? 6000 : 2400);
-}
-
-// ---------- Mini chart in each exercise card: the last 8 trainings ----------
-let progCache = {};
-function miniTrend(p){
-  if (!p || p.pts.length < 2) return "";
-  const pts = p.pts.slice(-8), a = pts[0].w, b = pts[pts.length - 1].w;
-  const show = v => p.unit === "kg" ? fw(v) : fmt(v) + " " + p.unit, d = b - a;
-  return `<div class="mini-trend">${sparkline(pts)}<span>${pts.length} trainingen: <b>${esc(show(a))} → ${esc(show(b))}</b>${d ? ` <small class="${d > 0 ? "up" : "down"}">${d > 0 ? "▲" : "▼"}</small>` : ""}</span></div>`;
 }
 
 // ---------- Auto-close a workout you forgot to finish (3 hours after its last set) ----------

@@ -22,7 +22,6 @@ function renderExercises(){ keepScroll(renderExercisesNow); }
 function renderExercisesNow(){
   const list = $("exercises"); list.innerHTML = "";
   const s = scheme(), items = dayItems(), pw = programWeek(s);
-  progCache = progressByExercise();
   $("editToggle").setAttribute("aria-pressed", editing);
   $("editToggle").textContent = editing ? "Klaar" : "Aanpassen";
   $("addPanel").hidden = !editing;
@@ -111,12 +110,11 @@ function renderExercisesNow(){
       </div>` : "") + `
       ${finished && !editing ? `<button class="ex-head" type="button" aria-expanded="${!collapsed}">${head}</button>` : `<div class="ex-head">${head}</div>`}
       <div class="ex-body">
-        <div class="prescription"><span><b>${planned} × ${esc(reps)}${mode === "time" ? " sec" : ""}</b> · rust ${esc(rest)}${deloadActive() ? " · deload" : ""}${pw && pw.light ? " · lichte week" : ""}</span><span class="tag ${esc(type)}">${esc(({ mobility: "mobiliteit" })[type] || type)}</span></div>
+        ${deloadActive() || (pw && pw.light) ? `<div class="prescription">${deloadActive() ? "Deload" : "Lichte week"}</div>` : ""}
         ${vary === "rot" ? `<p class="ex-swapped">Ter afwisseling in plaats van <b>${esc(orig)}</b>, tot ${esc(shortDate(item[9]))} · <button type="button" class="link" data-endrot>Niet afwisselen</button></p>`
           : vary === "back" ? `<p class="ex-swapped">Vandaag de vorige oefening, in plaats van <b>${esc(item[9])}</b> · <button type="button" class="link" data-unswap>Terugzetten</button></p>`
           : orig ? `<p class="ex-swapped">Vervangt vandaag <b>${esc(orig)}</b> · <button type="button" class="link" data-unswap>Terugzetten</button></p>` : ""}
         ${note ? `<p class="ex-note"><b>Notitie:</b> <span></span></p>` : ""}
-        ${miniTrend(progCache[k])}
         <button type="button" class="sub-toggle rec-toggle" data-recs aria-expanded="${recsOpen}"><span aria-hidden="true">${recsOpen ? "▾" : "▸"}</span> Records</button>
         <div class="records"${recsOpen ? "" : " hidden"}>${mode ? `
           <div class="rec best"><small>Beste</small><strong>${bw ? bw.best + " " + unit : "—"}</strong></div>
@@ -272,8 +270,7 @@ function renderExercisesNow(){
       const sc = scheme(), idx = +f.dataset.f, v = f.value.trim();
       if (!v) { f.value = exercisesFor(sc, view.day)[i][idx]; return; }
       changeDay(sc, view.day, list => { list[i][idx] = v; return list; });
-      const [, ns, nr, nt] = exercisesFor(sc, view.day)[i];
-      li.querySelector(".prescription span").innerHTML = `<b>${esc(ns)} × ${esc(nr)}</b> · rust ${esc(nt)}`;
+      const [, ns, nr] = exercisesFor(sc, view.day)[i];
       toast("Aangepast: " + ns + " × " + nr);
     }));
     li.querySelectorAll("[data-act]").forEach(b => b.onclick = () => moveExercise(i, b.dataset.act));
