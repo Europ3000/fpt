@@ -26,7 +26,7 @@ uitgerold is en de tester in de groep zit.
 ## Bericht 1: uitnodiging (nu)
 
 ```text
-Hoi! Ik heb een app gemaakt die je helpt om je trainingen en gymsessies bij te houden, te analyseren en te plannen, en die je advies geeft: FPT 💪
+Hoi! Ik heb een app gemaakt die je helpt om je trainingen en gymsessies bij te houden, te analyseren en te plannen: FPT 💪
 
 𝙒𝙖𝙩 𝙞𝙨 𝙙𝙚 𝙗𝙚𝙙𝙤𝙚𝙡𝙞𝙣𝙜?
 Ik wil FPT in de Google Play Store zetten. Dat mag pas als minstens 12 mensen met een Android-telefoon de app 14 dagen na elkaar getest hebben. Wil jij me daarbij helpen?
@@ -52,7 +52,7 @@ Alvast bedankt! 🙏
 Engels:
 
 ```text
-Hi! I built an app that helps you track, analyse and plan your workouts and gym sessions, and gives you advice: FPT 💪
+Hi! I built an app that helps you track, analyse and plan your workouts and gym sessions: FPT 💪
 
 𝙒𝙝𝙖𝙩 𝙞𝙨 𝙩𝙝𝙞𝙨 𝙖𝙗𝙤𝙪𝙩?
 I want to put FPT in the Google Play Store. That is only allowed once at least 12 people with an Android phone have tested the app for 14 days in a row. Will you help me?
