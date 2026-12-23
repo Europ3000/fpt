@@ -15,31 +15,8 @@ const LIFT_WHY = {
   "Deadlift": "De deadlift toont de kracht van je hele achterkant: rug, billen en hamstrings.",
   "Overhead Press": "De overhead press toont de kracht van je schouders en triceps. De cijfers liggen lager omdat kleinere spieren het werk doen.",
   "Barbell Row": "Roeien met de stang toont de trekkracht van je rug en biceps.",
-  "Pull-up (added weight)": "Bij optrekken telt je eigen lichaam mee als gewicht, plus wat je extra aanhangt. Hiervoor zijn er geen vaste niveaus."
+  "Pull-up (added weight)": "Bij optrekken telt je eigen lichaam mee als gewicht, plus wat je extra aanhangt."
 };
-// Follows the exercise picker of Vooruitgang (statsEx); "Alle oefeningen" shows every lift with a standard.
-function renderStrength(){
-  const sex = sexOf(), std = STANDARDS[sex], lifts = Object.keys(std).filter(l => statsAll || keyOf(l) === statsEx);
-  const bw = Object.entries(prefs.body || {}).sort((a, b) => a[0] < b[0] ? -1 : 1).pop();
-  if (!lifts.length) $("strength").innerHTML = `<p class="note">Voor deze oefening zijn er geen vaste niveaus. Die bestaan alleen voor bankdrukken, squat, deadlift, overhead press en roeien met de stang.</p>`;
-  else if (!bw){ $("strength").innerHTML = `<p class="note">Vul eerst je lichaamsgewicht in (blok Lichaamsgewicht). Je kracht wordt vergeleken met wat gebruikelijk is voor jouw gewicht.</p>`; }
-  else {
-    const rows = lifts.map(lift => {
-      const k = keyOf(lift); let best = 0;
-      Object.keys(log).filter(d => daysAgo(d) <= 120).forEach(d => ((log[d].ex[k] || { sets: [] }).sets).forEach(st => { if (st.w > 0 && st.r) best = Math.max(best, e1rm(st)); }));
-      if (!best) return `<div class="lvl"><div class="goal-top"><b>${esc(lift)}</b><span>${statsAll ? "nog niet gelogd" : "geen sets in de laatste 4 maanden"}</span></div></div>`;
-      const ratio = best / bw[1], th = std[lift];
-      let lv = 0; th.forEach((t, i) => { if (ratio >= t) lv = i; });
-      const next = th[lv + 1];
-      const pos = Math.min(100, ratio / th[4] * 100);
-      return `<div class="lvl"><div class="goal-top"><b>${esc(lift)}</b><span>1RM ≈ ${fw(Math.round(best * 2) / 2)} · ${fmt(Math.round(ratio * 100) / 100)}× lichaamsgewicht</span></div>
-        <div class="lvl-track">${th.map(t => `<i style="left:${t / th[4] * 100}%"></i>`).join("")}<span class="lvl-dot" style="left:${pos}%"></span></div>
-        <p class="note"><b class="lvl-name">${ratio < th[0] ? "Starter" : LEVELS[lv]}</b>${next ? ` · volgend niveau bij ${fw(Math.round(next * bw[1] * 2) / 2)} (1RM)` : " · top!"}</p></div>`;
-    }).join("");
-    $("strength").innerHTML = `${rows}<p class="note">Op basis van je beste geschatte 1RM (laatste 4 maanden) en je lichaamsgewicht (${fw(bw[1])}). Streepjes: beginner → expert.</p>`;
-  }
-}
-
 // ---------- Profile: age, height, weight, sex → body and training metrics ----------
 const CARDIO_MET = { "Loopband": 9, "Hellingwandelen": 6, "Lopen": 9.8, "Spinning": 7.5, "Roeien": 7, "Traploper": 9, "Crosstrainer": 5, "Air bike": 10, "SkiErg": 8, "Springtouw": 11, "HIIT-intervallen": 9, "Ligfiets": 5.5, "Arc trainer": 6, "VersaClimber": 10, "Stepper": 6, "Curved loopband": 10, "Armergometer": 4.5, "Battle ropes": 10, "Wandelen": 3.8, "Zwemmen": 6,
   "Zumba": 6.5, "Yoga": 3, "BBB": 5, "Pilates": 3.5, "Bootcamp": 8, "Step aerobics": 7, "BodyPump": 5.5, "CrossFit WOD": 8, "Hyrox training": 9 };
@@ -216,8 +193,8 @@ function renderProfile(){
     });
     const x100 = v => v.toFixed(2).replace(".", DEC());
     const why = (key, body) => `<details class="why" data-why="${esc(key)}"${(prefs.strOpen || []).includes(key) ? " open" : ""}><summary>Uitleg</summary><div class="why-body">${body}</div></details>`;
-    const std = STANDARDS[sex], rows = Object.entries(best).map(([lift, b]) => {
-      const ratio = b / kg, adj = ratio * af, th = std[lift];
+    const rows = Object.entries(best).map(([lift, b]) => {
+      const ratio = b / kg, adj = ratio * af, th = (levelStd(lift, sex) || {}).th;
       let lv = "", lvI = -1; if (th){ th.forEach((t, j) => { if (adj >= t) lvI = j; }); lv = lvI < 0 ? "Starter" : LEVELS[lvI]; }
       const next = th && th[lvI + 1], levels = th ? [["Starter", `< ${x100(th[0])}×`]].concat(LEVELS.map((n, i) => [n, `${x100(th[i])}×`])) : [];
       const body = `<p>${esc(LIFT_WHY[lift])}</p><p>Je geschatte 1RM is ${fw(Math.round(b * 2) / 2)}: het gewicht dat je één keer zou kunnen tillen, berekend uit je beste set. Gedeeld door je gewicht (${fw(kg)}) is dat ${fmt(Math.round(ratio * 100) / 100)}×.</p>`
@@ -236,7 +213,7 @@ function renderProfile(){
           + why("dots", `<p>DOTS is een puntenscore uit het powerliften. Ze telt je geschatte 1RM op squat, bench en deadlift op en rekent dat om naar je lichaamsgewicht en geslacht. Je leeftijdscorrectie zit er ook in.</p><p>Onder 200 is beginner, 200 tot 299 gemiddeld, 300 tot 399 gevorderd, 400 tot 499 zeer sterk en vanaf 500 elite.</p>`);
       }
       strHtml = `<details class="str-sec"${prefs.strFold ? "" : " open"}><summary><h3 class="pm-h">Kracht in verhouding tot je lichaam</h3><span class="chev" aria-hidden="true">▾</span></summary>${rows.join("")}${dotsTxt}
-        <p class="note">Geschatte 1RM (laatste 4 maanden) gedeeld door je gewicht${af !== 1 ? `, met leeftijdscorrectie ×${fmt(Math.round(af * 100) / 100)}` : ""}.</p><p class="note">Alleen lifts die je gelogd hebt staan hier. Vaste niveaus bestaan er alleen voor bankdrukken, squat, deadlift, overhead press en roeien met de stang.</p></details>`;
+        <p class="note">Geschatte 1RM (laatste 4 maanden) gedeeld door je gewicht${af !== 1 ? `, met leeftijdscorrectie ×${fmt(Math.round(af * 100) / 100)}` : ""}.</p><p class="note">Alleen lifts die je gelogd hebt staan hier. De niveaus van je andere oefeningen staan bij Vooruitgang.</p></details>`;
     }
   }
   $("profMetrics").innerHTML = (missing.length ? `<p class="note pm-miss">Vul nog je ${missing.join(", ").replace(/, ([^,]*)$/, " en $1")} in voor alle cijfers.</p>` : "")

@@ -189,5 +189,6 @@ working there, e.g. with Claude Code in the cloud.
 - `sync.test.js`: `connectStore`/`sbDoc` tegen een nep-Supabase (twee toestellen, drieweg-merge, verwijderen, offline).
   `import.test.js`: `csvSets`/`importName`/`importCsv` met voorbeelden in Hevy-, Strong-, FitNotes- en JEFIT-formaat.
   `backup.test.js`: `backupData`/`restoreItems`, de `#move=`-verhuizing en records op geschat 1RM (`saveWeight`).
+- `strength.test.js`: de krachtniveaus in `src/js/strength-levels.js` (`MORE_STANDARDS`; de vijf hoofdlifts staan in `STANDARDS`, `profile.js`).
 - Draai de tests na elke wijziging aan sync-, import-, back-up- of recordcode. Een nieuwe browser-API die de app bij het
   laden aanroept en die het harnas mist, geeft een `ReferenceError` bij `loadApp`: voeg hem toe in `harness.js`.
