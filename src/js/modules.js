@@ -34,6 +34,8 @@ function setupModulesIn(boxId, orderKey, closedKey){
     if (prefs[closedKey]) prefs[closedKey] = [...new Set(prefs[closedKey].concat(["milestones"]))];
     prefs.milestonesLast = true; savePrefs();
   }
+  // The tip of the day belongs at the bottom; once also for a Vandaag you arranged before.
+  if (boxId === "todayMods" && prefs[orderKey] && !prefs.tipLast){ prefs[orderKey] = prefs[orderKey].filter(x => x !== "tip").concat(["tip"]); prefs.tipLast = true; savePrefs(); }
   const order = (prefs[orderKey] || (boxId === "statsBody" && !statsClassic() ? STATS_CORE.concat(statsIds().filter(id => !STATS_CORE.includes(id))) : [])).filter(id => box.querySelector(`.mod[data-mod="${id}"]`));
   order.forEach(id => box.appendChild(box.querySelector(`.mod[data-mod="${id}"]`)));
   const more = box.querySelector(".mod-more"); if (more) box.appendChild(more);
