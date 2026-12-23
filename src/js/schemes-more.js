@@ -145,7 +145,7 @@ CARDIO_TYPES.push(
   ["Bootcamp", "Bootcamp (buiten of in de zaal)", "Pittige circuittraining met je eigen lichaam: sprinten, springen, kruipen en kracht in korte blokken.", ["min","hr","kcal"], "min", "45–60", ["Quadriceps","Buikspieren"], ["Borst","Billen","Schouders"]],
   ["Step aerobics", "Step aerobics-les", "Aerobics op en rond een step op het ritme van de muziek. Hele voet op de step, rechtop blijven.", ["min","hr","kcal"], "min", "45–60", ["Quadriceps","Billen"], ["Kuiten"]],
   ["BodyPump", "BodyPump-les", "Groepsles met halter en licht gewicht, veel herhalingen per spiergroep op muziek.", ["min","hr","kcal"], "min", "45–60", ["Quadriceps","Borst","Bovenrug"], ["Schouders","Biceps","Triceps"]],
-  ["CrossFit WOD", "CrossFit WOD (workout van de dag)", "De workout van de dag in je box. Noteer de duur en eventueel je score in je notities.", ["min","hr","kcal"], "min", "15–60", ["Quadriceps","Billen"], ["Schouders","Buikspieren","Bovenrug"]],
+  ["CrossFit WOD", "CrossFit WOD (workout van de dag)", "De workout van de dag in je box. Noteer de duur.", ["min","hr","kcal"], "min", "15–60", ["Quadriceps","Billen"], ["Schouders","Buikspieren","Bovenrug"]],
   ["Hyrox training", "Hyrox-training (les)", "Groepstraining voor Hyrox: lopen afgewisseld met stations.", ["min","hr","kcal"], "min", "45–75", ["Quadriceps","Billen"], ["Kuiten","Schouders","Buikspieren"]]
 );
 // Hyrox race: 8 × 1 km running, each followed by one station, always in this order.

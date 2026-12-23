@@ -1448,7 +1448,6 @@ function renderExercisesNow(){
     const ssTag = ss ? `<span class="ss-tag">Superset ↓</span>` : ssUp ? `<span class="ss-tag">Superset ↑</span>` : "";
     const chip = restEach && !finished ? `<button type="button" class="rest-chip" data-rest data-name="${esc(name)}" data-sec="${restSeconds(rest)}" aria-label="Rusttimer starten of stoppen"></button>` : "";
     const head = `<span class="ex-title"><span class="ex-name"></span><span class="ex-nl"></span>${ssTag}</span>${chip}${badge}`;
-    const note = (prefs.notes || {})[k] || "";
 
     // One row per set: number, what you did last time, weight, reps, check.
     const rowsN = done ? todaySets.length + 1 : Math.max(planned, todaySets.length + 1);
@@ -1487,7 +1486,6 @@ function renderExercisesNow(){
         ${vary === "rot" ? `<p class="ex-swapped">Ter afwisseling in plaats van <b>${esc(orig)}</b>, tot ${esc(shortDate(item[9]))} · <button type="button" class="link" data-endrot>Niet afwisselen</button></p>`
           : vary === "back" ? `<p class="ex-swapped">Vandaag de vorige oefening, in plaats van <b>${esc(item[9])}</b> · <button type="button" class="link" data-unswap>Terugzetten</button></p>`
           : orig ? `<p class="ex-swapped">Vervangt vandaag <b>${esc(orig)}</b> · <button type="button" class="link" data-unswap>Terugzetten</button></p>` : ""}
-        ${note ? `<p class="ex-note"><b>Notitie:</b> <span></span></p>` : ""}
         <button type="button" class="sub-toggle rec-toggle" data-recs aria-expanded="${recsOpen}"><span aria-hidden="true">${recsOpen ? "▾" : "▸"}</span> Records</button>
         <div class="records"${recsOpen ? "" : " hidden"}>${mode ? `
           <div class="rec best"><small>Beste</small><strong>${bw ? bw.best + " " + unit : "—"}</strong></div>
@@ -1525,17 +1523,11 @@ function renderExercisesNow(){
           <div class="mus"><small>${isStretch(name) ? "Rekt vooral" : "Sterk aangesproken"}</small><div class="mus-list">${MUSCLES[name][0].map(m => `<span class="mus-chip strong">${esc(m)}</span>`).join("")}</div></div>
           ${MUSCLES[name][1].length ? `<div class="mus"><small>${isStretch(name) ? "Ook" : "Minder sterk aangesproken"}</small><div class="mus-list">${MUSCLES[name][1].map(m => `<span class="mus-chip">${esc(m)}</span>`).join("")}</div></div>` : ""}
         </details>` : ""}
-        <details class="how notes"><summary>${note ? "Notitie bewerken" : "Notitie toevoegen"}</summary>
-          <textarea id="n-${k}" rows="2" maxlength="300" placeholder="Bv. stoel op stand 4, smalle greep, rechterschouder voorzichtig"></textarea>
-          <button class="pill" type="button" data-note>Notitie bewaren</button>
-        </details>
       </div>`;
     li.querySelector(".ex-name").textContent = name;
     const [nl, desc] = NL[name] || ["", ""];
     li.querySelector(".ex-nl").textContent = nl;
     li.querySelector(".ex-desc").textContent = desc || "Nog geen uitleg voor deze oefening. Bekijk de video hieronder.";
-    if (note) li.querySelector(".ex-note span").textContent = note;
-    li.querySelector(`#n-${CSS.escape(k)}`).value = note;
     const q = encodeURIComponent(name.replace(/\s*\(.*\)/, "") + " exercise proper form");
     const video = li.querySelector(".demo-link");
     video.href = "https://www.youtube.com/results?search_query=" + q;
@@ -1546,12 +1538,6 @@ function renderExercisesNow(){
     li.querySelector("[data-recs]").onclick = () => { recsOpen = !recsOpen; lsSet("ppl.recsOpen", recsOpen); renderExercises(); };
     const rc = li.querySelector("[data-rest]");
     if (rc) rc.onclick = () => { if (restName === name && !$("restBar").hidden) stopRest(); else { warmUpSound(); startRest(+rc.dataset.sec, name); } };
-    li.querySelector("[data-note]").onclick = () => {
-      const v = li.querySelector("textarea").value.trim();
-      prefs.notes = Object.assign({}, prefs.notes);
-      if (v) prefs.notes[k] = v; else delete prefs.notes[k];
-      savePrefs(); renderExercises(); toast(v ? "Notitie bewaard" : "Notitie gewist");
-    };
     const undo = li.querySelector("[data-undo]");
     if (undo) undo.onclick = () => {
       const gone = todaySets[todaySets.length - 1];
@@ -6688,7 +6674,7 @@ CARDIO_TYPES.push(
   ["Bootcamp", "Bootcamp (buiten of in de zaal)", "Pittige circuittraining met je eigen lichaam: sprinten, springen, kruipen en kracht in korte blokken.", ["min","hr","kcal"], "min", "45–60", ["Quadriceps","Buikspieren"], ["Borst","Billen","Schouders"]],
   ["Step aerobics", "Step aerobics-les", "Aerobics op en rond een step op het ritme van de muziek. Hele voet op de step, rechtop blijven.", ["min","hr","kcal"], "min", "45–60", ["Quadriceps","Billen"], ["Kuiten"]],
   ["BodyPump", "BodyPump-les", "Groepsles met halter en licht gewicht, veel herhalingen per spiergroep op muziek.", ["min","hr","kcal"], "min", "45–60", ["Quadriceps","Borst","Bovenrug"], ["Schouders","Biceps","Triceps"]],
-  ["CrossFit WOD", "CrossFit WOD (workout van de dag)", "De workout van de dag in je box. Noteer de duur en eventueel je score in je notities.", ["min","hr","kcal"], "min", "15–60", ["Quadriceps","Billen"], ["Schouders","Buikspieren","Bovenrug"]],
+  ["CrossFit WOD", "CrossFit WOD (workout van de dag)", "De workout van de dag in je box. Noteer de duur.", ["min","hr","kcal"], "min", "15–60", ["Quadriceps","Billen"], ["Schouders","Buikspieren","Bovenrug"]],
   ["Hyrox training", "Hyrox-training (les)", "Groepstraining voor Hyrox: lopen afgewisseld met stations.", ["min","hr","kcal"], "min", "45–75", ["Quadriceps","Billen"], ["Kuiten","Schouders","Buikspieren"]]
 );
 // Hyrox race: 8 × 1 km running, each followed by one station, always in this order.

@@ -81,10 +81,6 @@ body.resting .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .pill{font:inherit;font-size:.85rem;font-weight:700;padding:7px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);color:var(--ember);cursor:pointer}
 .plates{font-size:.8rem;color:var(--muted);flex:1;min-width:10rem}
-.ex-note{margin:0;font-size:.88rem;background:var(--paper);border-left:3px solid var(--teal);padding:6px 10px;border-radius:0 8px 8px 0}
-.notes textarea{font:inherit;font-size:.95rem;width:100%;border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--paper);color:var(--ink);resize:vertical}
-.notes[open]{gap:8px}
-.notes .pill{align-self:flex-start;color:var(--teal)}
 
 /* Supersets */
 .ss-tag{display:inline-block;margin-top:3px;font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ember)}

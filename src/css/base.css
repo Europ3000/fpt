@@ -132,10 +132,10 @@ button.mb.open span{font-weight:700;text-decoration:none}
 .edit-toggle{font:inherit;font-size:.9rem;font-weight:600;padding:8px 14px;border-radius:999px;border:1.5px solid var(--ember);
   background:none;color:var(--ember);cursor:pointer;white-space:nowrap}
 .edit-toggle[aria-pressed="true"]{background:var(--ember);color:var(--on-accent)}
-.day-seg{scrollbar-width:none;gap:4px;padding:4px;border:0;border-radius:14px;background:var(--paper)}
-.day-seg .tab{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0;border:0;border-radius:11px;padding:8px 12px}
+.day-seg{scrollbar-width:none;gap:8px;padding:2px 0;border:0;background:none}
+.day-seg .tab{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0;border:1.5px solid color-mix(in srgb,var(--ink) 22%,transparent);border-radius:999px;padding:8px 16px}
 .day-seg .tab small{font-size:.66rem;font-weight:600;opacity:.85}
-.day-seg .tab[aria-selected="true"]{background:var(--ember);color:var(--on-accent)}
+.day-seg .tab[aria-selected="true"]{background:var(--ember);border-color:var(--ember);color:var(--on-accent)}
 .day-btns .start-btn[hidden] + .edit-toggle{flex:1}
 .start-btn{flex:1;padding-block:11px;background:var(--ember);color:var(--on-accent)}
 .start-btn::before{content:"▶ ";font-size:.75em}
