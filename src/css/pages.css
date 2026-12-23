@@ -191,6 +191,7 @@ body.rest-each #restBar{display:none}
 .cal-add label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:600;color:var(--muted)}
 .cal-add input,.cal-add select{font:inherit;font-size:1rem;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px}
 .cal-add .save{grid-column:1/-1;min-height:46px}
+#calMsg:empty{display:none}
 
 /* Profile and metrics */
 .prof-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}

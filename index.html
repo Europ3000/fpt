@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-ylc19afJrv/NSeOgMS3VxJlyl/7N9y7JyKJTMvgtJ2E=' 'sha256-aRK2kbXfHHrrwyedUPtOHfVp8+W+OT2AYAlUcZt9/Xo='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-p/Ar0aK7UCT84i+/Ipzq6ds/XG8w77MT9NmSHYaKGhk=' 'sha256-0wCsTK4XRywGdEp/5yg06Z2Y9Mzdj+/JH3jn4t9izZo='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=f039d5025f">
+<link rel="preload" as="script" href="app.js?v=ba01a93427">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=1a2fc84684", "fr": "i18n/fr.js?v=98af450c61", "es": "i18n/es.js?v=82643dcde6", "de": "i18n/de.js?v=e4567275a8", "it": "i18n/it.js?v=ea068092e6", "pt": "i18n/pt.js?v=15946039e9", "ru": "i18n/ru.js?v=eda94e9a3e", "zh": "i18n/zh.js?v=30ab04211e", "ar": "i18n/ar.js?v=a2080a3866", "hi": "i18n/hi.js?v=ebbae098e4"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=492d505c88", "fr": "i18n/fr.js?v=ad5d8d60a0", "es": "i18n/es.js?v=830a202344", "de": "i18n/de.js?v=ae26e4a4a5", "it": "i18n/it.js?v=8d53dfe071", "pt": "i18n/pt.js?v=ae71a78ff3", "ru": "i18n/ru.js?v=52105bf97e", "zh": "i18n/zh.js?v=c004aaae87", "ar": "i18n/ar.js?v=3f768fac3b", "hi": "i18n/hi.js?v=6a4b642ccb"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -814,6 +814,7 @@ body.rest-each #restBar{display:none}
 .cal-add label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:600;color:var(--muted)}
 .cal-add input,.cal-add select{font:inherit;font-size:1rem;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px}
 .cal-add .save{grid-column:1/-1;min-height:46px}
+#calMsg:empty{display:none}
 
 /* Profile and metrics */
 .prof-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -2012,7 +2013,7 @@ h1,h2,h3{overflow-wrap:anywhere}
           <div class="cal" id="cal"></div>
           <div class="cal-legend" id="calLegend"></div>
           <div id="calGoals"></div>
-          <div class="cal-add"><button class="save" type="button" id="calIcsMonth">Maand naar je agenda (.ics)</button></div>
+          <div class="cal-add"><button class="save" type="button" id="calIcsMonth" title="Download de planning als agendabestand en open het op je telefoon: trainingen, loopdagen en doelen komen in je agenda, met een herinnering 1 uur vooraf.">Exporteer naar je agenda</button></div>
           <div id="calDetail"></div>
           <button type="button" class="plan-h plan-toggle" id="planToggle" aria-expanded="false" aria-controls="planList"><span class="chev" aria-hidden="true">▸</span> <span>Gepland</span> <small id="planCount"></small></button>
           <div class="plan-list" id="planList" hidden></div>
@@ -2339,7 +2340,7 @@ h1,h2,h3{overflow-wrap:anywhere}
         <ul class="wl-list">
           <li><span>Altijd hetzelfde op dezelfde dag? Tik bij Weekplanning op Vast schema instellen en kies per dag wat je traint.</span></li>
           <li><span>Wil je afwisselen, bv. core om de twee weken? Kies een cyclus van 2 tot 4 weken.</span></li>
-          <li><span>Met Maand naar je agenda (.ics) zet je je geplande trainingen in de agenda van je telefoon.</span></li>
+          <li><span>Met Exporteer naar je agenda zet je je geplande trainingen in de agenda van je telefoon.</span></li>
         </ul>
       </section>
       <section class="wl-slide" data-wl="doelen">
@@ -2455,6 +2456,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=f039d5025f"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=ba01a93427"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>
