@@ -26,7 +26,7 @@ uitgerold is en de tester in de groep zit.
 ## Bericht 1: uitnodiging (nu)
 
 ```text
-Hoi! Ik heb een app gemaakt om je fitness bij te houden: FPT 💪
+Hoi! Ik heb een app gemaakt die je helpt om je trainingen en gymsessies bij te houden, te analyseren en te plannen, en die je advies geeft: FPT 💪
 
 𝙒𝙖𝙩 𝙞𝙨 𝙙𝙚 𝙗𝙚𝙙𝙤𝙚𝙡𝙞𝙣𝙜?
 Ik wil FPT in de Google Play Store zetten. Dat mag pas als minstens 12 mensen met een Android-telefoon de app 14 dagen na elkaar getest hebben. Wil jij me daarbij helpen?
@@ -38,7 +38,7 @@ Ik wil FPT in de Google Play Store zetten. Dat mag pas als minstens 12 mensen me
 4. Laat me weten wat je goed, onduidelijk of fout vindt.
 
 𝙃𝙤𝙚 𝙩𝙚𝙨𝙩 𝙟𝙚?
-Je hoeft niet elke dag te gaan fitnessen! Je kunt de app ook gewoon thuis gebruiken alsof je aan het trainen bent: kies een schema, vul wat gewichten en herhalingen in en vink je sets af. Of probeer gewoon verschillende dingen uit en kijk of alles werkt.
+Je hoeft niet elke dag te gaan sporten! Je kunt de app ook gewoon thuis gebruiken alsof je aan het trainen bent: kies een schema, vul wat gewichten en herhalingen in en vink je sets af. Of probeer gewoon verschillende dingen uit en kijk of alles werkt.
 
 𝙃𝙚𝙗 𝙟𝙚 𝙚𝙚𝙣 𝙞𝙋𝙝𝙤𝙣𝙚?
 Dan mag je zeker ook testen! Open https://fptfit.app in Safari en stuur mij je feedback. Je telt niet mee voor de 12 van Google, maar je helpt me er wel mee.
@@ -52,7 +52,7 @@ Alvast bedankt! 🙏
 Engels:
 
 ```text
-Hi! I built an app to track your workouts: FPT 💪
+Hi! I built an app that helps you track, analyse and plan your workouts and gym sessions, and gives you advice: FPT 💪
 
 𝙒𝙝𝙖𝙩 𝙞𝙨 𝙩𝙝𝙞𝙨 𝙖𝙗𝙤𝙪𝙩?
 I want to put FPT in the Google Play Store. That is only allowed once at least 12 people with an Android phone have tested the app for 14 days in a row. Will you help me?
@@ -64,7 +64,7 @@ I want to put FPT in the Google Play Store. That is only allowed once at least 1
 4. Tell me what you like, what is unclear and what is broken.
 
 𝙃𝙤𝙬 𝙙𝙤 𝙮𝙤𝙪 𝙩𝙚𝙨𝙩?
-You don't have to go to the gym every day! You can also use the app at home as if you were training: pick a program, enter some weights and reps and tick off your sets. Or just try different things and see if everything works.
+You don't have to work out every day! You can also use the app at home as if you were training: pick a program, enter some weights and reps and tick off your sets. Or just try different things and see if everything works.
 
 𝘿𝙤 𝙮𝙤𝙪 𝙝𝙖𝙫𝙚 𝙖𝙣 𝙞𝙋𝙝𝙤𝙣𝙚?
 You are very welcome to test too! Open https://fptfit.app in Safari and send me your feedback. You don't count towards Google's 12, but it does help me.
