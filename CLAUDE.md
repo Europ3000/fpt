@@ -61,6 +61,9 @@ Phone-first training app (Dutch source text, translated in the page to 10 more l
   Providers / Passkeys) is enough. Passkeys need Relying Party ID `fptfit.app`, are added after logging in
   (Instellingen → Account → Passkey toevoegen) and call the `passkeys/*` REST paths directly; supabase-js still
   marks that API experimental.
+- Account mails go out through Resend (custom SMTP in Supabase: Authentication → Emails; sender `noreply@mail.fptfit.app`, domain
+  `mail.fptfit.app` with its DNS records at Cloudflare, a send-only API key as password). Limit: 30 an hour in Supabase
+  (Rate Limits), 100 a day on the free Resend plan.
 - Staying logged in: the session stays in `localStorage` (`fpt.sb`) until you press Uitloggen. `sbToken` only ends it
   when Supabase says the login is gone (`SB_GONE`), never on a lost connection or a server error. A refresh token
   works once, so `sbRefresh` runs one refresh at a time over all tabs (Web Locks).

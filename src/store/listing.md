@@ -126,7 +126,7 @@ Afgeleid uit wat de app echt doet (`src/privacy.html`, `supabase/schema.sql`, `s
 | Onafhankelijke beveiligingscontrole? | Nee |
 
 ## Per gegevenstype
-"Verzameld" = naar Supabase gestuurd en daar bewaard tot de gebruiker verwijdert (dus **niet** "tijdelijk verwerkt"). Supabase is verwerker voor FPT en telt volgens Play niet als delen.
+"Verzameld" = naar Supabase gestuurd en daar bewaard tot de gebruiker verwijdert (dus **niet** "tijdelijk verwerkt"). Supabase is verwerker voor FPT en telt volgens Play niet als delen; dat geldt ook voor Resend, dat alleen de accountmails verstuurt (e-mailadres).
 
 | Categorie → type | Verzameld | Gedeeld | Verplicht/optioneel | Doel |
 |---|---|---|---|---|
