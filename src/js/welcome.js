@@ -202,12 +202,12 @@ function renderLangSlide(){
   $("wlLangs").innerHTML = LANGS.map(([c, n]) => `<button type="button" class="wl-langbtn" data-l="${c}" lang="${c}" dir="${c === "ar" ? "rtl" : "ltr"}" aria-pressed="${c === lang}">${esc(n)}</button>`).join("");
   $("wlLangs").querySelectorAll("[data-l]").forEach(b => b.onclick = () => { setLang(b.dataset.l); renderLangSlide(); $("wlNext").focus({ preventScroll: true }); });
 }
-// First open: language, a short how-to you swipe through (tabs, training, progress, tips), then your profile
-// (birth date, sex, height) with the start button. Goal and days per week are asked later in the app.
-// "Uitleg opnieuw tonen" (Instellingen, and on top of the Samenvatting) is the full tour: no language choice, and extra slides
-// (WL_MORE) on logging sets, own schemes and exercises, progress, fixed days, goals and data. The first start stays short.
-const WL_SKIP = ["summary", "hero", "inzicht", "goal", "days", "start"], WL_MORE = ["sets", "eigen", "oefening", "volgen", "vast", "doelen", "gegevens"];
-const WL_SKIP_FIRST = [...WL_SKIP, ...WL_MORE], WL_SKIP_REPLAY = ["lang", "tips", ...WL_SKIP];   // "tips" is covered by the extra slides
+// First open: language, then a welcome slide (swipe on or skip), a short how-to (tabs, scheme, sets, muscles, planning, looks and
+// where to find this again), then your profile with the start button. Goal and days per week are asked later in the app.
+// "Uitleg opnieuw tonen" (Instellingen, and on top of the Samenvatting) is the full tour: it opens on the same welcome slide (no
+// language choice) and has extra slides (WL_MORE) on the features and the planning tools. The first start stays short.
+const WL_SKIP = ["summary", "inzicht", "goal", "days", "start"], WL_MORE = ["knoppen", "eigen", "oefening", "meer", "volgen", "kalender", "vast", "doelen", "gegevens"];
+const WL_SKIP_FIRST = [...WL_SKIP, ...WL_MORE], WL_SKIP_REPLAY = ["lang", ...WL_SKIP];
 let wlReplay = false;
 const wlSex = () => $("wSex").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === sexOf()));
 const wlSlides = () => [...document.querySelectorAll(".wl-slide")].filter(sl => !sl.hidden);
@@ -227,9 +227,10 @@ function showWelcome(replay){
   birthShow("wBirth", pr.birth); $("wAgeNote").textContent = ageNote(pr); $("wHeight").value = pr.height || ""; $("wWeight").value = kg0 ? fmt(toU(kg0)) : ""; $("wWUnit").textContent = U(); wlSex();
   $("obGo").hidden = wlReplay;   // the first open ends on the profile: start from there
   $("wlLogo").innerHTML = document.querySelector(".brand .logo").outerHTML;
+  $("wlIntro").textContent = wlReplay ? "Dit is de volledige uitleg, met alle functies en planningstools." : "In een paar slides zie je hoe alles werkt. Liever meteen beginnen? Dat kan ook.";
   const skip = replay ? WL_SKIP_REPLAY : WL_SKIP_FIRST;
   document.querySelectorAll(".wl-slide").forEach(sl => { sl.hidden = skip.includes(sl.dataset.wl); });
-  $("wlDots").innerHTML = wlSlides().length > 8 ? "" : wlSlides().map(() => "<i></i>").join("");   // the full tour: no room for dots on a phone, the count on top is enough
+  $("wlDots").innerHTML = wlSlides().length > 9 ? "" : wlSlides().map(() => "<i></i>").join("");   // the full tour: no room for dots on a phone, the count on top is enough
   $("welcome").hidden = false;
   wlPictures();
   wlGo(0);
@@ -264,17 +265,19 @@ function wlGo(i){
   $("wlCount").textContent = `${wlAt + 1} / ${n}`;
   $("wlCount").hidden = $("wlDots").parentElement.hidden = n < 2;   // the first start is a single screen
   $("wlBack").hidden = !wlAt;
-  $("wlNext").hidden = wlAt === n - 1;
-  $("wlNext").textContent = slides[wlAt].dataset.wl === "hero" ? "Laten we beginnen" : "Volgende";
+  const id = slides[wlAt].dataset.wl, last = wlAt === n - 1;
+  $("welcomeSkip").style.visibility = id === "lang" || id === "hero" || (last && wlReplay) ? "hidden" : "";   // first pick a language; the welcome slide has its own skip button
+  $("wlNext").hidden = last && !wlReplay;   // the first open ends with its own start button
+  $("wlNext").textContent = last ? "Klaar" : "Volgende";
 }
 function closeWelcome(){ wlLook(false); $("welcome").hidden = true; if (!lsGet("ppl.welcomed", false) || !(prefs.dev || {})["ppl.welcomed"]) devSet("ppl.welcomed", true); }
 // "Over jou": the answers go through the same saving as the profile in Instellingen.
 [["wBirth", "pBirth"], ["wHeight", "pHeight"], ["wWeight", "pWeight"]].forEach(([w, p]) => $(w).addEventListener("change", () => { $(p).value = $(w).value; saveProfileField(p); if (w === "wBirth") $("wAgeNote").textContent = ageNote(prefs.profile || {}); }));
-$("wlNext").onclick = () => { if (document.activeElement && document.activeElement.closest(".wl-fields")) document.activeElement.blur(); wlGo(wlAt + 1); };
+$("wlNext").onclick = () => { if (document.activeElement && document.activeElement.closest(".wl-fields")) document.activeElement.blur(); if (wlAt === wlSlides().length - 1) closeWelcome(); else wlGo(wlAt + 1); };
 $("wlBack").onclick = () => wlGo(wlAt - 1);
 $("wSex").onclick = e => { const b = e.target.closest("button"); if (!b) return; $("pSex").querySelector(`[data-v="${b.dataset.v}"]`).click(); wlSex(); };
 // Overslaan: the first open still starts at the first set, the replay just closes.
-$("welcomeSkip").onclick = () => wlReplay ? closeWelcome() : obStart();
+$("welcomeSkip").onclick = $("wlSkipAll").onclick = () => wlReplay ? closeWelcome() : obStart();
 $("welcome").addEventListener("keydown", e => {
   const rtl = document.documentElement.dir === "rtl";
   if (e.key === "ArrowRight") wlGo(wlAt + (rtl ? -1 : 1));

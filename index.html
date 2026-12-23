@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-GKEc+70DR4uTwT3ZP3Ou37FxNl92MKPq7NYcjomN/jE=' 'sha256-7GmnAmfm8wuWl2gH1m95bcKgUI91nLkoKEDxMyQGBCk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-XVnYIIBwXJgNcdLFt90ZLXzNzEok/KxdyC8FmE2VztQ=' 'sha256-FgN/jKkYmUTcegsM7FlwnKkv9TEmKyBLyfC+MJb3H/g='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=c68e608295">
+<link rel="preload" as="script" href="app.js?v=8a62c10682">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=31bdde9365", "fr": "i18n/fr.js?v=036e7ea19c", "es": "i18n/es.js?v=742b1815c5", "de": "i18n/de.js?v=2fb6aab792", "it": "i18n/it.js?v=f5b0bd023f", "pt": "i18n/pt.js?v=61feb38715", "ru": "i18n/ru.js?v=6fce85c2b8", "zh": "i18n/zh.js?v=3ce86fc83b", "ar": "i18n/ar.js?v=c63051f026", "hi": "i18n/hi.js?v=a70e412a3c"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=5378d1d2e8", "fr": "i18n/fr.js?v=cee3a2e021", "es": "i18n/es.js?v=e651855e0b", "de": "i18n/de.js?v=9936e4885c", "it": "i18n/it.js?v=9a50a69c78", "pt": "i18n/pt.js?v=1adb0b978a", "ru": "i18n/ru.js?v=9a05cc1c71", "zh": "i18n/zh.js?v=d788aec566", "ar": "i18n/ar.js?v=732316c389", "hi": "i18n/hi.js?v=b6b92cd908"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -1083,6 +1083,13 @@ body.rest-each #restBar{display:none}
 .wl-tabs.wl-btns li{grid-template-columns:5.8rem minmax(0,1fr);padding:6px 8px}
 .wl-btns b{justify-self:stretch;text-align:center;padding:4px 2px;border-radius:999px;border:1.5px solid var(--ember);font-size:.85rem;overflow-wrap:anywhere}
 .wl-swipe{margin-top:auto!important;text-align:center;font-size:.8rem!important;font-weight:700;color:var(--muted)}
+.wl-hero .wl-swipe{margin-top:0!important}
+.wl-skip{align-self:center;min-height:44px}
+.wl-again{padding:10px 12px;gap:8px;font-size:.9rem}
+.wl-again .wl-chips{align-items:center;gap:4px 6px}
+.wl-again .wl-chips span{display:inline-flex;align-items:center;gap:5px;font-size:.8rem;padding:5px 10px}
+.wl-again svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.wl-again i{font-style:normal;color:var(--muted)}
 .wl-list b{color:var(--ink)}
 .goal-pick{display:grid;gap:8px}
 .days-pick{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
@@ -2202,6 +2209,9 @@ h1,h2,h3{overflow-wrap:anywhere}
         <div class="wl-logo" id="wlLogo"></div>
         <h2 id="welcomeTitle">Welkom bij <span>Fitness Progress Tracker</span></h2>
         <p>Je persoonlijke trainingscoach: schema's, slimme voorstellen en al je vooruitgang in één app.</p>
+        <p class="note" id="wlIntro"></p>
+        <p class="wl-swipe" aria-hidden="true">Swipe naar links voor de volgende uitleg →</p>
+        <button class="ghost wl-skip" type="button" id="wlSkipAll">Uitleg overslaan</button>
       </section>
       <section class="wl-slide" data-wl="nav">
         <p class="wl-kicker">Zo werkt FPT</p>
@@ -2213,7 +2223,6 @@ h1,h2,h3{overflow-wrap:anywhere}
           <li><b>Planning</b><small>Je week, de kalender en je doelen.</small></li>
         </ul>
         <p class="note">Rechtsboven zit Instellingen: taal, profiel, account en back-up.</p>
-        <p class="wl-swipe" aria-hidden="true">Swipe naar links voor de volgende uitleg →</p>
       </section>
       <section class="wl-slide" data-wl="schema">
         <p class="wl-kicker">Schema kiezen</p>
@@ -2226,8 +2235,8 @@ h1,h2,h3{overflow-wrap:anywhere}
         </div>
         <ul class="wl-list">
           <li><span>Tik op een schema en daarna op de dag die je gaat doen.</span></li>
-          <li><span>Onder <b>Uitleg</b> lees je hoe vaak je het doet.</span></li>
-          <li><span>Met <b>+</b> maak je een eigen schema.</span></li>
+          <li><span>Tik op de i naast je schema om te lezen hoe vaak je het doet.</span></li>
+          <li><span>Met + Iets nieuws maken stel je je eigen schema samen.</span></li>
         </ul>
       </section>
       <section class="wl-slide" data-wl="sets">
@@ -2272,10 +2281,22 @@ h1,h2,h3{overflow-wrap:anywhere}
         <h2>Zo voeg je oefeningen toe of maak je er zelf een</h2>
         <ul class="wl-list">
           <li><span>Kies je dag en tik boven je oefeningen op Aanpassen.</span></li>
-          <li><span>Zoek onderaan in de bibliotheek, bv. op borst of curl, en tik op een oefening. Ze staat meteen op je dag.</span></li>
-          <li><span>Staat ze er niet bij? Typ zelf een naam en tik op Toevoegen.</span></li>
+          <li><span>Onder je schema zoek je een oefening, bv. op borst of curl, of kies je een categorie. Tik erop en ze staat meteen op je dag.</span></li>
+          <li><span>Staat ze er niet bij? Typ zelf een naam en voeg ze toe als eigen oefening.</span></li>
           <li><span>Bij Meer opties kies je sets, herhalingen, rust, hoe je meet (kg, reps, seconden) en op welke dagen ze komt.</span></li>
           <li><span>Met de pijlen wijzig je de volgorde, met Verwijder haal je een oefening weg.</span></li>
+        </ul>
+      </section>
+      <section class="wl-slide" data-wl="meer">
+        <p class="wl-kicker">Training</p>
+        <h2>Meer dan krachttraining</h2>
+        <p>Tik in Training op Wissel en kies een categorie.</p>
+        <ul class="wl-tabs wl-stack">
+          <li><b>Groepslessen</b><small>Bv. HYROX, CrossFit en yoga.</small></li>
+          <li><b>Sport</b><small>Krachtschema's die passen bij je sport.</small></li>
+          <li><b>Cardio</b><small>Bv. lopen, fietsen en zwemmen.</small></li>
+          <li><b>Kinetherapie</b><small>Een programma per blessure, in fases met doelen.</small></li>
+          <li><b>Meditatie</b><small>Rustige sessies en ademhalingsoefeningen.</small></li>
         </ul>
       </section>
       <section class="wl-slide" data-wl="spieren">
@@ -2309,6 +2330,17 @@ h1,h2,h3{overflow-wrap:anywhere}
           <li><span><b>Doelen</b>: kies een gewicht of prestatie met een einddatum.</span></li>
         </ul>
       </section>
+      <section class="wl-slide" data-wl="kalender">
+        <p class="wl-kicker">Planning</p>
+        <h2>Alle planningstools</h2>
+        <ul class="wl-tabs wl-stack">
+          <li><b>Kalender</b><small>Tik op een dag om te zien wat je deed of wat gepland staat.</small></li>
+          <li><b>Gepland</b><small>Je komende trainingen onder elkaar, onder de kalender.</small></li>
+          <li><b>Jaaroverzicht</b><small>Elk vakje is een dag. Zo zie je hoe vaak je traint.</small></li>
+          <li><b>Loopschema</b><small>Verschijnt als je bij Doelen een loopwedstrijd instelt: een plan per week.</small></li>
+          <li><b>Deloadweek</b><small>Tijd voor een lichtere week? Dan stelt FPT dat zelf voor in Training.</small></li>
+        </ul>
+      </section>
       <section class="wl-slide" data-wl="vast">
         <p class="wl-kicker">Planning</p>
         <h2>Vaste dagen en je agenda</h2>
@@ -2330,16 +2362,6 @@ h1,h2,h3{overflow-wrap:anywhere}
         </ul>
         <p class="note">Bij elk doel zie je hoe ver je staat, met een plan en tips.</p>
       </section>
-      <section class="wl-slide" data-wl="tips">
-        <p class="wl-kicker">Handig om te weten</p>
-        <h2>Zo pas je alles aan</h2>
-        <ul class="wl-list">
-          <li>Leeg vakje? Dan telt het grijze voorstel.</li>
-          <li><span><b>Aanpassen</b>: oefeningen toevoegen, wisselen of verwijderen.</span></li>
-          <li><span><b>Einde training</b> onderaan bewaart je training en toont je records.</span></li>
-        </ul>
-        <p class="note">Geen account nodig. Met een gratis account staan je gegevens op al je toestellen.</p>
-      </section>
       <section class="wl-slide" data-wl="gegevens">
         <p class="wl-kicker">Handig om te weten</p>
         <h2>Je gegevens en delen</h2>
@@ -2360,9 +2382,11 @@ h1,h2,h3{overflow-wrap:anywhere}
         </div>
         <ul class="wl-list">
           <li><span>Kies je stijl, in licht of donker. Deze slide toont Retro in het donker.</span></li>
-          <li><span>Met het eigen cijfertoetsenbord tik je gewicht en herhalingen in met grote knoppen.</span></li>
         </ul>
-        <p class="note">Je past dit aan bij Instellingen → Meer instellingen.</p>
+        <div class="wl-mock wl-again">
+          <b>Later aanpassen of deze uitleg opnieuw zien?</b>
+          <div class="wl-chips"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg> Instellingen</span><i aria-hidden="true">→</i><span>Meer instellingen</span><i aria-hidden="true">→</i><span class="on">Uitleg opnieuw tonen</span></div>
+        </div>
       </section>
       <section class="wl-slide" data-wl="inzicht">
         <p class="wl-kicker">Inzicht</p>
@@ -2439,6 +2463,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=c68e608295"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=8a62c10682"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>
