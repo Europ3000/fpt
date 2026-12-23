@@ -22,7 +22,7 @@ function applyFocus(){
 // or comes just under the header when you had scrolled past it.
 function focusTo(k){
   const bar = $("focusBar"), y0 = bar.getBoundingClientRect().top, head = document.querySelector(".top").getBoundingClientRect().bottom;
-  focusKey = k; applyFocus();
+  focusKey = watchKey = k; watchQueue(); applyFocus();
   const y1 = bar.getBoundingClientRect().top, target = Math.max(y0, head + 8);
   if (Math.abs(y1 - target) > 1) window.scrollBy(0, y1 - target);
 }

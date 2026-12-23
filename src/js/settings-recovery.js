@@ -51,7 +51,7 @@ function renderSettings(){
   seg("segUnit", prefs.unit === "lb" ? "lb" : "kg");
   seg("segKb", kbOn() ? "on" : "off");
   seg("segVary", prefs.vary === true ? "on" : "off");
-  seg("segRestNote", restNoteOn() ? "on" : "off");
+  seg("segRestNote", watchOn() ? "watch" : restNoteOn() ? "on" : "off");
 }
 
 // ---------- Recovery per muscle ----------

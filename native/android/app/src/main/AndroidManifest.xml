@@ -46,6 +46,9 @@
 
         </activity>
 
+        <!-- Buttons of the training notification (also on a watch) and the end of the rest: RestNote.java. -->
+        <receiver android:name=".RestReceiver" android:exported="false" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

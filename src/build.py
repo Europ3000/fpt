@@ -216,6 +216,12 @@ self.addEventListener("activate", e => { e.waitUntil((async () => {
   await self.clients.claim();
 })()); });
 self.addEventListener("notificationclick", e => {
+  // a button of the training notification (set done, +30 s): hand it to the open app without bringing it forward
+  if (e.action){
+    const at = Date.now(), step = (e.notification.data || {}).step;
+    e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(l => l.length ? l[0].postMessage({ fptWatch: { action: e.action, step, at } }) : self.clients.openWindow("./")));
+    return;
+  }
   e.notification.close();
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(l => l.length ? l[0].focus() : self.clients.openWindow("./")));
 });

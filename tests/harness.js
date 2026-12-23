@@ -53,7 +53,7 @@ function appScript(){
   return scriptCache = html.slice(a + 8, b);
 }
 
-// opts: { storage: {k:v}, standalone: bool, hash: "#move=…", now: Date.parse(...) }
+// opts: { storage: {k:v}, standalone: bool, capacitor: nagebootste brug (native app), hash: "#move=…", now: Date.parse(...) }
 async function loadApp(opts = {}){
   const storage = memStorage(Object.assign({ "ppl.welcomed": "true" }, opts.storage)), toasts = [], fetchLog = [];
   const document = stubObj(), doc = stub();
@@ -69,12 +69,13 @@ async function loadApp(opts = {}){
     ResizeObserver: function(){ return { observe(){}, disconnect(){} }; }, requestAnimationFrame: f => 0, cancelAnimationFrame(){},
     fetch: opts.fetch || (async (u, o) => { fetchLog.push([u, o]); throw new Error("offline"); }),
     Notification: undefined, performance: { now: () => Date.now() }, devicePixelRatio: 1, innerWidth: 400, innerHeight: 800,
-    addEventListener(){}, removeEventListener(){}, dispatchEvent(){}, getComputedStyle: () => ({ fontSize: "16px", getPropertyValue: () => "" }), scrollTo(){}, open(){}, print(){}, screen: {}, visualViewport: null, speechSynthesis: undefined, caches: undefined,
+    addEventListener(){}, removeEventListener(){}, dispatchEvent(){}, getComputedStyle: () => ({ fontSize: "16px", getPropertyValue: () => "" }), scrollTo(){}, scrollBy(){}, open(){}, print(){}, screen: {}, visualViewport: null, speechSynthesis: undefined, caches: undefined,
     FileReader: function(){ }, FormData: function(){}, Image: function(){ return stub(); }, Audio: function(){ return stub(); },
     URLSearchParams, setImmediate, queueMicrotask, Symbol, Map, Set, Number, String, Array, Object, RegExp, Error, parseFloat, parseInt, isFinite, isNaN, CSS: { escape: s => String(s), supports: () => false }, AbortController, Event: function(){}, CustomEvent: function(){}, WebSocket: function(){}
   };
   ctx.window = ctx; ctx.self = ctx; ctx.globalThis = ctx;
   if (opts.standalone) ctx.FPT_STANDALONE = true;
+  if (opts.capacitor) ctx.Capacitor = opts.capacitor;
   vm.createContext(ctx);
   // De app roept connectStore() aan het eind aan; die geven we pas op eigen verzoek vrij (zie opts.autoConnect).
   const code = appScript() + "\n;globalThis.__ev = c => eval(c);\n";

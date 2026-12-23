@@ -10,6 +10,7 @@ const shortSet = (st, mode) => !st ? "—" : mode === "time" ? st.r + " s" : mod
 const cardFor = k => document.querySelector(`#exercises .ex[data-k="${k}"]`);
 const isFinishedKey = k => { const c = cardFor(k); return !!c && c.classList.contains("finished"); };
 function scrollToKey(k){
+  watchKey = k; watchQueue();
   const c = cardFor(k); if (!c) return;
   if (focusOn && !editing){ focusTo(k); return; }
   setTimeout(() => c.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }), 50);
@@ -17,6 +18,12 @@ function scrollToKey(k){
 
 // "⋯" under the start button: the tools for this day.
 function setDayMore(open){ $("dayMore").hidden = !open; $("moreBtn").setAttribute("aria-expanded", open); }
+// What the empty fields of a set suggest, as shown: { sg, w: "62,5", r: "8" }. A program week can set the reps.
+const itemReps = (item, i, pw) => pw && pw.reps && (!pw.mainOnly || i === 0) && !item[5] ? pw.reps : item[2];
+function setHints(item, i, pw){
+  const sg = suggest(keyOf(item[0]), item[1], itemReps(item, i, pw), item[5] || "", i === 0);
+  return { sg, w: sg.w == null ? "" : fmt(toU(Math.round(sg.w * 100) / 100)), r: String(sg.r || "") };
+}
 let recsOpen = lsGet("ppl.recsOpen", false);   // records under each exercise: closed by default, remembers the last choice
 function renderExercises(){ keepScroll(renderExercisesNow); }
 function renderExercisesNow(){
@@ -51,8 +58,8 @@ function renderExercisesNow(){
       if (c.done) doneCount++; else if (c.skipped) skipCount++;
       list.appendChild(c.li); return;
     }
-    const [name, sets, baseReps, rest, type] = item, mode = item[5] || "", ss = !!item[6] && i < items.length - 1, orig = item[7] || "", vary = item[8] || "";
-    const reps = pw && pw.reps && (!pw.mainOnly || i === 0) && !mode ? pw.reps : baseReps;   // program week can set the reps
+    const [name, sets, , rest, type] = item, mode = item[5] || "", ss = !!item[6] && i < items.length - 1, orig = item[7] || "", vary = item[8] || "";
+    const reps = itemReps(item, i, pw);
     const ssUp = i > 0 && !!items[i - 1][6];                 // second half of a superset
     const k = keyOf(name), r = records[k];
     const unit = mode === "time" ? "sec" : "reps";           // mode: "" = weight + reps, "bw" = reps only, "time" = seconds
@@ -67,8 +74,7 @@ function renderExercisesNow(){
       + (ss ? " ss-first" : "") + (ssUp ? " ss-second" : "");
     li.dataset.k = k;
     // Inputs stay empty; the gray placeholder is the suggestion and is used when you save without typing.
-    const sg = suggest(k, sets, reps, mode, i === 0);
-    const wHint = sg.w == null ? "" : fmt(toU(Math.round(sg.w * 100) / 100)), rHint = String(sg.r || "");
+    const { sg, w: wHint, r: rHint } = setHints(item, i, pw);
     const badge = done ? `<span class="badge ok">✓ ${todaySets.length}/${planned}</span>`
       : skipped ? `<span class="badge skip">Overgeslagen</span>`
       : `<span class="badge">${todaySets.length}/${planned}</span>`;
@@ -275,5 +281,6 @@ function renderExercisesNow(){
   applyFocus();
   fillTips();
   updateRestChips();
+  watchQueue();
 }
 

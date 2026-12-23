@@ -491,18 +491,20 @@ let log = lsGet(LS_LOG, {});                  // { "2026-10-21": {date, days:[la
 let editing = false, page = "train";
 let recordsRef = null, layoutRef = null, logCol = null;   // db refs once available
 
-const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); };
+const dayOf = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+const today = () => dayOf(new Date());
 const longDate = date => { try { return new Date(date + "T12:00").toLocaleDateString(LOC(),{weekday:"long",day:"numeric",month:"long",year:"numeric"}); } catch { return date; } };
 
-function logSet(name, w, r, timed){
-  const date = today(), s = scheme(), k = keyOf(name);
+// `at`: the moment of a set that was ticked off on the watch earlier.
+function logSet(name, w, r, timed, at){
+  const date = at ? dayOf(new Date(at)) : today(), s = scheme(), k = keyOf(name);
   const label = s.name + " · " + s.days[view.day].name;
   const prev = log[date] || { date, days: [], ex: {} };
   const cur = prev.ex[k] || { name, order: Object.keys(prev.ex).length, sets: [] };
   const session = Object.assign({}, prev, {      // keeps cardio logged earlier that day
     date,
     days: prev.days.includes(label) ? prev.days : prev.days.concat([label]),
-    ex: Object.assign({}, prev.ex, { [k]: { name, order: cur.order, sets: cur.sets.concat([Object.assign({ w, t: new Date().toISOString() }, r ? { r } : {}, timed ? { u: "s" } : {})]) } })
+    ex: Object.assign({}, prev.ex, { [k]: { name, order: cur.order, sets: cur.sets.concat([Object.assign({ w, t: at || new Date().toISOString() }, r ? { r } : {}, timed ? { u: "s" } : {})]) } })
   });
   log = Object.assign({}, log, { [date]: session });
   saveSession(date);
@@ -1383,6 +1385,7 @@ const shortSet = (st, mode) => !st ? "—" : mode === "time" ? st.r + " s" : mod
 const cardFor = k => document.querySelector(`#exercises .ex[data-k="${k}"]`);
 const isFinishedKey = k => { const c = cardFor(k); return !!c && c.classList.contains("finished"); };
 function scrollToKey(k){
+  watchKey = k; watchQueue();
   const c = cardFor(k); if (!c) return;
   if (focusOn && !editing){ focusTo(k); return; }
   setTimeout(() => c.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }), 50);
@@ -1390,6 +1393,12 @@ function scrollToKey(k){
 
 // "⋯" under the start button: the tools for this day.
 function setDayMore(open){ $("dayMore").hidden = !open; $("moreBtn").setAttribute("aria-expanded", open); }
+// What the empty fields of a set suggest, as shown: { sg, w: "62,5", r: "8" }. A program week can set the reps.
+const itemReps = (item, i, pw) => pw && pw.reps && (!pw.mainOnly || i === 0) && !item[5] ? pw.reps : item[2];
+function setHints(item, i, pw){
+  const sg = suggest(keyOf(item[0]), item[1], itemReps(item, i, pw), item[5] || "", i === 0);
+  return { sg, w: sg.w == null ? "" : fmt(toU(Math.round(sg.w * 100) / 100)), r: String(sg.r || "") };
+}
 let recsOpen = lsGet("ppl.recsOpen", false);   // records under each exercise: closed by default, remembers the last choice
 function renderExercises(){ keepScroll(renderExercisesNow); }
 function renderExercisesNow(){
@@ -1424,8 +1433,8 @@ function renderExercisesNow(){
       if (c.done) doneCount++; else if (c.skipped) skipCount++;
       list.appendChild(c.li); return;
     }
-    const [name, sets, baseReps, rest, type] = item, mode = item[5] || "", ss = !!item[6] && i < items.length - 1, orig = item[7] || "", vary = item[8] || "";
-    const reps = pw && pw.reps && (!pw.mainOnly || i === 0) && !mode ? pw.reps : baseReps;   // program week can set the reps
+    const [name, sets, , rest, type] = item, mode = item[5] || "", ss = !!item[6] && i < items.length - 1, orig = item[7] || "", vary = item[8] || "";
+    const reps = itemReps(item, i, pw);
     const ssUp = i > 0 && !!items[i - 1][6];                 // second half of a superset
     const k = keyOf(name), r = records[k];
     const unit = mode === "time" ? "sec" : "reps";           // mode: "" = weight + reps, "bw" = reps only, "time" = seconds
@@ -1440,8 +1449,7 @@ function renderExercisesNow(){
       + (ss ? " ss-first" : "") + (ssUp ? " ss-second" : "");
     li.dataset.k = k;
     // Inputs stay empty; the gray placeholder is the suggestion and is used when you save without typing.
-    const sg = suggest(k, sets, reps, mode, i === 0);
-    const wHint = sg.w == null ? "" : fmt(toU(Math.round(sg.w * 100) / 100)), rHint = String(sg.r || "");
+    const { sg, w: wHint, r: rHint } = setHints(item, i, pw);
     const badge = done ? `<span class="badge ok">✓ ${todaySets.length}/${planned}</span>`
       : skipped ? `<span class="badge skip">Overgeslagen</span>`
       : `<span class="badge">${todaySets.length}/${planned}</span>`;
@@ -1648,6 +1656,7 @@ function renderExercisesNow(){
   applyFocus();
   fillTips();
   updateRestChips();
+  watchQueue();
 }
 
 // ---------- Focus mode: one exercise at a time ----------
@@ -1674,7 +1683,7 @@ function applyFocus(){
 // or comes just under the header when you had scrolled past it.
 function focusTo(k){
   const bar = $("focusBar"), y0 = bar.getBoundingClientRect().top, head = document.querySelector(".top").getBoundingClientRect().bottom;
-  focusKey = k; applyFocus();
+  focusKey = watchKey = k; watchQueue(); applyFocus();
   const y1 = bar.getBoundingClientRect().top, target = Math.max(y0, head + 8);
   if (Math.abs(y1 - target) > 1) window.scrollBy(0, y1 - target);
 }
@@ -2119,9 +2128,9 @@ function updateRestChips(){
   });
 }
 setInterval(() => { if (restEach && !document.hidden) updateRestChips(); }, 1000);
-function startRest(sec, name){
+function startRest(sec, name, end){   // end: a rest that was already running (watch)
   restName = name;
-  restEnd = Date.now() + sec * 1000;
+  restEnd = end || Date.now() + sec * 1000;
   $("restLabel").textContent = "Rust · " + name;
   $("restBar").classList.remove("over");
   $("restBar").hidden = false; document.body.classList.add("resting");
@@ -2142,7 +2151,7 @@ function tickRest(){
   updateRestChips();
   beep();
   try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch {}
-  restNotify();
+  restNotify(); watchPush();
 }
 // A notification when the rest is over while FPT is in the background (another app in front). The page has to stay
 // alive for it: there is no server push, so a phone that freezes the page (iOS with the screen locked) stays silent.
@@ -2163,6 +2172,7 @@ async function nativeNoteState(){
   if (NATIVE_OS === "android") capCall("LocalNotifications", "createChannel", { id: REST_CHANNEL, name: tr("Melding na je rust"), importance: 4, visibility: 1, vibration: true }).catch(() => {});
 }
 function restPlan(){
+  if (watchOn()) return watchPush();
   if (!NATIVE || !restNoteOn() || restEnd - Date.now() < 1500) return;
   restPlanned = true;
   // the same id again (a new rest, +30 s) replaces the one that was waiting
@@ -2172,42 +2182,50 @@ function restPlan(){
 }
 function restUnplan(){
   if (!NATIVE || !restPlanned) return;
-  restPlanned = false;
+  restPlanned = false; watchSig = watchSig && "?";
   capCall("LocalNotifications", "cancel", { notifications: [{ id: REST_NOTE_ID }] }).catch(() => {});
 }
 function restNotify(){
-  if (NATIVE || !document.hidden || !restNoteOn()) return;
+  if (NATIVE || !document.hidden || !restNoteOn() || watchOn()) return;
   const body = tr("Tijd voor je volgende set") + (restName ? " · " + restName : "");
   navigator.serviceWorker.ready.then(r => r.showNotification(tr("Rust voorbij"), { body, tag: "fpt-rest", renotify: true, icon: "icon-192.png", badge: "icon-192.png", vibrate: [200, 100, 200] })).catch(() => {});
 }
 function clearRestNote(){
+  if (watchOn() && NATIVE_OS !== "ios") return;   // the notification follows the training (watchPush)
   if (NATIVE){ if (restNoteOk) capCall("LocalNotifications", "removeAllDeliveredNotifications").catch(() => {}); return; }
   if (!canNotify() || !navigator.serviceWorker.controller) return;
   navigator.serviceWorker.ready.then(r => r.getNotifications({ tag: "fpt-rest" })).then(l => l.forEach(n => n.close())).catch(() => {});
 }
-async function setRestNote(on){
+async function setRestNote(on, watch){
+  const save = () => {
+    restUnplan();
+    devSet("ppl.restNote", !!on); devSet("ppl.restWatch", !!(on && watch));
+    renderSettings(); renderExercises(); watchPush();
+    if (!watchOn()) restPlan();
+  };
   if (NATIVE){
     if (on){
       let ok = ""; try { ok = (await capCall("LocalNotifications", "requestPermissions")).display; } catch {}
       await nativeNoteState();
       if (ok !== "granted") return void toast("Meldingen staan uit voor FPT. Zet ze aan in de instellingen van je telefoon.");
       if (!restExact) toast("Sta Wekkers en herinneringen toe voor FPT, dan komt de melding precies op tijd.", () => capCall("LocalNotifications", "changeExactNotificationSetting").then(nativeNoteState, () => {}), "Toestaan");
-    } else restUnplan();
-    devSet("ppl.restNote", !!on); renderSettings(); return;
+    }
+    return save();
   }
   if (on){
     if (!canNotify()) return void toast("Op dit toestel kan FPT geen meldingen sturen. Op iPhone en iPad: zet FPT eerst op je beginscherm.");
     let ok = Notification.permission;
     if (ok === "default") try { ok = await Notification.requestPermission(); } catch {}
     if (ok !== "granted") return void toast("Meldingen staan uit voor FPT. Zet ze aan in de instellingen van je browser of telefoon.");
+    if (watch && !(Notification.maxActions > 0)) return void toast("Deze browser toont geen knoppen in een melding. Gebruik Chrome op Android.");
   }
-  devSet("ppl.restNote", !!on); renderSettings();
+  save();
 }
 function stopRest(){
   restUnplan(); clearRestNote();
   clearInterval(restTimer); restTimer = null;
   $("restBar").hidden = true; document.body.classList.remove("resting"); restName = "";
-  updateRestChips();
+  updateRestChips(); watchQueue();
 }
 function warmUpSound(){
   try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume(); } catch {}
@@ -2228,6 +2246,7 @@ function beep(){
 // Keep the screen on once you start logging sets (where the phone allows it).
 let wakeLock = null, training = false;
 async function keepAwake(){
+  if (NATIVE_OS === "ios" && watchOn()) return;   // an iPhone only passes notifications on to the watch while it is locked
   training = true;
   try {
     if (!wakeLock && navigator.wakeLock){
@@ -2245,6 +2264,152 @@ document.addEventListener("visibilitychange", () => {
 });
 
 
+// ---------- Sets and rest on your watch (and on the lock screen) ----------
+// One notification that follows your training: the rest counting down, then the set that comes next, with buttons to
+// tick it off. Phones pass notifications with their buttons on to a Wear OS or Apple Watch, so no watch app is needed.
+// Android app: the FptRest plugin (native/android, RestNote.java) gets the list of sets still to come and handles the
+// buttons itself, also while the app is frozen; what you tapped waits there until watchDrain collects it.
+// iPhone app: a local notification with actions at the end of the rest. Website: the service worker passes the taps on.
+const WATCH_INFO_ID = 4712, WATCH_TYPE = "fpt-set";
+const watchOn = () => lsGet("ppl.restWatch", false) && restNoteOn();
+const watchNative = () => NATIVE_OS === "android";
+var watchKey = "", watchTimer = 0, watchSig = lsGet("ppl.restWatch", false) ? "?" : "", watchReady = !NATIVE || !watchNative();   // var: used while the page is still loading; "?" = unknown what the notification shows
+
+// The sets still to come in this training, in the order the app walks through them (supersets included).
+function watchSteps(){
+  const items = dayItems(), pw = programWeek(scheme()), date = today();
+  const st = items.map((item, i) => {
+    if (item[5] === "cardio" && cardioType(item[0])) return null;
+    const name = item[0], mode = item[5] || "", k = keyOf(name), count = sessionSets(k).length, planned = plannedOf(item[1]);
+    return { name, mode, k, i, count, planned, total: todayAll(k).length, rest: restSeconds(item[3]), h: null,
+      fin: isSkipped(k) || count >= planned || (count > 0 && isMarked("done", k)) };
+  });
+  const from = at => { for (let j = 0; j < st.length; j++){ const x = (at + j) % st.length; if (st[x] && !st[x].fin) return x; } return -1; };
+  const here = [watchKey, focusOn ? focusKey : ""].map(k => k ? st.findIndex(x => x && x.k === k) : -1).find(x => x >= 0);
+  const out = [];
+  let i = st.length ? from(here === undefined ? 0 : here) : -1;
+  while (i >= 0 && out.length < 60){
+    const a = st[i], down = items[i][6] ? st[i + 1] : null, up = i > 0 && items[i - 1][6] ? st[i - 1] : null;
+    const h = a.h = a.h || setHints(items[i], i, pw);
+    a.count++; a.total++;
+    a.fin = a.count >= a.planned;
+    let rest = a.rest, next = i;
+    if (down && !down.fin){ rest = 0; next = i + 1; }
+    else if (up && !up.fin) next = i - 1;
+    else if (a.fin){ rest = 0; next = from(i + 1); }
+    const amount = a.mode === "time" ? h.r + " sec" : a.mode ? h.r + " reps" : h.w + " " + U() + (h.r ? " × " + h.r : "");
+    const can = a.mode ? !!h.r : h.w !== "";
+    out.push({ id: [a.k, date, a.total].join("|"), k: a.k, name: a.name, mode: a.mode, total: a.total, w: h.w, r: h.r, rest, can,
+      line: tr(`Set ${a.count} van ${a.planned}`) + " · " + (can ? amount : tr("vul in op je telefoon")), other: tr(a.mode === "time" ? "Ander aantal seconden" : "Andere reps") });
+    i = next;
+  }
+  return out;
+}
+const fill = (text, x) => tr(text).split("{0}").join(x);   // not through tr as a whole: the parts are translated already
+const watchLive = () => watchOn() && (inWorkout() || sessionOn);
+const watchEnd = () => $("restBar").hidden ? 0 : restEnd;
+const watchClock = t => new Date(t).toLocaleTimeString(LOC(), { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+// Called after every change; one message for a burst of them.
+function watchQueue(){ clearTimeout(watchTimer); watchTimer = setTimeout(watchPush, 60); }
+function watchPush(tapped){
+  if (!watchReady || (!watchSig && !watchLive())) return;
+  const live = watchLive(), steps = live ? watchSteps() : [], end = live ? watchEnd() : 0, over = end > 0 && end <= Date.now();
+  const sig = live ? JSON.stringify([steps, end, over, lang]) : "";
+  if (sig === watchSig && tapped !== true) return;
+  watchSig = sig;
+  if (watchNative()) watchAndroid(live, steps, end);
+  else if (NATIVE) watchIos(steps[0], end, tapped === true);
+  else watchWeb(live, steps[0], end, over);
+}
+function watchAndroid(live, steps, end){
+  if (!live) return void capCall("FptRest", "clear").catch(() => {});
+  capCall("FptRest", "show", { end, name: restName, steps, texts: {
+    until: tr("Rust tot {0}"), over: tr("Rust voorbij"), next: tr("Hierna: {0}"), done: tr("Set gedaan"), plus: "+30 s", skip: tr("Rust stoppen"),
+    finished: tr("Alle sets gedaan"), finishedText: tr("Open FPT en tik op Einde training."), channel: tr("Rust en sets tijdens je training"), channelOver: tr("Melding na je rust") } })
+    .then(r => { if (r && r.pending) watchDrain(); }).catch(() => { watchSig = ""; });
+}
+// iPhone: the notification goes to the Apple Watch while the iPhone is locked. `tapped`: you ticked a set off from a
+// notification, so also tell right away until when you rest, or what comes next when there is no rest.
+let watchTypesFor = "";
+async function watchIos(step, end, tapped){
+  try {
+    if (watchTypesFor !== lang){
+      const btn = [{ id: "done", title: tr("Set gedaan") }, { id: "plus", title: "+30 s" }];
+      await capCall("LocalNotifications", "registerActionTypes", { types: [["", "Andere reps"], ["-time", "Ander aantal seconden"]].map(([x, t]) => ({ id: WATCH_TYPE + x,
+        actions: [btn[0], { id: "reps", title: tr(t), input: true, inputButtonTitle: tr("Opslaan"), inputPlaceholder: "8" }, btn[1]] })) });
+      watchTypesFor = lang;
+    }
+    const wait = end - Date.now(), list = [];
+    const next = step ? { id: REST_NOTE_ID, body: step.name + " · " + step.line, extra: { step }, ...(step.can ? { actionTypeId: WATCH_TYPE + (step.mode === "time" ? "-time" : "") } : {}) } : null;
+    if (next && wait > 1500) list.push({ ...next, title: tr("Rust voorbij"), schedule: { at: new Date(end) }, sound: "default" });
+    else if (next && tapped) list.push({ ...next, title: tr("Volgende set"), schedule: { at: new Date(Date.now() + 1000) } });
+    if (tapped && (wait > 1500 || !step)) list.push({ id: WATCH_INFO_ID, title: step ? fill("Rust tot {0}", watchClock(end)) : tr("Alle sets gedaan"),
+      body: step ? fill("Hierna: {0}", next.body) : tr("Open FPT en tik op Einde training."), schedule: { at: new Date(Date.now() + 1000) } });
+    restPlanned = list.some(n => n.id === REST_NOTE_ID);
+    if (!restPlanned) await capCall("LocalNotifications", "cancel", { notifications: [{ id: REST_NOTE_ID }] });
+    if (list.length) await capCall("LocalNotifications", "schedule", { notifications: list });
+  } catch { watchSig = ""; }
+}
+let watchAlerted = 0;   // the end of the rest it already vibrated for
+async function watchWeb(live, step, end, over){
+  try {
+    const reg = await navigator.serviceWorker.ready, run = end > 0 && !over;
+    if (!live) return void (await reg.getNotifications({ tag: "fpt-rest" })).forEach(n => n.close());
+    const alert = over && step && watchAlerted !== end;
+    if (alert) watchAlerted = end;
+    const what = step ? step.name + " · " + step.line : tr("Open FPT en tik op Einde training.");
+    await reg.showNotification(!step ? tr("Alle sets gedaan") : run ? fill("Rust tot {0}", watchClock(end)) : tr(over ? "Rust voorbij" : "Volgende set"), {
+      body: run && step ? fill("Hierna: {0}", what) : what, tag: "fpt-rest", icon: "icon-192.png", badge: "icon-192.png", data: { step },
+      ...(alert ? { renotify: true, vibrate: [200, 100, 200] } : { silent: true }),
+      actions: !step ? [] : [step.can && { action: "done", title: tr("Set gedaan") }, run && { action: "plus", title: "+30 s" }].filter(Boolean) });
+  } catch { watchSig = ""; }
+}
+
+// A set ticked off on the watch: saved with the weight and reps the notification showed (or the reps you entered there), at
+// the time you tapped. A tap that comes in twice, or for a set you already saved on the phone, changes nothing.
+function watchDone(step, at, reps){
+  if (!step || !step.k || !step.name) return false;
+  const day = log[dayOf(new Date(at))], have = ((day && day.ex[step.k]) || { sets: [] }).sets.length;
+  if (have !== step.total - 1) return false;
+  if (!saveWeight(step.name, step.mode ? "0" : step.w, String(reps > 0 ? reps : step.r), step.mode, new Date(at).toISOString())) return false;
+  const next = watchSteps()[0];
+  if (isFinishedNow(step.k)){ expanded.delete(step.k); renderExercises(); }
+  if (next && next.k !== step.k) scrollToKey(next.k);
+  return true;
+}
+const isFinishedNow = k => { const it = dayItems().find(x => keyOf(x[0]) === k); return !!it && sessionSets(k).length >= plannedOf(it[1]); };
+function restUntil(end, name){ if (end - Date.now() > 500) startRest(0, name, end); else stopRest(); }
+// iPhone and website: one tap at a time.
+function watchTap(action, step, at, reps){
+  if (!watchOn()) return;
+  if (action === "plus") $("restPlus").onclick();
+  else if (watchDone(step, at, reps)) restUntil(step.rest ? at + step.rest * 1000 : 0, step.name);
+  watchPush(true);
+}
+// Android: everything tapped since the last time, and the rest as the notification counts it.
+let watchBusy = false;
+async function watchDrain(){
+  if (!NATIVE || !watchNative() || watchBusy) return;
+  watchBusy = true;
+  try {
+    const r = await capCall("FptRest", "drain"), ev = (r && r.events) || [];
+    ev.forEach(e => { try { if (e.type === "done") watchDone(e.step, e.at, e.reps); } catch (x) { errNote("watch: " + (x && x.message)); } });
+    const end = (r && r.end) || 0;
+    if (end <= Date.now()){ if (ev.length) stopRest(); }
+    else if (end !== watchEnd() && (ev.length || ($("restBar").hidden && watchLive()))) restUntil(end, r.name || "");
+    if (ev.length || !watchReady) watchSig = "?";
+  } catch {} finally { watchBusy = false; watchReady = true; }
+  watchQueue();
+}
+if (NATIVE) capOn("LocalNotifications", "localNotificationActionPerformed", e => {
+  const x = e && e.notification && e.notification.extra;
+  if (x && x.step && ["done", "reps", "plus"].includes(e.actionId)) watchTap(e.actionId, x.step, Date.now(), parseInt(e.inputValue, 10));
+});
+if (NATIVE && watchNative()) capOn("FptRest", "action", watchDrain);
+if (!NATIVE && "serviceWorker" in navigator && navigator.serviceWorker.addEventListener) navigator.serviceWorker.addEventListener("message", e => {
+  const m = e.data && e.data.fptWatch; if (m) watchTap(m.action, m.step, m.at);
+});
 // ---------- Analytics extras: calendar, body map, records, body weight ----------
 let calMonth = today().slice(0, 7);   // "2026-10"
 
@@ -3490,7 +3655,7 @@ function renderSettings(){
   seg("segUnit", prefs.unit === "lb" ? "lb" : "kg");
   seg("segKb", kbOn() ? "on" : "off");
   seg("segVary", prefs.vary === true ? "on" : "off");
-  seg("segRestNote", restNoteOn() ? "on" : "off");
+  seg("segRestNote", watchOn() ? "watch" : restNoteOn() ? "on" : "off");
 }
 
 // ---------- Recovery per muscle ----------
@@ -5383,7 +5548,7 @@ function showStrava(out, sm, text){
 // Summary: what the app does for you, with a shortcut to each part
 const SUMMARY = [
   ["🗂️", "Kies een schema of maak er zelf een", "Kies een kant-en-klaar programma, groepsles, sportschema, cardio- of kinetherapieprogramma, of maak in drie stappen je eigen schema. Ontbreekt er een oefening? Voeg ze zelf toe.", "Naar de programma's", "plan"],
-  ["✅", "Log je sets in een paar seconden", "FPT stelt je volgende gewicht en herhalingen voor op basis van je vorige trainingen. Eén tik op ✓ en je set staat erin; de rusttimer start vanzelf.", "Naar Training", "train"],
+  ["✅", "Log je sets in een paar seconden", "FPT stelt je volgende gewicht en herhalingen voor op basis van je vorige trainingen. Eén tik op ✓ en je set staat erin; de rusttimer start vanzelf. Met de melding vink je je sets ook af op je horloge.", "Naar Training", "train"],
   ["🧭", "De juiste oefening, goed uitgevoerd", "Elke oefening heeft een animatie, een korte uitleg en de spiergroepen die je traint. Lukt iets niet of is het toestel bezet? Dan krijg je meteen een gelijkwaardig alternatief.", "Naar de oefeningen", "ex"],
   ["🗓️", "Plan je week", "Tik aan op welke dagen je traint of zet elke training op een vaste dag. In de kalender zie je wat je deed en wat er komt, en je zet je planning in je agenda.", "Naar Planning", "week"],
   ["🎯", "Train naar een doel", "Kies waarvoor je traint, je streefgewicht, een prestatie op een oefening of een loopwedstrijd. Je ziet hoe ver je staat en krijgt een plan met tips.", "Doelen bekijken", "goals"],
@@ -9873,13 +10038,14 @@ function restoreSnapshot(sn, after){
 }
 const undoToast = (msg, sn) => { const after = takeSnapshot(); toast(msg, () => { restoreSnapshot(sn, after); toast("Ongedaan gemaakt"); }); };
 
-function saveWeight(name, raw, repsRaw, mode){
+function saveWeight(name, raw, repsRaw, mode, at){
+  watchKey = keyOf(name);
   const reps = parseInt(repsRaw, 10);
   if (mode){
     // Reps-only or timed exercise: no weight, the reps (or seconds) are the record.
     if (!(reps > 0 && reps < 1000)){ toast(mode === "time" ? "Vul het aantal seconden in, bv. 45" : "Vul je reps in, bv. 12"); return 0; }
     const unit = mode === "time" ? "sec" : "reps", prevStats = repStats(keyOf(name));
-    const setNo = logSet(name, 0, reps, mode === "time");
+    const setNo = logSet(name, 0, reps, mode === "time", at);
     renderExercises();
     toast(prevStats && reps > prevStats.best ? `Nieuw record! ${reps} ${unit}` : `Set ${setNo} opgeslagen: ${reps} ${unit}`);
     return setNo;
@@ -9892,9 +10058,9 @@ function saveWeight(name, raw, repsRaw, mode){
   // More reps with a weight you lifted before can also be a record: compare the estimated 1RM with everything in the log.
   const rmBefore = reps > 0 && w > 0 ? Math.max(0, ...Object.values(log).flatMap(d => ((d.ex || {})[k] || { sets: [] }).sets.filter(x => x.w > 0).map(e1rm))) : 0;
   const isRm = rmBefore > 0 && e1rm({ w, r: reps }) > rmBefore * 1.001;
-  records = Object.assign({}, records, { [k]: { best: prev ? Math.max(prev.best, w) : w, last: w, date: new Date().toISOString(), name } });
+  records = Object.assign({}, records, { [k]: { best: prev ? Math.max(prev.best, w) : w, last: w, date: at || new Date().toISOString(), name } });
   saveRecords();
-  const setNo = logSet(name, w, reps > 0 ? reps : undefined);
+  const setNo = logSet(name, w, reps > 0 ? reps : undefined, false, at);
   renderExercises();
   toast((isBest && prev ? `Nieuw record! ${fw(w)}` : isRm ? `Nieuw geschat 1RM-record! ${fw(w)}` : `Set ${setNo} opgeslagen: ${fw(w)}`) + (reps > 0 ? ` × ${reps}` : ""));
   return setNo;
@@ -10056,7 +10222,7 @@ new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nod
 kbApply();
 $("segKb").onclick = e => { const b = e.target.closest("button"); if (!b) return; devSet(LS_KBD, b.dataset.v === "on"); kbApply(); renderSettings(); };
 $("segVary").onclick = e => { const b = e.target.closest("button"); if (!b) return; prefs.vary = b.dataset.v === "on"; savePrefs(); renderSettings(); render(); };
-$("segRestNote").onclick = e => { const b = e.target.closest("button"); if (b) setRestNote(b.dataset.v === "on"); };
+$("segRestNote").onclick = e => { const b = e.target.closest("button"); if (b) setRestNote(b.dataset.v !== "off", b.dataset.v === "watch"); };
 $("csvFile").addEventListener("change", e => { const f = e.target.files[0]; if (f) importCsv(f); e.target.value = ""; });
 $("segUnit").onclick = e => { const b = e.target.closest("button"); if (!b) return; prefs.unit = b.dataset.v; savePrefs(); renderSettings(); render(); if (page === "stats") renderStats(); toast("Gewichten in " + U()); };
 $("gEx").addEventListener("change", goalFormSync);
@@ -11417,9 +11583,12 @@ function nativeUrl(url){
 if (NATIVE){
   document.documentElement.classList.add("native", "native-" + NATIVE_OS);
   $("restNoteHelp").textContent = "Tijdens je training blijft het scherm vanzelf aan en trilt je telefoon als de rusttijd om is. Met de melding weet je het ook als FPT op de achtergrond staat of je scherm uit is.";
-  nativeNoteState().then(renderSettings);
+  nativeNoteState().then(() => { renderSettings(); return watchDrain(); });
+  $("watchHelp").textContent = NATIVE_OS === "ios"
+    ? "+ Horloge: na je rust krijg je de melding met een knop om je volgende set af te vinken. Ze komt op je Apple Watch als je iPhone vergrendeld is; daarom blijft het scherm dan niet vanzelf aan. Je gewicht en reps zijn die van het voorstel; je reps kan je op je horloge aanpassen."
+    : "+ Horloge: de melding telt je rust af, toont je volgende set en heeft een knop om die af te vinken. Ze verschijnt ook op je Wear OS-horloge, als je horloge de meldingen van je telefoon toont. Je gewicht en reps zijn die van het voorstel; je reps kan je op je horloge aanpassen.";
   capOn("App", "appUrlOpen", e => nativeUrl(e && e.url));
-  capOn("App", "resume", () => nativeNoteState());
+  capOn("App", "resume", () => { nativeNoteState(); watchDrain(); });
   // Android's back button: close what lies on top, then back to Vandaag, then FPT goes to the background (like other apps).
   // Without this listener the button did nothing at all.
   capOn("App", "backButton", () => {

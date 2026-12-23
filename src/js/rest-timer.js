@@ -33,9 +33,9 @@ function updateRestChips(){
   });
 }
 setInterval(() => { if (restEach && !document.hidden) updateRestChips(); }, 1000);
-function startRest(sec, name){
+function startRest(sec, name, end){   // end: a rest that was already running (watch)
   restName = name;
-  restEnd = Date.now() + sec * 1000;
+  restEnd = end || Date.now() + sec * 1000;
   $("restLabel").textContent = "Rust · " + name;
   $("restBar").classList.remove("over");
   $("restBar").hidden = false; document.body.classList.add("resting");
@@ -56,7 +56,7 @@ function tickRest(){
   updateRestChips();
   beep();
   try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch {}
-  restNotify();
+  restNotify(); watchPush();
 }
 // A notification when the rest is over while FPT is in the background (another app in front). The page has to stay
 // alive for it: there is no server push, so a phone that freezes the page (iOS with the screen locked) stays silent.
@@ -77,6 +77,7 @@ async function nativeNoteState(){
   if (NATIVE_OS === "android") capCall("LocalNotifications", "createChannel", { id: REST_CHANNEL, name: tr("Melding na je rust"), importance: 4, visibility: 1, vibration: true }).catch(() => {});
 }
 function restPlan(){
+  if (watchOn()) return watchPush();
   if (!NATIVE || !restNoteOn() || restEnd - Date.now() < 1500) return;
   restPlanned = true;
   // the same id again (a new rest, +30 s) replaces the one that was waiting
@@ -86,42 +87,50 @@ function restPlan(){
 }
 function restUnplan(){
   if (!NATIVE || !restPlanned) return;
-  restPlanned = false;
+  restPlanned = false; watchSig = watchSig && "?";
   capCall("LocalNotifications", "cancel", { notifications: [{ id: REST_NOTE_ID }] }).catch(() => {});
 }
 function restNotify(){
-  if (NATIVE || !document.hidden || !restNoteOn()) return;
+  if (NATIVE || !document.hidden || !restNoteOn() || watchOn()) return;
   const body = tr("Tijd voor je volgende set") + (restName ? " · " + restName : "");
   navigator.serviceWorker.ready.then(r => r.showNotification(tr("Rust voorbij"), { body, tag: "fpt-rest", renotify: true, icon: "icon-192.png", badge: "icon-192.png", vibrate: [200, 100, 200] })).catch(() => {});
 }
 function clearRestNote(){
+  if (watchOn() && NATIVE_OS !== "ios") return;   // the notification follows the training (watchPush)
   if (NATIVE){ if (restNoteOk) capCall("LocalNotifications", "removeAllDeliveredNotifications").catch(() => {}); return; }
   if (!canNotify() || !navigator.serviceWorker.controller) return;
   navigator.serviceWorker.ready.then(r => r.getNotifications({ tag: "fpt-rest" })).then(l => l.forEach(n => n.close())).catch(() => {});
 }
-async function setRestNote(on){
+async function setRestNote(on, watch){
+  const save = () => {
+    restUnplan();
+    devSet("ppl.restNote", !!on); devSet("ppl.restWatch", !!(on && watch));
+    renderSettings(); renderExercises(); watchPush();
+    if (!watchOn()) restPlan();
+  };
   if (NATIVE){
     if (on){
       let ok = ""; try { ok = (await capCall("LocalNotifications", "requestPermissions")).display; } catch {}
       await nativeNoteState();
       if (ok !== "granted") return void toast("Meldingen staan uit voor FPT. Zet ze aan in de instellingen van je telefoon.");
       if (!restExact) toast("Sta Wekkers en herinneringen toe voor FPT, dan komt de melding precies op tijd.", () => capCall("LocalNotifications", "changeExactNotificationSetting").then(nativeNoteState, () => {}), "Toestaan");
-    } else restUnplan();
-    devSet("ppl.restNote", !!on); renderSettings(); return;
+    }
+    return save();
   }
   if (on){
     if (!canNotify()) return void toast("Op dit toestel kan FPT geen meldingen sturen. Op iPhone en iPad: zet FPT eerst op je beginscherm.");
     let ok = Notification.permission;
     if (ok === "default") try { ok = await Notification.requestPermission(); } catch {}
     if (ok !== "granted") return void toast("Meldingen staan uit voor FPT. Zet ze aan in de instellingen van je browser of telefoon.");
+    if (watch && !(Notification.maxActions > 0)) return void toast("Deze browser toont geen knoppen in een melding. Gebruik Chrome op Android.");
   }
-  devSet("ppl.restNote", !!on); renderSettings();
+  save();
 }
 function stopRest(){
   restUnplan(); clearRestNote();
   clearInterval(restTimer); restTimer = null;
   $("restBar").hidden = true; document.body.classList.remove("resting"); restName = "";
-  updateRestChips();
+  updateRestChips(); watchQueue();
 }
 function warmUpSound(){
   try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume(); } catch {}
@@ -142,6 +151,7 @@ function beep(){
 // Keep the screen on once you start logging sets (where the phone allows it).
 let wakeLock = null, training = false;
 async function keepAwake(){
+  if (NATIVE_OS === "ios" && watchOn()) return;   // an iPhone only passes notifications on to the watch while it is locked
   training = true;
   try {
     if (!wakeLock && navigator.wakeLock){

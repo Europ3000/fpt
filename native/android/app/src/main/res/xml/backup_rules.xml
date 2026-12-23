@@ -2,4 +2,5 @@
 <!-- Android 11 and older: the same as data_extraction_rules.xml. -->
 <full-backup-content>
     <exclude domain="file" path="device.id" />
+    <exclude domain="sharedpref" path="fpt_rest.xml" />
 </full-backup-content>

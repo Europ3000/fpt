@@ -5,8 +5,10 @@
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="file" path="device.id" />
+        <exclude domain="sharedpref" path="fpt_rest.xml" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="file" path="device.id" />
+        <exclude domain="sharedpref" path="fpt_rest.xml" />
     </device-transfer>
 </data-extraction-rules>

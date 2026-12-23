@@ -8,6 +8,10 @@ Wat de native app meer kan dan de website:
 
 - **Melding na je rust, ook met het scherm uit.** De melding wordt bij het begin van de rust ingepland op het
   eindtijdstip (`@capacitor/local-notifications`), dus ze komt ook als de app bevroren is.
+- **Sets afvinken op je horloge.** Eén melding volgt de training: rusttijd, volgende set en knoppen (Set gedaan, +30 s, Rust
+  stoppen, Andere reps). Android en iOS tonen ze met de knoppen op een Wear OS-horloge of Apple Watch; er is geen aparte
+  horloge-app. Op Android werkt dat ook als de app bevroren is (`RestNote.java`). Een iPhone stuurt meldingen alleen naar het
+  horloge als hij vergrendeld is.
 - **Health Connect (Android) en Apple Health (iPhone), eerste stap: lezen.** Gewicht en activiteiten (lopen, fietsen,
   zwemmen …) komen in het logboek via dezelfde `importActivity` als Strava en intervals.icu. Schrijven (je krachttraining
   naar Health Connect) is nog niet gebouwd.
@@ -122,6 +126,8 @@ E-mail met wachtwoord en de code uit de mail werken zonder dit alles.
       (2026-12-20, via de code-editor van het dashboard: de Supabase CLI wordt op de pc door Smart App Control geblokkeerd).
 - [ ] De debug-APK op een echt toestel zetten en testen (melding met scherm uit,
       Health Connect koppelen, inloggen met mail-link en met Google).
+- [ ] Horloge testen (Instellingen → Melding na je rust → + Horloge): komt de melding op het horloge met de knoppen, trilt het op
+      het einde van de rust, komt een set in het log als het telefoonscherm uit is (ook na 10 minuten), werkt Andere reps?
 - [x] Signing key: de TWA-sleutel (`FPT-store/android-1.0.0-1/signing.keystore`) is die van de vingerafdruk
       `60:11:75:F9:…:6E:E0` in `assetlinks.json` (nagekeken met `apksigner` op de TWA-apk, 2026-12-20). Nog te doen:
       `android/keystore.properties` met de wachtwoorden, dan `npm run aab`.

@@ -1,9 +1,9 @@
 // Offline support. The app opens from the cache at once (also without network); a new version is fetched in
 // the background as soon as this file changes, and the app offers to reload into it.
-const CACHE = "fpt-20261223205552", FILES = "fpt-files";
-const SHELL = ["./", "app.js?v=8a62c10682", "manifest.webmanifest", "favicon-32.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"];
+const CACHE = "fpt-20261223211806", FILES = "fpt-files";
+const SHELL = ["./", "app.js?v=87439e145e", "manifest.webmanifest", "favicon-32.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"];
 // Fonts and languages: fetched when the page needs them, then kept (their names change when their content does).
-const KEPT = new Set(["fonts/barlowcondensed-3787a5a419.woff2", "fonts/barlowcondensed-3ce6b38d56.woff2", "fonts/barlowcondensed-3e91132781.woff2", "fonts/barlowcondensed-41897978bd.woff2", "fonts/barlowcondensed-59b4810062.woff2", "fonts/barlowcondensed-62bb43f8f7.woff2", "fonts/barlowcondensed-6c554f2dec.woff2", "fonts/barlowcondensed-6ed202b930.woff2", "fonts/barlowcondensed-9d351bd922.woff2", "fonts/fraunces-5847b622f5.woff2", "fonts/fraunces-7e74484902.woff2", "fonts/fraunces-e9521563d0.woff2", "fonts/inter-1be3448e29.woff2", "fonts/inter-3100e775e8.woff2", "fonts/inter-34b9c504ca.woff2", "fonts/inter-5c66f9e07e.woff2", "fonts/inter-6e9e020a25.woff2", "fonts/inter-71d5ee93cc.woff2", "fonts/inter-ca15706333.woff2", "fonts/orbitron-c25a9f9da5.woff2", "fonts/pressstart2p-3c7df3a15e.woff2", "fonts/pressstart2p-954380ff6f.woff2", "fonts/pressstart2p-afec86997f.woff2", "fonts/pressstart2p-c2a20dcb95.woff2", "fonts/pressstart2p-fb54a8f8c2.woff2", "i18n/en.js?v=5378d1d2e8", "i18n/fr.js?v=cee3a2e021", "i18n/es.js?v=e651855e0b", "i18n/de.js?v=9936e4885c", "i18n/it.js?v=9a50a69c78", "i18n/pt.js?v=1adb0b978a", "i18n/ru.js?v=9a05cc1c71", "i18n/zh.js?v=d788aec566", "i18n/ar.js?v=732316c389", "i18n/hi.js?v=b6b92cd908"].map(u => new URL(u, location).href));
+const KEPT = new Set(["fonts/barlowcondensed-3787a5a419.woff2", "fonts/barlowcondensed-3ce6b38d56.woff2", "fonts/barlowcondensed-3e91132781.woff2", "fonts/barlowcondensed-41897978bd.woff2", "fonts/barlowcondensed-59b4810062.woff2", "fonts/barlowcondensed-62bb43f8f7.woff2", "fonts/barlowcondensed-6c554f2dec.woff2", "fonts/barlowcondensed-6ed202b930.woff2", "fonts/barlowcondensed-9d351bd922.woff2", "fonts/fraunces-5847b622f5.woff2", "fonts/fraunces-7e74484902.woff2", "fonts/fraunces-e9521563d0.woff2", "fonts/inter-1be3448e29.woff2", "fonts/inter-3100e775e8.woff2", "fonts/inter-34b9c504ca.woff2", "fonts/inter-5c66f9e07e.woff2", "fonts/inter-6e9e020a25.woff2", "fonts/inter-71d5ee93cc.woff2", "fonts/inter-ca15706333.woff2", "fonts/orbitron-c25a9f9da5.woff2", "fonts/pressstart2p-3c7df3a15e.woff2", "fonts/pressstart2p-954380ff6f.woff2", "fonts/pressstart2p-afec86997f.woff2", "fonts/pressstart2p-c2a20dcb95.woff2", "fonts/pressstart2p-fb54a8f8c2.woff2", "i18n/en.js?v=78cb228015", "i18n/fr.js?v=80696246f9", "i18n/es.js?v=2c5d84ad26", "i18n/de.js?v=44a7377420", "i18n/it.js?v=d950892256", "i18n/pt.js?v=2d9ddd98f4", "i18n/ru.js?v=0ecdec3a2d", "i18n/zh.js?v=031274fc4a", "i18n/ar.js?v=6e08c4c332", "i18n/hi.js?v=49af995be6"].map(u => new URL(u, location).href));
 const HOME = new URL("./", location).pathname;
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "no-cache" })))).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil((async () => {
@@ -13,6 +13,12 @@ self.addEventListener("activate", e => { e.waitUntil((async () => {
   await self.clients.claim();
 })()); });
 self.addEventListener("notificationclick", e => {
+  // a button of the training notification (set done, +30 s): hand it to the open app without bringing it forward
+  if (e.action){
+    const at = Date.now(), step = (e.notification.data || {}).step;
+    e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(l => l.length ? l[0].postMessage({ fptWatch: { action: e.action, step, at } }) : self.clients.openWindow("./")));
+    return;
+  }
   e.notification.close();
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(l => l.length ? l[0].focus() : self.clients.openWindow("./")));
 });

@@ -79,8 +79,9 @@
     <div class="set-data">
       <h3>Trainen</h3>
     <div class="set-row"><span>Gewicht in</span><div class="seg" id="segUnit"><button type="button" data-v="kg">kg</button><button type="button" data-v="lb">lb</button></div></div>
-    <div class="set-row"><span>Melding na je rust</span><div class="seg" id="segRestNote"><button type="button" data-v="off">Uit</button><button type="button" data-v="on">Aan</button></div></div>
+    <div class="set-row"><span>Melding na je rust</span><div class="seg" id="segRestNote"><button type="button" data-v="off">Uit</button><button type="button" data-v="on">Telefoon</button><button type="button" data-v="watch">+ Horloge</button></div></div>
     <p class="note" id="restNoteHelp">Tijdens je training blijft het scherm vanzelf aan en trilt je telefoon als de rusttijd om is. Met de melding weet je het ook als FPT op de achtergrond staat, bv. achter je muziekapp. Op iPhone en iPad kan dat alleen als FPT op je beginscherm staat, en iOS zet de timer stil zodra het scherm vergrendelt: houd FPT daar open.</p>
+    <p class="note" id="watchHelp">+ Horloge: de melding toont tot wanneer je rust en je volgende set, met een knop om die af te vinken. Ze verschijnt ook op je Wear OS-horloge, als je horloge de meldingen van je telefoon toont. Werkt in Chrome op Android, zolang FPT open blijft op de achtergrond.</p>
     <div class="set-row" id="installRow" hidden><span>App installeren</span><button class="save" type="button" id="installBtn" hidden>Installeren</button></div>
     <p class="note" id="installNote" hidden></p>
     </div>
@@ -807,6 +808,7 @@
 <script src="js/library.js"></script>
 <script src="js/deload-suggest.js"></script>
 <script src="js/rest-timer.js"></script>
+<script src="js/watch.js"></script>
 <script src="js/calendar.js"></script>
 <script src="js/modules.js"></script>
 <script src="js/body.js"></script>

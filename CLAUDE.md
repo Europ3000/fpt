@@ -121,6 +121,13 @@ Phone-first training app (Dutch source text, translated in the page to 10 more l
 - Rest notification: `restPlan` schedules a local notification for `restEnd` at the start of each rest (and at +30 s),
   `restUnplan` cancels it when you stop the rest or are looking at the app in its last second. Android delivers on the
   second only with "Wekkers en herinneringen" allowed (`restExact`, `SCHEDULE_EXACT_ALARM`); the setting offers that.
+- Watch (`src/js/watch.js`, Instellingen → Melding na je rust → + Horloge, `ppl.restWatch`): one notification follows the training
+  (rest, next set, buttons "Set gedaan" / "+30 s" / "Rust stoppen" / "Andere reps"); phones mirror it to a Wear OS or Apple Watch, there is
+  no watch app. `watchSteps` lists the sets still to come, `watchPush` sends them after every change, `watchDone` logs a tap (`step.total`
+  guards against double taps). Android: own plugin `FptRest` (`RestPlugin`/`RestNote`/`RestReceiver.java`), which handles taps with the page
+  frozen and keeps them until `watchDrain`; the notification must not be `ongoing` (Android does not send those to a watch). iOS: local
+  notification with actions; only reaches the watch with the iPhone locked, so `keepAwake` is off there. Website: service worker
+  notification with actions, needs the page alive. Not tried on a phone or watch yet. Tests: `tests/watch.test.js`.
 - Health Connect (Android) and Apple Health (iOS) through `@capgo/capacitor-health`, reading only: `healthLink` asks
   access, `healthPull` puts weight in `prefs.body` and workouts through `healthActivity` into `importActivity(a, "health")`.
   The link is per device (`ppl.health = {on, from, got, wAt}`). `AndroidManifest.xml` removes every health permission

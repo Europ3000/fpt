@@ -18,9 +18,12 @@ function nativeUrl(url){
 if (NATIVE){
   document.documentElement.classList.add("native", "native-" + NATIVE_OS);
   $("restNoteHelp").textContent = "Tijdens je training blijft het scherm vanzelf aan en trilt je telefoon als de rusttijd om is. Met de melding weet je het ook als FPT op de achtergrond staat of je scherm uit is.";
-  nativeNoteState().then(renderSettings);
+  nativeNoteState().then(() => { renderSettings(); return watchDrain(); });
+  $("watchHelp").textContent = NATIVE_OS === "ios"
+    ? "+ Horloge: na je rust krijg je de melding met een knop om je volgende set af te vinken. Ze komt op je Apple Watch als je iPhone vergrendeld is; daarom blijft het scherm dan niet vanzelf aan. Je gewicht en reps zijn die van het voorstel; je reps kan je op je horloge aanpassen."
+    : "+ Horloge: de melding telt je rust af, toont je volgende set en heeft een knop om die af te vinken. Ze verschijnt ook op je Wear OS-horloge, als je horloge de meldingen van je telefoon toont. Je gewicht en reps zijn die van het voorstel; je reps kan je op je horloge aanpassen.";
   capOn("App", "appUrlOpen", e => nativeUrl(e && e.url));
-  capOn("App", "resume", () => nativeNoteState());
+  capOn("App", "resume", () => { nativeNoteState(); watchDrain(); });
   // Android's back button: close what lies on top, then back to Vandaag, then FPT goes to the background (like other apps).
   // Without this listener the button did nothing at all.
   capOn("App", "backButton", () => {
