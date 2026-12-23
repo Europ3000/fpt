@@ -1,0 +1,63 @@
+// The exercise demos: every movement has to be one a body can make. Each pattern is played frame by frame; joints stay
+// within their range, hands and feet reach what they hold or stand on, nothing goes through the floor, nothing jerks.
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { loadApp } = require("./harness.js");
+
+// What a flat drawing cannot tell: the limb turns out of the plane of the picture (elbows out to the side, a hand behind
+// the head), or a deep bend is partly the round of the back. Per pattern the checks that do not count.
+const OUT_OF_PLANE = {
+  squat: ["elbow"], pecStretch: ["elbow", "shoulder"], thoracic: ["elbow", "shoulder"], worldsGreatest: ["shoulder"], revFlyBent: ["elbow"],
+  swim: ["elbow", "shoulder"], hipHinge: ["elbow"], childPose: ["hip"],
+};
+// Hands and feet on their way through the air from one key pose to the next: nothing to hold on to there.
+const IN_THE_AIR = new Set(["inchworm", "dropLand", "clean", "worldsGreatest", "hipDip"]);
+
+test("alle animaties: gewrichten, vloer, houvast en snelheid", async () => {
+  const { ev } = await loadApp();
+  const bad = ev(`(() => {
+    const out = [], nm = x => ((x % 360) + 540) % 360 - 180, skip = ${JSON.stringify(OUT_OF_PLANE)}, air = new Set(${JSON.stringify([...IN_THE_AIR])});
+    dmBody = { f: false, w: 1, k: 1 };
+    for (const [key, pat] of Object.entries(DEMOS)){
+      if (pat.draw) continue;
+      const T = pat.fn ? pat.period : (pat.loop ? pat.tm : pat.tm.slice(0, 2)).reduce((a, b) => a + b + .3, 0), N = Math.max(24, Math.round(T * 15)), seen = new Set();
+      const say = (what, v) => { const k = what.replace(/[0-9]/g, ""); if ((skip[key] || []).includes(k) || seen.has(what)) return; seen.add(what); out.push(key + ": " + what + " " + Math.round(v)); };
+      let prev = null;
+      for (let i = 0; i <= N; i++){
+        const { P } = demoPose(pat, i / N * T * .9999), J = dmSolve(P, !!pat.front);
+        if (!pat.front) [1, 2].forEach(n => {
+          const ua = dmAng(J["S" + n], J["E" + n]), fa = dmAng(J["E" + n], J["W" + n]), th = dmAng(J["H" + n], J["K" + n]), sh = dmAng(J["K" + n], J["A" + n]);
+          const elbow = nm(ua - fa), shoulder = (((J.t + 180 - ua) % 360) + 360 + 72) % 360 - 72, knee = nm(sh - th), hip = nm(J.t + 180 - th);
+          if (elbow < -8 || elbow > 155) say("elbow" + n, elbow);
+          if (shoulder > 200) say("shoulder" + n, shoulder);
+          if (knee < -6 || knee > 157) say("knee" + n, knee);
+          if (hip < -43 || hip > 156) say("hip" + n, hip);
+        });
+        if (!air.has(key)) [["hand", "W1"], ["hand2", "W2"], ["foot", "A1"], ["foot2", "A2"]].forEach(([k, j]) => { if (P[k]){ const d = Math.hypot(P[k][0] - J[j][0], P[k][1] - J[j][1]); if (d > 1.6) say("reach-" + k, d); } });
+        if (!pat.lie && !pat.plan && !pat.vb) [["head", 102.5], ["H", 104.5], ["K1", 107], ["K2", 107], ["E1", 107.2], ["E2", 107.2], ["W1", 107.5], ["W2", 107.5], ["A1", 107], ["A2", 107]].forEach(([k, m]) => { if (J[k][1] > m + 1.5) say("floor-" + k, J[k][1] - m); });
+        if (prev) [["S1", "E1"], ["E1", "W1"], ["S2", "E2"], ["E2", "W2"], ["H1", "K1"], ["K1", "A1"], ["H2", "K2"], ["K2", "A2"]].forEach(([a, b]) => {
+          if (Math.hypot(J[b][0] - J[a][0], J[b][1] - J[a][1]) < 6 || Math.hypot(prev[b][0] - prev[a][0], prev[b][1] - prev[a][1]) < 6) return;   // pointing at you: no direction to measure
+          const d = Math.abs(nm(dmAng(J[a], J[b]) - dmAng(prev[a], prev[b]))) / (T / N); if (d > 1000) say("speed-" + a + b, d); });
+        prev = J;
+      }
+    }
+    return out.join("\\n");
+  })()`);
+  assert.equal(bad, "");
+});
+
+test("elke animatie tekent zonder NaN, met geldige verwijzingen", async () => {
+  const { ev } = await loadApp();
+  const bad = ev(`(() => { const out = [];
+    for (const f of [false, true]){ dmBody = { f, w: 1, k: 1 };
+      for (const [key, pat] of Object.entries(DEMOS)){
+        const T = pat.fn ? pat.period : pat.tm.reduce((a, b) => a + b, 0);
+        for (const u of [0, .3, .6, .9]){
+          const s = demoSvg(pat, demoPose(pat, u * T).P);
+          if (/NaN|undefined|Infinity/.test(s)) out.push(key + " " + u);
+          const ids = new Set([...s.matchAll(/ id="([^"]+)"/g)].map(m => m[1]));
+          for (const m of s.matchAll(/url\\(#([^)]+)\\)/g)) if (!ids.has(m[1])) out.push(key + ": #" + m[1]);
+        } } }
+    return [...new Set(out)].join("\\n"); })()`);
+  assert.equal(bad, "");
+});

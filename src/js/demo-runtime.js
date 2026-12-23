@@ -23,7 +23,8 @@ function dmPrep(pat){
   pat.kj = K.map(P => {
     const J = dmSolve(P, false), Q = Object.assign({}, P);
     if (feet){ Q.fr = rel(J.K1, J.A1, J.T1); Q.fr2 = rel(J.K2, J.A2, J.T2); delete Q.fd; delete Q.fd2; }
-    DM_LIMBS.forEach(L => { if (set(P, L)){ Q[L[0]] = dmAng(J[L[3]], J[L[4]]); Q[L[1]] = dmAng(J[L[4]], J[L[5]]); } });
+    // wf: the elbow goes through the plane of the picture, so its angle stays as it is
+    DM_LIMBS.forEach((L, i) => { if (set(P, L) && !(P.wf && !i)){ Q[L[0]] = dmAng(J[L[3]], J[L[4]]); Q[L[1]] = dmAng(J[L[4]], J[L[5]]); } });
     DM_JOINTS.forEach(([w, p, j, lo, sg]) => { if (Q[w] !== undefined) Q[j] = wrap(sg ? Q[p] - Q[w] : Q[w] - Q[p], lo); });
     DM_JOINTS.forEach(([w]) => delete Q[w]);
     return Q;
@@ -57,45 +58,69 @@ function dmTween(pat, a, b, u){
   DM_JOINTS.forEach(([w, p, j, , sg]) => { if (P[j] !== undefined) P[w] = sg ? P[p] - P[j] : P[p] + P[j]; });
   return P;
 }
+// How a movement runs over time. Lifting: a smooth push that starts and stops without a jerk, a bit quicker at the start.
+// Lowering: under control, the same speed almost all the way. Quick cycles (running, jumping) swing without stopping.
+const dmLift = u => { u = Math.pow(u, .88); return u * u * u * (10 - 15 * u + 6 * u * u); };
+const dmLower = (u, a = .22) => { const v = 1 / (1 - a); return u < a ? v * u * u / (2 * a) : u < 1 - a ? v * (u - a / 2) : 1 - v * (1 - u) * (1 - u) / (2 * a); };
+const dmWave = u => (1 - Math.cos(Math.PI * u)) / 2;
+const dmQuick = pat => !pat.loop && pat.tm[0] <= .7 && pat.tm[1] <= .7;
 function demoPose(pat, sec){
-  if (pat.fn){ const p = (sec / pat.period) % 1; return { P: pat.fn(p), ph: 0 }; }
-  const n = pat.k.length, segs = pat.loop ? n : 2, tm = pat.tm, hold = .3;
+  const breath = P => { P.br = Math.sin(sec * 1.75); return P; };   // the chest moves as you breathe
+  if (pat.fn) return { P: breath(pat.fn((sec / pat.period) % 1)), ph: 0 };
+  const n = pat.k.length, segs = pat.loop ? n : 2, tm = pat.tm, cyc = dmQuick(pat), hold = pat.hold !== undefined ? pat.hold : cyc ? 0 : pat.loop ? .1 : .3;
   const total = tm.slice(0, segs).reduce((a, b) => a + b + hold, 0);
   let x = sec % total, i = 0;
   while (x > tm[i] + hold){ x -= tm[i] + hold; i++; }
-  const from = pat.loop ? i : i === 0 ? 0 : 1, to = pat.loop ? (i + 1) % n : i === 0 ? 1 : 0;
-  // the slow (lowering) phase runs evenly, the quick (lifting) phase starts with a push and eases out
-  const u = Math.min(1, x / tm[i]), sm = (1 - Math.cos(Math.PI * u)) / 2, quick = !pat.loop && tm[i] < tm[1 - i];
-  const e = quick ? .55 * sm + .45 * (1 - (1 - u) * (1 - u)) : .8 * sm + .2 * u;
-  return { P: dmTween(pat, from, to, e), ph: i };
+  const from = pat.loop ? i : i === 0 ? 0 : 1, to = pat.loop ? (i + 1) % n : i === 0 ? 1 : 0, u = Math.min(1, x / tm[i]);
+  const e = cyc ? dmWave(u) : pat.flow ? .7 * u + .3 * dmWave(u) : pat.loop ? dmLower(u, .4) : tm[i] < tm[1 - i] ? dmLift(u) : dmLower(u);
+  return { P: breath(dmTween(pat, from, to, e)), ph: i };
 }
+// From which side you look at a side view: a bit from the front (1) or, when the exercise works the back of the body, a bit from behind (-1).
+const dmAz = (pat, mus) => pat.az || ([...mus.p].some(k => DM_BACKSIDE.has(k)) && ![...mus.p].some(k => DM_FRONTSIDE.has(k)) ? -1 : 1);
 function demoSvg(pat, P, path = "", over = "", mus = null){
   mus = mus || pat.mus || (pat.mus = dmMuscles("", pat));
-  if (pat.draw) return pat.draw(P, mus);   // a close-up of a hand or foot
-  const J = dmSolve(P, !!pat.front);
+  dmDefs = []; dmLamp = DM_LAMP; dmDepth = pat.front ? [0, -.2] : [.34 * dmAz(pat, mus), -.17];
+  const s = pat.draw ? pat.draw(P, mus) : demoDraw(pat, P, path, over, mus);   // draw: a close-up of a hand or foot
+  return `<defs>${dmDefs.join("")}</defs>${s}`;
+}
+function demoDraw(pat, P, path, over, mus){
+  if (pat.lie) dmLamp = [.68, -.42, .6];   // the figure is turned a quarter, the lamp is not
+  const J = dmDeep(dmSolve(P, !!pat.front), pat), eq = pat.eq;
   J.view = dmView(pat, mus);
-  let back = path + (pat.mat ? DG.mat(pat.mat[0], pat.mat[1]) : "") + (pat.back ? pat.back(J) : "");
-  if (pat.anchor){ back += DG.cable(J.W1, pat.anchor); }
-  if (pat.cables){ back += DG.cable(J.W1, pat.cables[1]) + DG.cable(J.W2, pat.cables[0]); }
-  let front = "";
-  const eq = pat.eq;
+  J.grip = pat.grip !== undefined ? pat.grip : !!(eq && eq !== "none" && eq !== "ball" || pat.anchor || pat.cables);
+  const c = dmMix(J.W1, J.W2, .5);   // between the hands: where a bar or cable is held
+  let back = path + (pat.mat ? DG.mat(pat.mat[0], pat.mat[1]) : "") + (pat.back ? pat.back(J) : ""), front = "", mid = "", over_ = false;
+  if (pat.anchor) back += DG.cable(J.front || pat.one ? J.W1 : c, pat.anchor);
+  if (pat.cables) back += DG.cable(J.W1, pat.cables[1]) + DG.cable(J.W2, pat.cables[0]);
   const dbA = pat.dbA === "arm" ? dmAng(J.E1, J.W1) + 90 : pat.dbA || 0;
-  if (eq === "bb"){ if (J.front) front += DG.barFront(J.W1, J.W2, pat.plateR || 10); else { back += DG.plate(J.W1, pat.plateR || 10); front += DG.sleeve(J.W1); } }
-  else if (eq === "db") front += J.front ? DG.db(J.W1, dbA) + DG.db(J.W2, dbA) : DG.db(J.W1, dbA);
-  else if (eq === "db1") front += DG.db(J.W1, dbA);
-  else if (eq === "kb") front += DG.kb(J.W1, dmAng(J.E1, J.W1));
-  else if (eq === "ball") front += DG.ball(J.front ? dmMix(J.W1, J.W2, .5) : dmAdd(J.W1, dmDir(dmAng(J.E1, J.W1)), 4));
-  else if (eq === "handle") front += J.front ? DG.handle(J.W1) + DG.handle(J.W2) : DG.handle(J.W1);
+  // Side view: does what both hands hold pass in front of the body, seen from this side? It does on the side you look at.
+  const fwd = dmDir(J.t + 90), ahead = Math.sign((c[0] - J.S[0]) * fwd[0] + (c[1] - J.S[1]) * fwd[1]) || 1;
+  if (!J.front) over_ = ahead * Math.sign(dmDepth[0] * fwd[0] + dmDepth[1] * fwd[1] || 1) > 0;
+  if (eq === "bb"){
+    if (J.front) front += DG.barFront(J.W1, J.W2, pat.plateR || 10);
+    else {
+      const r = pat.plateR || 10, p = z => dmZ(c, z);
+      back += DG.rod(p(28), p(20), 1.9) + DG.plate(p(22), r);
+      mid = DG.rod(p(22), p(-11), 1.7);
+      front += DG.rod(p(-11), p(-27), 1.9) + DG.plate(p(-20), r, "dm-near");
+    }
+  }
+  else if (eq === "db"){ if (J.front) front += DG.db(J.W1, dbA) + DG.db(J.W2, dbA); else { mid = DG.db(J.W2, dbA); over_ = false; front += DG.db(J.W1, dbA); } }
+  else if (eq === "db1") front += DG.db(pat.one ? J.W1 : c, dbA);
+  else if (eq === "kb") front += DG.kb(c, dmAng(J.E1, J.W1));
+  else if (eq === "ball") front += DG.ball(J.front ? c : dmAdd(c, dmDir(dmAng(J.E1, J.W1)), 4));
+  else if (eq === "handle"){ if (J.front || pat.one) front += DG.handle(J.W1) + (J.front ? DG.handle(J.W2) : ""); else mid = DG.grip(J.W1, J.W2); }
+  if (pat.mid) mid += pat.mid(J);
   if (pat.front_) front += pat.front_(J);
   if (pat.rope){
-    const p = (performance.now() / 1000 / pat.period) % 1, a = p * 360, c = dmAdd([J.H[0] - 2, J.H[1] - 14], dmDir(a - 90), 66);
-    back += `<path d="M${dmF(J.W1[0])} ${dmF(J.W1[1])}Q${dmF(c[0])} ${dmF(c[1])} ${dmF(J.W1[0] - 1)} ${dmF(J.W1[1])}" class="dm-cable dm-rope"/>`;
+    const p = (performance.now() / 1000 / pat.period) % 1, q = dmAdd([J.H[0] - 2, J.H[1] - 14], dmDir(p * 360 - 90), 66);
+    back += `<path d="M${dmPt(J.W2)}Q${dmPt(q)} ${dmPt(J.W1)}" class="dm-cable dm-rope"/>`;
   }
   front += over;
   const k = dmBody.k, top = pat.top ? pat.top(J) : "";
-  if (pat.lie) return dmFloor + DG.mat(8, 142) + `<g transform="matrix(0 -1 1 0 20 173)">${dmFigure(J, mus, back, front)}${top}</g>`;
-  if (pat.plan) return `<rect x="-90" y="-50" width="340" height="200" class="dm-floor"/><rect x="52" y="-4" width="56" height="122" rx="3" class="dm-mat"/>${dmFigure(J, mus, back, front)}${top}`;
-  return dmScene(J) + `<g transform="translate(80 108.5) scale(${dmF(k * 100) / 100}) translate(-80 -108.5)">${dmFigure(J, mus, back, front)}${top}</g>`;
+  if (pat.lie) return dmRoom(true) + DG.mat(8, 142) + (pat.under ? pat.under() : "") + dmSoft(80, 108, 66, 5, .9) + `<g transform="matrix(0 -1 1 0 20 173)">${dmFigure(J, mus, back, front)}${top}</g>`;
+  if (pat.plan) return `<rect x="-90" y="-50" width="340" height="200" class="dm-floor"/>${dmSoft(83, 62, 44, 82, .8)}<rect x="50" y="-8" width="60" height="140" rx="3" class="dm-mat"/>${dmSoft(83, 60, 30, 62, .8)}${dmFigure(J, mus, back, front)}${top}`;
+  return dmRoom(J.front) + `<g transform="translate(80 108.5) scale(${dmF(k * 100) / 100}) translate(-80 -108.5)">${dmShadows(J)}${dmFigure(J, mus, back, front, mid, over_)}${top}</g>`;
 }
 const demoLive = new Set(), demoAll = new Set();
 // Frame the view to the movement (the top follows the highest point of figure and gear) and trace the path of
@@ -158,10 +183,14 @@ function demoRefit(){
   dmBodyFit();
   demoAll.forEach(d => { if (!d.el.isConnected) demoAll.delete(d); else if (d.P){ demoFit(d); d.g.innerHTML = demoSvg(d.pat, d.P, d.path, demoArrow(d, Math.max(0, d.ph)), d.mus); } });
 }
-let demoRaf = 0;
+let demoRaf = 0, demoCost = 0, demoLast = 0;
 const demoReduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 function demoTick(now){
   demoRaf = 0;
+  // a slow phone: when drawing takes long, 30 pictures a second instead of 60, so scrolling and tapping stay smooth
+  if (demoCost > 7 && now - demoLast < 30){ demoRaf = requestAnimationFrame(demoTick); return; }
+  demoLast = now;
+  const t0 = performance.now();
   demoLive.forEach(d => {
     if (!d.el.isConnected || (d.details && !d.details.open) || d.el.closest("[hidden]")){ demoLive.delete(d); return; }
     if (d.paused) return;
@@ -169,6 +198,7 @@ function demoTick(now){
     d.P = P; d.g.innerHTML = demoSvg(d.pat, P, d.path, demoArrow(d, ph), d.mus);
     if (ph !== d.ph){ d.ph = ph; d.label.textContent = demoLabel(d.pat, ph); }
   });
+  demoCost += (performance.now() - t0 - demoCost) * .1;
   if (demoLive.size) demoRaf = requestAnimationFrame(demoTick);
 }
 function demoLabel(pat, i){

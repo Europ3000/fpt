@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-65++gjTdhYZmDJGYs1HbjBWdU3c7bCnBmS26swWB4sg=' 'sha256-BddHfenlyF8+kPFG+MTZYmWqqInIwSYX/7UPr68EFvc='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-65++gjTdhYZmDJGYs1HbjBWdU3c7bCnBmS26swWB4sg=' 'sha256-JfBebv5TBuym2gQElvehkqSPSY/ca5Ss7e8ePNAEc8Y='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=39edff73e5">
+<link rel="preload" as="script" href="app.js?v=7234374092">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
@@ -1187,10 +1187,11 @@ body.rest-each #restBar{display:none}
 /* A small gym: a wall lit from above and a floor that runs on under the caption */
 .demo-stage{--dm-wall:color-mix(in srgb,var(--teal-soft) 50%,var(--card));--dm-wall2:color-mix(in srgb,var(--ink) 6%,var(--paper));
   --dm-floor:color-mix(in srgb,var(--muted) 26%,var(--paper));--dm-edge:color-mix(in srgb,var(--muted) 55%,var(--paper));
-  --dm-face:color-mix(in srgb,#b9a89a 70%,var(--paper));--dm-out:color-mix(in srgb,var(--ink) 58%,var(--dm-face));--dm-cloth:#2b3442;--dm-hairc:#3a2c24;--dm-hot:#f25a0f;
+  --dm-face:#d9bfa9;--dm-out:#6b4a38;--dm-cloth:#2b3442;--dm-shoe:#33425a;--dm-hairc:#3a2c24;--dm-hot:#ef5a12;
+  --dm-rubber:#0f766e;--dm-iron:#39434b;--dm-steel:#a9b1b5;--dm-steel-d:#6f787d;--dm-steel-l:#eef1f2;--dm-pad:#4b5661;--dm-wood:#c79a68;--dm-shc:#2a1c12;
   position:relative;max-width:340px;width:100%;background:var(--dm-floor);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .demo-stage{--dm-face:color-mix(in srgb,#cdbdaf 80%,var(--paper));--dm-out:color-mix(in srgb,var(--paper) 70%,var(--dm-face));--dm-cloth:#4a5566;--dm-hairc:#6b584b;--dm-hot:#ff7633}}
-:root[data-theme="dark"] .demo-stage{--dm-face:color-mix(in srgb,#cdbdaf 80%,var(--paper));--dm-out:color-mix(in srgb,var(--paper) 70%,var(--dm-face));--dm-cloth:#4a5566;--dm-hairc:#6b584b;--dm-hot:#ff7633}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .demo-stage{--dm-face:#d3b8a2;--dm-out:#4a3226;--dm-cloth:#3f4b60;--dm-shoe:#4d6285;--dm-hairc:#6b584b;--dm-hot:#ff7633;--dm-rubber:#1f9488;--dm-iron:#5d6a74;--dm-pad:#66727e;--dm-shc:#000}}
+:root[data-theme="dark"] .demo-stage{--dm-face:#d3b8a2;--dm-out:#4a3226;--dm-cloth:#3f4b60;--dm-shoe:#4d6285;--dm-hairc:#6b584b;--dm-hot:#ff7633;--dm-rubber:#1f9488;--dm-iron:#5d6a74;--dm-pad:#66727e;--dm-shc:#000}
 .demo-stage svg{display:block;width:100%;height:auto;max-height:250px;overflow:hidden;
   background:radial-gradient(90% 60% at 50% 0,color-mix(in srgb,var(--card) 75%,transparent),transparent 70%),linear-gradient(var(--dm-wall),var(--dm-wall2))}
 .demo-cap{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px;padding:2px 8px 4px}
@@ -1200,49 +1201,77 @@ body.rest-each #restBar{display:none}
 .demo-key i{width:10px;height:10px;border-radius:50%;background:var(--dm-hot)}
 .demo-key i.k2{opacity:.4}
 .demo-play{font:inherit;font-size:.72rem;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;flex:none}
-.dm-body{fill:var(--dm-face);stroke:var(--dm-out);stroke-width:.5;stroke-linejoin:round}
+.dm-body{fill:var(--dm-face);stroke:var(--dm-out);stroke-width:.38;stroke-linejoin:round}
 .dm-fill{fill:var(--dm-face)}
-.dm-rim{fill:none;stroke:var(--dm-out);stroke-width:.5;stroke-linecap:round}
-.dm-ear{stroke-width:.4}
-.dm-shade{fill:#000;opacity:.09}
-.dm-def{fill:none;stroke:var(--dm-out);stroke-width:.4;stroke-linecap:round;opacity:.55}
+.dm-rim{fill:none;stroke:var(--dm-out);stroke-width:.38;stroke-linecap:round}
+.dm-ear{stroke-width:.32}
+.dm-cast{fill:#24120c;opacity:.2}
+.dm-def{fill:none;stroke:var(--dm-out);stroke-width:.36;stroke-linecap:round;opacity:.5}
 .dm-eye{fill:var(--dm-hairc)}
-.dm-cloth,.dm-shoe{fill:var(--dm-cloth)}
-.dm-shoe{stroke:color-mix(in srgb,var(--dm-cloth) 70%,#000);stroke-width:.4;stroke-linejoin:round}
-.dm-lace{fill:none;stroke:color-mix(in srgb,var(--dm-face) 30%,var(--dm-cloth));stroke-width:.7;stroke-linecap:round}
-.dm-sole{fill:none;stroke:color-mix(in srgb,var(--dm-face) 40%,#fff);stroke-width:1.2;stroke-linecap:round}
-.dm-m1{fill:var(--dm-hot);opacity:.92}
-.dm-m2{fill:var(--dm-hot);opacity:.4}
-.dm-far{opacity:.5}
+.dm-cloth{fill:var(--dm-cloth)}
+.dm-hem{fill:none;stroke:color-mix(in srgb,var(--dm-cloth) 60%,#fff);stroke-width:.5;opacity:.55}
+.dm-shoe{fill:var(--dm-shoe);stroke:color-mix(in srgb,var(--dm-shoe) 70%,#000);stroke-width:.35;stroke-linejoin:round}
+.dm-lace{fill:none;stroke:color-mix(in srgb,#fff 75%,var(--dm-shoe));stroke-width:.55;stroke-linecap:round}
+.dm-sole{fill:#f4f1ec;stroke:#8f8a84;stroke-width:.3;stroke-linejoin:round}
+/* worked muscles: solid orange, lighter for the helpers, with their fibres */
+.dm-m1{fill:var(--dm-hot);stroke:color-mix(in srgb,var(--dm-hot) 65%,#3a0d00);stroke-width:.3}
+.dm-m2{fill:color-mix(in srgb,var(--dm-hot) 46%,var(--dm-face));stroke:color-mix(in srgb,var(--dm-hot) 50%,var(--dm-out));stroke-width:.25}
+.dm-fib{fill:none;stroke:color-mix(in srgb,var(--dm-hot) 55%,#4a1200);stroke-width:.28;opacity:.5;stroke-linecap:round}
 .dm-arrow{fill:var(--ember)}
 .dm-arrowl{stroke:var(--ember);stroke-width:1.8;stroke-linecap:round;fill:none}
 .dm-hair{stroke:var(--dm-hairc);stroke-linecap:round;stroke-linejoin:round;fill:none}
 .dm-hairf{fill:var(--dm-hairc);stroke:var(--dm-hairc);stroke-width:.3;stroke-linejoin:round}
+/* the room */
 .dm-floor{fill:var(--dm-floor)}
-.dm-edge{stroke:var(--dm-edge);stroke-width:1.2}
-.dm-plank{stroke:color-mix(in srgb,var(--muted) 38%,var(--paper));stroke-width:.6}
-.dm-skirt{fill:color-mix(in srgb,var(--muted) 16%,transparent)}
-.dm-path{fill:none;stroke:color-mix(in srgb,var(--ember) 60%,transparent);stroke-width:1.3;stroke-dasharray:2.2 2.6;stroke-linecap:round}
-.dm-shadow{fill:color-mix(in srgb,var(--ink) 18%,transparent)}
-.dm-plate{fill:var(--teal);stroke:var(--paper);stroke-width:1.2}
-.dm-hub{fill:var(--paper)}
-.dm-sleeve{fill:var(--muted);stroke:var(--paper);stroke-width:.5}
-.dm-bar{stroke:var(--muted);stroke-linecap:round;fill:none}
-.dm-head{stroke:var(--teal);stroke-linecap:round}
-.dm-water{fill:color-mix(in srgb,var(--teal) 20%,transparent)}
-.dm-band{stroke:var(--ember);stroke-width:1.6;stroke-linecap:round;fill:none;opacity:.75}
-.dm-bold{stroke-width:1.3}
+.dm-fl0{stop-color:color-mix(in srgb,var(--dm-floor) 78%,var(--dm-wall2))}
+.dm-fl1{stop-color:var(--dm-floor)}
+.dm-edge{stroke:var(--dm-edge);stroke-width:.7;opacity:.7}
+.dm-tile{fill:none;stroke:var(--dm-edge);stroke-width:.35;opacity:.4}
+.dm-skirt{fill:color-mix(in srgb,var(--muted) 20%,var(--card))}
+.dm-sh0,.dm-sh1,.dm-sh2{stop-color:var(--dm-shc)}
+.dm-sh0{stop-opacity:.5}.dm-sh1{stop-opacity:.3}.dm-sh2{stop-opacity:0}
+.dm-path{fill:none;stroke:color-mix(in srgb,var(--ember) 60%,transparent);stroke-width:1.1;stroke-dasharray:2.2 2.6;stroke-linecap:round}
+/* gear: rubber plates, iron, steel, upholstery, wood */
+.dm-plate{fill:var(--dm-rubber);stroke:color-mix(in srgb,var(--dm-rubber) 55%,#000);stroke-width:.4}
+.dm-plate-e{fill:color-mix(in srgb,var(--dm-rubber) 62%,#000)}
+.dm-groove{fill:none;stroke:color-mix(in srgb,var(--dm-rubber) 50%,#fff);stroke-width:.5;opacity:.6}
+.dm-hub{fill:#cfd4d6;stroke:#6d757a;stroke-width:.4}
+.dm-hole{fill:#596167}
+.dm-near{opacity:.42}
+.dm-iron{fill:var(--dm-iron);stroke:color-mix(in srgb,var(--dm-iron) 60%,#000);stroke-width:.35;stroke-linejoin:round}
+.dm-facet{fill:none;stroke:color-mix(in srgb,var(--dm-iron) 70%,#fff);stroke-width:.35;opacity:.55}
+.dm-khandle{fill:none;stroke:var(--dm-iron);stroke-width:1.9;stroke-linecap:round}
+.dm-sleeve{fill:#cfd4d6;stroke:#6d757a;stroke-width:.4}
+.dm-bar{stroke:#7b8388;stroke-linecap:round;fill:none}
+.dm-steel,.dm-steel-d,.dm-steel-l{fill:none;stroke-linecap:round}
+.dm-steel-d{stroke:var(--dm-steel-d)}.dm-steel{stroke:var(--dm-steel)}.dm-steel-l{stroke:var(--dm-steel-l)}
+.dm-post{fill:var(--dm-steel)}.dm-post-d{fill:var(--dm-steel-d)}
+.dm-head{stroke:var(--dm-rubber);stroke-linecap:round}
+.dm-water{fill:color-mix(in srgb,var(--teal) 24%,transparent)}
+.dm-band{stroke:var(--ember);stroke-width:1.6;stroke-linecap:round;fill:none;opacity:.85}
+.dm-bold{stroke-width:1.1}
 .dm-towel{fill:none;stroke:color-mix(in srgb,var(--teal) 45%,var(--paper));stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
-.dm-stick{fill:none;stroke:color-mix(in srgb,#9a6b3f 75%,var(--muted));stroke-width:2.6;stroke-linecap:round}
-.dm-hub2{fill:color-mix(in srgb,#9a6b3f 75%,var(--muted));stroke:var(--paper);stroke-width:.6}
+.dm-stick{fill:none;stroke:#a9794a;stroke-width:2.6;stroke-linecap:round}
+.dm-hub2{fill:#a9794a;stroke:#6e4c2b;stroke-width:.5}
 .dm-blade{fill:color-mix(in srgb,var(--paper) 45%,transparent);stroke:var(--dm-out);stroke-width:.7;stroke-linejoin:round}
-.dm-handle,.dm-pulley{fill:var(--muted)}
-.dm-cable{stroke:var(--muted);stroke-width:1.2;fill:none}
-.dm-thick{stroke-width:2.4;stroke-linecap:round}
-.dm-frame{stroke:color-mix(in srgb,var(--muted) 55%,var(--paper));stroke-width:3;stroke-linecap:round}
-.dm-pad,.dm-wall{fill:color-mix(in srgb,var(--muted) 35%,var(--paper))}
-.dm-padl{stroke:color-mix(in srgb,var(--muted) 45%,var(--paper));stroke-linecap:round}
-.dm-mat{fill:color-mix(in srgb,var(--teal) 30%,var(--paper))}
+.dm-handle{fill:var(--dm-iron)}
+.dm-pulley{fill:var(--dm-steel);stroke:var(--dm-steel-d);stroke-width:.4}
+.dm-cable{stroke:var(--dm-steel-d);stroke-width:.8;fill:none}
+.dm-thick{stroke:#4a4038;stroke-width:2.4;stroke-linecap:round}
+.dm-frame{stroke:var(--dm-steel);stroke-width:3;stroke-linecap:round}
+.dm-pad{fill:var(--dm-pad);stroke:color-mix(in srgb,var(--dm-pad) 65%,#000);stroke-width:.3;stroke-linejoin:round}
+.dm-cone{fill:#e8590c;stroke:#8f3305;stroke-width:.3;stroke-linejoin:round}
+.dm-cone-w{fill:#fff;opacity:.85}
+.dm-belt{fill:#33383d}
+.dm-wood{fill:var(--dm-wood);stroke:color-mix(in srgb,var(--dm-wood) 65%,#000);stroke-width:.3;stroke-linejoin:round}
+.dm-wall{fill:color-mix(in srgb,var(--muted) 22%,var(--card));stroke:var(--dm-edge);stroke-width:.4}
+.dm-mat{fill:color-mix(in srgb,var(--teal) 42%,var(--paper))}
+.dm-pad.dm-top{fill:color-mix(in srgb,var(--dm-pad) 84%,#fff)}
+.dm-pad.dm-side{fill:color-mix(in srgb,var(--dm-pad) 72%,#000)}
+.dm-wood.dm-top{fill:color-mix(in srgb,var(--dm-wood) 82%,#fff)}
+.dm-wood.dm-side{fill:color-mix(in srgb,var(--dm-wood) 74%,#000)}
+.dm-wall.dm-side{fill:color-mix(in srgb,var(--muted) 29%,var(--card))}
+.dm-mat.dm-side{fill:color-mix(in srgb,var(--teal) 62%,var(--paper))}
 .demo-link{font-size:.85rem;font-weight:600;color:var(--teal);background:var(--teal-soft);padding:6px 12px;border-radius:999px;text-decoration:none}
 .demo-link.alt{background:none;border:1.5px solid var(--line);color:var(--muted)}
 .demo-link:hover{text-decoration:underline}
@@ -2467,6 +2496,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=39edff73e5"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=7234374092"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

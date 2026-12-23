@@ -190,6 +190,16 @@ Phone-first training app (Dutch source text, translated in the page to 10 more l
   exercises in the next training, you = own progress, light, gen). The tip stays all day; `fpt.tip` (per device, not synced) keeps what you saw, so
   a tip only returns after `TIP_GAP` others. Rehab and under 18 get no heavy-training goal tips. Tests: `tests/dailytip.test.js`.
 
+## Oefenanimaties (demo-*.js)
+
+- An SVG figure per movement pattern, drawn anew for every frame. `demo-figure.js` solves the pose (`dmSolve`: angles or hand/foot targets with
+  two-bone IK) and draws the body with depth and light; `demo-gear.js` holds the room, floor shadows and all equipment (`DG`); `demo-poses.js`
+  the patterns (`DEMOS`) and which exercise uses which (`DEMO_OF`); `demo-kine.js` the rehab ones and close-ups; `demo-runtime.js` timing and playback.
+- Depth is oblique: `dmZ(p, z)` shifts a point `z` units back (z < 0 = towards you). `az: 1/-1` on a pattern = seen a bit from the front/from behind.
+  Walking and running are gait tables with IK (`dmGait`), a foot that steps is `dmStep`, a hop `dmHop`. Pose keys: top of `demo-figure.js`.
+- `tests/demo.test.js` plays every pattern and fails on joints beyond their range, hands or feet that do not reach their target, limbs through the floor
+  and jerks. A new pattern must pass it; `OUT_OF_PLANE` is only for limbs that turn out of the plane of the picture.
+
 ## Translations
 
 - All visible text is written in Dutch. `src/i18n/*.tsv` holds one line per Dutch string:
@@ -220,6 +230,7 @@ working there, e.g. with Claude Code in the cloud.
 - `sync.test.js`: `connectStore`/`sbDoc` tegen een nep-Supabase (twee toestellen, drieweg-merge, verwijderen, offline).
   `import.test.js`: `csvSets`/`importName`/`importCsv` met voorbeelden in Hevy-, Strong-, FitNotes- en JEFIT-formaat.
   `backup.test.js`: `backupData`/`restoreItems`, de `#move=`-verhuizing en records op geschat 1RM (`saveWeight`).
+- `demo.test.js`: de oefenanimaties (gewrichtsgrenzen, houvast, vloer, snelheid, geen NaN).
 - `strength.test.js`: de krachtniveaus in `src/js/strength-levels.js` (`MORE_STANDARDS`; de vijf hoofdlifts staan in `STANDARDS`, `profile.js`).
 - Draai de tests na elke wijziging aan sync-, import-, back-up- of recordcode. Een nieuwe browser-API die de app bij het
   laden aanroept en die het harnas mist, geeft een `ReferenceError` bij `loadApp`: voeg hem toe in `harness.js`.
