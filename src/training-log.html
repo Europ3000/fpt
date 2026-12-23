@@ -437,10 +437,9 @@
     <p class="scheme-note" id="schemeNote" hidden></p>
     <form class="panel new-scheme" id="newScheme" hidden>
       <h2>Eigen schema maken</h2>
-      <label>Naam<input id="nsName" maxlength="40" placeholder="Bv. Mijn split" required></label>
-      <label>Dagen, gescheiden door komma's<input id="nsDays" maxlength="120" placeholder="Bv. Borst + triceps, Rug + biceps, Benen" value="Dag A, Dag B"></label>
-      <div class="entry-row"><button class="ghost wide" type="button" id="nsCancel">Annuleren</button><button class="save" type="submit">Maken</button></div>
-      <p class="note">Daarna voeg je via Aanpassen oefeningen toe uit de bibliotheek.</p>
+      <ol class="ns-steps" id="nsSteps" aria-label="Stappen"><li>Naam</li><li>Dagen</li><li>Oefeningen</li></ol>
+      <div class="ns-body" id="nsBody"></div>
+      <div class="entry-row"><button class="ghost wide" type="button" id="nsCancel">Annuleren</button><button class="save" type="submit" id="nsNext">Volgende</button></div>
     </form>
   </section>
 
@@ -487,6 +486,11 @@
         <input id="addName" type="search" autocomplete="off" placeholder="Eigen naam, of zoek bv. borst, curl, buik">
       </label>
       <div class="add-name-list" id="addNameList" translate="no"></div>
+      <p class="note add-quick-note">Kies een oefening en ze staat meteen op deze dag. Sets, herhalingen en rust pas je daarna op de kaart aan.</p>
+      <button class="save add-btn" type="submit" id="addOwnBtn" hidden>Toevoegen</button>
+      <details class="add-more" id="addMore">
+      <summary>Meer opties</summary>
+      <div class="add-grid add-more-grid">
       <label>Sets <input id="addSets" inputmode="numeric" value="3"></label>
       <label>Herhalingen <input id="addReps" value="8–12"></label>
       <label>Rust <input id="addRest" value="90 s"></label>
@@ -503,7 +507,8 @@
         <select id="addScope"><option value="day">Alleen deze dag</option><option value="all">Alle dagen van dit schema</option></select>
       </label>
       <div class="add-days" id="addDays" role="group" aria-label="Kies de dagen" hidden></div>
-      <button class="save add-btn" type="submit">Toevoegen</button>
+      </div>
+      </details>
     </form>
     <button class="reset" id="resetDay" type="button">Standaardvolgorde van deze dag herstellen</button>
     <button class="reset danger" id="schemeDelete" type="button" hidden>Dit eigen schema verwijderen</button>

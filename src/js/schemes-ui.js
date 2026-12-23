@@ -88,6 +88,31 @@ function addExercise(e){
   $("addName").value = "";
   addItems([item], name);
 }
+// One exercise as the app knows it: from a built-in scheme or else the library, as [name, sets, reps, rest, type(, mode)].
+// The training goal adjusts reps and rest when the day is shown (goalAdjust), so these are the plain defaults.
+function libItem(n){
+  const lo = String(n).toLowerCase();
+  for (const s of SCHEMES) for (const d of s.days) for (const x of d.ex){
+    if (x[0].toLowerCase() === lo){ const it = x.slice(0, 5); if (x[5]) it.push(x[5]); return it; }
+  }
+  const l = LIB.find(x => x[0].toLowerCase() === lo);
+  if (!l) return null;
+  const it = [l[0], l[4], l[5], l[6], l[1]]; if (l[2]) it.push(l[2]);
+  return it;
+}
+// An exercise you named yourself: three sets of 8–12, typed after the library group you were looking at.
+const defaultItem = (n, g) => [n, "3", "8–12", "90 s", ["push", "pull", "legs", "core", "mobility", "yoga"].includes(g) ? g : "core"];
+// "+ Oefening toevoegen" on an empty day: straight to the add form.
+function openAddForm(){
+  editing = true; renderDayTools(); renderExercises();
+  requestAnimationFrame(() => $("addPanel").scrollIntoView({ block: "start" }));
+}
+// Quick add: a library exercise goes on the day at once with its usual sets, reps and rest; change them on its card.
+function quickAdd(n){
+  const item = libItem(n) || [n, $("addSets").value.trim() || "3", $("addReps").value.trim() || "8–12", $("addRest").value.trim() || "90 s", $("addType").value];
+  $("addName").value = "";
+  addItems([item], NL[n] ? NL[n][0] : n);
+}
 // A day's group is its name without a trailing A/B/number: "Push A" and "Push B" are both "push".
 const dayGroup = d => ((d && d.name) || "").replace(/\s+[A-Z0-9]$/, "").trim().toLowerCase();
 // "Only the push days": offered when other days of the scheme share this day's group.
@@ -115,6 +140,7 @@ function renderAddDays(){
 $("addScope").addEventListener("change", renderAddDays);
 // Put exercises on this day (or every day of the scheme), at the top or bottom as chosen in the form.
 function addItems(items, label){
+  const sn = takeSnapshot();
   const top = $("addPos").value === "top", s = scheme();
   const sc = $("addScope").value, grp = dayGroup(s.days[view.day]);
   const days = sc === "all" ? s.days.map((_, i) => i) : sc === "pick" ? [...pickDays].filter(i => s.days[i]).sort((a, b) => a - b) : sc === "group" ? s.days.map((d, i) => i).filter(i => dayGroup(s.days[i]) === grp) : [view.day];
@@ -124,7 +150,7 @@ function addItems(items, label){
     list = list.filter(x => !names.has(x[0].toLowerCase()));
     return top ? items.map(x => x.slice()).concat(list) : list.concat(items.map(x => x.slice()));
   }));
-  toast(days.length > 1 ? `${label} toegevoegd aan alle ${days.length} dagen` : `${label} toegevoegd`);
+  undoToast(days.length > 1 ? `${label} toegevoegd aan alle ${days.length} dagen` : `${label} toegevoegd`, sn);
   renderExercises();
 }
 // Programma/oefening toevoegen: pick a program from any category, unfold its parts, add a whole part or one exercise.
@@ -194,7 +220,8 @@ function renderAddNameList(){
     ? `<select id="addNamePick" class="add-name-pick"><option value="">${esc(tr("Kies een oefening…"))}</option>${groups}</select>`
     : `<p class="note">${esc(tr("Niets gevonden."))}</p>`;
   const pick = $("addNamePick");
-  if (pick) pick.onchange = () => { if (!pick.value) return; input.value = pick.value; renderAddNameList(); prefillKnown(); };
+  if (pick) pick.onchange = () => { if (pick.value) quickAdd(pick.value); };
+  $("addOwnBtn").hidden = !val;
 }
 // Fill the add form with the usual sets/reps when you pick a known exercise.
 function prefillKnown(){

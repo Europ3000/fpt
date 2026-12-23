@@ -36,7 +36,11 @@ function renderExercisesNow(){
   if (deleteArmed !== s.id) delBtns().forEach(b => b.textContent = "Dit eigen schema verwijderen");
   renderDeload();
   let doneCount = 0, skipCount = 0;
-  if (!items.length) list.innerHTML = `<li class="empty-day">Nog geen oefeningen op deze dag. Tik op <b>Aanpassen</b> en kies oefeningen uit de bibliotheek.</li>`;
+  if (!items.length){
+    list.innerHTML = editing ? `<li class="empty-day">Nog geen oefeningen op deze dag. Kies hieronder een oefening uit de bibliotheek.</li>`
+      : `<li class="empty-day"><p>Nog geen oefeningen op deze dag.</p><button type="button" class="save empty-add" id="emptyAdd">+ Oefening toevoegen</button></li>`;
+    if ($("emptyAdd")) $("emptyAdd").onclick = openAddForm;
+  }
   items.forEach((item, i) => {
     if (item[5] === "cardio" && cardioType(item[0])){
       const c = cardioCard(item, i, items);

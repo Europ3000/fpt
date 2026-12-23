@@ -18,7 +18,7 @@ $("exercises").addEventListener("touchend", e => {
   touchX = null;
 }, { passive: true });
 $("newScheme").addEventListener("submit", createScheme);
-$("nsCancel").onclick = () => { $("newScheme").hidden = true; };
+$("nsCancel").onclick = nsBack;
 $("ownScheme").onclick = () => { pickMode = pickMode === "new" ? "" : "new"; renderCatPick(); };
 delBtns().forEach(b => b.onclick = deleteScheme);
 $("orderScheme").onclick = () => { if (orderEditing){ orderEditing = false; pickMode = ""; renderCatPick(); renderSchemes(); return; } pickMode = pickMode === "order" ? "" : "order"; renderCatPick(); };

@@ -117,6 +117,40 @@ body.focus .ex.focused{margin-top:0}
 .new-scheme{margin-top:12px}
 .new-scheme label,.add-prog{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:600;color:var(--muted)}
 .new-scheme input{font:inherit;font-size:1rem;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:9px 10px}
+.empty-day p{margin:0 0 12px}
+.empty-add{width:100%;font-size:1.05rem;padding:14px}
+/* Eigen schema maken: three steps */
+.new-scheme{display:flex;flex-direction:column;gap:12px;scroll-margin-top:84px}
+#addPanel{scroll-margin-top:84px}
+.new-scheme h2{margin:0}
+.ns-steps{display:flex;gap:6px;margin:0;padding:0;list-style:none;counter-reset:ns}
+.ns-steps li{flex:1;counter-increment:ns;font-size:.75rem;font-weight:600;color:var(--muted);border-top:3px solid var(--line);padding-top:4px}
+.ns-steps li::before{content:counter(ns) ". "}
+.ns-steps li.done,.ns-steps li[aria-current]{border-color:var(--ember);color:var(--ink)}
+.ns-body{display:flex;flex-direction:column;gap:10px}
+.ns-q{margin:0;font-weight:700}
+.ns-body .note{margin:0}
+.new-scheme select,.ns-body input[type=search]{font:inherit;font-size:1rem;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:9px 10px}
+.ns-days{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ns-day{display:inline-flex;align-items:center;border:1.5px solid var(--ember);border-radius:999px;background:var(--paper);padding:2px 4px 2px 12px}
+.new-scheme .ns-day input{border:0;background:transparent;padding:6px 0;width:9.5em;font-size:.95rem}
+.ns-day button{font:inherit;font-size:1.2rem;line-height:1;border:0;background:none;color:var(--muted);width:32px;height:32px;cursor:pointer}
+.ns-add-day{border-style:dashed}
+.ns-ex{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.ns-ex li{display:flex;align-items:center;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:6px 6px 6px 12px}
+.ns-ex li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ns-ex li small{color:var(--muted);white-space:nowrap}
+.ns-ex li button{font:inherit;font-size:1.2rem;border:0;background:none;color:var(--muted);width:32px;height:32px;cursor:pointer}
+.ns-ex li.ns-empty{border-style:dashed;color:var(--muted);padding:10px 12px}
+.ns-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;max-height:340px;overflow-y:auto}
+.ns-opt{text-align:left;font:inherit;font-size:.9rem;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:9px 10px;cursor:pointer}
+.ns-opt[aria-pressed="true"]{border-color:var(--ember);background:var(--card);font-weight:600}
+.ns-opt small{color:var(--muted)}
+/* Quick add: the extra fields fold away */
+.add-quick-note{grid-column:1/-1;margin:0}
+.add-more{grid-column:1/-1;border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:0 12px}
+.add-more summary{cursor:pointer;font-weight:600;padding:10px 0;color:var(--muted)}
+.add-more[open]{padding-bottom:12px}
 .add-prog select{font:inherit;font-size:1rem;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:9px 10px}
 .add-subs{display:flex;flex-direction:column;gap:6px}
 .add-subs:empty{display:none}

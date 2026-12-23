@@ -1005,6 +1005,31 @@ function addExercise(e){
   $("addName").value = "";
   addItems([item], name);
 }
+// One exercise as the app knows it: from a built-in scheme or else the library, as [name, sets, reps, rest, type(, mode)].
+// The training goal adjusts reps and rest when the day is shown (goalAdjust), so these are the plain defaults.
+function libItem(n){
+  const lo = String(n).toLowerCase();
+  for (const s of SCHEMES) for (const d of s.days) for (const x of d.ex){
+    if (x[0].toLowerCase() === lo){ const it = x.slice(0, 5); if (x[5]) it.push(x[5]); return it; }
+  }
+  const l = LIB.find(x => x[0].toLowerCase() === lo);
+  if (!l) return null;
+  const it = [l[0], l[4], l[5], l[6], l[1]]; if (l[2]) it.push(l[2]);
+  return it;
+}
+// An exercise you named yourself: three sets of 8–12, typed after the library group you were looking at.
+const defaultItem = (n, g) => [n, "3", "8–12", "90 s", ["push", "pull", "legs", "core", "mobility", "yoga"].includes(g) ? g : "core"];
+// "+ Oefening toevoegen" on an empty day: straight to the add form.
+function openAddForm(){
+  editing = true; renderDayTools(); renderExercises();
+  requestAnimationFrame(() => $("addPanel").scrollIntoView({ block: "start" }));
+}
+// Quick add: a library exercise goes on the day at once with its usual sets, reps and rest; change them on its card.
+function quickAdd(n){
+  const item = libItem(n) || [n, $("addSets").value.trim() || "3", $("addReps").value.trim() || "8–12", $("addRest").value.trim() || "90 s", $("addType").value];
+  $("addName").value = "";
+  addItems([item], NL[n] ? NL[n][0] : n);
+}
 // A day's group is its name without a trailing A/B/number: "Push A" and "Push B" are both "push".
 const dayGroup = d => ((d && d.name) || "").replace(/\s+[A-Z0-9]$/, "").trim().toLowerCase();
 // "Only the push days": offered when other days of the scheme share this day's group.
@@ -1032,6 +1057,7 @@ function renderAddDays(){
 $("addScope").addEventListener("change", renderAddDays);
 // Put exercises on this day (or every day of the scheme), at the top or bottom as chosen in the form.
 function addItems(items, label){
+  const sn = takeSnapshot();
   const top = $("addPos").value === "top", s = scheme();
   const sc = $("addScope").value, grp = dayGroup(s.days[view.day]);
   const days = sc === "all" ? s.days.map((_, i) => i) : sc === "pick" ? [...pickDays].filter(i => s.days[i]).sort((a, b) => a - b) : sc === "group" ? s.days.map((d, i) => i).filter(i => dayGroup(s.days[i]) === grp) : [view.day];
@@ -1041,7 +1067,7 @@ function addItems(items, label){
     list = list.filter(x => !names.has(x[0].toLowerCase()));
     return top ? items.map(x => x.slice()).concat(list) : list.concat(items.map(x => x.slice()));
   }));
-  toast(days.length > 1 ? `${label} toegevoegd aan alle ${days.length} dagen` : `${label} toegevoegd`);
+  undoToast(days.length > 1 ? `${label} toegevoegd aan alle ${days.length} dagen` : `${label} toegevoegd`, sn);
   renderExercises();
 }
 // Programma/oefening toevoegen: pick a program from any category, unfold its parts, add a whole part or one exercise.
@@ -1111,7 +1137,8 @@ function renderAddNameList(){
     ? `<select id="addNamePick" class="add-name-pick"><option value="">${esc(tr("Kies een oefening…"))}</option>${groups}</select>`
     : `<p class="note">${esc(tr("Niets gevonden."))}</p>`;
   const pick = $("addNamePick");
-  if (pick) pick.onchange = () => { if (!pick.value) return; input.value = pick.value; renderAddNameList(); prefillKnown(); };
+  if (pick) pick.onchange = () => { if (pick.value) quickAdd(pick.value); };
+  $("addOwnBtn").hidden = !val;
 }
 // Fill the add form with the usual sets/reps when you pick a known exercise.
 function prefillKnown(){
@@ -1387,7 +1414,11 @@ function renderExercisesNow(){
   if (deleteArmed !== s.id) delBtns().forEach(b => b.textContent = "Dit eigen schema verwijderen");
   renderDeload();
   let doneCount = 0, skipCount = 0;
-  if (!items.length) list.innerHTML = `<li class="empty-day">Nog geen oefeningen op deze dag. Tik op <b>Aanpassen</b> en kies oefeningen uit de bibliotheek.</li>`;
+  if (!items.length){
+    list.innerHTML = editing ? `<li class="empty-day">Nog geen oefeningen op deze dag. Kies hieronder een oefening uit de bibliotheek.</li>`
+      : `<li class="empty-day"><p>Nog geen oefeningen op deze dag.</p><button type="button" class="save empty-add" id="emptyAdd">+ Oefening toevoegen</button></li>`;
+    if ($("emptyAdd")) $("emptyAdd").onclick = openAddForm;
+  }
   items.forEach((item, i) => {
     if (item[5] === "cardio" && cardioType(item[0])){
       const c = cardioCard(item, i, items);
@@ -3079,37 +3110,164 @@ $("bwFileBtn").onclick = () => pickWeightFile();
 
 // ---------- Own schemes, welcome ----------
 
-// [form title, name example, days example, default days, note on the new scheme]
+// [form title, name example, (unused), default day name, note on the new scheme]
 const NS_KINDS = {
-  "": ["Eigen schema maken", "Bv. Mijn split", "Bv. Borst + triceps, Rug + biceps, Benen", "Dag A, Dag B", "Eigen schema. Voeg via Aanpassen oefeningen toe."],
-  crd: ["Eigen cardioprogramma maken", "Bv. Mijn loopschema", "Bv. Rustig, Intervallen, Lang", "Training A", "Eigen cardioprogramma. Voeg via Aanpassen oefeningen toe."],
-  cls: ["Eigen groepsles maken", "Bv. Mijn bootcamp", "Bv. Kracht, Conditie", "Les A", "Eigen groepsles. Voeg via Aanpassen oefeningen toe."],
-  kine: ["Eigen kineprogramma maken", "Bv. Knie na operatie", "Bv. Fase 1, Fase 2, Fase 3", "Fase 1, Fase 2", "Eigen kineprogramma. Voeg via Aanpassen de oefeningen toe, bv. die van je kinesitherapeut."],
-  mind: ["Eigen meditatie maken", "Bv. Avondroutine", "Bv. Ochtend, Avond", "Sessie A", "Eigen meditatie of ademhaling. Voeg via Aanpassen oefeningen toe."]
+  "": ["Eigen schema maken", "Bv. Mijn split", "", "Dag A", "Eigen schema. Voeg via Aanpassen oefeningen toe."],
+  crd: ["Eigen cardioprogramma maken", "Bv. Mijn loopschema", "", "Training A", "Eigen cardioprogramma. Voeg via Aanpassen oefeningen toe."],
+  cls: ["Eigen groepsles maken", "Bv. Mijn bootcamp", "", "Les A", "Eigen groepsles. Voeg via Aanpassen oefeningen toe."],
+  kine: ["Eigen kineprogramma maken", "Bv. Knie na operatie", "", "Fase 1", "Eigen kineprogramma. Voeg via Aanpassen de oefeningen toe, bv. die van je kinesitherapeut."],
+  mind: ["Eigen meditatie maken", "Bv. Avondroutine", "", "Sessie A", "Eigen meditatie of ademhaling. Voeg via Aanpassen oefeningen toe."]
 };
-let newKind = "";
+// Starting points for an own strength scheme: [id, label, [[day name, [exercise names]]]]. Sets, reps and rest come
+// from the same exercise in the built-in schemes or the library (libItem); a name the app does not know is skipped.
+const NS_TEMPLATES = [
+  ["fb3", "Full body 3 dagen", [
+    ["Dag A", ["Back Squat", "Bench Press", "Barbell Row", "Overhead Press", "Leg Curl", "Barbell Curl"]],
+    ["Dag B", ["Deadlift", "Incline Dumbbell Press", "Lat Pulldown", "Leg Press", "Lateral Raise", "Triceps Pushdown"]],
+    ["Dag C", ["Front Squat", "Dumbbell Bench Press", "Seated Cable Row", "Romanian Deadlift", "Face Pull", "Hammer Curl"]]]],
+  ["ul4", "Upper / Lower 4 dagen", "ul"],
+  ["ppl6", "Push / Pull / Legs 6 dagen", [
+    ["Push A", ["Bench Press", "Overhead Press", "Incline Dumbbell Press", "Dips", "Lateral Raise", "Overhead Triceps Extension"]],
+    ["Pull A", ["Deadlift", "Lat Pulldown", "Seated Cable Row", "Face Pull", "Barbell Curl", "Hammer Curl"]],
+    ["Legs A", ["Back Squat", "Romanian Deadlift", "Leg Press", "Leg Curl", "Walking Lunge", "Standing Calf Raise"]],
+    ["Push B", ["Incline Dumbbell Press", "Seated Dumbbell Shoulder Press", "Close-Grip Bench Press", "High-to-Low Cable Fly", "Cable Lateral Raise", "Rope Triceps Pushdown"]],
+    ["Pull B", ["Close-Grip Lat Pulldown", "Barbell Row", "Single-Arm Cable Row", "Machine Reverse Fly", "Incline Dumbbell Curl", "Rope Hammer Curl"]],
+    ["Legs B", ["Front Squat", "Leg Press", "Leg Curl", "Walking Lunge", "Standing Calf Raise"]]]],
+  ["bro3", "Borst + triceps / Rug + biceps / Benen", [
+    ["Borst + triceps", ["Bench Press", "Incline Dumbbell Press", "Dumbbell Fly", "Chest Dip", "Lateral Raise", "Skull Crusher", "Triceps Pushdown"]],
+    ["Rug + biceps", ["Deadlift", "Lat Pulldown", "Barbell Row", "Seated Cable Row", "Face Pull", "Barbell Curl", "Hammer Curl"]],
+    ["Benen", ["Back Squat", "Romanian Deadlift", "Leg Press", "Leg Curl", "Walking Lunge", "Standing Calf Raise"]]]]
+];
+// Library groups offered in step 3, per kind of scheme
+const NS_GROUPS = { "": ["push", "pull", "legs", "core", "cardio", "mobility"], crd: ["cardio", "mobility"], cls: ["class", "cardio", "core"],
+  kine: ["kine", "mobility", "core"], mind: ["mind", "yoga", "mobility"] };
+const NS_GROUP_SHORT = { push: "Borst, schouders, triceps", pull: "Rug, biceps", legs: "Benen en billen", core: "Core", cardio: "Cardio",
+  class: "Groepslessen", mobility: "Mobiliteit", yoga: "Yoga", kine: "Kinetherapie", mind: "Meditatie" };
+const nsLabel = n => tr(NL[n] ? NL[n][0] : n);
+
+// The wizard: step 0 name + starting point, step 1 the days, step 2 the exercises per day.
+let newKind = "", nsAt = 0, ns = null;
 function openNewScheme(kind){
   newKind = kind || "";
-  const k = NS_KINDS[newKind];
-  $("newScheme").querySelector("h2").textContent = k[0];
-  $("nsName").placeholder = k[1]; $("nsDays").placeholder = k[2]; $("nsDays").value = k[3];
-  $("newScheme").hidden = false; $("nsName").focus();
-  $("newScheme").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+  ns = { name: "", start: "", days: [{ name: NS_KINDS[newKind][3], focus: "", ex: [] }], day: 0, group: NS_GROUPS[newKind][0], q: "" };
+  nsAt = 0;
+  $("newScheme").querySelector("h2").textContent = NS_KINDS[newKind][0];
+  $("newScheme").hidden = false; nsRender();
+  const mod = $("newScheme").closest(".mod.closed"); if (mod) mod.querySelector(".mod-toggle").click();   // its block was folded
+  $("nsName").focus();
+  requestAnimationFrame(() => $("newScheme").scrollIntoView({ block: "start" }));
 }
+function nsStart(id){
+  ns.start = id;
+  const t = NS_TEMPLATES.find(x => x[0] === id);
+  let days = null;
+  if (t && typeof t[2] === "string"){ const s = findScheme(t[2]); days = s.days.map((d, i) => ({ name: d.name, focus: d.focus || "", ex: exercisesFor(s, i).map(e => e.slice()) })); }
+  else if (t) days = t[2].map(([name, list]) => ({ name, focus: "", ex: list.map(libItem).filter(Boolean) }));
+  else if (id.startsWith("copy:")){
+    const s = findScheme(id.slice(5));
+    if (s) days = s.days.map((d, i) => ({ name: d.name, focus: d.focus || "", ex: exercisesFor(s, i).map(e => e.slice()) }));
+  }
+  ns.days = days && days.length ? days.slice(0, 7) : [{ name: NS_KINDS[newKind][3], focus: "", ex: [] }];
+  ns.day = 0;
+  if (!ns.name.trim()){
+    const src = t ? t[1] : id.startsWith("copy:") && findScheme(id.slice(5)) ? findScheme(id.slice(5)).name.replace(/^Programma: /, "") : "";
+    if (src){ ns.name = (t ? tr(src) : src) + (t ? "" : " (" + tr("kopie") + ")"); }
+  }
+}
+function nsRender(){
+  $("nsSteps").querySelectorAll("li").forEach((li, i) => { if (i === nsAt) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current"); li.classList.toggle("done", i < nsAt); });
+  $("nsCancel").textContent = nsAt ? "Terug" : "Annuleren";
+  $("nsNext").textContent = nsAt === 2 ? "Schema maken" : "Volgende";
+  const box = $("nsBody");
+  if (nsAt === 0){
+    const copies = allSchemes().filter(s => inCat(s, newKind));
+    box.innerHTML = `<label>Naam<input id="nsName" maxlength="40" placeholder="${esc(NS_KINDS[newKind][1])}" value="${esc(ns.name)}"></label>
+      <p class="ns-q">Waar begin je mee?</p>
+      <div class="chips ns-starts">
+        <button type="button" class="chip" data-start="" aria-pressed="${!ns.start}">Leeg</button>
+        ${newKind ? "" : NS_TEMPLATES.map(t => `<button type="button" class="chip" data-start="${t[0]}" aria-pressed="${ns.start === t[0]}">${esc(t[1])}</button>`).join("")}
+      </div>
+      ${copies.length ? `<label>Of kopieer een schema dat je al hebt<select id="nsCopy"><option value="">Kies een schema…</option>${copies.map(s => `<option value="copy:${esc(s.id)}"${ns.start === "copy:" + s.id ? " selected" : ""}>${esc(s.name.replace(/^Programma: /, ""))}</option>`).join("")}</select></label>` : ""}
+      <p class="note">${ns.start ? esc(tr("Je kunt de dagen en oefeningen in de volgende stappen nog aanpassen.")) : esc(tr("Je kiest zelf de dagen en de oefeningen."))}</p>`;
+    $("nsName").oninput = e => { ns.name = e.target.value; };
+    box.querySelectorAll("[data-start]").forEach(b => b.onclick = () => { nsStart(b.dataset.start); nsRender(); });
+    if ($("nsCopy")) $("nsCopy").onchange = e => { nsStart(e.target.value); nsRender(); };
+  } else if (nsAt === 1){
+    box.innerHTML = `<p class="ns-q">Welke dagen heeft je schema?</p><p class="note">Tik op een naam om ze te wijzigen.</p>
+      <div class="ns-days">${ns.days.map((d, i) => `<span class="ns-day"><input data-day="${i}" maxlength="30" value="${esc(d.name)}" aria-label="Naam van dag ${i + 1}">${ns.days.length > 1 ? `<button type="button" data-rm="${i}" aria-label="Dag verwijderen">×</button>` : ""}</span>`).join("")}
+      ${ns.days.length < 7 ? `<button type="button" class="chip ns-add-day" id="nsAddDay">+ Dag</button>` : ""}</div>`;
+    box.querySelectorAll("[data-day]").forEach(inp => inp.oninput = () => { ns.days[+inp.dataset.day].name = inp.value; });
+    box.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { ns.days.splice(+b.dataset.rm, 1); ns.day = 0; nsRender(); });
+    if ($("nsAddDay")) $("nsAddDay").onclick = () => {
+      const base = NS_KINDS[newKind][3], used = new Set(ns.days.map(d => d.name));
+      let name = base;
+      for (let j = 0; j < 26 && used.has(name); j++) name = /\d$/.test(base) ? base.replace(/\d+$/, String(j + 1)) : base.replace(/\S$/, String.fromCharCode(65 + j));
+      ns.days.push({ name, focus: "", ex: [] }); nsRender();
+      const all = box.querySelectorAll("[data-day]"); const last = all[all.length - 1]; last.focus(); last.select();
+    };
+  } else {
+    box.innerHTML = `<p class="ns-q">Kies per dag je oefeningen</p>
+      <div class="chips ns-daytabs" id="nsDayTabs"></div>
+      <ul class="ns-ex" id="nsEx"></ul>
+      <div class="chips ns-groups" id="nsGroups"></div>
+      <input id="nsSearch" type="search" autocomplete="off" placeholder="Zoek bv. borst, curl, buik" value="${esc(ns.q)}">
+      <div class="ns-pick" id="nsPick" translate="no"></div>`;
+    $("nsSearch").oninput = e => { ns.q = e.target.value; nsRenderDay(); };
+    $("nsSearch").onkeydown = e => { if (e.key !== "Enter") return; e.preventDefault(); const b = $("nsPick").querySelector("[data-n]"); if (b) b.click(); };
+    nsRenderDay();
+  }
+}
+// Step 3: the day tabs, the exercises of the chosen day and the library to tap from.
+function nsRenderDay(){
+  const d = ns.days[ns.day];
+  $("nsDayTabs").innerHTML = ns.days.map((x, i) => `<button type="button" class="chip" data-tab="${i}" aria-pressed="${i === ns.day}">${esc(x.name)} <small>(${x.ex.length})</small></button>`).join("");
+  $("nsDayTabs").querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { ns.day = +b.dataset.tab; nsRenderDay(); });
+  $("nsEx").innerHTML = d.ex.length ? d.ex.map((e, i) => `<li><span translate="no">${esc(nsLabel(e[0]))}</span><small>${esc(e[1])} × ${esc(e[2])}</small><button type="button" data-del="${i}" aria-label="Verwijderen">×</button></li>`).join("")
+    : `<li class="ns-empty">${esc(tr("Nog geen oefeningen. Tik hieronder op een oefening om ze toe te voegen."))}</li>`;
+  $("nsEx").querySelectorAll("[data-del]").forEach(b => b.onclick = () => { d.ex.splice(+b.dataset.del, 1); nsRenderDay(); });
+  const groups = NS_GROUPS[newKind];
+  $("nsGroups").innerHTML = groups.map(g => `<button type="button" class="chip" data-g="${g}" aria-pressed="${!ns.q && ns.group === g}">${esc(NS_GROUP_SHORT[g])}</button>`).join("");
+  $("nsGroups").querySelectorAll("[data-g]").forEach(b => b.onclick = () => { ns.group = b.dataset.g; ns.q = ""; $("nsSearch").value = ""; nsRenderDay(); });
+  if (addCatalogLang !== lang) buildAddCatalog();
+  const q = normSearch(ns.q.trim()), on = new Set(d.ex.map(e => e[0].toLowerCase()));
+  const list = addCatalog.filter(it => q ? it.hay.includes(q) : it.g === ns.group).sort((a, b) => a.label.localeCompare(b.label, LOC())).slice(0, 80);
+  const own = ns.q.trim() && !addCatalog.some(it => it.n.toLowerCase() === ns.q.trim().toLowerCase())
+    ? `<button type="button" class="ns-opt own" data-n="${esc(ns.q.trim())}">+ ${esc(ns.q.trim())} <small>${esc(tr("eigen oefening"))}</small></button>` : "";
+  $("nsPick").innerHTML = list.map(it => `<button type="button" class="ns-opt" data-n="${esc(it.n)}" aria-pressed="${on.has(it.n.toLowerCase())}">${on.has(it.n.toLowerCase()) ? "✓" : "+"} ${esc(it.label)}</button>`).join("") + own
+    || `<p class="note">${esc(tr("Niets gevonden."))}</p>`;
+  $("nsPick").querySelectorAll("[data-n]").forEach(b => b.onclick = () => {
+    const n = b.dataset.n, at = d.ex.findIndex(e => e[0].toLowerCase() === n.toLowerCase());
+    if (at >= 0) d.ex.splice(at, 1);
+    else d.ex.push(libItem(n) || defaultItem(n, ns.group));
+    nsRenderDay();
+  });
+}
+function nsBack(){
+  if (!nsAt){ $("newScheme").hidden = true; return; }
+  nsAt--; nsRender(); nsTop();
+}
+// A new step starts at the top of the form.
+function nsTop(){ const r = $("newScheme").getBoundingClientRect(); if (r.top < 0 || r.top > innerHeight / 2) $("newScheme").scrollIntoView({ block: "start" }); }
 function createScheme(e){
   e.preventDefault();
-  const name = $("nsName").value.trim();
-  if (!name){ toast("Geef je schema een naam."); return; }
-  const dayNames = $("nsDays").value.split(",").map(x => x.trim()).filter(Boolean).slice(0, 7);
+  if (nsAt === 0){
+    if (!ns.name.trim()){ toast("Geef je schema een naam."); $("nsName").focus(); return; }
+    nsAt = 1; nsRender(); nsTop(); return;
+  }
+  if (nsAt === 1){
+    ns.days.forEach((d, i) => { d.name = d.name.trim() || NS_KINDS[newKind][3].replace(/\S+$/, String(i + 1)); });
+    nsAt = 2; ns.day = Math.min(ns.day, ns.days.length - 1); nsRender(); nsTop(); return;
+  }
   const id = "c" + Date.now().toString(36);
-  const made = { id, name, note: NS_KINDS[newKind][4], days: (dayNames.length ? dayNames : [NS_KINDS[newKind][3].split(",")[0].trim()]).map(n => ({ name: n, focus: "", ex: [] })) };
+  const made = { id, name: ns.name.trim().slice(0, 40), note: NS_KINDS[newKind][4], days: ns.days.map(d => ({ name: d.name, focus: d.focus || "", ex: d.ex.map(x => x.slice()) })) };
   if (newKind) made[newKind] = true;   // shows up in its own row: group classes, physio or meditation
   prefs.custom = (prefs.custom || []).concat([made]);
   savePrefs();
-  $("newScheme").hidden = true; $("nsName").value = "";
+  $("newScheme").hidden = true; ns = null;
   view = { scheme: id, day: 0 }; lsSet(LS_VIEW, view);
-  editing = true; render();
-  toast("Schema gemaakt. Voeg nu oefeningen toe.");
+  editing = false; showPage("train"); render();
+  toast("Schema gemaakt.");
+  setTimeout(() => $("exercises").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }), 60);
 }
 
 let deleteArmed = "";   // id of the scheme whose delete button was tapped once
@@ -9015,7 +9173,7 @@ $("exercises").addEventListener("touchend", e => {
   touchX = null;
 }, { passive: true });
 $("newScheme").addEventListener("submit", createScheme);
-$("nsCancel").onclick = () => { $("newScheme").hidden = true; };
+$("nsCancel").onclick = nsBack;
 $("ownScheme").onclick = () => { pickMode = pickMode === "new" ? "" : "new"; renderCatPick(); };
 delBtns().forEach(b => b.onclick = deleteScheme);
 $("orderScheme").onclick = () => { if (orderEditing){ orderEditing = false; pickMode = ""; renderCatPick(); renderSchemes(); return; } pickMode = pickMode === "order" ? "" : "order"; renderCatPick(); };
