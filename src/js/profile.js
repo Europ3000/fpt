@@ -17,15 +17,17 @@ const LIFT_WHY = {
   "Barbell Row": "Roeien met de stang toont de trekkracht van je rug en biceps.",
   "Pull-up (added weight)": "Bij optrekken telt je eigen lichaam mee als gewicht, plus wat je extra aanhangt. Hiervoor zijn er geen vaste niveaus."
 };
+// Follows the exercise picker of Vooruitgang (statsEx); "Alle oefeningen" shows every lift with a standard.
 function renderStrength(){
-  const sex = sexOf(), std = STANDARDS[sex];
+  const sex = sexOf(), std = STANDARDS[sex], lifts = Object.keys(std).filter(l => statsAll || keyOf(l) === statsEx);
   const bw = Object.entries(prefs.body || {}).sort((a, b) => a[0] < b[0] ? -1 : 1).pop();
-  if (!bw){ $("strength").innerHTML = `<p class="note">Vul eerst je lichaamsgewicht in (blok Lichaamsgewicht). Je kracht wordt vergeleken met wat gebruikelijk is voor jouw gewicht.</p>`; }
+  if (!lifts.length) $("strength").innerHTML = `<p class="note">Voor deze oefening zijn er geen vaste niveaus. Die bestaan alleen voor bankdrukken, squat, deadlift, overhead press en roeien met de stang.</p>`;
+  else if (!bw){ $("strength").innerHTML = `<p class="note">Vul eerst je lichaamsgewicht in (blok Lichaamsgewicht). Je kracht wordt vergeleken met wat gebruikelijk is voor jouw gewicht.</p>`; }
   else {
-    const rows = Object.keys(std).map(lift => {
+    const rows = lifts.map(lift => {
       const k = keyOf(lift); let best = 0;
       Object.keys(log).filter(d => daysAgo(d) <= 120).forEach(d => ((log[d].ex[k] || { sets: [] }).sets).forEach(st => { if (st.w > 0 && st.r) best = Math.max(best, e1rm(st)); }));
-      if (!best) return `<div class="lvl"><div class="goal-top"><b>${esc(lift)}</b><span>nog niet gelogd</span></div></div>`;
+      if (!best) return `<div class="lvl"><div class="goal-top"><b>${esc(lift)}</b><span>${statsAll ? "nog niet gelogd" : "geen sets in de laatste 4 maanden"}</span></div></div>`;
       const ratio = best / bw[1], th = std[lift];
       let lv = 0; th.forEach((t, i) => { if (ratio >= t) lv = i; });
       const next = th[lv + 1];
