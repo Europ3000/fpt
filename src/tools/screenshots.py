@@ -127,6 +127,8 @@ def run():
             load(w, h, scale)
             js(f"""(async () => {{ document.getElementById({json.dumps('view' + page.capitalize())}).click(); window.scrollTo(0, 0);
                  document.getElementById("toast").classList.remove("show"); document.getElementById("moveCard").style.display = "none"; await new Promise(r => setTimeout(r, 900)); }})()""")
+            ws.call("Page.captureScreenshot", format="png")   # thrown away: the first one after a new size can come out as repeated tiles
+            js("new Promise(r => setTimeout(r, 300))")
             png = base64.b64decode(ws.call("Page.captureScreenshot", format="png")["data"])
             (OUT / name).write_bytes(png)
             print(name, f"{int(w * scale)}x{int(h * scale)}")
