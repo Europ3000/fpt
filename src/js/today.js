@@ -59,13 +59,13 @@ function renderToday(){
         ${modHead(goalsTitle)}
         <div class="mod-body">${goalsToday.map(goalRow).join("")}</div>
       </section>` : ""}
-      ${dailyTipHtml()}
+      ${dailyTipHtml(s, idx)}
     </div>
         <div class="entry-row"><button class="ghost wide sum-btn" type="button" id="toSummary">Samenvatting</button><button class="ghost wide tips-btn" type="button" id="toTips">Tips</button></div>`;
 
   setupModulesIn("todayMods", "todayOrder", "todayClosed");
   const td = $("todayDays"); if (td) td.querySelectorAll("[data-days]").forEach(b => b.onclick = () => { setDaysPerWeek(+b.dataset.days); toast(b.dataset.days === "1" ? "1 dag per week ingepland." : `${b.dataset.days} dagen per week ingepland.`); });
-  wireTip();
+  wireTip(s, idx);
   $("startBtn").onclick = () => { if (fx && fx.scheme.id !== view.scheme) view = { scheme: s.id, day: idx, home: homeFor(s) }; else view.day = idx; lsSet(LS_VIEW, view); showPage("train"); render(); scrollToExercise(); };
   $("toWeek").onclick = () => { showPage("plan"); openTrainMod("week"); };
   $("todayView").querySelectorAll(".wk-plan [data-date]").forEach(b => b.onclick = () => { showPage("plan"); selectDay(b.dataset.date, "wk"); openTrainMod("week"); });

@@ -182,6 +182,14 @@ Phone-first training app (Dutch source text, translated in the page to 10 more l
   welcome slide on; the first start (language, welcome slide with "Uitleg overslaan", 9 slides in all) skips those in `WL_MORE` (`src/js/welcome.js`). `SUMMARY` (`src/js/share-strava.js`)
   holds the points of the Samenvatting. Keep both in line with the app when a tab, block or button changes.
 
+## Tip van de dag
+
+- `src/js/daily-tip-data.js`: `GENERAL_TIPS` (everyone; third field `"gym"` = only with weights, `"adult"` = not under 18) and `FOR_TIPS`, keyed by
+  what they fit (`goal:`, `day:`, `k:` = sport or kind of scheme, `lvl:`, `days:`, `age:50`, `race`, `rest`). A new tip needs a line in a `.tsv`.
+- `src/js/daily-tip.js`: `tipContext` works out which of those fit, `TIP_TURNS` is the order of the sources (goal, now, tech = `TIPS` of the
+  exercises in the next training, you = own progress, light, gen). The tip stays all day; `fpt.tip` (per device, not synced) keeps what you saw, so
+  a tip only returns after `TIP_GAP` others. Rehab and under 18 get no heavy-training goal tips. Tests: `tests/dailytip.test.js`.
+
 ## Translations
 
 - All visible text is written in Dutch. `src/i18n/*.tsv` holds one line per Dutch string:
