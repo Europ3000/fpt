@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-P05ot7lnlDy+sGTWPCBRN2ZtZ1LmMzYnVvPgr6T/SBk=' 'sha256-Jwpe4tnJScMK0YSooBRNn32g+iJPbwt9RoBbBfUWBwY='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-a7yq41WvP9kDmJvS5oFTdEqGyGz7xFHwFP2ARwWd4YQ=' 'sha256-Jwpe4tnJScMK0YSooBRNn32g+iJPbwt9RoBbBfUWBwY='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -21,7 +21,7 @@
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=d649f98c48", "fr": "i18n/fr.js?v=c7d3ebf409", "es": "i18n/es.js?v=099abf9049", "de": "i18n/de.js?v=d07ff840e1", "it": "i18n/it.js?v=1049114414", "pt": "i18n/pt.js?v=82fa4eb6d3", "ru": "i18n/ru.js?v=8da539e148", "zh": "i18n/zh.js?v=75ae986e8e", "ar": "i18n/ar.js?v=4cfb70a001", "hi": "i18n/hi.js?v=c604f33ceb"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=20d1310e85", "fr": "i18n/fr.js?v=e4f7f67c73", "es": "i18n/es.js?v=1cafead7ac", "de": "i18n/de.js?v=075a5a44c7", "it": "i18n/it.js?v=6ad34029d5", "pt": "i18n/pt.js?v=147cc04f96", "ru": "i18n/ru.js?v=1fed75543f", "zh": "i18n/zh.js?v=6dcc7b452b", "ar": "i18n/ar.js?v=e1845024d4", "hi": "i18n/hi.js?v=22ca647cdc"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -1030,6 +1030,9 @@ body.rest-each #restBar{display:none}
 .wl-tabs b{color:var(--ember);font-size:.95rem}
 .wl-tabs small{color:var(--muted);font-size:.82rem;line-height:1.35}
 .wl-tabs.wl-stack li{grid-template-columns:minmax(0,1fr);gap:1px;padding:7px 12px}
+.wl-tabs.wl-btns{gap:6px}
+.wl-tabs.wl-btns li{grid-template-columns:5.8rem minmax(0,1fr);padding:6px 8px}
+.wl-btns b{justify-self:stretch;text-align:center;padding:4px 2px;border-radius:999px;border:1.5px solid var(--ember);font-size:.85rem;overflow-wrap:anywhere}
 .wl-swipe{margin-top:auto!important;text-align:center;font-size:.8rem!important;font-weight:700;color:var(--muted)}
 .wl-list b{color:var(--ink)}
 .goal-pick{display:grid;gap:8px}
@@ -2188,6 +2191,18 @@ h1,h2,h3{overflow-wrap:anywhere}
           <li><span>Op elke kaart vind je een voorbeeld met uitleg en de spiergroepen die je traint.</span></li>
           <li><span>Toestel bezet? Tik op ⇄ en kies een gelijkwaardige oefening.</span></li>
           <li><span><b>Einde training</b> onderaan bewaart je training en toont je records.</span></li>
+        </ul>
+      </section>
+      <section class="wl-slide" data-wl="knoppen">
+        <p class="wl-kicker">Training</p>
+        <h2>De knoppen boven je oefeningen</h2>
+        <ul class="wl-tabs wl-btns">
+          <li><b>⤮</b><small>Zet de oefeningen die je nog moet doen in een willekeurige volgorde.</small></li>
+          <li><b>⏱</b><small>Zet op elke oefening een klok voor je rust en je tijd.</small></li>
+          <li><b>Duur</b><small>Kies Kort, Volledig of Lang: minder of meer oefeningen, met de geschatte tijd.</small></li>
+          <li><b>⇄</b><small>Vervangt één oefening 4 weken door een gelijkaardige, tegen stagnatie. Tik nog eens om terug te gaan.</small></li>
+          <li><b>Training</b><small>Toont één oefening per keer. Met Alles tonen zie je weer alles.</small></li>
+          <li><b>Aanpassen</b><small>Oefeningen toevoegen, verplaatsen of verwijderen.</small></li>
         </ul>
       </section>
       <section class="wl-slide" data-wl="eigen">

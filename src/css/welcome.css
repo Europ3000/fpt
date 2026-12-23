@@ -41,6 +41,9 @@
 .wl-tabs b{color:var(--ember);font-size:.95rem}
 .wl-tabs small{color:var(--muted);font-size:.82rem;line-height:1.35}
 .wl-tabs.wl-stack li{grid-template-columns:minmax(0,1fr);gap:1px;padding:7px 12px}
+.wl-tabs.wl-btns{gap:6px}
+.wl-tabs.wl-btns li{grid-template-columns:5.8rem minmax(0,1fr);padding:6px 8px}
+.wl-btns b{justify-self:stretch;text-align:center;padding:4px 2px;border-radius:999px;border:1.5px solid var(--ember);font-size:.85rem;overflow-wrap:anywhere}
 .wl-swipe{margin-top:auto!important;text-align:center;font-size:.8rem!important;font-weight:700;color:var(--muted)}
 .wl-list b{color:var(--ink)}
 .goal-pick{display:grid;gap:8px}
