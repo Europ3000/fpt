@@ -5,7 +5,7 @@ function setupModules(){
   setupModulesIn("statsBody", "modOrder", "modClosed");
   setupModulesIn("planBody", "planOrder", "planClosed");
 }
-const STATS_CLOSED = ["week", "cal"], TODAY_CLOSED = ["rec"];
+const STATS_CLOSED = ["week", "cal"], TODAY_CLOSED = [];
 const STATS_CORE = ["progress", "overview", "body", "history"], STATS_OPEN = ["progress", "overview", "body"];
 const statsClassic = () => !prefs.modNew && !!(prefs.modOrder || prefs.modClosed);
 const statsLess = () => !statsClassic() && !prefs.modMore;

@@ -34,46 +34,32 @@ function renderToday(){
     <div class="hello"><h2>${hello}</h2><p class="note">${esc(longDate(today()))}</p></div>
     ${prefs.daysPerWeek ? "" : `<section class="panel"><h2>Hoeveel dagen per week?</h2><p class="note">Kies hoe vaak je wil trainen; de app zet je weekplanning klaar.</p><div class="days-pick" id="todayDays">${dayButtons()}</div></section>`}
     <div class="mods" id="todayMods">
-      ${dailyTipHtml()}
       <section class="panel mod next-card" data-mod="next">
-        ${modHead("Volgende training")}
+        ${modHead(inWorkout() ? "Huidige training" : "Volgende training")}
         <div class="mod-body">
-          <small class="label">${inWorkout() ? "Je bent bezig met" : todayPlan && todayPlan.state === "free" && planCount() ? "Rustdag volgens je planning · volgende training" : "Volgende training"}</small>
+          ${!inWorkout() && todayPlan && todayPlan.state === "free" && planCount() ? `<small class="label">Rustdag volgens je planning</small>` : ""}
           <h2 class="nc-day">${esc(s.days[idx].name)}</h2>
           <p class="note">${esc(s.name)}${pw ? ` · week ${pw.week}: ${esc(pw.name)}` : ""}${deloadActive() ? " · deloadweek" : ""}</p>
           ${comboNote ? `<p class="note nc-combo">${esc(comboNote)}</p>` : ""}
-          <div class="nc-stats"><span><b>${items.length}</b> oefeningen</span><span><b>${sets}</b> sets</span><span><b>±${Math.max(20, Math.round(sets * 2.6))}</b> min</span><span class="${recClass(ready)}"><b>${ready}%</b> hersteld</span></div>
+          <div class="nc-stats"><span><b>${items.length}</b> ${items.length === 1 ? "oefening" : "oefeningen"}</span><span><b>${sets}</b> ${sets === 1 ? "set" : "sets"}</span><span><b>±${Math.max(20, Math.round(sets * 2.6))}</b> min</span><span class="${recClass(ready)}"><b>${ready}%</b> hersteld</span></div>
+          ${low.length ? `<p class="note">Nog vermoeid: <b>${esc(low.join(", "))}</b></p>` : ""}
           <button class="save big-start" type="button" id="startBtn">${inWorkout() ? "Verder trainen" : "Start training"}</button>
         </div>
       </section>
       ${runCard}
-      <section class="panel mod" data-mod="tiles">
-        ${modHead("Reeks en deze week")}
-        <div class="mod-body">
-          <div class="tiles rep">
-            <div class="tile"><small>Reeks</small><strong>${streak}</strong><em>${streak === 1 ? "week" : "weken"} op rij</em></div>
-            <div class="tile"><small>Deze week</small><strong>${thisWeek}</strong><em>${planCount() ? "van " + planCount() + " gepland" : "trainingen"}</em></div>
-          </div>
-        </div>
-      </section>
       <section class="panel mod" data-mod="weekstrip">
         ${modHead("Deze week", `<button class="reset" type="button" id="toWeek">Planning aanpassen</button>`)}
         <div class="mod-body">
           <div class="wk-plan">${wk.map(wpCell).join("")}</div>
+          <div class="nc-stats"><span>${planCount() ? `${thisWeek} van ${planCount()} gepland` : `${thisWeek} ${thisWeek === 1 ? "training" : "trainingen"}`}</span><span>${streak} ${streak === 1 ? "week" : "weken"} op rij</span></div>
           ${(prefs.planDays || []).length ? "" : `<p class="note">Kies in Planning → Weekplanning op welke dagen je traint.</p>`}
-        </div>
-      </section>
-      <section class="panel mod" data-mod="rec">
-        ${modHead("Herstel")}
-        <div class="mod-body">
-          <p class="note">${low.length ? `Nog vermoeid: <b>${esc(low.join(", "))}</b>. ` : "Al je spieren zijn (bijna) hersteld. "}Klaar voor ${esc(s.days[idx].name)}: ${ready}%.</p>
-          <div class="rec-chips">${RECOVERY_SHOWN.map(g => `<span class="rchip ${recClass(rec[g])}"><b>${rec[g]}%</b> ${esc(g)}</span>`).join("")}</div>
         </div>
       </section>
       ${goalsToday.length ? `<section class="panel mod" data-mod="doel">
         ${modHead(goalsTitle)}
         <div class="mod-body">${goalsToday.map(goalRow).join("")}</div>
       </section>` : ""}
+      ${dailyTipHtml()}
     </div>
         <div class="entry-row"><button class="ghost wide sum-btn" type="button" id="toSummary">Samenvatting</button><button class="ghost wide tips-btn" type="button" id="toTips">Tips</button></div>`;
 
