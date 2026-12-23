@@ -255,7 +255,7 @@ const noteState = Object.assign(Object.fromEntries(lsGet("ppl.noteSeen", []).map
 let noteForce = null;
 const noteIsOpen = id => noteForce === id || noteState[id] === true;
 const schemeTitle = s => s.name.replace(/^Programma: /, "");
-const catOf = s => s.cls ? "cls" : s.crd ? "crd" : s.kine ? "kine" : s.mind ? "mind" : "";
+const catOf = s => s.cls ? "cls" : s.spt ? "spt" : s.crd ? "crd" : s.kine ? "kine" : s.mind ? "mind" : "";
 function renderSchemes(){
   const cur = scheme();
   $("planName").textContent = schemeTitle(cur);
@@ -327,9 +327,9 @@ function renderPicker(){
   if (!list.length && !rest){ const p = document.createElement("p"); p.className = "note"; p.textContent = "Niets gevonden."; box.appendChild(p); }
 }
 // The four main categories: schemes, group classes, physio and meditation
-const CATS = [["", "Schema"], ["cls", "Groepslessen en wedstrijd"], ["crd", "Cardio"], ["kine", "Kinetherapie en blessures"], ["mind", "Meditatie en ademhaling"]];
-const PICK_CATS = [["", "Schema's"], ["cls", "Groepslessen"], ["crd", "Cardio"], ["kine", "Kinetherapie"], ["mind", "Meditatie"]];
-const inCat = (s, cat) => cat ? !!s[cat] : !s.kine && !s.mind && !s.cls && !s.crd;
+const CATS = [["", "Schema"], ["cls", "Groepslessen en wedstrijd"], ["spt", "Sport"], ["crd", "Cardio"], ["kine", "Kinetherapie en blessures"], ["mind", "Meditatie en ademhaling"]];
+const PICK_CATS = [["", "Schema's"], ["cls", "Groepslessen"], ["spt", "Sport"], ["crd", "Cardio"], ["kine", "Kinetherapie"], ["mind", "Meditatie"]];
+const inCat = (s, cat) => cat ? !!s[cat] : !s.kine && !s.mind && !s.cls && !s.crd && !s.spt;
 const CLASS_FIRST = ["hyrox", "crossfit", "yoga"];
 function catSchemes(cat){
   const list = orderedSchemes().filter(s => inCat(s, cat));

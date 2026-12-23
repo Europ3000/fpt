@@ -5,6 +5,7 @@ const NS_KINDS = {
   "": ["Eigen schema maken", "Bv. Mijn split", "", "Dag A", "Eigen schema. Voeg via Aanpassen oefeningen toe."],
   crd: ["Eigen cardioprogramma maken", "Bv. Mijn loopschema", "", "Training A", "Eigen cardioprogramma. Voeg via Aanpassen oefeningen toe."],
   cls: ["Eigen groepsles maken", "Bv. Mijn bootcamp", "", "Les A", "Eigen groepsles. Voeg via Aanpassen oefeningen toe."],
+  spt: ["Eigen sportschema maken", "Bv. Kracht voor klimmen", "", "Dag A", "Eigen sportschema. Voeg via Aanpassen oefeningen toe."],
   kine: ["Eigen kinetherapieprogramma maken", "Bv. Knie na operatie", "", "Fase 1", "Eigen kinetherapieprogramma. Voeg via Aanpassen de oefeningen toe, bv. die van je kinesitherapeut."],
   mind: ["Eigen meditatie maken", "Bv. Avondroutine", "", "Sessie A", "Eigen meditatie of ademhaling. Voeg via Aanpassen oefeningen toe."]
 };
@@ -30,7 +31,7 @@ const NS_TEMPLATES = [
 ];
 // Library groups offered in step 3, per kind of scheme
 const NS_GROUPS = { "": ["push", "pull", "legs", "core", "cardio", "mobility"], crd: ["cardio", "mobility"], cls: ["class", "cardio", "core"],
-  kine: ["kine", "mobility", "core"], mind: ["mind", "yoga", "mobility"] };
+  spt: ["legs", "push", "pull", "core", "mobility"], kine: ["kine", "mobility", "core"], mind: ["mind", "yoga", "mobility"] };
 const NS_GROUP_SHORT = { push: "Borst, schouders, triceps", pull: "Rug, biceps", legs: "Benen en billen", core: "Core", cardio: "Cardio",
   class: "Groepslessen", mobility: "Mobiliteit", yoga: "Yoga", kine: "Kinetherapie", mind: "Meditatie" };
 const nsLabel = n => tr(NL[n] ? NL[n][0] : n);

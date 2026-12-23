@@ -1172,7 +1172,7 @@ const noteState = Object.assign(Object.fromEntries(lsGet("ppl.noteSeen", []).map
 let noteForce = null;
 const noteIsOpen = id => noteForce === id || noteState[id] === true;
 const schemeTitle = s => s.name.replace(/^Programma: /, "");
-const catOf = s => s.cls ? "cls" : s.crd ? "crd" : s.kine ? "kine" : s.mind ? "mind" : "";
+const catOf = s => s.cls ? "cls" : s.spt ? "spt" : s.crd ? "crd" : s.kine ? "kine" : s.mind ? "mind" : "";
 function renderSchemes(){
   const cur = scheme();
   $("planName").textContent = schemeTitle(cur);
@@ -1244,9 +1244,9 @@ function renderPicker(){
   if (!list.length && !rest){ const p = document.createElement("p"); p.className = "note"; p.textContent = "Niets gevonden."; box.appendChild(p); }
 }
 // The four main categories: schemes, group classes, physio and meditation
-const CATS = [["", "Schema"], ["cls", "Groepslessen en wedstrijd"], ["crd", "Cardio"], ["kine", "Kinetherapie en blessures"], ["mind", "Meditatie en ademhaling"]];
-const PICK_CATS = [["", "Schema's"], ["cls", "Groepslessen"], ["crd", "Cardio"], ["kine", "Kinetherapie"], ["mind", "Meditatie"]];
-const inCat = (s, cat) => cat ? !!s[cat] : !s.kine && !s.mind && !s.cls && !s.crd;
+const CATS = [["", "Schema"], ["cls", "Groepslessen en wedstrijd"], ["spt", "Sport"], ["crd", "Cardio"], ["kine", "Kinetherapie en blessures"], ["mind", "Meditatie en ademhaling"]];
+const PICK_CATS = [["", "Schema's"], ["cls", "Groepslessen"], ["spt", "Sport"], ["crd", "Cardio"], ["kine", "Kinetherapie"], ["mind", "Meditatie"]];
+const inCat = (s, cat) => cat ? !!s[cat] : !s.kine && !s.mind && !s.cls && !s.crd && !s.spt;
 const CLASS_FIRST = ["hyrox", "crossfit", "yoga"];
 function catSchemes(cat){
   const list = orderedSchemes().filter(s => inCat(s, cat));
@@ -3085,6 +3085,7 @@ const NS_KINDS = {
   "": ["Eigen schema maken", "Bv. Mijn split", "", "Dag A", "Eigen schema. Voeg via Aanpassen oefeningen toe."],
   crd: ["Eigen cardioprogramma maken", "Bv. Mijn loopschema", "", "Training A", "Eigen cardioprogramma. Voeg via Aanpassen oefeningen toe."],
   cls: ["Eigen groepsles maken", "Bv. Mijn bootcamp", "", "Les A", "Eigen groepsles. Voeg via Aanpassen oefeningen toe."],
+  spt: ["Eigen sportschema maken", "Bv. Kracht voor klimmen", "", "Dag A", "Eigen sportschema. Voeg via Aanpassen oefeningen toe."],
   kine: ["Eigen kinetherapieprogramma maken", "Bv. Knie na operatie", "", "Fase 1", "Eigen kinetherapieprogramma. Voeg via Aanpassen de oefeningen toe, bv. die van je kinesitherapeut."],
   mind: ["Eigen meditatie maken", "Bv. Avondroutine", "", "Sessie A", "Eigen meditatie of ademhaling. Voeg via Aanpassen oefeningen toe."]
 };
@@ -3110,7 +3111,7 @@ const NS_TEMPLATES = [
 ];
 // Library groups offered in step 3, per kind of scheme
 const NS_GROUPS = { "": ["push", "pull", "legs", "core", "cardio", "mobility"], crd: ["cardio", "mobility"], cls: ["class", "cardio", "core"],
-  kine: ["kine", "mobility", "core"], mind: ["mind", "yoga", "mobility"] };
+  spt: ["legs", "push", "pull", "core", "mobility"], kine: ["kine", "mobility", "core"], mind: ["mind", "yoga", "mobility"] };
 const NS_GROUP_SHORT = { push: "Borst, schouders, triceps", pull: "Rug, biceps", legs: "Benen en billen", core: "Core", cardio: "Cardio",
   class: "Groepslessen", mobility: "Mobiliteit", yoga: "Yoga", kine: "Kinetherapie", mind: "Meditatie" };
 const nsLabel = n => tr(NL[n] ? NL[n][0] : n);
@@ -5375,7 +5376,7 @@ function showStrava(out, sm, text){
 }
 // Summary: what the app does for you, with a shortcut to each part
 const SUMMARY = [
-  ["🗂️", "Kies een schema of maak er zelf een", "Kies een kant-en-klaar programma, groepsles, cardio- of kinetherapieprogramma, of maak in drie stappen je eigen schema. Ontbreekt er een oefening? Voeg ze zelf toe.", "Naar de programma's", "plan"],
+  ["🗂️", "Kies een schema of maak er zelf een", "Kies een kant-en-klaar programma, groepsles, sportschema, cardio- of kinetherapieprogramma, of maak in drie stappen je eigen schema. Ontbreekt er een oefening? Voeg ze zelf toe.", "Naar de programma's", "plan"],
   ["✅", "Log je sets in een paar seconden", "FPT stelt je volgende gewicht en herhalingen voor op basis van je vorige trainingen. Eén tik op ✓ en je set staat erin; de rusttimer start vanzelf.", "Naar Training", "train"],
   ["🧭", "De juiste oefening, goed uitgevoerd", "Elke oefening heeft een animatie, een korte uitleg en de spiergroepen die je traint. Lukt iets niet of is het toestel bezet? Dan krijg je meteen een gelijkwaardig alternatief.", "Naar de oefeningen", "ex"],
   ["🗓️", "Plan je week", "Tik aan op welke dagen je traint of zet elke training op een vaste dag. In de kalender zie je wat je deed en wat er komt, en je zet je planning in je agenda.", "Naar Planning", "week"],
@@ -7236,6 +7237,49 @@ function renderKine(){
   };
   box.querySelectorAll("[data-kp]").forEach(b => b.onclick = acts[b.dataset.kp]);
 }
+// ---------- Sport: strength and injury prevention next to your own sport ----------
+// Only existing exercises, so names, how-to texts and animations come from the other files.
+const sportScheme = (id, name, note, days) => SCHEMES.push({ id, name, note, days, more: true, spt: true });
+const sw = (n, sets, reps, rest, type) => [n, sets, reps, rest, type];          // kg + reps
+const sb = (n, sets, reps, rest, type) => st(n, sets, reps, rest, "bw", type);   // reps only
+const sh = (n, sets, reps, rest, type) => st(n, sets, reps, rest, "time", type); // seconds
+const sportDays = (aName, aFocus, a, bName, bFocus, b) => [{ name: aName, focus: aFocus, ex: a }, { name: bName, focus: bFocus, ex: b }];
+
+sportScheme("sp-football", "Voetbal", "2× per week, niet de dag voor een wedstrijd. Sterke hamstrings en liezen zijn je beste bescherming tegen blessures.", sportDays(
+  "Kracht en sprint", "Benen, hamstrings en sprongkracht", [sw("Back Squat","3","5–8","2 min","legs"), sw("Romanian Deadlift","3","8","2 min","legs"), sb("Nordic Hamstring Curl","3","3–6","90 s","legs"), sb("Squat Jump","3","6–8","90 s","legs"), sb("Skater Jump","3","8–10","60 s","legs")],
+  "Liezen en romp", "Blessurepreventie en een stabiele romp", [sh("Copenhagen Plank","3","15–30","45 s","core"), sw("Bulgarian Split Squat","3","8–10","90 s","legs"), sb("Single-Leg Calf Raise","3","12–15","45 s","legs"), sw("Pallof Press","3","10–12","45 s","core"), sh("Single-Leg Balance","3","30","15 s","legs")]));
+sportScheme("sp-hockey", "Hockey", "2× per week. Extra aandacht voor je onderrug en heupen, die het zwaar hebben door de gebogen houding.", sportDays(
+  "Kracht en sprint", "Benen, billen en explosiviteit", [sw("Front Squat","3","5–8","2 min","legs"), sw("Hip Thrust","3","8–10","90 s","legs"), sw("Reverse Lunge","3","8–10","90 s","legs"), sb("Skater Jump","3","8–10","60 s","legs"), sb("Nordic Hamstring Curl","2","3–6","90 s","legs")],
+  "Rug, rotatie en heupen", "Sterk in gebogen houding en in de slag", [sw("Back Extension","3","10–12","60 s","core"), sb("Russian Twist","3","16–20","45 s","core"), sw("Single-Arm Dumbbell Row","3","10","60 s","pull"), sh("Couch Stretch","2","30–45","10 s","mobility"), sb("90/90 Hip Switch","2","8–10","15 s","mobility")]));
+sportScheme("sp-basket", "Basketbal", "2× per week. Spring hoger en leer zacht landen: knieën boven je voeten, zonder naar binnen te vallen.", sportDays(
+  "Sprongkracht", "Explosieve benen", [sb("Box Jump","4","5","90 s","legs"), sw("Back Squat","4","5","2 min","legs"), sw("Romanian Deadlift","3","8","2 min","legs"), sw("Standing Calf Raise","3","12–15","60 s","legs"), sb("Lateral Hop","3","10","60 s","legs")],
+  "Bovenlichaam en enkels", "Duwen, trekken en stabiel landen", [sw("Dumbbell Bench Press","3","8–10","90 s","push"), sw("Lat Pulldown","3","10","90 s","pull"), sh("Single-Leg Balance","3","30–45","15 s","legs"), sb("Tibialis Raise","3","15–20","30 s","legs"), sh("Plank","3","45","45 s","core")]));
+sportScheme("sp-volley", "Volleybal", "2× per week. Springen voor de aanval en het blok, sterke schouders voor smash en opslag.", sportDays(
+  "Springen", "Sprongkracht en knieën", [sb("Box Jump","4","5","90 s","legs"), sw("Front Squat","3","5–8","2 min","legs"), sw("Bulgarian Split Squat","3","8","90 s","legs"), sb("Step-down","3","10","45 s","legs"), sw("Standing Calf Raise","3","12–15","60 s","legs")],
+  "Schouders en romp", "Een sterke, gezonde slagarm", [sw("Seated Dumbbell Shoulder Press","3","8–10","90 s","push"), sb("Band External Rotation","3","12–15","30 s","pull"), sw("Face Pull","3","12–15","60 s","pull"), sb("Pull-up","3","5–10","90 s","pull"), sh("Hollow Hold","3","20–40","45 s","core")]));
+sportScheme("sp-handball", "Handbal", "2× per week. Kracht voor duels en worpen, met extra zorg voor je werpschouder en knieën.", sportDays(
+  "Kracht en duels", "Sterk en explosief", [sw("Back Squat","3","5–8","2 min","legs"), sw("Bench Press","3","5–8","2 min","push"), sw("Barbell Row","3","8","90 s","pull"), sb("Squat Jump","3","6–8","90 s","legs"), sb("Nordic Hamstring Curl","2","3–6","90 s","legs")],
+  "Werpschouder en romp", "Rotatie en schouderstabiliteit", [sb("Band External Rotation","3","12–15","30 s","pull"), sb("Prone Y-T-W","2","6–8","30 s","pull"), sw("Landmine Press","3","8–10","90 s","push"), sb("Russian Twist","3","16–20","45 s","core"), sb("Lateral Hop","3","10","60 s","legs")]));
+sportScheme("sp-racket", "Padel en tennis", "2× per week. Rotatiekracht en snelle voeten, en voorzorg voor schouder, elleboog en enkels.", sportDays(
+  "Benen en rotatie", "Snel wegstappen en hard slaan", [sw("Goblet Squat","3","10","90 s","legs"), sw("Side Lunge","3","10","60 s","legs"), sb("Skater Jump","3","10","60 s","legs"), sw("Pallof Press","3","10–12","45 s","core"), sb("Russian Twist","3","16–20","45 s","core")],
+  "Schouder en elleboog", "Blessures voorkomen", [sb("Band External Rotation","3","12–15","30 s","pull"), sw("Face Pull","3","12–15","60 s","pull"), ["Eccentric Wrist Extension","3","15","45 s","pull"], sb("Forearm Rotation","2","10–15","30 s","pull"), sh("Single-Leg Balance","3","30","15 s","legs")]));
+// The running scheme already existed: it moves into this category.
+Object.assign(SCHEMES.find(s => s.id === "runfit"), { spt: true, more: true });
+sportScheme("sp-bike", "Kracht voor fietsers", "2× per week, in de winter gerust 3×. Meer kracht per trap en een rug die lange ritten aankan.", sportDays(
+  "Benen", "Trapkracht", [sw("Back Squat","4","5–8","2 min","legs"), sw("Romanian Deadlift","3","8","2 min","legs"), sw("Bulgarian Split Squat","3","8–10","90 s","legs"), sw("Seated Calf Raise","3","12–15","60 s","legs")],
+  "Rug en houding", "Romp en tegengewicht voor de gebogen houding", [sw("Back Extension","3","10–12","60 s","core"), sw("Seated Cable Row","3","10–12","90 s","pull"), sh("Plank","3","45–60","45 s","core"), sh("Couch Stretch","2","30–45","10 s","mobility"), sh("Doorway Pec Stretch","2","30–45","10 s","mobility")]));
+sportScheme("sp-swim", "Kracht voor zwemmers", "2× per week. Meer trekkracht in het water en schouders die de vele slagen volhouden.", sportDays(
+  "Trekken", "Lats en schouders", [sb("Pull-up","4","5–10","90 s","pull"), sw("Straight-Arm Pulldown","3","12","60 s","pull"), sb("Band External Rotation","3","12–15","30 s","pull"), sb("Prone Y-T-W","2","6–8","30 s","pull"), sh("Hollow Hold","3","20–40","45 s","core")],
+  "Benen en romp", "Afzet bij start en keerpunt", [sw("Goblet Squat","3","10","90 s","legs"), sb("Squat Jump","3","8","60 s","legs"), sh("Flutter Kicks","3","30","30 s","core"), sb("Superman","3","12","45 s","core"), sb("Thoracic Rotation","2","8","15 s","mobility")]));
+sportScheme("sp-golf", "Golf", "2× per week. Een stabiele onderrug, soepele heupen en bovenrug geven je een langere, rustigere swing.", sportDays(
+  "Rotatie en kracht", "Meer afstand in je swing", [sw("Deadlift","3","5","2 min","legs"), sw("Goblet Squat","3","10","90 s","legs"), sw("Pallof Press","3","10–12","45 s","core"), sb("Russian Twist","3","16–20","45 s","core"), sw("Single-Arm Cable Row","3","10","60 s","pull")],
+  "Soepel en stabiel", "Heupen, bovenrug en onderrug", [sb("Thoracic Rotation","2","8","15 s","mobility"), sb("90/90 Hip Switch","2","8–10","15 s","mobility"), sb("World's Greatest Stretch","2","5","15 s","mobility"), sb("Glute Bridge","3","12","45 s","legs"), sb("Bird Dog","3","10","30 s","core")]));
+sportScheme("sp-combat", "Vechtsport", "2× per week naast je training, voor boksen, kickboksen, judo of jiujitsu: kracht, explosiviteit, grip en nek.", sportDays(
+  "Kracht", "Sterk in de clinch en op de grond", [sw("Deadlift","4","3–6","2 min","legs"), sw("Bench Press","3","5–8","2 min","push"), sb("Pull-up","3","5–10","90 s","pull"), sh("Farmer's Walk","3","45","60 s","core"), sh("Dead Hang","3","30–45","60 s","pull")],
+  "Explosief en conditie", "Snelheid, romp en nek", [sw("Kettlebell Swing","4","15","60 s","legs"), sb("Burpee","3","10","45 s","core"), sb("Russian Twist","3","20","45 s","core"), sh("Mountain Climber","3","30–45","30 s","core"), sb("Chin Tuck","3","10","15 s","pull")]));
+sportScheme("sp-ski", "Ski en snowboard", "Begin 6 weken voor je vakantie, 2 à 3× per week. Sterke bovenbenen en balans: minder moe op de piste en minder kans op knieletsel.", sportDays(
+  "Bovenbenen", "Lang in de knieën kunnen zitten", [sh("Wall Sit","4","30–60","60 s","legs"), sw("Front Squat","3","8–10","2 min","legs"), sw("Walking Lunge","3","10 / leg","90 s","legs"), sb("Skater Jump","3","10","60 s","legs"), sb("Nordic Hamstring Curl","2","3–6","90 s","legs")],
+  "Balans en romp", "Knieën en enkels onder controle", [sb("Step-down","3","10","45 s","legs"), sb("Lateral Hop","3","10","60 s","legs"), sh("Single-Leg Balance","3","45","15 s","legs"), sh("Side Plank (left)","2","20–40","15 s","core"), sh("Side Plank (right)","2","20–40","15 s","core")]));
 // ---------- Tips per exercise ----------
 const TIPS = {
   "Bench Press":["Schouderbladen samen en naar beneden, voeten plat op de grond.","Halter zakt naar je onderborst, ellebogen ongeveer 45° van je lichaam.","Niet stuiteren op je borst; gecontroleerd zakken."],
