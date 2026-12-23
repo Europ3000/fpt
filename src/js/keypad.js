@@ -85,7 +85,6 @@ $("segVary").onclick = e => { const b = e.target.closest("button"); if (!b) retu
 $("segRestNote").onclick = e => { const b = e.target.closest("button"); if (b) setRestNote(b.dataset.v !== "off", b.dataset.v === "watch"); };
 $("csvFile").addEventListener("change", e => { const f = e.target.files[0]; if (f) importCsv(f); e.target.value = ""; });
 $("segUnit").onclick = e => { const b = e.target.closest("button"); if (!b) return; prefs.unit = b.dataset.v; savePrefs(); renderSettings(); render(); if (page === "stats") renderStats(); toast("Gewichten in " + U()); };
-$("gEx").addEventListener("change", goalFormSync);
 $("gType").addEventListener("change", goalFormSync);
 $("goalForm").addEventListener("submit", e => {
   e.preventDefault();
@@ -96,6 +95,7 @@ $("goalForm").addEventListener("submit", e => {
   if (!(v > 0)){ toast("Vul een doel in."); return; }
   if (gt.unit2 && !(v2 > 0)){ toast(gt.unit2 === "min" ? "Vul ook de tijd in minuten in." : "Vul ook het aantal reps in."); return; }
   if (gt.unit === "w") v = fromU(v);
+  if (type === "body" && !(v >= 30 && v <= 300)){ toast(`Vul een streefgewicht in ${U()} in.`); return; }
   const goal = { name, type, v, date: type === "freq" ? "" : $("gDate").value || addDays(today(), 84) };
   if (v2 != null) goal.v2 = v2;
   if (type === "body") goal.start = latestBw() || v;
@@ -103,7 +103,7 @@ $("goalForm").addEventListener("submit", e => {
   const goals = prefs.goals || [], same = g => g.name === name && (type !== "body" || g.date === goal.date), at = goals.findIndex(same);
   if (type === "race"){ goal.from = (at >= 0 && goals[at].from) || today(); if (at >= 0 && goals[at].adj) goal.adj = goals[at].adj; }
   prefs.goals = at < 0 ? goals.concat([goal]) : goals.map((g, i) => i === at ? goal : g).filter((g, i) => i === at || !same(g));
-  savePrefs(); $("gKg").value = ""; $("gV2").value = ""; if (type === "race") renderPlanning(); else renderGoals(); toast(at < 0 ? "Doel toegevoegd" : "Doel aangepast");
+  savePrefs(); clearGoalPick(); if (type === "race") renderPlanning(); else renderGoals(); if (type === "body"){ renderBodyWeight(); renderFood(); } toast(at < 0 ? "Doel toegevoegd" : "Doel aangepast");
 });
 $("shareSheetClose").onclick = () => { $("shareSheet").hidden = true; };
 $("shareSheet").addEventListener("click", e => { if (e.target.id === "shareSheet") $("shareSheet").hidden = true; });

@@ -86,7 +86,7 @@ function goalAdjust(it){
 function setTrainGoal(g){ prefs.trainGoal = g; savePrefs(); render(); renderTrainGoalPick(); if (page === "stats"){ renderAdvice(); renderFood(); } }
 const goalButtons = () => Object.entries(TRAIN_GOALS).map(([k, [name, desc]]) =>
   `<button type="button" class="goal-opt" data-goal="${k}" aria-pressed="${!!prefs.trainGoal && trainGoal() === k}"><b>${esc(name)}</b><small>${esc(desc)}</small></button>`).join("");
-// The "Trainingsdoel" picker at the top of Doelen (Planning): same cards as the welcome carousel.
+// The block Trainingsdoel (Planning): same cards as the welcome carousel.
 function renderTrainGoalPick(){
   const box = $("trainGoalPick"); if (!box) return;
   box.innerHTML = goalButtons();

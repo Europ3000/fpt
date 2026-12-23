@@ -11,8 +11,8 @@ function calendarControls(){
   return `<div class="cal-add">
     <label>Uur<input type="time" id="calTime" value="${esc(prefs.calTime || "18:00")}"></label>
     <label>Duur<select id="calDur">${[45, 60, 75, 90].map(m => `<option value="${m}"${(prefs.calDur || 60) === m ? " selected" : ""}>${m} min</option>`).join("")}</select></label>
-    <button class="save" type="button" id="calIcsWeek">Week naar je agenda (.ics)</button>${g}
-  </div><p class="note" id="calMsg">Download de planning als agendabestand en open het op je telefoon: trainingen, loopdagen en doelen komen in je agenda, met een herinnering 1 uur vooraf.</p>`;
+    <button class="save" type="button" id="calIcsWeek" title="Download de planning als agendabestand en open het op je telefoon: trainingen, loopdagen en doelen komen in je agenda, met een herinnering 1 uur vooraf.">Exporteer naar je agenda</button>${g}
+  </div><p class="note" id="calMsg"></p>`;
 }
 // Calendar file (.ics) for any phone calendar: planned trainings, run days and goal dates from..to.
 function icsBuild(from, to){
