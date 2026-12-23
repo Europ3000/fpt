@@ -28,22 +28,22 @@ uitgerold is en de tester in de groep zit.
 ```text
 Hoi! Ik heb een app gemaakt om je fitness bij te houden: FPT 💪
 
-*Wat is de bedoeling?*
+𝙒𝙖𝙩 𝙞𝙨 𝙙𝙚 𝙗𝙚𝙙𝙤𝙚𝙡𝙞𝙣𝙜?
 Ik wil FPT in de Google Play Store zetten. Dat mag pas als minstens 12 mensen met een Android-telefoon de app 14 dagen na elkaar getest hebben. Wil jij me daarbij helpen?
 
-*Wat moet je doen?*
+𝙒𝙖𝙩 𝙢𝙤𝙚𝙩 𝙟𝙚 𝙙𝙤𝙚𝙣?
 1. Meld je nu al aan en installeer de app: https://fptfit.app/testen.html
 2. Wacht op mijn startbericht. De 14 dagen beginnen pas als alle testers aangemeld zijn.
 3. Laat de app vanaf dan 14 dagen op je telefoon staan en gebruik hem af en toe. Verwijder hem niet en meld je niet af.
 4. Laat me weten wat je goed, onduidelijk of fout vindt.
 
-*Hoe test je?*
+𝙃𝙤𝙚 𝙩𝙚𝙨𝙩 𝙟𝙚?
 Je hoeft niet elke dag te gaan fitnessen! Je kunt de app ook gewoon thuis gebruiken alsof je aan het trainen bent: kies een schema, vul wat gewichten en herhalingen in en vink je sets af. Of probeer gewoon verschillende dingen uit en kijk of alles werkt.
 
-*Heb je een iPhone?*
+𝙃𝙚𝙗 𝙟𝙚 𝙚𝙚𝙣 𝙞𝙋𝙝𝙤𝙣𝙚?
 Dan mag je zeker ook testen! Open https://fptfit.app in Safari en stuur mij je feedback. Je telt niet mee voor de 12 van Google, maar je helpt me er wel mee.
 
-*Ken je nog iemand?*
+𝙆𝙚𝙣 𝙟𝙚 𝙣𝙤𝙜 𝙞𝙚𝙢𝙖𝙣𝙙?
 Stuur dit bericht gerust door. Hoe meer testers, hoe beter!
 
 Alvast bedankt! 🙏
@@ -54,22 +54,22 @@ Engels:
 ```text
 Hi! I built an app to track your workouts: FPT 💪
 
-*What is this about?*
+𝙒𝙝𝙖𝙩 𝙞𝙨 𝙩𝙝𝙞𝙨 𝙖𝙗𝙤𝙪𝙩?
 I want to put FPT in the Google Play Store. That is only allowed once at least 12 people with an Android phone have tested the app for 14 days in a row. Will you help me?
 
-*What do you need to do?*
+𝙒𝙝𝙖𝙩 𝙙𝙤 𝙮𝙤𝙪 𝙣𝙚𝙚𝙙 𝙩𝙤 𝙙𝙤?
 1. Sign up and install the app now: https://fptfit.app/testen.html
 2. Wait for my start message. The 14 days only begin once all testers have signed up.
 3. From then on, keep the app on your phone for 14 days and use it now and then. Don't uninstall it or leave the test.
 4. Tell me what you like, what is unclear and what is broken.
 
-*How do you test?*
+𝙃𝙤𝙬 𝙙𝙤 𝙮𝙤𝙪 𝙩𝙚𝙨𝙩?
 You don't have to go to the gym every day! You can also use the app at home as if you were training: pick a program, enter some weights and reps and tick off your sets. Or just try different things and see if everything works.
 
-*Do you have an iPhone?*
+𝘿𝙤 𝙮𝙤𝙪 𝙝𝙖𝙫𝙚 𝙖𝙣 𝙞𝙋𝙝𝙤𝙣𝙚?
 You are very welcome to test too! Open https://fptfit.app in Safari and send me your feedback. You don't count towards Google's 12, but it does help me.
 
-*Know someone else?*
+𝙆𝙣𝙤𝙬 𝙨𝙤𝙢𝙚𝙤𝙣𝙚 𝙚𝙡𝙨𝙚?
 Feel free to forward this message. The more testers, the better!
 
 Thank you! 🙏
