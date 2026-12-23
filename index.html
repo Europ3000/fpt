@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-vOttrVdfdA7qaQB7R9rObfE7hsg3c6bIDGVjOql7kIc=' 'sha256-2b2MyQitcqo3Z2etkLPeXYeW6+SL2JM1kH/qktyqEuU='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-25du64iwi5q97zHJlU2zZ6iGJoSZNqHwFhM2ae4T2+c=' 'sha256-yuhKR7M4YBzAuxao8RMrhVaDdcnjb+S7R+XTPu4uIEw='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=3f17f629da">
+<link rel="preload" as="script" href="app.js?v=a985306aa0">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=ea20abc973", "fr": "i18n/fr.js?v=31ec0c4f28", "es": "i18n/es.js?v=d90843781b", "de": "i18n/de.js?v=04c591af35", "it": "i18n/it.js?v=635adc2634", "pt": "i18n/pt.js?v=d0eb4a19a3", "ru": "i18n/ru.js?v=df55bd44af", "zh": "i18n/zh.js?v=cb21b8bb94", "ar": "i18n/ar.js?v=80bc57eb36", "hi": "i18n/hi.js?v=700bae3379"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=de784e226f", "fr": "i18n/fr.js?v=baa4ea9d64", "es": "i18n/es.js?v=e95fb9ed11", "de": "i18n/de.js?v=4768a435c8", "it": "i18n/it.js?v=1b301074a1", "pt": "i18n/pt.js?v=799a2d762a", "ru": "i18n/ru.js?v=788c57616e", "zh": "i18n/zh.js?v=223ba611dc", "ar": "i18n/ar.js?v=099aace40e", "hi": "i18n/hi.js?v=69ee08e6e2"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -739,6 +739,7 @@ body.rest-each #restBar{display:none}
 .tip-card p{margin:0;font-size:.95rem}
 .sum-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px}
 .sum-list li{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--teal) 8%,var(--card));border:1px solid var(--line)}
+.sum-tour{margin-top:10px}
 .sum-n{font-size:1.5rem;line-height:1}
 .sum-list b{font-size:.98rem}
 .sum-list p{margin:4px 0 8px;font-size:.88rem;color:var(--muted)}
@@ -1028,6 +1029,7 @@ body.rest-each #restBar{display:none}
 .wl-tabs li{display:grid;grid-template-columns:6.2rem minmax(0,1fr);gap:10px;align-items:center;padding:9px 12px;border-radius:12px;background:var(--paper);border:1.5px solid var(--line)}
 .wl-tabs b{color:var(--ember);font-size:.95rem}
 .wl-tabs small{color:var(--muted);font-size:.82rem;line-height:1.35}
+.wl-tabs.wl-stack li{grid-template-columns:minmax(0,1fr);gap:1px;padding:7px 12px}
 .wl-swipe{margin-top:auto!important;text-align:center;font-size:.8rem!important;font-weight:700;color:var(--muted)}
 .wl-list b{color:var(--ink)}
 .goal-pick{display:grid;gap:8px}
@@ -2155,7 +2157,7 @@ h1,h2,h3{overflow-wrap:anywhere}
         <p class="wl-swipe" aria-hidden="true">Swipe naar links voor de volgende uitleg →</p>
       </section>
       <section class="wl-slide" data-wl="schema">
-        <p class="wl-kicker">1 · Schema kiezen</p>
+        <p class="wl-kicker">Schema kiezen</p>
         <h2>Zo kies je je schema</h2>
         <p>Open het tabblad <b>Training</b>. Bovenaan staat het blok <b>Programma's</b>.</p>
         <div class="wl-mock" aria-hidden="true">
@@ -2169,15 +2171,64 @@ h1,h2,h3{overflow-wrap:anywhere}
           <li><span>Met <b>+</b> maak je een eigen schema.</span></li>
         </ul>
       </section>
+      <section class="wl-slide" data-wl="sets">
+        <p class="wl-kicker">Training</p>
+        <h2>Zo log je je sets</h2>
+        <div class="wl-mock" aria-hidden="true">
+          <div class="wl-chips"><span translate="no">80 kg</span><span translate="no">× 8</span><span class="on">✓</span></div>
+        </div>
+        <ul class="wl-list">
+          <li><span>Vul je gewicht en herhalingen in en tik op ✓. Laat je de vakjes leeg, dan telt het grijze voorstel.</span></li>
+          <li><span>De rusttimer start vanzelf. Daarna volgt je volgende set.</span></li>
+          <li><span>Op elke kaart vind je een voorbeeld met uitleg en de spiergroepen die je traint.</span></li>
+          <li><span>Toestel bezet? Tik op ⇄ en kies een gelijkwaardige oefening.</span></li>
+          <li><span><b>Einde training</b> onderaan bewaart je training en toont je records.</span></li>
+        </ul>
+      </section>
+      <section class="wl-slide" data-wl="eigen">
+        <p class="wl-kicker">Eigen schema</p>
+        <h2>Zo maak je zelf een schema</h2>
+        <div class="wl-mock" aria-hidden="true">
+          <div class="wl-chips days"><span class="on">Naam</span><span>Dagen</span><span>Oefeningen</span></div>
+        </div>
+        <ul class="wl-list">
+          <li><span>Tik in Training naast Programma's op + en kies wat je wil maken, bv. een schema, groepsles of kineprogramma.</span></li>
+          <li><span>Geef het een naam en begin leeg, met een sjabloon of met een kopie van een schema dat je al hebt.</span></li>
+          <li><span>Voeg dagen toe en tik per dag de oefeningen aan die je wil doen.</span></li>
+        </ul>
+        <p class="note">Je eigen schema staat daarna gewoon tussen de andere. Wijzigen kan altijd met Aanpassen.</p>
+      </section>
+      <section class="wl-slide" data-wl="oefening">
+        <p class="wl-kicker">Oefeningen</p>
+        <h2>Zo voeg je oefeningen toe of maak je er zelf een</h2>
+        <ul class="wl-list">
+          <li><span>Kies je dag en tik boven je oefeningen op Aanpassen.</span></li>
+          <li><span>Zoek onderaan in de bibliotheek, bv. op borst of curl, en tik op een oefening. Ze staat meteen op je dag.</span></li>
+          <li><span>Staat ze er niet bij? Typ zelf een naam en tik op Toevoegen.</span></li>
+          <li><span>Bij Meer opties kies je sets, herhalingen, rust, hoe je meet (kg, reps, seconden) en op welke dagen ze komt.</span></li>
+          <li><span>Met de pijlen wijzig je de volgorde, met Verwijder haal je een oefening weg.</span></li>
+        </ul>
+      </section>
       <section class="wl-slide" data-wl="spieren">
-        <p class="wl-kicker">2 · Voortgang</p>
+        <p class="wl-kicker">Voortgang</p>
         <h2>Zie welke spieren je traint</h2>
         <div class="bodymap wl-body" id="wlBody" aria-hidden="true"></div>
         <p>Tabblad <b>Voortgang</b>, blok <b>Sets per spiergroep</b>: je laatste 7 dagen: hoe donkerder de spier, hoe meer sets. Richtlijn: 10–20 per week. Tik op een spier voor het aantal.</p>
         <p class="note">Zie je het blok nog niet? Tik onderaan op <b>Meer blokken tonen</b>.</p>
       </section>
+      <section class="wl-slide" data-wl="volgen">
+        <p class="wl-kicker">Voortgang</p>
+        <h2>Volg je vooruitgang</h2>
+        <ul class="wl-tabs wl-stack">
+          <li><b>Vooruitgang</b><small>Een grafiek per oefening: zo zie je of je sterker wordt. Eronder staat je krachtniveau.</small></li>
+          <li><b>Overzicht</b><small>Je trainingen, sets en cardio per week.</small></li>
+          <li><b>Lichaam</b><small>Je gewicht en hoe het verloopt per week, maand of jaar.</small></li>
+          <li><b>Logboek</b><small>Al je trainingen. Tik er een aan om ze te bekijken of te verbeteren.</small></li>
+        </ul>
+        <p class="note">Onder Meer blokken tonen vind je ook herstel, spierbalans en mijlpalen.</p>
+      </section>
       <section class="wl-slide" data-wl="planning">
-        <p class="wl-kicker">3 · Planning</p>
+        <p class="wl-kicker">Planning</p>
         <h2>Zo plan je je week</h2>
         <div class="wl-mock" aria-hidden="true">
           <div class="wl-week"><span class="on"><small>ma</small>Push</span><span><small>di</small>Rust</span><span class="on two"><small>wo</small>Pull</span><span><small>do</small>Rust</span><span class="on"><small>vr</small>Push</span><span><small>za</small>Rust</span><span><small>zo</small>Rust</span></div>
@@ -2189,6 +2240,27 @@ h1,h2,h3{overflow-wrap:anywhere}
           <li><span><b>Doelen</b>: kies een gewicht of prestatie met een einddatum.</span></li>
         </ul>
       </section>
+      <section class="wl-slide" data-wl="vast">
+        <p class="wl-kicker">Planning</p>
+        <h2>Vaste dagen en je agenda</h2>
+        <ul class="wl-list">
+          <li><span>Altijd hetzelfde op dezelfde dag? Tik bij Weekplanning op Vast schema instellen en kies per dag wat je traint.</span></li>
+          <li><span>Wil je afwisselen, bv. core om de twee weken? Kies een cyclus van 2 tot 4 weken.</span></li>
+          <li><span>Met Maand naar je agenda (.ics) zet je je geplande trainingen in de agenda van je telefoon.</span></li>
+        </ul>
+      </section>
+      <section class="wl-slide" data-wl="doelen">
+        <p class="wl-kicker">Doelen</p>
+        <h2>Zo kies je je doelen</h2>
+        <p>Je vindt ze op het tabblad Planning, in het blok Doelen.</p>
+        <ul class="wl-tabs wl-stack">
+          <li><b>Trainingsdoel</b><small>Spieropbouw, kracht, vetverlies, conditie of atletisch. FPT past herhalingen, rust en voorstellen eraan aan.</small></li>
+          <li><b>Streefgewicht</b><small>Vul in wat je wil wegen en tegen wanneer.</small></li>
+          <li><b>Oefening</b><small>Kies een oefening, een soort doel (bv. je zwaarste set) en een datum.</small></li>
+          <li><b>Wedstrijd</b><small>Loop je een wedstrijd? Dan krijg je een loopschema per week.</small></li>
+        </ul>
+        <p class="note">Bij elk doel zie je hoe ver je staat, met een plan en tips.</p>
+      </section>
       <section class="wl-slide" data-wl="tips">
         <p class="wl-kicker">Handig om te weten</p>
         <h2>Zo pas je alles aan</h2>
@@ -2198,6 +2270,16 @@ h1,h2,h3{overflow-wrap:anywhere}
           <li><span><b>Einde training</b> onderaan bewaart je training en toont je records.</span></li>
         </ul>
         <p class="note">Geen account nodig. Met een gratis account staan je gegevens op al je toestellen.</p>
+      </section>
+      <section class="wl-slide" data-wl="gegevens">
+        <p class="wl-kicker">Handig om te weten</p>
+        <h2>Je gegevens en delen</h2>
+        <ul class="wl-list">
+          <li><span>Geen account nodig. Met een gratis account staan je gegevens op al je toestellen.</span></li>
+          <li><span>Zonder account download je best af en toe een back-up, bij Instellingen → Meer instellingen.</span></li>
+          <li><span>Kom je van Hevy, Strong, FitNotes of JEFIT? Importeer daar ook je oude trainingen.</span></li>
+          <li><span>Met de deelknop rechtsboven deel je schema's en doelen met vrienden en koppel je andere sport-apps.</span></li>
+        </ul>
       </section>
       <section class="wl-slide" data-wl="inzicht">
         <p class="wl-kicker">Inzicht</p>
@@ -2274,6 +2356,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=3f17f629da"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=a985306aa0"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

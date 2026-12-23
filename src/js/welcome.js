@@ -204,8 +204,10 @@ function renderLangSlide(){
 }
 // First open: language, a short how-to you swipe through (tabs, training, progress, tips), then your profile
 // (birth date, sex, height) with the start button. Goal and days per week are asked later in the app.
-// "Uitleg opnieuw tonen" in Instellingen: the same slides as the first start, without the language choice.
-const WL_SKIP_FIRST = ["summary", "hero", "inzicht", "goal", "days", "start"], WL_SKIP_REPLAY = ["lang", ...WL_SKIP_FIRST];
+// "Uitleg opnieuw tonen" (Instellingen, and on top of the Samenvatting) is the full tour: no language choice, and extra slides
+// (WL_MORE) on logging sets, own schemes and exercises, progress, fixed days, goals and data. The first start stays short.
+const WL_SKIP = ["summary", "hero", "inzicht", "goal", "days", "start"], WL_MORE = ["sets", "eigen", "oefening", "volgen", "vast", "doelen", "gegevens"];
+const WL_SKIP_FIRST = [...WL_SKIP, ...WL_MORE], WL_SKIP_REPLAY = ["lang", "tips", ...WL_SKIP];   // "tips" is covered by the extra slides
 let wlReplay = false;
 const wlSex = () => $("wSex").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === sexOf()));
 const wlSlides = () => [...document.querySelectorAll(".wl-slide")].filter(sl => !sl.hidden);
@@ -227,7 +229,7 @@ function showWelcome(replay){
   $("wlLogo").innerHTML = document.querySelector(".brand .logo").outerHTML;
   const skip = replay ? WL_SKIP_REPLAY : WL_SKIP_FIRST;
   document.querySelectorAll(".wl-slide").forEach(sl => { sl.hidden = skip.includes(sl.dataset.wl); });
-  $("wlDots").innerHTML = wlSlides().map(() => "<i></i>").join("");
+  $("wlDots").innerHTML = wlSlides().length > 8 ? "" : wlSlides().map(() => "<i></i>").join("");   // the full tour: no room for dots on a phone, the count on top is enough
   $("welcome").hidden = false;
   wlPictures();
   wlGo(0);

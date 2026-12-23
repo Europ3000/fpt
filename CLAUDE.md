@@ -153,6 +153,12 @@ Phone-first training app (Dutch source text, translated in the page to 10 more l
   line with the weigh-ins under it). Written from the documented format, not tested with a real export.
   Tests: `tests/weightfile.test.js`.
 
+## Uitleg and Samenvatting
+
+- `showWelcome(true)` ("Uitleg opnieuw tonen", in Instellingen and on top of the Samenvatting) is the full tour of 12 slides;
+  the first start skips the slides in `WL_MORE` (`src/js/welcome.js`) and stays short. `SUMMARY` (`src/js/share-strava.js`)
+  holds the points of the Samenvatting. Keep both in line with the app when a tab, block or button changes.
+
 ## Translations
 
 - All visible text is written in Dutch. `src/i18n/*.tsv` holds one line per Dutch string:

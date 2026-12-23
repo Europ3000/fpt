@@ -3314,8 +3314,10 @@ function renderLangSlide(){
 }
 // First open: language, a short how-to you swipe through (tabs, training, progress, tips), then your profile
 // (birth date, sex, height) with the start button. Goal and days per week are asked later in the app.
-// "Uitleg opnieuw tonen" in Instellingen: the same slides as the first start, without the language choice.
-const WL_SKIP_FIRST = ["summary", "hero", "inzicht", "goal", "days", "start"], WL_SKIP_REPLAY = ["lang", ...WL_SKIP_FIRST];
+// "Uitleg opnieuw tonen" (Instellingen, and on top of the Samenvatting) is the full tour: no language choice, and extra slides
+// (WL_MORE) on logging sets, own schemes and exercises, progress, fixed days, goals and data. The first start stays short.
+const WL_SKIP = ["summary", "hero", "inzicht", "goal", "days", "start"], WL_MORE = ["sets", "eigen", "oefening", "volgen", "vast", "doelen", "gegevens"];
+const WL_SKIP_FIRST = [...WL_SKIP, ...WL_MORE], WL_SKIP_REPLAY = ["lang", "tips", ...WL_SKIP];   // "tips" is covered by the extra slides
 let wlReplay = false;
 const wlSex = () => $("wSex").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === sexOf()));
 const wlSlides = () => [...document.querySelectorAll(".wl-slide")].filter(sl => !sl.hidden);
@@ -3337,7 +3339,7 @@ function showWelcome(replay){
   $("wlLogo").innerHTML = document.querySelector(".brand .logo").outerHTML;
   const skip = replay ? WL_SKIP_REPLAY : WL_SKIP_FIRST;
   document.querySelectorAll(".wl-slide").forEach(sl => { sl.hidden = skip.includes(sl.dataset.wl); });
-  $("wlDots").innerHTML = wlSlides().map(() => "<i></i>").join("");
+  $("wlDots").innerHTML = wlSlides().length > 8 ? "" : wlSlides().map(() => "<i></i>").join("");   // the full tour: no room for dots on a phone, the count on top is enough
   $("welcome").hidden = false;
   wlPictures();
   wlGo(0);
@@ -5396,23 +5398,28 @@ function showStrava(out, sm, text){
 }
 // Summary: what the app does for you, with a shortcut to each part
 const SUMMARY = [
-  ["🗓️", "Plannen zonder gedoe", "Kies in een paar tikken een schema, programma, groepsles of kineprogramma, of stel je eigen schema samen. Plan je trainingsdagen, combineer sessies (bv. Core na Push) en zet ze meteen in je agenda.", "Naar Training", "train"],
-  ["📈", "Je vooruitgang en doelen in beeld", "Log elke set in een paar seconden. Op basis van je vorige sets stelt FPT herhalingen en gewichtsverhogingen voor, afgestemd op de doelen die je stelt. Je ziet je records en krijgt een plan met concrete tips om die doelen te halen.", "Doelen bekijken", "goals"],
-  ["🎯", "Eén app voor elk doel", "Sterker worden, afvallen naar je streefgewicht, tot rust komen of herstellen van een blessure? Met FPT doe je het allemaal in een handomdraai.", "Naar Training", "train"],
-  ["🧭", "De juiste oefening, goed uitgevoerd", "Elke oefening heeft een animatie, een korte uitleg en de spiergroepen die je traint. Lukt iets niet of is het toestel bezet? Dan krijg je meteen een gelijkwaardig alternatief.", "Naar de oefeningen", "train"],
-  ["⚖️", "Evenwichtig trainen met analytics", "Zie welke spiergroepen je traint en of kracht, core, stretchen en conditie in balans zijn, met voorstellen op maat van je leeftijd, geslacht en doel.", "Analytics", "stats"]
+  ["🗂️", "Kies een schema of maak er zelf een", "Kies een kant-en-klaar programma, groepsles, cardio- of kineprogramma, of maak in drie stappen je eigen schema. Ontbreekt er een oefening? Voeg ze zelf toe.", "Naar de programma's", "plan"],
+  ["✅", "Log je sets in een paar seconden", "FPT stelt je volgende gewicht en herhalingen voor op basis van je vorige trainingen. Eén tik op ✓ en je set staat erin; de rusttimer start vanzelf.", "Naar Training", "train"],
+  ["🧭", "De juiste oefening, goed uitgevoerd", "Elke oefening heeft een animatie, een korte uitleg en de spiergroepen die je traint. Lukt iets niet of is het toestel bezet? Dan krijg je meteen een gelijkwaardig alternatief.", "Naar de oefeningen", "ex"],
+  ["🗓️", "Plan je week", "Tik aan op welke dagen je traint of zet elke training op een vaste dag. In de kalender zie je wat je deed en wat er komt, en je zet je planning in je agenda.", "Naar Planning", "week"],
+  ["🎯", "Train naar een doel", "Kies waarvoor je traint, je streefgewicht, een prestatie op een oefening of een loopwedstrijd. Je ziet hoe ver je staat en krijgt een plan met tips.", "Doelen bekijken", "goals"],
+  ["📈", "Zie wat je bereikt", "Voortgang toont je grafiek per oefening, je gewicht en je logboek. Met Meer blokken tonen zie je ook je getrainde spieren, herstel, balans en mijlpalen.", "Naar Voortgang", "stats"]
 ];
 function openSummary(){
   const sh = $("shareSheet");
   sh.setAttribute("aria-label", "Samenvatting");
-  sh.querySelector(".ss-body").innerHTML = `<h2>Wat doet FPT voor jou?</h2><p class="note">Fitness Progress Tracker in vijf punten.</p>
+  sh.querySelector(".ss-body").innerHTML = `<h2>Wat doet FPT voor jou?</h2><p class="note">Fitness Progress Tracker in zes punten.</p>
+    <button type="button" class="ghost wide sum-tour" data-tour><span aria-hidden="true">▶ </span>Uitleg opnieuw tonen</button>
     <ol class="sum-list">${SUMMARY.map(([icon, title, text, btn, go], i) => `<li><span class="sum-n" aria-hidden="true">${icon}</span><div><b><span>${i + 1}.</span> ${esc(title)}</b><p>${esc(text)}</p>
       <button type="button" class="ghost-sm sum-go" data-go="${go}">${esc(btn)}</button></div></li>`).join("")}</ol>`;
   sh.hidden = false;
+  sh.querySelector("[data-tour]").onclick = () => { sh.hidden = true; $("settingsClose").click(); showWelcome(true); };
   sh.querySelectorAll("[data-go]").forEach(b => b.onclick = () => {
-    sh.hidden = true;
+    sh.hidden = true; $("settingsClose").click();
     const go = b.dataset.go;
-    if (go === "goals"){ showPage("plan"); openTrainMod("goals"); }
+    if (go === "goals" || go === "week"){ showPage("plan"); openTrainMod(go); }
+    else if (go === "plan"){ showPage("train"); openTrainMod("plan"); }
+    else if (go === "ex"){ showPage("train"); scrollToExercise(); }
     else { showPage(go); window.scrollTo(0, 0); }
   });
 }
