@@ -100,7 +100,8 @@ window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer
 $("editToggle").onclick =() => { editing = !editing; renderDayTools(); renderExercises(); };
 // Shuffle: a new random order for the exercises you have not done yet; what you already did stays on top.
 $("durBtn").onclick = () => { durOpen = !durOpen; renderDayTools(); };
-$("varyBtn").onclick = toggleRotation;
+$("moreBtn").onclick = () => setDayMore($("dayMore").hidden);
+$("varyBtn").onclick = () => { setDayMore(false); toggleRotation(); };
 $("restEachBtn").setAttribute("aria-pressed", restEach);
 $("restEachBtn").onclick = () => {
   restEach = !restEach; lsSet("ppl.restEach", restEach);
@@ -108,6 +109,7 @@ $("restEachBtn").onclick = () => {
   $("restEachBtn").setAttribute("aria-pressed", restEach); renderExercises();
 };
 $("shuffleBtn").onclick = () => {
+  setDayMore(false);
   const s = scheme(), key = dayKey(s, view.day), items = exercisesFor(s, view.day).map(e => e.slice());
   const finished = e => { const k = keyOf(e[0]); return sessionSets(k).length > 0 || sessionCardio(e[0]).length > 0 || isMarked("done", k) || isSkipped(k); };
   const done = items.filter(finished), open = items.filter(e => !finished(e));

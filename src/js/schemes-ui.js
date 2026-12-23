@@ -233,8 +233,8 @@ function prefillKnown(){
   if (l){ $("addType").value = l[1]; $("addMode").value = l[2]; $("addSets").value = l[4]; $("addReps").value = l[5]; $("addRest").value = l[6]; }
 }
 
-// Scheme row: your own order; some schemes (by default the programs) sit behind "⋯ Meer".
-let moreOpen = false, orderEditing = false;
+// The scheme picker ("Wissel"): your own order; in the first category some schemes (by default the programs) sit behind "⋯".
+let pickOpen = false, pickCat = "", moreOpen = false, orderEditing = false, orderCat = "";
 // Schemes that are new since you last arranged them start behind "More" when they are programs or classes.
 const SCHEMES_BEFORE_CLASSES = ["pp2", "ppl", "ul", "ppab2", "core", "prog-beginner", "prog-phul", "prog-531", "cardio", "mobility", "yoga"];
 // Yoga moved to the group classes: once also for people who already arranged their schemes.
@@ -250,82 +250,79 @@ function orderedSchemes(){
   const known = order.map(id => all.find(s => s.id === id)).filter(Boolean);
   return known.concat(all.filter(s => !order.includes(s.id)));
 }
-const catMore = {};   // per category: ⋯ opened
 // Uitleg per scheme: open the first time you pick it, closed after that; then it keeps what you chose.
 const noteState = Object.assign(Object.fromEntries(lsGet("ppl.noteSeen", []).map(id => [id, false])), lsGet("ppl.noteState", {}));
 let noteForce = null;
 const noteIsOpen = id => noteForce === id || noteState[id] === true;
-let progOpen = false, kineOpen = false, mindOpen = false, classOpen = false, cardioOpen = false, schemaOpen = true;
+const schemeTitle = s => s.name.replace(/^Programma: /, "");
+const catOf = s => s.cls ? "cls" : s.crd ? "crd" : s.kine ? "kine" : s.mind ? "mind" : "";
 function renderSchemes(){
-  const box = $("schemes"); box.innerHTML = "";
-  const list = orderedSchemes().filter(s => inCat(s, "")), more = schemeMore(), cur = scheme();
-  const main = list.filter(s => !more.includes(s.id)), hidden = list.filter(s => more.includes(s.id));
-  if (cur.program) progOpen = true;
-  if (cur.kine) kineOpen = true;
-  if (cur.mind) mindOpen = true;
-  if (cur.cls) classOpen = true;
-  if (cur.crd) cardioOpen = true;
-  // Schema: open by default, can be folded like the other categories
-  box.hidden = !schemaOpen;
-  const stg = $("schemaToggle"); stg.setAttribute("aria-expanded", schemaOpen); stg.firstElementChild.textContent = schemaOpen ? "▾" : "▸";
-  stg.onclick = () => { schemaOpen = !schemaOpen; renderSchemes(); };
-  const chip = s => {
-    const b = document.createElement("button");
-    b.className = "chip"; b.type = "button"; b.textContent = s.name.replace(/^Programma: /, "");
-    b.setAttribute("aria-pressed", s.id === cur.id);
-    b.onclick = () => { const nx = nextDayIndex(s); view = { scheme: s.id, day: nx ? nx.idx : 0, home: homeFor(s) }; lsSet(LS_VIEW, view);
-      noteForce = null; if (noteState[s.id] === undefined){ noteState[s.id] = false; noteForce = s.id; lsSet("ppl.noteState", noteState); } $("newScheme").hidden = true; render(); };
-    return b;
-  };
-  // Always at most two lines of schemes; what does not fit goes behind ⋯ (n). Your own order decides who comes first.
-  const chips = main.concat(hidden).map(s => { const c = chip(s); c.dataset.id = s.id; box.appendChild(c); return c; });
-  fitTwoLines(box, chips, moreOpen, () => { moreOpen = !moreOpen; renderSchemes(); }, cur.id);
-  // Kine and meditation: each its own row, folded until you open it
-  const row = (el, items, open, label, toggle, kind) => {
-    el.innerHTML = ""; if (!items.length) return;
-    const head = document.createElement("div"); head.className = "label-row";
-    const t = document.createElement("button");
-    t.type = "button"; t.className = "sub-toggle"; t.setAttribute("aria-expanded", open);
-    t.textContent = `${open ? "▾" : "▸"} ${label} (${items.length})`;
-    t.onclick = () => { toggle(); renderSchemes(); };
-    head.append(t); el.appendChild(head);
-    if (!open) return;
-    const c = document.createElement("div"); c.className = "chips"; el.appendChild(c);
-    const chips = items.map(s => { const b = chip(s); b.dataset.id = s.id; c.appendChild(b); return b; });
-    fitTwoLines(c, chips, !!catMore[kind], () => { catMore[kind] = !catMore[kind]; renderSchemes(); }, cur.id);
-  };
-  row($("classRow"), catSchemes("cls"), classOpen, "Groepslessen en wedstrijd", () => { classOpen = !classOpen; }, "cls");
-  row($("cardioRow"), catSchemes("crd"), cardioOpen, "Cardio", () => { cardioOpen = !cardioOpen; }, "crd");
-  row($("kineRow"), orderedSchemes().filter(s => s.kine), kineOpen, "Kinetherapie en blessures", () => { kineOpen = !kineOpen; }, "kine");
-  row($("mindRow"), orderedSchemes().filter(s => s.mind), mindOpen, "Meditatie en ademhaling", () => { mindOpen = !mindOpen; }, "mind");
+  const cur = scheme();
+  $("planName").textContent = schemeTitle(cur);
   const focusLines = cur.days.filter(d => d.focus).map(d => `<br><b>${esc(d.name)}</b>: ${esc(d.focus)}` + (cur.id === "run" && RUN_KIND[d.name] ? runWhy({ name: d.name, min: d.ex[0][2] }) : "")).join("");
   $("schemeNote").innerHTML = esc(cur.note) + focusLines + (cur.kine ? `<br><small class="warn-t">${esc(KINE_NOTE)}</small>` : cur.mind ? `<br><small class="warn-t">${esc(MIND_NOTE)}</small>` : "");
   const noteOpen = noteIsOpen(cur.id);
   $("schemeNote").hidden = !noteOpen;
-  const ntg = $("noteToggle"); ntg.setAttribute("aria-expanded", noteOpen); ntg.firstElementChild.textContent = noteOpen ? "▾" : "▸";
+  const ntg = $("noteToggle"); ntg.setAttribute("aria-expanded", noteOpen);
   ntg.onclick = () => { noteState[cur.id] = !noteOpen; noteForce = null; lsSet("ppl.noteState", noteState); renderSchemes(); };
-  renderSchemeOrder();
+  renderPicker();
 }
-// At most two lines of chips; the rest goes behind ⋯ (n), which opens the whole list. The chip you train with stays in view.
-function fitTwoLines(box, chips, open, toggle, curId){
-  const t = document.createElement("button");
-  t.className = "chip more-chip"; t.type = "button"; t.setAttribute("aria-expanded", open);
-  t.onclick = toggle;
-  const lines = () => new Set([...box.children].map(x => x.offsetTop)).size;
-  if (open){ t.textContent = "⋯"; t.setAttribute("aria-label", "Minder tonen"); box.appendChild(t); }
-  else if (box.offsetParent && lines() > 2){
-    t.textContent = `⋯ (${chips.length})`; box.appendChild(t);
-    const shown = chips.slice();
-    while (shown.length && lines() > 2){
-      let i = shown.length - 1; if (shown[i].dataset.id === curId && i > 0) i--;
-      shown.splice(i, 1)[0].remove();
-      t.textContent = `⋯ (${chips.length - shown.length})`;
-    }
-    t.setAttribute("aria-label", `Nog ${chips.length - shown.length} schema's tonen`);
+function setPicker(open){
+  pickOpen = open; orderEditing = false; moreOpen = false;
+  if (open){ pickCat = catOf(scheme()); $("pickSearch").value = ""; }
+  renderSchemes();
+}
+function pickScheme(s){
+  const nx = nextDayIndex(s); view = { scheme: s.id, day: nx ? nx.idx : 0, home: homeFor(s) }; lsSet(LS_VIEW, view);
+  noteForce = null; if (noteState[s.id] === undefined){ noteState[s.id] = false; noteForce = s.id; lsSet("ppl.noteState", noteState); }
+  $("newScheme").hidden = true; pickOpen = false; orderEditing = false; render();
+}
+function renderPicker(){
+  $("picker").hidden = !pickOpen;
+  const tg = $("pickToggle"); tg.setAttribute("aria-expanded", pickOpen); tg.textContent = pickOpen ? "Sluiten" : "Wissel";
+  renderSchemeOrder();
+  if (!pickOpen) return;
+  const q = normSearch($("pickSearch").value.trim()), cur = scheme();
+  const cats = $("pickCats"); cats.innerHTML = "";
+  PICK_CATS.forEach(([k, label]) => {
+    const b = document.createElement("button");
+    b.className = "chip"; b.type = "button"; b.textContent = label;
+    b.setAttribute("aria-pressed", !q && k === pickCat);
+    b.onclick = () => { pickCat = k; moreOpen = false; orderEditing = false; $("pickSearch").value = ""; renderPicker(); };
+    cats.appendChild(b);
+  });
+  const box = $("schemes"); box.innerHTML = "";
+  box.hidden = orderEditing;
+  if (orderEditing) return;
+  // searching looks through every category; without a search you see one category
+  let list = q ? orderedSchemes().filter(s => normSearch(schemeTitle(s) + " " + tr(schemeTitle(s))).includes(q)) : catSchemes(pickCat);
+  let rest = 0;
+  if (!q && !pickCat && !moreOpen){
+    const more = schemeMore(), shown = list.filter(s => !more.includes(s.id) || s.id === cur.id);
+    rest = list.length - shown.length; list = shown;
   }
+  list.forEach(s => {
+    const b = document.createElement("button");
+    b.className = "pick-card"; b.type = "button"; b.dataset.id = s.id;
+    b.setAttribute("aria-pressed", s.id === cur.id);
+    const name = document.createElement("b"), days = document.createElement("small");
+    name.textContent = schemeTitle(s); days.textContent = s.days.length === 1 ? "1 dag" : `${s.days.length} dagen`;
+    b.append(name, days);
+    b.onclick = () => pickScheme(s);
+    box.appendChild(b);
+  });
+  if (rest){
+    const b = document.createElement("button");
+    b.className = "pick-card pick-more"; b.type = "button"; b.textContent = `⋯ (${rest})`;
+    b.setAttribute("aria-label", `Nog ${rest} schema's tonen`);
+    b.onclick = () => { moreOpen = true; renderPicker(); };
+    box.appendChild(b);
+  }
+  if (!list.length && !rest){ const p = document.createElement("p"); p.className = "note"; p.textContent = "Niets gevonden."; box.appendChild(p); }
 }
 // The four main categories: schemes, group classes, physio and meditation
 const CATS = [["", "Schema"], ["cls", "Groepslessen en wedstrijd"], ["crd", "Cardio"], ["kine", "Kinetherapie en blessures"], ["mind", "Meditatie en ademhaling"]];
+const PICK_CATS = [["", "Schema's"], ["cls", "Groepslessen"], ["crd", "Cardio"], ["kine", "Kine"], ["mind", "Meditatie"]];
 const inCat = (s, cat) => cat ? !!s[cat] : !s.kine && !s.mind && !s.cls && !s.crd;
 const CLASS_FIRST = ["hyrox", "crossfit", "yoga"];
 function catSchemes(cat){
@@ -334,29 +331,9 @@ function catSchemes(cat){
   const rank = s => { const i = CLASS_FIRST.indexOf(s.id); return i < 0 ? CLASS_FIRST.length : i; };
   return list.sort((a, b) => rank(a) - rank(b));
 }
-let orderCat = "", pickMode = "";
-// + and ⇅ first ask which of the four categories
-function renderCatPick(){
-  const box = $("catPick");
-  box.hidden = !pickMode;
-  $("ownScheme").setAttribute("aria-expanded", pickMode === "new");
-  $("orderScheme").setAttribute("aria-expanded", pickMode === "order");
-  if (!pickMode) return;
-  box.innerHTML = `<p class="note">${pickMode === "new" ? "Wat wil je maken?" : "Van welke categorie wil je de volgorde aanpassen?"}</p>
-    <div class="chips">${CATS.map(([k, label]) => `<button type="button" class="chip" data-cat="${k}">${esc(label)}</button>`).join("")}</div>`;
-  box.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => {
-    const cat = b.dataset.cat, mode = pickMode; pickMode = ""; renderCatPick();
-    if (mode === "new") openNewScheme(cat);
-    else {
-      orderCat = cat; orderEditing = true;
-      if (cat === "cls") classOpen = true; else if (cat === "crd") cardioOpen = true; else if (cat === "kine") kineOpen = true; else if (cat === "mind") mindOpen = true; else schemaOpen = true;
-      renderSchemes(); $("schemeOrder").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });
-    }
-  });
-}
 function renderSchemeOrder(){
   const panel = $("schemeOrder");
-  $("orderScheme").setAttribute("aria-expanded", orderEditing || pickMode === "order");
+  $("orderScheme").setAttribute("aria-expanded", orderEditing);
   panel.hidden = !orderEditing;
   if (!orderEditing) return;
   const cat = orderCat, list = catSchemes(cat), more = schemeMore(), main = !cat;
@@ -379,9 +356,9 @@ function renderSchemeOrder(){
       prefs.schemeMore = m.includes(id) ? m.filter(x => x !== id) : m.concat([id]);
       prefs.schemeKnown = allSchemes().map(x => x.id);
     }
-    savePrefs(); renderSchemes();
+    savePrefs(); renderPicker();
   });
-  $("orderDone").onclick = () => { orderEditing = false; renderSchemes(); };
+  $("orderDone").onclick = () => { orderEditing = false; renderPicker(); };
 }
 
 // Combining schemes: after a day of one scheme an add-on can follow (e.g. Core after Push).
@@ -434,28 +411,21 @@ function nextDayIndex(s){
   return null;
 }
 
-function renderNext(){
-  const s = scheme(), nx = nextDayIndex(s);
-  const show = nx && !(nx.date === today() && inWorkout()) && nx.idx !== view.day && s.days.length > 1;
-  $("nextDay").hidden = !show;
-  if (!show) return;
-  $("nextText").innerHTML = `Volgende in dit schema: <b>${esc(s.days[nx.idx].name)}</b>`;
-  $("nextGo").onclick = () => { view.day = nx.idx; lsSet(LS_VIEW, view); render(); };
-}
-
 function renderDays(){
   const box = $("days"); box.innerHTML = "";
   const s = scheme(); if (view.day >= s.days.length) view.day = 0;
+  box.hidden = s.days.length < 2;
+  const nx = nextDayIndex(s);
   s.days.forEach((d,i) => {
     const b = document.createElement("button");
     b.className = "tab"; b.type = "button"; b.setAttribute("role","tab"); b.textContent = d.name;
     b.setAttribute("aria-selected", i === view.day);
+    if (nx && nx.idx === i){ const m = document.createElement("small"); m.textContent = nx.date === today() && inWorkout() ? "bezig" : "aan de beurt"; b.appendChild(m); }
     b.onclick = () => { view.day = i; lsSet(LS_VIEW, view); render(); };
     box.appendChild(b);
   });
-  const lastDone = Object.keys(log).sort().reverse().find(d => log[d].days.some(l => dayLabelIs(s, s.days[view.day], l)));
-  $("dayFocus").textContent = "";
+  const on = box.children[view.day];   // keep the chosen day in view when there are many
+  if (on && box.scrollWidth > box.clientWidth) box.scrollLeft = on.offsetLeft - box.offsetLeft - (box.clientWidth - on.offsetWidth) / 2;
   renderCombo();
-  renderNext();
 }
 

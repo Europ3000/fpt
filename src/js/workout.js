@@ -5,7 +5,8 @@ function applyFocus(){
   document.body.classList.toggle("focus", on);
   document.body.classList.toggle("working", on && inWorkout());   // before the first set you still pick scheme and day
   $("focusBar").hidden = !on;
-  $("focusToggle").textContent = focusOn ? "Alles tonen" : "Training";
+  $("focusLabel").textContent = focusOn ? "Alles tonen" : "Eén oefening per keer";
+  $("trainStart").hidden = editing || !cards.length || sessionOn || inWorkout();
   cards.forEach(c => c.classList.remove("focused"));
   if (!on) return;
   let c = cards.find(x => x.dataset.k === focusKey);

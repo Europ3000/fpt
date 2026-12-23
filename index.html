@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-7f+PPJld4J8ZqADsaqj62eC9JPGgmpJrRsJtPcSR8mQ=' 'sha256-PRVNWX6MA1HtzD/qTQKqWDTQ51dwMPPg9G9LHsXi2qU='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-E1e8LrNSTdF5KbQ8Wp5n1COo0aN5GIc8yLnE0r6EC5E=' 'sha256-zNO8OdXhEVdvulAeDDMOFgi4PgkoRmISCGi6EYKzbXc='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=4be82710b3">
+<link rel="preload" as="script" href="app.js?v=f3377828d3">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=aec13ea6e7", "fr": "i18n/fr.js?v=f3676da3a5", "es": "i18n/es.js?v=638407500e", "de": "i18n/de.js?v=4e85888ec5", "it": "i18n/it.js?v=c669393b49", "pt": "i18n/pt.js?v=810c137208", "ru": "i18n/ru.js?v=8a6aa9c7b0", "zh": "i18n/zh.js?v=0759209d3c", "ar": "i18n/ar.js?v=25fec7f09d", "hi": "i18n/hi.js?v=874d9cd402"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=5d29c9cc48", "fr": "i18n/fr.js?v=9c87be5023", "es": "i18n/es.js?v=57b3556c27", "de": "i18n/de.js?v=851e474ae8", "it": "i18n/it.js?v=681350ebeb", "pt": "i18n/pt.js?v=c54add1679", "ru": "i18n/ru.js?v=a7fd94a1df", "zh": "i18n/zh.js?v=bb1c4bc444", "ar": "i18n/ar.js?v=d5f8ebf5f6", "hi": "i18n/hi.js?v=0eba88545e"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -125,28 +125,16 @@ button.mb.open span{font-weight:700;text-decoration:none}
 
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{white-space:nowrap}
-.more-chip{border-style:dashed;color:var(--muted)}
-.kine-row{margin-top:10px}
-.kine-row + .kine-row{margin-top:2px}
 .breath{display:grid;justify-items:center;gap:6px;padding:14px 0 6px}
 .breath-ring{width:150px;height:150px;border-radius:50%;border:2px dashed color-mix(in srgb,var(--teal) 45%,transparent);display:grid;place-items:center}
 .breath-dot{width:144px;height:144px;border-radius:50%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--teal) 45%,#fff),var(--teal));box-shadow:0 0 24px color-mix(in srgb,var(--teal) 35%,transparent);transform:scale(.35);will-change:transform}
 .breath-ph{font-size:1.1rem;letter-spacing:.02em}
 .breath-n{color:var(--muted);font-variant-numeric:tabular-nums;min-height:1.2em}
-.kine-row .chips{margin-top:6px}
-.kine-row .label-row{margin:0}
-.kine-row .label-row .sub-toggle{flex-basis:auto}
-.mod-head .hd-btn{width:34px;height:34px;font-size:1.05rem;flex:none}
-.mod-head .hd-btn[aria-expanded="true"]{border-color:var(--ember);color:var(--ember)}
-.cat-pick{margin:0 0 12px;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--ink) 5%,var(--card))}
-.cat-pick .note{margin:0 0 8px}
 .sub-toggle{font:inherit;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:none;border:0;padding:4px 0;cursor:pointer;flex-basis:100%;text-align:start}
 .sub-toggle:hover{color:var(--ink)}
-.label-row .schema-toggle{flex-basis:auto}
-.label-row .schema-toggle,.kine-row .label-row .sub-toggle{color:var(--ember)}
 .more-group{flex-basis:100%;padding-top:4px;border-top:1px dashed var(--line);align-items:center}
 .more-label{flex-basis:100%;font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.scheme-order{margin-top:10px;gap:6px}
+.scheme-order{display:flex;flex-direction:column;gap:6px}
 .ord-row{display:grid;grid-template-columns:minmax(0,1fr) 38px 38px 6.5rem;gap:6px;align-items:center;padding:4px 0;border-top:1px solid var(--line)}
 .ord-row button{font:inherit;font-weight:700;height:36px;border-radius:9px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
 .ord-row button:disabled{opacity:.3}
@@ -161,19 +149,49 @@ button.mb.open span{font-weight:700;text-decoration:none}
 .chip{font:inherit;font-size:.92rem;font-weight:600;padding:9px 14px;border-radius:999px;border:1.5px solid var(--line);
   background:var(--card);color:var(--ink);cursor:pointer}
 .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
-.note-toggle{flex-basis:auto;text-transform:none;letter-spacing:0;font-size:.82rem;font-weight:500;font-style:italic;color:var(--muted);margin-top:6px;padding:3px 10px;border-radius:999px;background:var(--paper);border:1px dashed var(--line)}
-.note-toggle:hover{color:var(--ink)}
-.scheme-note{margin:4px 0 0;padding-left:10px;border-left:2px solid var(--line);color:var(--muted);font-size:.9rem}
+.scheme-note{margin:0;padding-left:10px;border-left:2px solid var(--line);color:var(--muted);font-size:.9rem}
+
+/* The card of your scheme: name, Wissel, the day, progress and the buttons */
+.plan-card{display:flex;flex-direction:column;gap:12px}
+.plan-card [hidden]{display:none}
+.plan-head{display:flex;align-items:center;gap:8px}
+.plan-title{flex:1;min-width:0}
+.plan-title h2{margin:0;overflow-wrap:anywhere}
+.plan-lbl{display:block;font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.plan-info{flex:none;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:none;color:var(--muted);font:italic 700 1rem Georgia,serif;cursor:pointer}
+.plan-info[aria-expanded="true"]{border-color:var(--ember);color:var(--ember)}
+.picker{display:flex;flex-direction:column;gap:10px;padding-bottom:12px;border-bottom:1.5px solid var(--line)}
+.pick-search{font:inherit;width:100%;box-sizing:border-box;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink)}
+.pick-cats .chip{padding:7px 12px;font-size:.85rem}
+.pick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pick-grid .note{grid-column:1/-1;margin:0}
+.pick-card{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:58px;padding:9px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+.pick-card b{font-size:.92rem;font-weight:600;overflow-wrap:anywhere}
+.pick-card small{color:var(--muted);font-size:.76rem}
+.pick-card[aria-pressed="true"]{border-color:var(--ember);box-shadow:inset 0 0 0 1px var(--ember)}
+.pick-more{align-items:center;border-style:dashed;color:var(--muted)}
+.pick-actions{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
 
 .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;border-bottom:1.5px solid var(--line)}
 .tab{font:inherit;font-weight:600;font-size:.95rem;padding:10px 12px;border:0;background:none;color:var(--muted);
   cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-1.5px}
 .tab[aria-selected="true"]{color:var(--ember);border-bottom-color:var(--ember)}
-.day-focus{margin:0;color:var(--muted);font-size:.9rem;min-width:0}
-.day-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .edit-toggle{font:inherit;font-size:.9rem;font-weight:600;padding:8px 14px;border-radius:999px;border:1.5px solid var(--ember);
   background:none;color:var(--ember);cursor:pointer;white-space:nowrap}
 .edit-toggle[aria-pressed="true"]{background:var(--ember);color:var(--on-accent)}
+.day-seg{scrollbar-width:none;gap:4px;padding:4px;border:0;border-radius:14px;background:var(--paper)}
+.day-seg .tab{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0;border:0;border-radius:11px;padding:8px 12px}
+.day-seg .tab small{font-size:.66rem;font-weight:600;opacity:.85}
+.day-seg .tab[aria-selected="true"]{background:var(--ember);color:var(--on-accent)}
+.day-btns .start-btn[hidden] + .edit-toggle{flex:1}
+.start-btn{flex:1;padding-block:11px;background:var(--ember);color:var(--on-accent)}
+.start-btn::before{content:"▶ ";font-size:.75em}
+.more-btn{min-width:46px}
+.day-more{display:flex;flex-direction:column;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.day-more button{display:flex;gap:10px;align-items:center;font:inherit;font-weight:600;font-size:.92rem;padding:12px 14px;border:0;background:none;color:var(--ink);text-align:start;cursor:pointer}
+.day-more button + button{border-top:1px solid var(--line)}
+.day-more button[aria-pressed="true"]{color:var(--ember)}
+.day-more button[aria-pressed="true"]::after{content:"✓";margin-inline-start:auto}
 .edit-bar{display:flex;gap:6px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px dashed var(--line)}
 .edit-bar button{font:inherit;font-size:.85rem;font-weight:600;padding:6px 10px;border-radius:8px;border:1.5px solid var(--line);
   background:var(--paper);color:var(--ink);cursor:pointer;min-width:38px}
@@ -384,12 +402,12 @@ body.resting .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .deload-btns button{font:inherit;font-weight:700;border:0;border-radius:9px;padding:9px 14px;background:var(--ember);color:var(--on-accent);cursor:pointer}
 .deload.on .deload-btns button{background:var(--teal)}
 .deload-btns .ghost-sm{background:none;color:var(--muted);border:1.5px solid var(--line)}
-.day-btns{display:flex;gap:6px;flex:none}
+.day-btns{display:flex;gap:8px}
 .focusbar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px}
 .focusbar button{font:inherit;font-size:1.5rem;font-weight:700;width:52px;height:44px;border-radius:10px;border:0;background:var(--paper);color:var(--ink);cursor:pointer}
 .focusbar button:disabled{opacity:.3}
 .focusbar span{font-weight:600;font-variant-numeric:tabular-nums}
-body.focus.working #trainMods, body.focus #programBar, body.focus #nextDay, body.focus #deloadBar, body.focus .foot{display:none}
+body.focus.working :is(.plan-head,.scheme-note,.picker,#days), body.focus #programBar, body.focus #deloadBar, body.focus .foot{display:none}
 body.focus #exercises .ex:not(.focused){display:none}
 body.focus .ex.focused{margin-top:0}
 .empty-day{list-style:none;background:var(--card);border:1.5px dashed var(--line);border-radius:14px;padding:16px;color:var(--muted)}
@@ -1308,8 +1326,8 @@ body::before{background:var(--paper)}
   repeating-conic-gradient(from 0deg at 50% -8%,color-mix(in srgb,var(--mustard) 9%,transparent) 0 6deg,transparent 6deg 12deg),
   radial-gradient(120% 70% at 50% -8%,color-mix(in srgb,var(--ember) 12%,transparent),transparent 70%)}
 /* Retro: text straight on the beige background (not in a module) in the dark ink colour, so it stays readable */
-:root[data-style="retro"] :is(.hello h2,.hello .note,.day-focus,.progress p,.day-row .dt-label,.mod-hint,.combo .combo-toggle,.combo .note){color:var(--ink);font-weight:700}
-:root[data-style="retro"] :is(.day-btns .edit-toggle,.finish){color:var(--ink);border-color:var(--ink)}
+:root[data-style="retro"] :is(.hello h2,.hello .note,.progress p,.plan-card .dt-label,.mod-hint,.combo .combo-toggle,.combo .note){color:var(--ink);font-weight:700}
+:root[data-style="retro"] :is(.day-btns .edit-toggle:not(.start-btn),.finish){color:var(--ink);border-color:var(--ink)}
 :root[data-style="retro"] .panel,:root[data-style="retro"] .tile,:root[data-style="retro"] .add{box-shadow:4px 4px 0 color-mix(in srgb,var(--ember) 45%,var(--shadow))}
 @media (prefers-reduced-motion:no-preference){
   :root[data-style="retro"] :is(#todayView,#statsBody,#planBody) > *,:root[data-style="retro"] #trainView > .panel{animation:retro-pop .5s cubic-bezier(.34,1.56,.64,1) both}
@@ -1397,7 +1415,7 @@ body::before{background:var(--paper)}
 :root[data-style="future"] .next button{box-shadow:none;border-radius:12px}
 :root[data-style="future"] .chip{border-radius:10px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 70%,transparent);box-shadow:none}
 :root[data-style="future"] .chip[aria-pressed="true"]{background:linear-gradient(135deg,var(--ember),var(--teal));border-color:transparent;color:var(--on-accent);box-shadow:0 0 16px var(--glow)}
-:root[data-style="future"] .edit-toggle{border-color:var(--ember);color:var(--ember);background:transparent}
+:root[data-style="future"] .edit-toggle:not(.start-btn){border-color:var(--ember);color:var(--ember);background:transparent}
 :root[data-style="future"] .edit-toggle[aria-pressed="true"]{background:var(--ember);color:var(--on-accent);box-shadow:0 0 14px var(--glow)}
 :root[data-style="future"] :is(.tile strong,.rec strong){font-family:var(--display);font-variation-settings:normal;background:linear-gradient(90deg,var(--ember),var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent}
 :root[data-style="future"] :is(.mb-fill,.goal .mb-fill,.coach-track span,.bal-track span){background:linear-gradient(90deg,var(--ember),var(--teal));box-shadow:0 0 10px var(--glow)}
@@ -1548,13 +1566,9 @@ button.cal-d{font:inherit;font-size:.85rem;padding:5px 0;background:none;cursor:
 #chartEx{flex:1 1 0;min-width:0;text-overflow:ellipsis}
 #chartAllToggle{flex:none}
 #chartEx{font:inherit;font-weight:600;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;max-width:100%;min-height:42px}
-.day-row{flex-wrap:wrap;row-gap:8px}
-.day-focus{flex:1 1 9rem}
-.day-btns{margin-left:auto;flex-wrap:wrap;justify-content:flex-end;max-width:100%}
 .mod-toggle{min-height:40px}
 h1,h2,h3{overflow-wrap:anywhere}
 .sub-toggle{padding-block:8px}
-.label-row .sub-toggle,.kine-row .label-row .sub-toggle{padding-block:8px}
 :is(.reset,.tip-more,.undo,.acct-back){padding-block:8px;min-height:32px}
 .set-pill button{width:30px;height:30px}
 .goal-x{width:32px;height:32px;flex:none}
@@ -1710,7 +1724,7 @@ h1,h2,h3{overflow-wrap:anywhere}
       <div class="set-row"><span>Eigen cijfertoetsenbord</span><div class="seg" id="segKb"><button type="button" data-v="off">Uit</button><button type="button" data-v="on">Aan</button></div></div>
       <h3>Oefeningen</h3>
       <div class="set-row"><span>Oefeningen vanzelf afwisselen</span><div class="seg" id="segVary"><button type="button" data-v="off">Uit</button><button type="button" data-v="on">Aan</button></div></div>
-      <p class="note">Met ⇄ boven je oefeningen vervang je zelf één oefening een maand lang door een gelijkaardige, tegen stagnatie. Staat dit aan, dan doet de app dat om de paar weken vanzelf. Nooit meer dan één per training.</p>
+      <p class="note">Met ⋯ → Oefening vervangen vervang je zelf één oefening een maand lang door een gelijkaardige, tegen stagnatie. Staat dit aan, dan doet de app dat om de paar weken vanzelf. Nooit meer dan één per training.</p>
       <h3>Back-up en gegevens</h3>
       <div class="set-row" id="backupRow" hidden><span>Back-up</span><div class="bk-btns"><button class="ghost" type="button" id="backupDl">Downloaden</button><label class="ghost file-btn">Terugzetten<input type="file" id="backupFile" accept="application/json,.json" hidden></label></div></div>
       <div class="set-row"><span>Importeren</span><div class="bk-btns"><label class="ghost file-btn">Csv-bestand kiezen<input type="file" id="csvFile" accept=".csv,text/csv,text/comma-separated-values,text/plain" hidden></label></div></div>
@@ -2020,64 +2034,62 @@ h1,h2,h3{overflow-wrap:anywhere}
 
   <div class="train" id="trainView">
   <section class="panel finish-panel" id="finishPanel" hidden></section>
-  <div class="next" id="nextDay" hidden><p id="nextText"></p><button type="button" id="nextGo">Openen</button></div>
   <div class="deload" id="deloadBar" hidden><p id="deloadText"></p><div class="deload-btns"><button type="button" id="deloadGo">Start deloadweek</button><button type="button" class="ghost-sm" id="deloadLater">Later</button></div></div>
   <div class="program" id="programBar" hidden><p id="programText"></p><button type="button" class="ghost-sm" id="programRestart">Opnieuw starten</button></div>
-  <div class="mods" id="trainMods">
-      <section class="panel mod" data-mod="plan">
-        <div class="mod-head">
-          <button class="mod-toggle" type="button" aria-expanded="true"><h2>Programma's</h2><span class="chev" aria-hidden="true">▾</span></button>
-          <button class="plus-btn hd-btn" id="orderScheme" type="button" aria-label="Volgorde aanpassen" title="Volgorde aanpassen" aria-expanded="false">⇅</button>
-          <button class="plus-btn hd-btn" id="ownScheme" type="button" aria-label="Iets nieuws maken" title="Nieuw schema, groepsles, kineprogramma of meditatie" aria-expanded="false">+</button>
-        </div>
-        <div class="mod-body">
-  <div class="cat-pick" id="catPick" hidden></div>
-  <section class="pick">
-    <div class="label-row"><button type="button" class="sub-toggle schema-toggle" id="schemaToggle" aria-expanded="true"><span aria-hidden="true">▾</span> Schema</button></div>
-    <div class="chips" id="schemes" role="group" aria-label="Training scheme"></div>
-    <div class="kine-row" id="classRow"></div>
-    <div class="kine-row" id="cardioRow"></div>
-    <div class="kine-row" id="kineRow"></div>
-    <div class="kine-row" id="mindRow"></div>
-    <div class="panel scheme-order" id="schemeOrder" hidden></div>
-    <button class="reset danger scheme-del" id="schemeDelete2" type="button" hidden>Dit eigen schema verwijderen</button>
-    <div class="label-row"><button type="button" class="sub-toggle note-toggle" id="noteToggle" aria-expanded="false"><span aria-hidden="true">▸</span> Uitleg</button></div>
+  <div id="trainMods">
+  <section class="panel plan-card">
+    <div class="plan-head">
+      <div class="plan-title"><span class="plan-lbl">Mijn schema</span><h2 id="planName"></h2></div>
+      <button class="plan-info" id="noteToggle" type="button" aria-expanded="false" aria-label="Uitleg" title="Uitleg">i</button>
+      <button class="edit-toggle plan-switch" id="pickToggle" type="button" aria-expanded="false">Wissel</button>
+    </div>
     <p class="scheme-note" id="schemeNote" hidden></p>
+
+    <div class="picker" id="picker" hidden>
+      <input class="pick-search" id="pickSearch" type="search" autocomplete="off" placeholder="Zoek een schema" aria-label="Zoek een schema">
+      <div class="chips pick-cats" id="pickCats" role="group" aria-label="Categorie"></div>
+      <div class="pick-grid" id="schemes" role="group" aria-label="Training scheme"></div>
+      <div class="scheme-order" id="schemeOrder" hidden></div>
+      <div class="pick-actions">
+        <button class="ghost-sm" id="ownScheme" type="button" title="Nieuw schema, groepsles, kineprogramma of meditatie">+ Iets nieuws maken</button>
+        <button class="ghost-sm" id="orderScheme" type="button" aria-expanded="false">⇅ Volgorde aanpassen</button>
+      </div>
+      <button class="reset danger scheme-del" id="schemeDelete2" type="button" hidden>Dit eigen schema verwijderen</button>
+    </div>
+
     <form class="panel new-scheme" id="newScheme" hidden>
       <h2>Eigen schema maken</h2>
       <ol class="ns-steps" id="nsSteps" aria-label="Stappen"><li>Naam</li><li>Dagen</li><li>Oefeningen</li></ol>
       <div class="ns-body" id="nsBody"></div>
       <div class="entry-row"><button class="ghost wide" type="button" id="nsCancel">Annuleren</button><button class="save" type="submit" id="nsNext">Volgende</button></div>
     </form>
-  </section>
 
-  <section class="pick">
-    <div class="tabs" id="days" role="tablist" aria-label="Training day"></div>
-  </section>
-        </div>
-      </section>
-  </div>
+    <div class="tabs day-seg" id="days" role="tablist" aria-label="Training day"></div>
 
-  <div class="day-row">
-    <p class="day-focus" id="dayFocus"></p>
-    <div class="day-btns">
-      <button class="edit-toggle" id="shuffleBtn" type="button" aria-label="Volgorde van de oefeningen husselen" title="Volgorde husselen">⤮</button>
-      <button class="edit-toggle" id="restEachBtn" type="button" aria-pressed="false" aria-label="Rusttimer bij elke oefening" title="Rusttimer bij elke oefening">⏱</button>
-      <button class="edit-toggle" id="durBtn" type="button" aria-pressed="false" aria-expanded="false">Duur</button>
-      <button class="edit-toggle" id="varyBtn" type="button" aria-pressed="false" aria-label="Een oefening vervangen door een gelijkaardige" title="Oefening vervangen">⇄</button>
-      <button class="edit-toggle" id="focusToggle" type="button">Training</button>
-      <button class="edit-toggle" id="editToggle" type="button" aria-pressed="false">Aanpassen</button>
+    <div class="progress" aria-live="polite">
+      <div class="bar"><span id="progressFill"></span></div>
+      <p id="progressText"></p>
     </div>
+    <div class="day-tools" id="dayTools" hidden></div>
+    <div class="day-btns">
+      <button class="edit-toggle start-btn" id="trainStart" type="button">Start training</button>
+      <button class="edit-toggle" id="editToggle" type="button" aria-pressed="false">Aanpassen</button>
+      <button class="edit-toggle more-btn" id="moreBtn" type="button" aria-expanded="false" aria-controls="dayMore" aria-label="Meer opties" title="Meer opties">⋯</button>
+    </div>
+    <div class="day-more" id="dayMore" hidden>
+      <button id="focusToggle" type="button"><span aria-hidden="true">▤</span> <span id="focusLabel">Alles tonen</span></button>
+      <button id="shuffleBtn" type="button"><span aria-hidden="true">⤮</span> <span>Volgorde husselen</span></button>
+      <button id="restEachBtn" type="button" aria-pressed="false"><span aria-hidden="true">⏱</span> <span>Rusttimer bij elke oefening</span></button>
+      <button id="durBtn" type="button" aria-pressed="false" aria-expanded="false"><span aria-hidden="true">◔</span> <span>Duur van de training</span></button>
+      <button id="varyBtn" type="button" aria-pressed="false"><span aria-hidden="true">⇄</span> <span>Oefening vervangen</span></button>
+    </div>
+  </section>
   </div>
-  <div class="day-tools" id="dayTools" hidden></div>
+
   <div class="focusbar" id="focusBar" hidden>
     <button type="button" id="fPrev" aria-label="Vorige oefening">‹</button>
     <span id="fPos"></span>
     <button type="button" id="fNext" aria-label="Volgende oefening">›</button>
-  </div>
-  <div class="progress" aria-live="polite">
-    <div class="bar"><span id="progressFill"></span></div>
-    <p id="progressText"></p>
   </div>
   <ul class="list" id="exercises"></ul>
   <div class="combo" id="combo"></div>
@@ -2167,7 +2179,7 @@ h1,h2,h3{overflow-wrap:anywhere}
       <section class="wl-slide" data-wl="schema">
         <p class="wl-kicker">Schema kiezen</p>
         <h2>Zo kies je je schema</h2>
-        <p>Open het tabblad <b>Training</b>. Bovenaan staat het blok <b>Programma's</b>.</p>
+        <p>Open het tabblad <b>Training</b>. Bovenaan staat je schema. Tik op <b>Wissel</b> om een ander te kiezen.</p>
         <div class="wl-mock" aria-hidden="true">
           <div class="wl-chips" id="wlPick"></div>
           <div class="wl-arrow">↓</div>
@@ -2197,12 +2209,10 @@ h1,h2,h3{overflow-wrap:anywhere}
         <p class="wl-kicker">Training</p>
         <h2>De knoppen boven je oefeningen</h2>
         <ul class="wl-tabs wl-btns">
-          <li><b>⤮</b><small>Zet de oefeningen die je nog moet doen in een willekeurige volgorde.</small></li>
-          <li><b>⏱</b><small>Zet op elke oefening een klok voor je rust en je tijd.</small></li>
-          <li><b>Duur</b><small>Kies Kort, Volledig of Lang: minder of meer oefeningen, met de geschatte tijd.</small></li>
-          <li><b>⇄</b><small>Vervangt één oefening 4 weken door een gelijkaardige, tegen stagnatie. Tik nog eens om terug te gaan.</small></li>
-          <li><b>Training</b><small>Toont één oefening per keer. Met Alles tonen zie je weer alles.</small></li>
+          <li><b>Wissel</b><small>Kies een ander schema, zoek er een of maak er zelf een.</small></li>
+          <li><b>Start training</b><small>Begin je training. Je ziet één oefening per keer; met ⋯ → Alles tonen zie je alles.</small></li>
           <li><b>Aanpassen</b><small>Oefeningen toevoegen, verplaatsen of verwijderen.</small></li>
+          <li><b>⋯</b><small>Alles tonen of één per keer, volgorde husselen, rusttimer bij elke oefening, duur van de training en een oefening vervangen.</small></li>
         </ul>
       </section>
       <section class="wl-slide" data-wl="eigen">
@@ -2212,7 +2222,7 @@ h1,h2,h3{overflow-wrap:anywhere}
           <div class="wl-chips days"><span class="on">Naam</span><span>Dagen</span><span>Oefeningen</span></div>
         </div>
         <ul class="wl-list">
-          <li><span>Tik in Training naast Programma's op + en kies wat je wil maken, bv. een schema, groepsles of kineprogramma.</span></li>
+          <li><span>Tik in Training op Wissel, kies een categorie en tik op + Iets nieuws maken.</span></li>
           <li><span>Geef het een naam en begin leeg, met een sjabloon of met een kopie van een schema dat je al hebt.</span></li>
           <li><span>Voeg dagen toe en tik per dag de oefeningen aan die je wil doen.</span></li>
         </ul>
@@ -2390,6 +2400,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=4be82710b3"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=f3377828d3"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

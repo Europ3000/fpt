@@ -43,7 +43,6 @@ function openNewScheme(kind){
   nsAt = 0;
   $("newScheme").querySelector("h2").textContent = NS_KINDS[newKind][0];
   $("newScheme").hidden = false; nsRender();
-  const mod = $("newScheme").closest(".mod.closed"); if (mod) mod.querySelector(".mod-toggle").click();   // its block was folded
   $("nsName").focus();
   requestAnimationFrame(() => $("newScheme").scrollIntoView({ block: "start" }));
 }

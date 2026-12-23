@@ -5,13 +5,9 @@
 #chartEx{flex:1 1 0;min-width:0;text-overflow:ellipsis}
 #chartAllToggle{flex:none}
 #chartEx{font:inherit;font-weight:600;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;max-width:100%;min-height:42px}
-.day-row{flex-wrap:wrap;row-gap:8px}
-.day-focus{flex:1 1 9rem}
-.day-btns{margin-left:auto;flex-wrap:wrap;justify-content:flex-end;max-width:100%}
 .mod-toggle{min-height:40px}
 h1,h2,h3{overflow-wrap:anywhere}
 .sub-toggle{padding-block:8px}
-.label-row .sub-toggle,.kine-row .label-row .sub-toggle{padding-block:8px}
 :is(.reset,.tip-more,.undo,.acct-back){padding-block:8px;min-height:32px}
 .set-pill button{width:30px;height:30px}
 .goal-x{width:32px;height:32px;flex:none}

@@ -33,7 +33,7 @@
 :root[data-style="future"] .next button{box-shadow:none;border-radius:12px}
 :root[data-style="future"] .chip{border-radius:10px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 70%,transparent);box-shadow:none}
 :root[data-style="future"] .chip[aria-pressed="true"]{background:linear-gradient(135deg,var(--ember),var(--teal));border-color:transparent;color:var(--on-accent);box-shadow:0 0 16px var(--glow)}
-:root[data-style="future"] .edit-toggle{border-color:var(--ember);color:var(--ember);background:transparent}
+:root[data-style="future"] .edit-toggle:not(.start-btn){border-color:var(--ember);color:var(--ember);background:transparent}
 :root[data-style="future"] .edit-toggle[aria-pressed="true"]{background:var(--ember);color:var(--on-accent);box-shadow:0 0 14px var(--glow)}
 :root[data-style="future"] :is(.tile strong,.rec strong){font-family:var(--display);font-variation-settings:normal;background:linear-gradient(90deg,var(--ember),var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent}
 :root[data-style="future"] :is(.mb-fill,.goal .mb-fill,.coach-track span,.bal-track span){background:linear-gradient(90deg,var(--ember),var(--teal));box-shadow:0 0 10px var(--glow)}

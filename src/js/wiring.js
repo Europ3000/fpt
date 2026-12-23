@@ -2,7 +2,9 @@
 $("restPlus").onclick = () => { restEnd = Math.max(restEnd, Date.now()) + 30000; $("restBar").classList.remove("over"); if (!restTimer) restTimer = setInterval(tickRest, 250); tickRest(); restPlan(); };
 $("restStop").onclick = stopRest;
 $("finishBtn").onclick = finishWorkout;
-$("focusToggle").onclick = () => { focusOn = !focusOn; devSet("ppl.focus", focusOn); focusKey = null; stopRest(); sessionOn = focusOn; watchAt = Date.now(); renderExercises();
+$("focusToggle").onclick = () => { setDayMore(false); showExercise(!focusOn); };
+$("trainStart").onclick = () => showExercise(true);
+function showExercise(focus){ focusOn = focus; devSet("ppl.focus", focusOn); focusKey = null; stopRest(); sessionOn = focusOn; watchAt = Date.now(); renderExercises();
   // look at the first exercise, not the top of the page
   const c = document.querySelector("#exercises .ex.focused") || document.querySelector("#exercises .ex:not(.finished)") || document.querySelector("#exercises .ex");
   if (c) window.scrollTo({ top: Math.max(0, c.getBoundingClientRect().top + window.scrollY - headerOffset()), behavior: "instant" }); };
@@ -19,9 +21,11 @@ $("exercises").addEventListener("touchend", e => {
 }, { passive: true });
 $("newScheme").addEventListener("submit", createScheme);
 $("nsCancel").onclick = nsBack;
-$("ownScheme").onclick = () => { pickMode = pickMode === "new" ? "" : "new"; renderCatPick(); };
+$("pickToggle").onclick = () => setPicker(!pickOpen);
+$("pickSearch").addEventListener("input", () => { orderEditing = false; renderPicker(); });
+$("ownScheme").onclick = () => { const cat = pickCat; setPicker(false); openNewScheme(cat); };
 delBtns().forEach(b => b.onclick = deleteScheme);
-$("orderScheme").onclick = () => { if (orderEditing){ orderEditing = false; pickMode = ""; renderCatPick(); renderSchemes(); return; } pickMode = pickMode === "order" ? "" : "order"; renderCatPick(); };
+$("orderScheme").onclick = () => { orderEditing = !orderEditing; orderCat = pickCat; $("pickSearch").value = ""; renderPicker(); };
 $("addProg").addEventListener("change", () => { addProgOpen = null; renderAddProg(); });
 setupModules();
 document.querySelectorAll(".mod-today").forEach(b => b.onclick = () => selectDay(today(), b.dataset.from));

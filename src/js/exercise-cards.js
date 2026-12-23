@@ -15,6 +15,8 @@ function scrollToKey(k){
   setTimeout(() => c.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }), 50);
 }
 
+// "⋯" under the start button: the tools for this day.
+function setDayMore(open){ $("dayMore").hidden = !open; $("moreBtn").setAttribute("aria-expanded", open); }
 let recsOpen = lsGet("ppl.recsOpen", false);   // records under each exercise: closed by default, remembers the last choice
 function renderExercises(){ keepScroll(renderExercisesNow); }
 function renderExercisesNow(){
@@ -31,6 +33,8 @@ function renderExercisesNow(){
   $("restEachBtn").hidden = editing || !items.length;
   $("varyBtn").hidden = editing || !items.length || !!s.youth;
   $("varyBtn").setAttribute("aria-pressed", !!activeRotation(exercisesFor(s, view.day).map(goalAdjust)));
+  $("moreBtn").hidden = editing || ["shuffleBtn", "restEachBtn", "varyBtn"].every(id => $(id).hidden) && !items.length;
+  if ($("moreBtn").hidden) setDayMore(false);
   $("schemeDelete").hidden = !(editing && isCustom(s));
   $("schemeDelete2").hidden = !(isCustom(s) && !editing);
   if (deleteArmed !== s.id) delBtns().forEach(b => b.textContent = "Dit eigen schema verwijderen");

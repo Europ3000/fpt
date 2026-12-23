@@ -93,7 +93,7 @@
       <div class="set-row"><span>Eigen cijfertoetsenbord</span><div class="seg" id="segKb"><button type="button" data-v="off">Uit</button><button type="button" data-v="on">Aan</button></div></div>
       <h3>Oefeningen</h3>
       <div class="set-row"><span>Oefeningen vanzelf afwisselen</span><div class="seg" id="segVary"><button type="button" data-v="off">Uit</button><button type="button" data-v="on">Aan</button></div></div>
-      <p class="note">Met ⇄ boven je oefeningen vervang je zelf één oefening een maand lang door een gelijkaardige, tegen stagnatie. Staat dit aan, dan doet de app dat om de paar weken vanzelf. Nooit meer dan één per training.</p>
+      <p class="note">Met ⋯ → Oefening vervangen vervang je zelf één oefening een maand lang door een gelijkaardige, tegen stagnatie. Staat dit aan, dan doet de app dat om de paar weken vanzelf. Nooit meer dan één per training.</p>
       <h3>Back-up en gegevens</h3>
       <div class="set-row" id="backupRow" hidden><span>Back-up</span><div class="bk-btns"><button class="ghost" type="button" id="backupDl">Downloaden</button><label class="ghost file-btn">Terugzetten<input type="file" id="backupFile" accept="application/json,.json" hidden></label></div></div>
       <div class="set-row"><span>Importeren</span><div class="bk-btns"><label class="ghost file-btn">Csv-bestand kiezen<input type="file" id="csvFile" accept=".csv,text/csv,text/comma-separated-values,text/plain" hidden></label></div></div>
@@ -403,64 +403,62 @@
 
   <div class="train" id="trainView">
   <section class="panel finish-panel" id="finishPanel" hidden></section>
-  <div class="next" id="nextDay" hidden><p id="nextText"></p><button type="button" id="nextGo">Openen</button></div>
   <div class="deload" id="deloadBar" hidden><p id="deloadText"></p><div class="deload-btns"><button type="button" id="deloadGo">Start deloadweek</button><button type="button" class="ghost-sm" id="deloadLater">Later</button></div></div>
   <div class="program" id="programBar" hidden><p id="programText"></p><button type="button" class="ghost-sm" id="programRestart">Opnieuw starten</button></div>
-  <div class="mods" id="trainMods">
-      <section class="panel mod" data-mod="plan">
-        <div class="mod-head">
-          <button class="mod-toggle" type="button" aria-expanded="true"><h2>Programma's</h2><span class="chev" aria-hidden="true">▾</span></button>
-          <button class="plus-btn hd-btn" id="orderScheme" type="button" aria-label="Volgorde aanpassen" title="Volgorde aanpassen" aria-expanded="false">⇅</button>
-          <button class="plus-btn hd-btn" id="ownScheme" type="button" aria-label="Iets nieuws maken" title="Nieuw schema, groepsles, kineprogramma of meditatie" aria-expanded="false">+</button>
-        </div>
-        <div class="mod-body">
-  <div class="cat-pick" id="catPick" hidden></div>
-  <section class="pick">
-    <div class="label-row"><button type="button" class="sub-toggle schema-toggle" id="schemaToggle" aria-expanded="true"><span aria-hidden="true">▾</span> Schema</button></div>
-    <div class="chips" id="schemes" role="group" aria-label="Training scheme"></div>
-    <div class="kine-row" id="classRow"></div>
-    <div class="kine-row" id="cardioRow"></div>
-    <div class="kine-row" id="kineRow"></div>
-    <div class="kine-row" id="mindRow"></div>
-    <div class="panel scheme-order" id="schemeOrder" hidden></div>
-    <button class="reset danger scheme-del" id="schemeDelete2" type="button" hidden>Dit eigen schema verwijderen</button>
-    <div class="label-row"><button type="button" class="sub-toggle note-toggle" id="noteToggle" aria-expanded="false"><span aria-hidden="true">▸</span> Uitleg</button></div>
+  <div id="trainMods">
+  <section class="panel plan-card">
+    <div class="plan-head">
+      <div class="plan-title"><span class="plan-lbl">Mijn schema</span><h2 id="planName"></h2></div>
+      <button class="plan-info" id="noteToggle" type="button" aria-expanded="false" aria-label="Uitleg" title="Uitleg">i</button>
+      <button class="edit-toggle plan-switch" id="pickToggle" type="button" aria-expanded="false">Wissel</button>
+    </div>
     <p class="scheme-note" id="schemeNote" hidden></p>
+
+    <div class="picker" id="picker" hidden>
+      <input class="pick-search" id="pickSearch" type="search" autocomplete="off" placeholder="Zoek een schema" aria-label="Zoek een schema">
+      <div class="chips pick-cats" id="pickCats" role="group" aria-label="Categorie"></div>
+      <div class="pick-grid" id="schemes" role="group" aria-label="Training scheme"></div>
+      <div class="scheme-order" id="schemeOrder" hidden></div>
+      <div class="pick-actions">
+        <button class="ghost-sm" id="ownScheme" type="button" title="Nieuw schema, groepsles, kineprogramma of meditatie">+ Iets nieuws maken</button>
+        <button class="ghost-sm" id="orderScheme" type="button" aria-expanded="false">⇅ Volgorde aanpassen</button>
+      </div>
+      <button class="reset danger scheme-del" id="schemeDelete2" type="button" hidden>Dit eigen schema verwijderen</button>
+    </div>
+
     <form class="panel new-scheme" id="newScheme" hidden>
       <h2>Eigen schema maken</h2>
       <ol class="ns-steps" id="nsSteps" aria-label="Stappen"><li>Naam</li><li>Dagen</li><li>Oefeningen</li></ol>
       <div class="ns-body" id="nsBody"></div>
       <div class="entry-row"><button class="ghost wide" type="button" id="nsCancel">Annuleren</button><button class="save" type="submit" id="nsNext">Volgende</button></div>
     </form>
-  </section>
 
-  <section class="pick">
-    <div class="tabs" id="days" role="tablist" aria-label="Training day"></div>
-  </section>
-        </div>
-      </section>
-  </div>
+    <div class="tabs day-seg" id="days" role="tablist" aria-label="Training day"></div>
 
-  <div class="day-row">
-    <p class="day-focus" id="dayFocus"></p>
-    <div class="day-btns">
-      <button class="edit-toggle" id="shuffleBtn" type="button" aria-label="Volgorde van de oefeningen husselen" title="Volgorde husselen">⤮</button>
-      <button class="edit-toggle" id="restEachBtn" type="button" aria-pressed="false" aria-label="Rusttimer bij elke oefening" title="Rusttimer bij elke oefening">⏱</button>
-      <button class="edit-toggle" id="durBtn" type="button" aria-pressed="false" aria-expanded="false">Duur</button>
-      <button class="edit-toggle" id="varyBtn" type="button" aria-pressed="false" aria-label="Een oefening vervangen door een gelijkaardige" title="Oefening vervangen">⇄</button>
-      <button class="edit-toggle" id="focusToggle" type="button">Training</button>
-      <button class="edit-toggle" id="editToggle" type="button" aria-pressed="false">Aanpassen</button>
+    <div class="progress" aria-live="polite">
+      <div class="bar"><span id="progressFill"></span></div>
+      <p id="progressText"></p>
     </div>
+    <div class="day-tools" id="dayTools" hidden></div>
+    <div class="day-btns">
+      <button class="edit-toggle start-btn" id="trainStart" type="button">Start training</button>
+      <button class="edit-toggle" id="editToggle" type="button" aria-pressed="false">Aanpassen</button>
+      <button class="edit-toggle more-btn" id="moreBtn" type="button" aria-expanded="false" aria-controls="dayMore" aria-label="Meer opties" title="Meer opties">⋯</button>
+    </div>
+    <div class="day-more" id="dayMore" hidden>
+      <button id="focusToggle" type="button"><span aria-hidden="true">▤</span> <span id="focusLabel">Alles tonen</span></button>
+      <button id="shuffleBtn" type="button"><span aria-hidden="true">⤮</span> <span>Volgorde husselen</span></button>
+      <button id="restEachBtn" type="button" aria-pressed="false"><span aria-hidden="true">⏱</span> <span>Rusttimer bij elke oefening</span></button>
+      <button id="durBtn" type="button" aria-pressed="false" aria-expanded="false"><span aria-hidden="true">◔</span> <span>Duur van de training</span></button>
+      <button id="varyBtn" type="button" aria-pressed="false"><span aria-hidden="true">⇄</span> <span>Oefening vervangen</span></button>
+    </div>
+  </section>
   </div>
-  <div class="day-tools" id="dayTools" hidden></div>
+
   <div class="focusbar" id="focusBar" hidden>
     <button type="button" id="fPrev" aria-label="Vorige oefening">‹</button>
     <span id="fPos"></span>
     <button type="button" id="fNext" aria-label="Volgende oefening">›</button>
-  </div>
-  <div class="progress" aria-live="polite">
-    <div class="bar"><span id="progressFill"></span></div>
-    <p id="progressText"></p>
   </div>
   <ul class="list" id="exercises"></ul>
   <div class="combo" id="combo"></div>
@@ -550,7 +548,7 @@
       <section class="wl-slide" data-wl="schema">
         <p class="wl-kicker">Schema kiezen</p>
         <h2>Zo kies je je schema</h2>
-        <p>Open het tabblad <b>Training</b>. Bovenaan staat het blok <b>Programma's</b>.</p>
+        <p>Open het tabblad <b>Training</b>. Bovenaan staat je schema. Tik op <b>Wissel</b> om een ander te kiezen.</p>
         <div class="wl-mock" aria-hidden="true">
           <div class="wl-chips" id="wlPick"></div>
           <div class="wl-arrow">↓</div>
@@ -580,12 +578,10 @@
         <p class="wl-kicker">Training</p>
         <h2>De knoppen boven je oefeningen</h2>
         <ul class="wl-tabs wl-btns">
-          <li><b>⤮</b><small>Zet de oefeningen die je nog moet doen in een willekeurige volgorde.</small></li>
-          <li><b>⏱</b><small>Zet op elke oefening een klok voor je rust en je tijd.</small></li>
-          <li><b>Duur</b><small>Kies Kort, Volledig of Lang: minder of meer oefeningen, met de geschatte tijd.</small></li>
-          <li><b>⇄</b><small>Vervangt één oefening 4 weken door een gelijkaardige, tegen stagnatie. Tik nog eens om terug te gaan.</small></li>
-          <li><b>Training</b><small>Toont één oefening per keer. Met Alles tonen zie je weer alles.</small></li>
+          <li><b>Wissel</b><small>Kies een ander schema, zoek er een of maak er zelf een.</small></li>
+          <li><b>Start training</b><small>Begin je training. Je ziet één oefening per keer; met ⋯ → Alles tonen zie je alles.</small></li>
           <li><b>Aanpassen</b><small>Oefeningen toevoegen, verplaatsen of verwijderen.</small></li>
+          <li><b>⋯</b><small>Alles tonen of één per keer, volgorde husselen, rusttimer bij elke oefening, duur van de training en een oefening vervangen.</small></li>
         </ul>
       </section>
       <section class="wl-slide" data-wl="eigen">
@@ -595,7 +591,7 @@
           <div class="wl-chips days"><span class="on">Naam</span><span>Dagen</span><span>Oefeningen</span></div>
         </div>
         <ul class="wl-list">
-          <li><span>Tik in Training naast Programma's op + en kies wat je wil maken, bv. een schema, groepsles of kineprogramma.</span></li>
+          <li><span>Tik in Training op Wissel, kies een categorie en tik op + Iets nieuws maken.</span></li>
           <li><span>Geef het een naam en begin leeg, met een sjabloon of met een kopie van een schema dat je al hebt.</span></li>
           <li><span>Voeg dagen toe en tik per dag de oefeningen aan die je wil doen.</span></li>
         </ul>

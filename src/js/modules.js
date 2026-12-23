@@ -2,33 +2,15 @@
 const MOD_TITLES = { profile: "Taal en profiel", overview: "Overzicht", cal: "Kalender", muscles: "Sets per spiergroep", recovery: "Herstel per spier", progress: "Vooruitgang",
   body: "Lichaam", food: "Voeding", history: "Logboek" };
 function setupModules(){
-  foldPlanAfterOpens();
   setupModulesIn("statsBody", "modOrder", "modClosed");
-  setupModulesIn("trainMods", "trainOrder", "trainClosed");
   setupModulesIn("planBody", "planOrder", "planClosed");
 }
-// "Programma's" stays open the first 3 times you open the app; after that it folds shut on its own,
-// unless you've already toggled it yourself (then your own setting wins).
-let planOpenCounted = false;
-function foldPlanAfterOpens(){
-  if (planOpenCounted) return;
-  planOpenCounted = true;
-  prefs.planOpens = (prefs.planOpens || 0) + 1;
-  if (prefs.planOpens > 3 && !prefs.planUserSet){
-    const cur = prefs.trainClosed || TRAIN_CLOSED.slice();
-    if (!cur.includes("plan")) prefs.trainClosed = cur.concat(["plan"]);
-  }
-  savePrefs();
-}
-const TRAIN_CLOSED = ["cardio", "recovery", "week"], STATS_CLOSED = ["week", "cal"], TODAY_CLOSED = ["rec"];
-// Analytics for a new user: only the core blocks show, on top (the first three open, the logbook folded);
-// "Meer blokken tonen" brings back the rest (folded). Someone who already arranged or folded blocks before this (modOrder/modClosed without modNew)
-// keeps the old view: everything shown, the old defaults. modNew marks the new view once you change something.
+const STATS_CLOSED = ["week", "cal"], TODAY_CLOSED = ["rec"];
 const STATS_CORE = ["progress", "overview", "body", "history"], STATS_OPEN = ["progress", "overview", "body"];
 const statsClassic = () => !prefs.modNew && !!(prefs.modOrder || prefs.modClosed);
 const statsLess = () => !statsClassic() && !prefs.modMore;
 const statsIds = () => [...$("statsBody").querySelectorAll(".mod")].map(m => m.dataset.mod);
-const closedDefault = boxId => boxId === "trainMods" ? TRAIN_CLOSED : boxId === "planBody" ? [] : boxId === "todayMods" ? TODAY_CLOSED
+const closedDefault = boxId => boxId === "planBody" ? [] : boxId === "todayMods" ? TODAY_CLOSED
   : statsClassic() ? STATS_CLOSED.concat("milestones") : statsIds().filter(id => !STATS_OPEN.includes(id));
 const markStatsNew = () => { if (!statsClassic()) prefs.modNew = true; };
 const modShown = m => !m.hidden && !(m.classList.contains("mod-extra") && m.parentNode.classList.contains("mods-less"));
@@ -41,7 +23,6 @@ function setupModulesIn(boxId, orderKey, closedKey){
     if (prefs[orderKey]){ const o = prefs[orderKey].filter(x => x !== "week" && x !== "cal"), i = o.indexOf("muscles"); o.splice(i < 0 ? o.length : i + 1, 0, "week", "cal"); prefs[orderKey] = o; }
     prefs.foldedV3 = true; savePrefs();
   }
-  if (boxId === "trainMods" && prefs[closedKey] && !prefs.foldedV2){ prefs[closedKey] = [...new Set(prefs[closedKey].concat(["recovery", "week"]))]; prefs.foldedV2 = true; savePrefs(); }
   if (boxId === "statsBody" && prefs[orderKey] && !prefs.orderV5){ prefs[orderKey] = prefs[orderKey].filter(x => x !== "history").concat(["history"]); prefs.orderV5 = true; savePrefs(); }
   if (boxId === "statsBody" && prefs[orderKey] && !prefs.orderV4){ prefs[orderKey] = ["muscles"].concat(prefs[orderKey].filter(x => x !== "muscles" && x !== "food"), ["food"]); prefs.orderV4 = true; savePrefs(); }
   if (boxId === "statsBody" && prefs[orderKey] && !prefs.orderV6){ const o = prefs[orderKey].filter(x => x !== "balance"); o.splice(Math.min(1, o.length), 0, "balance"); prefs[orderKey] = o; prefs.orderV6 = true; savePrefs(); }
@@ -69,7 +50,6 @@ function setupModulesIn(boxId, orderKey, closedKey){
       const cur = prefs[closedKey] || closedDefault(boxId);
       if (boxId === "statsBody") markStatsNew();
       prefs[closedKey] = cur.filter(x => x !== id).concat(now ? [id] : []);
-      if (boxId === "trainMods" && id === "plan") prefs.planUserSet = true;
       savePrefs();
       if (boxId === "statsBody") now ? renderJump() : renderStats();
     };
