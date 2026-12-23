@@ -748,6 +748,7 @@ body.rest-each #restBar{display:none}
 .tip-more{font:inherit;font-size:.8rem;font-weight:700;margin-top:8px;padding:4px 0;background:none;border:0;color:var(--teal);cursor:pointer}
 .tip-more:hover{text-decoration:underline}
 .tip-card .label{margin:0;color:var(--teal)}
+.lvl-head{margin:18px 0 4px;font-size:1rem}
 .lvl,.bal{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
 .lvl-track{position:relative;height:10px;border-radius:999px;background:linear-gradient(90deg,var(--line),var(--teal-soft),var(--teal))}
 .lvl-track i{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--card)}
@@ -1808,6 +1809,8 @@ h1,h2,h3{overflow-wrap:anywhere}
           </div>
           <p class="note" id="trendsNote" hidden>Gewicht van je zwaarste set, laatste training tegenover je eerste. Tik op een oefening om de grafiek te zien.</p>
           <div class="trends" id="trends" hidden></div>
+          <h3 class="lvl-head">Krachtniveau</h3>
+          <div id="strength"></div>
         </div>
       </section>
       <section class="panel mod" data-mod="body">
@@ -1887,15 +1890,6 @@ h1,h2,h3{overflow-wrap:anywhere}
           <div class="panel-head"><b id="repTitle">Maand</b>
             <div class="cal-nav"><button type="button" id="repPrev" aria-label="Vorige maand">‹</button><button type="button" id="repNext" aria-label="Volgende maand">›</button></div></div>
           <div id="report"></div>
-        </div>
-      </section>
-      <section class="panel mod" data-mod="strength" data-need>
-        <div class="mod-head">
-          <button class="mod-toggle" type="button" aria-expanded="true"><h2>Krachtniveau</h2><span class="chev" aria-hidden="true">▾</span></button>
-          <span class="mod-order"><button class="mod-order-btn mod-order-toggle" type="button" aria-label="Volgorde aanpassen" title="Volgorde aanpassen"><span aria-hidden="true">⌃</span><span aria-hidden="true">⌄</span></button><button class="mod-order-btn mod-up" type="button" aria-label="Omhoog" title="Omhoog" hidden>▲</button><button class="mod-order-btn mod-down" type="button" aria-label="Omlaag" title="Omlaag" hidden>▼</button></span>
-        </div>
-        <div class="mod-body">
-          <div id="strength"></div>
         </div>
       </section>
       <section class="panel mod" data-mod="milestones" data-need>
