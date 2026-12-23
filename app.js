@@ -1092,24 +1092,26 @@ function buildAddCatalog(){
   const cat = exerciseCatalog(), label = n => tr(NL[n] ? NL[n][0] : n);
   addCatalog = [...cat].map(([n, g]) => { const l = label(n); return { n, g, label: l, hay: addNameHaystack(n, l) }; });
 }
-// The exercise picker: a text field you can type a search into, with the matching exercises always
-// listed below it so you can tap one instead of typing the whole name. Typing a name with no match
-// just keeps it as a new custom exercise.
+// The exercise picker: a text field to type a search or your own name into, and below it a drop-down
+// with the matching exercises, grouped by category. Typing a name with no match keeps it as a new custom exercise.
 function renderAddNameList(){
   const input = $("addName"), box = $("addNameList"), val = input.value.trim();
   if (addCatalogLang !== lang) buildAddCatalog();
-  const q = normSearch(val), byGroup = new Map();
+  const chosen = val && addCatalog.find(it => it.n.toLowerCase() === val.toLowerCase());
+  const q = chosen ? "" : normSearch(val), byGroup = new Map();
   addCatalog.forEach(it => {
     if (q && !it.hay.includes(q)) return;
     (byGroup.get(it.g) || byGroup.set(it.g, []).get(it.g)).push(it);
   });
-  const chosen = val && addCatalog.find(it => it.n.toLowerCase() === val.toLowerCase());
-  const list = ADD_GROUPS.map(([g, title]) => {
+  const groups = ADD_GROUPS.map(([g, title]) => {
     const items = (byGroup.get(g) || []).sort((a, b) => a.label.localeCompare(b.label, LOC()));
-    return items.length ? `<div class="add-name-group"><p class="add-name-group-title">${esc(tr(title))}</p>${items.map(it => `<button type="button" class="add-name-opt" data-name="${esc(it.n)}" aria-selected="${it === chosen}">${esc(it.label)}</button>`).join("")}</div>` : "";
+    return items.length ? `<optgroup label="${esc(tr(title))}">${items.map(it => `<option value="${esc(it.n)}"${it === chosen ? " selected" : ""}>${esc(it.label)}</option>`).join("")}</optgroup>` : "";
   }).join("");
-  box.innerHTML = (chosen ? `<p class="add-name-chosen">${esc(tr("Gekozen:"))} <b>${esc(chosen.label)}</b></p>` : "") + (list || `<p class="note">${esc(tr("Niets gevonden. Typ een eigen naam in het veld hieronder."))}</p>`);
-  box.querySelectorAll("[data-name]").forEach(b => b.onclick = () => { input.value = b.dataset.name; renderAddNameList(); prefillKnown(); });
+  box.innerHTML = groups
+    ? `<select id="addNamePick" class="add-name-pick"><option value="">${esc(tr("Kies een oefening…"))}</option>${groups}</select>`
+    : `<p class="note">${esc(tr("Niets gevonden."))}</p>`;
+  const pick = $("addNamePick");
+  if (pick) pick.onchange = () => { if (!pick.value) return; input.value = pick.value; renderAddNameList(); prefillKnown(); };
 }
 // Fill the add form with the usual sets/reps when you pick a known exercise.
 function prefillKnown(){
