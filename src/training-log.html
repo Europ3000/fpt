@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,600..900,0..100,0..1&family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:ital,wght@0,700;1,700;1,800&family=Press+Start+2P&family=Orbitron:wght@600;800&display=swap">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/workout.css">
+<link rel="stylesheet" href="css/kine.css">
 <link rel="stylesheet" href="css/analytics.css">
 <link rel="stylesheet" href="css/pages.css">
 <link rel="stylesheet" href="css/welcome.css">
@@ -420,7 +421,7 @@
       <div class="pick-grid" id="schemes" role="group" aria-label="Training scheme"></div>
       <div class="scheme-order" id="schemeOrder" hidden></div>
       <div class="pick-actions">
-        <button class="ghost-sm" id="ownScheme" type="button" title="Nieuw schema, groepsles, kineprogramma of meditatie">+ Iets nieuws maken</button>
+        <button class="ghost-sm" id="ownScheme" type="button" title="Nieuw schema, groepsles, kinetherapieprogramma of meditatie">+ Iets nieuws maken</button>
         <button class="ghost-sm" id="orderScheme" type="button" aria-expanded="false">⇅ Volgorde aanpassen</button>
       </div>
       <button class="reset danger scheme-del" id="schemeDelete2" type="button" hidden>Dit eigen schema verwijderen</button>
@@ -434,6 +435,7 @@
     </form>
 
     <div class="tabs day-seg" id="days" role="tablist" aria-label="Training day"></div>
+    <div class="kine-card" id="kineCard" hidden></div>
 
     <div class="progress" aria-live="polite">
       <div class="bar"><span id="progressFill"></span></div>
@@ -800,6 +802,8 @@
 <script src="js/cardio.js"></script>
 <script src="js/day-tools.js"></script>
 <script src="js/schemes-more.js"></script>
+<script src="js/kine-data.js"></script>
+<script src="js/kine-phases.js"></script>
 <script src="js/exercise-tips.js"></script>
 <script src="js/demo-figure.js"></script>
 <script src="js/demo-poses.js"></script>

@@ -5,7 +5,7 @@ const NS_KINDS = {
   "": ["Eigen schema maken", "Bv. Mijn split", "", "Dag A", "Eigen schema. Voeg via Aanpassen oefeningen toe."],
   crd: ["Eigen cardioprogramma maken", "Bv. Mijn loopschema", "", "Training A", "Eigen cardioprogramma. Voeg via Aanpassen oefeningen toe."],
   cls: ["Eigen groepsles maken", "Bv. Mijn bootcamp", "", "Les A", "Eigen groepsles. Voeg via Aanpassen oefeningen toe."],
-  kine: ["Eigen kineprogramma maken", "Bv. Knie na operatie", "", "Fase 1", "Eigen kineprogramma. Voeg via Aanpassen de oefeningen toe, bv. die van je kinesitherapeut."],
+  kine: ["Eigen kinetherapieprogramma maken", "Bv. Knie na operatie", "", "Fase 1", "Eigen kinetherapieprogramma. Voeg via Aanpassen de oefeningen toe, bv. die van je kinesitherapeut."],
   mind: ["Eigen meditatie maken", "Bv. Avondroutine", "", "Sessie A", "Eigen meditatie of ademhaling. Voeg via Aanpassen oefeningen toe."]
 };
 // Starting points for an own strength scheme: [id, label, [[day name, [exercise names]]]]. Sets, reps and rest come

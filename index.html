@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-E1e8LrNSTdF5KbQ8Wp5n1COo0aN5GIc8yLnE0r6EC5E=' 'sha256-zNO8OdXhEVdvulAeDDMOFgi4PgkoRmISCGi6EYKzbXc='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-GvkNA//6zwGWz7bEm0XVh7tz4M6Rfei2xGhkTeuOxRU=' 'sha256-WtDZeL5Fn44uzfYwZEJvwsE4GKwFClEG4TbpRXDPBh8='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=f3377828d3">
+<link rel="preload" as="script" href="app.js?v=9b08777aea">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=5d29c9cc48", "fr": "i18n/fr.js?v=9c87be5023", "es": "i18n/es.js?v=57b3556c27", "de": "i18n/de.js?v=851e474ae8", "it": "i18n/it.js?v=681350ebeb", "pt": "i18n/pt.js?v=c54add1679", "ru": "i18n/ru.js?v=a7fd94a1df", "zh": "i18n/zh.js?v=bb1c4bc444", "ar": "i18n/ar.js?v=d5f8ebf5f6", "hi": "i18n/hi.js?v=0eba88545e"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=16eeef978f", "fr": "i18n/fr.js?v=71cfb725bc", "es": "i18n/es.js?v=07e738b4c8", "de": "i18n/de.js?v=1de1f50829", "it": "i18n/it.js?v=1c220af07d", "pt": "i18n/pt.js?v=182e874121", "ru": "i18n/ru.js?v=81c654cf60", "zh": "i18n/zh.js?v=e5873b1a19", "ar": "i18n/ar.js?v=19a642a0fd", "hi": "i18n/hi.js?v=3abb10e52f"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -463,6 +463,38 @@ body.focus .ex.focused{margin-top:0}
 .lib-hit span{font-size:.8rem;color:var(--muted)}
 .reset.danger{color:var(--ember)}
 
+/* ---------- Kinetherapie: the phase card in Training ---------- */
+.kine-card{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.kine-card p{margin:0}
+.kp-steps{display:flex;gap:5px}
+.kp-steps i{flex:1;height:6px;border-radius:999px;background:var(--line)}
+.kp-steps i.on{background:var(--ember)}
+.kp-steps i.ok{background:var(--teal)}
+.kp-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
+.kp-head span{font-size:.82rem;color:var(--muted)}
+.kp-care{padding:8px 10px;border-inline-start:3px solid var(--ember);background:var(--card);font-size:.88rem;border-radius:0 8px 8px 0}
+.kp-goals{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.kp-goals label{display:flex;align-items:center;gap:10px;min-height:40px;padding:4px 0;font-size:.92rem;cursor:pointer}
+.kp-goals li+li{border-top:1px solid var(--line)}
+.kp-goals input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--teal)}
+.kp-goals input:checked+span{color:var(--muted)}
+.kp-msg{padding:9px 11px;border-radius:9px;background:var(--card);border:1.5px solid var(--line);font-size:.9rem}
+.kp-msg.go{border-color:var(--teal)}
+.kp-msg.wait{border-color:var(--ember)}
+.kp-msg.stop{border-color:#c0392b}
+.kp-date{display:flex;flex-direction:column;gap:5px;font-size:.88rem;font-weight:600}
+.kine-card input[type=date]{font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);max-width:12rem}
+.kp-scale{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;margin-bottom:6px}
+.kp-scale button{font:inherit;font-size:.85rem;font-weight:700;height:40px;padding:0;border-radius:7px;border:1.5px solid var(--line);border-bottom-width:4px;background:var(--card);color:var(--ink);cursor:pointer}
+.kp-scale .p0{border-bottom-color:#2e9e5b}
+.kp-scale .p1{border-bottom-color:#e09b1a}
+.kp-scale .p2{border-bottom-color:#c0392b}
+.kp-scale button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.kp-more summary{cursor:pointer;font-weight:600;font-size:.88rem;padding:4px 0}
+.kp-more ul{margin:4px 0 8px;padding-inline-start:18px;font-size:.88rem;display:flex;flex-direction:column;gap:5px}
+.kp-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:.8rem;color:var(--muted);padding-top:4px}
+.kp-foot .undo{align-self:center}
+.pick-region{grid-column:1/-1;margin:8px 0 0}
 /* ---------- Calendar, body map, records, analytics modules ---------- */
 /* Calendar */
 .cal-nav{display:flex;gap:6px}
@@ -2051,7 +2083,7 @@ h1,h2,h3{overflow-wrap:anywhere}
       <div class="pick-grid" id="schemes" role="group" aria-label="Training scheme"></div>
       <div class="scheme-order" id="schemeOrder" hidden></div>
       <div class="pick-actions">
-        <button class="ghost-sm" id="ownScheme" type="button" title="Nieuw schema, groepsles, kineprogramma of meditatie">+ Iets nieuws maken</button>
+        <button class="ghost-sm" id="ownScheme" type="button" title="Nieuw schema, groepsles, kinetherapieprogramma of meditatie">+ Iets nieuws maken</button>
         <button class="ghost-sm" id="orderScheme" type="button" aria-expanded="false">⇅ Volgorde aanpassen</button>
       </div>
       <button class="reset danger scheme-del" id="schemeDelete2" type="button" hidden>Dit eigen schema verwijderen</button>
@@ -2065,6 +2097,7 @@ h1,h2,h3{overflow-wrap:anywhere}
     </form>
 
     <div class="tabs day-seg" id="days" role="tablist" aria-label="Training day"></div>
+    <div class="kine-card" id="kineCard" hidden></div>
 
     <div class="progress" aria-live="polite">
       <div class="bar"><span id="progressFill"></span></div>
@@ -2400,6 +2433,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=f3377828d3"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=9b08777aea"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

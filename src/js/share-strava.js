@@ -82,7 +82,7 @@ function showStrava(out, sm, text){
 }
 // Summary: what the app does for you, with a shortcut to each part
 const SUMMARY = [
-  ["🗂️", "Kies een schema of maak er zelf een", "Kies een kant-en-klaar programma, groepsles, cardio- of kineprogramma, of maak in drie stappen je eigen schema. Ontbreekt er een oefening? Voeg ze zelf toe.", "Naar de programma's", "plan"],
+  ["🗂️", "Kies een schema of maak er zelf een", "Kies een kant-en-klaar programma, groepsles, cardio- of kinetherapieprogramma, of maak in drie stappen je eigen schema. Ontbreekt er een oefening? Voeg ze zelf toe.", "Naar de programma's", "plan"],
   ["✅", "Log je sets in een paar seconden", "FPT stelt je volgende gewicht en herhalingen voor op basis van je vorige trainingen. Eén tik op ✓ en je set staat erin; de rusttimer start vanzelf.", "Naar Training", "train"],
   ["🧭", "De juiste oefening, goed uitgevoerd", "Elke oefening heeft een animatie, een korte uitleg en de spiergroepen die je traint. Lukt iets niet of is het toestel bezet? Dan krijg je meteen een gelijkwaardig alternatief.", "Naar de oefeningen", "ex"],
   ["🗓️", "Plan je week", "Tik aan op welke dagen je traint of zet elke training op een vaste dag. In de kalender zie je wat je deed en wat er komt, en je zet je planning in je agenda.", "Naar Planning", "week"],

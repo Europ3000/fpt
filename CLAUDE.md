@@ -156,6 +156,17 @@ Phone-first training app (Dutch source text, translated in the page to 10 more l
   line with the weigh-ins under it). Written from the documented format, not tested with a real export.
   Tests: `tests/weightfile.test.js`.
 
+## Kinetherapie (blessures in fases)
+
+- `src/js/kine-data.js`: the exercises (`KINE_EX`), the programs per injury (`kineScheme(id, region, name, note, options, phases)`),
+  the goals (`KINE_GOALS`, stored by key: never rename a key) and the "see a doctor" signs (`KINE_FLAGS`). A phase is a scheme day with
+  `from`/`to` in weeks since the injury. `op` = surgery, fracture or tear: healing time counts too.
+- `src/js/kine-phases.js`: the phase card in Training (`renderKine`, `src/css/kine.css`). `kineStatus` decides: goals reached or usual time
+  over → next phase offered; goals reached too early with `op` → wait for the date (or "Mijn kinesitherapeut is akkoord"); pain 6+ → stay.
+  State in `prefs.kine[id] = {start, phase, at, g, pain, done}` (objects, no arrays: the sync merges them). `nextDayIndex` returns your phase.
+- The programs are general rehab practice, not reviewed by a physiotherapist. Old day names are in `KINE_WAS` / `was`.
+  Tests: `tests/kine.test.js`.
+
 ## Uitleg and Samenvatting
 
 - `showWelcome(true)` ("Uitleg opnieuw tonen", in Instellingen and on top of the Samenvatting) is the full tour of 14 slides;

@@ -1,0 +1,32 @@
+/* ---------- Kinetherapie: the phase card in Training ---------- */
+.kine-card{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.kine-card p{margin:0}
+.kp-steps{display:flex;gap:5px}
+.kp-steps i{flex:1;height:6px;border-radius:999px;background:var(--line)}
+.kp-steps i.on{background:var(--ember)}
+.kp-steps i.ok{background:var(--teal)}
+.kp-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
+.kp-head span{font-size:.82rem;color:var(--muted)}
+.kp-care{padding:8px 10px;border-inline-start:3px solid var(--ember);background:var(--card);font-size:.88rem;border-radius:0 8px 8px 0}
+.kp-goals{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.kp-goals label{display:flex;align-items:center;gap:10px;min-height:40px;padding:4px 0;font-size:.92rem;cursor:pointer}
+.kp-goals li+li{border-top:1px solid var(--line)}
+.kp-goals input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--teal)}
+.kp-goals input:checked+span{color:var(--muted)}
+.kp-msg{padding:9px 11px;border-radius:9px;background:var(--card);border:1.5px solid var(--line);font-size:.9rem}
+.kp-msg.go{border-color:var(--teal)}
+.kp-msg.wait{border-color:var(--ember)}
+.kp-msg.stop{border-color:#c0392b}
+.kp-date{display:flex;flex-direction:column;gap:5px;font-size:.88rem;font-weight:600}
+.kine-card input[type=date]{font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);max-width:12rem}
+.kp-scale{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;margin-bottom:6px}
+.kp-scale button{font:inherit;font-size:.85rem;font-weight:700;height:40px;padding:0;border-radius:7px;border:1.5px solid var(--line);border-bottom-width:4px;background:var(--card);color:var(--ink);cursor:pointer}
+.kp-scale .p0{border-bottom-color:#2e9e5b}
+.kp-scale .p1{border-bottom-color:#e09b1a}
+.kp-scale .p2{border-bottom-color:#c0392b}
+.kp-scale button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.kp-more summary{cursor:pointer;font-weight:600;font-size:.88rem;padding:4px 0}
+.kp-more ul{margin:4px 0 8px;padding-inline-start:18px;font-size:.88rem;display:flex;flex-direction:column;gap:5px}
+.kp-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:.8rem;color:var(--muted);padding-top:4px}
+.kp-foot .undo{align-self:center}
+.pick-region{grid-column:1/-1;margin:8px 0 0}

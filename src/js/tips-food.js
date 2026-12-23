@@ -70,7 +70,7 @@ function buildTips(){
       "Plan minstens één rustdag per week en doe op rustdagen een lichte wandeling of mobiliteit."] })[goal].forEach(t => train.push(t));
   if (days <= 2) train.push("Met 1 of 2 trainingen per week werkt een full-body-schema het best: elke spiergroep komt dan elke training aan bod.");
   else if (days >= 5) train.push("Train je 5 of meer keer per week? Wissel zware en lichte dagen af en plan minstens één volledige rustdag.");
-  if (s.kine) train.push("Je volgt een kineprogramma: train rond je blessure, niet erdoorheen, en bouw pijnvrij op.");
+  if (s.kine) train.push("Je volgt een kinetherapieprogramma: train rond je blessure, niet erdoorheen, en bouw pijnvrij op.");
   if (s.cls) train.push("Groepslessen en Hyrox vragen veel conditie: hou ook 1–2 krachttrainingen per week aan.");
   // Food
   if (kg && cm && age){

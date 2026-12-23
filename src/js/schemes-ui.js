@@ -259,7 +259,7 @@ const catOf = s => s.cls ? "cls" : s.crd ? "crd" : s.kine ? "kine" : s.mind ? "m
 function renderSchemes(){
   const cur = scheme();
   $("planName").textContent = schemeTitle(cur);
-  const focusLines = cur.days.filter(d => d.focus).map(d => `<br><b>${esc(d.name)}</b>: ${esc(d.focus)}` + (cur.id === "run" && RUN_KIND[d.name] ? runWhy({ name: d.name, min: d.ex[0][2] }) : "")).join("");
+  const focusLines = cur.days.filter(d => d.focus).map(d => `<br><b>${esc(d.name)}</b>: <span>${esc(d.focus)}</span>` + (cur.id === "run" && RUN_KIND[d.name] ? runWhy({ name: d.name, min: d.ex[0][2] }) : "")).join("");
   $("schemeNote").innerHTML = esc(cur.note) + focusLines + (cur.kine ? `<br><small class="warn-t">${esc(KINE_NOTE)}</small>` : cur.mind ? `<br><small class="warn-t">${esc(MIND_NOTE)}</small>` : "");
   const noteOpen = noteIsOpen(cur.id);
   $("schemeNote").hidden = !noteOpen;
@@ -301,12 +301,18 @@ function renderPicker(){
     const more = schemeMore(), shown = list.filter(s => !more.includes(s.id) || s.id === cur.id);
     rest = list.length - shown.length; list = shown;
   }
-  list.forEach(s => {
+  // Kinetherapie: grouped by body region, your own programs first
+  const byRegion = !q && pickCat === "kine", regOf = s => KINE_REGIONS.findIndex(r => r[0] === s.reg);
+  if (byRegion) list = list.slice().sort((a, b) => regOf(a) - regOf(b));
+  list.forEach((s, at) => {
+    if (byRegion && regOf(s) >= 0 && (!at || regOf(list[at - 1]) !== regOf(s))){
+      const h = document.createElement("p"); h.className = "label pick-region"; h.textContent = KINE_REGIONS[regOf(s)][1]; box.appendChild(h);
+    }
     const b = document.createElement("button");
     b.className = "pick-card"; b.type = "button"; b.dataset.id = s.id;
     b.setAttribute("aria-pressed", s.id === cur.id);
     const name = document.createElement("b"), days = document.createElement("small");
-    name.textContent = schemeTitle(s); days.textContent = s.days.length === 1 ? "1 dag" : `${s.days.length} dagen`;
+    name.textContent = schemeTitle(s); days.textContent = kineHas(s) ? (kineState(s) ? `Fase ${kinePhase(s) + 1} van ${s.days.length}` : `${s.days.length} fases`) : s.days.length === 1 ? "1 dag" : `${s.days.length} dagen`;
     b.append(name, days);
     b.onclick = () => pickScheme(s);
     box.appendChild(b);
@@ -322,7 +328,7 @@ function renderPicker(){
 }
 // The four main categories: schemes, group classes, physio and meditation
 const CATS = [["", "Schema"], ["cls", "Groepslessen en wedstrijd"], ["crd", "Cardio"], ["kine", "Kinetherapie en blessures"], ["mind", "Meditatie en ademhaling"]];
-const PICK_CATS = [["", "Schema's"], ["cls", "Groepslessen"], ["crd", "Cardio"], ["kine", "Kine"], ["mind", "Meditatie"]];
+const PICK_CATS = [["", "Schema's"], ["cls", "Groepslessen"], ["crd", "Cardio"], ["kine", "Kinetherapie"], ["mind", "Meditatie"]];
 const inCat = (s, cat) => cat ? !!s[cat] : !s.kine && !s.mind && !s.cls && !s.crd;
 const CLASS_FIRST = ["hyrox", "crossfit", "yoga"];
 function catSchemes(cat){
@@ -401,6 +407,8 @@ const inScheme = (s, l) => l.startsWith(s.name + " · ") || (!!s.was && l.starts
 const dayLabelIs = (s, day, l) => [s.name, s.was].some(n => n && (l === n + " · " + day.name || (day.was || []).some(w => l === n + " · " + w)));
 // Which day of this scheme comes next: the one after the day you trained last (or today's, if you trained today).
 function nextDayIndex(s){
+  const kp = kinePhase(s);   // a rehab program stays on the phase you are in
+  if (kp >= 0) return { idx: kp, last: s.days[kp].name, date: Object.keys(log).filter(d => log[d].days.some(l => inScheme(s, l))).sort().pop() || "" };
   for (const d of Object.keys(log).sort().reverse()){
     const labels = log[d].days.filter(l => inScheme(s, l));
     if (!labels.length) continue;
@@ -426,6 +434,7 @@ function renderDays(){
   });
   const on = box.children[view.day];   // keep the chosen day in view when there are many
   if (on && box.scrollWidth > box.clientWidth) box.scrollLeft = on.offsetLeft - box.offsetLeft - (box.clientWidth - on.offsetWidth) / 2;
+  renderKine();
   renderCombo();
 }
 

@@ -1176,7 +1176,7 @@ const catOf = s => s.cls ? "cls" : s.crd ? "crd" : s.kine ? "kine" : s.mind ? "m
 function renderSchemes(){
   const cur = scheme();
   $("planName").textContent = schemeTitle(cur);
-  const focusLines = cur.days.filter(d => d.focus).map(d => `<br><b>${esc(d.name)}</b>: ${esc(d.focus)}` + (cur.id === "run" && RUN_KIND[d.name] ? runWhy({ name: d.name, min: d.ex[0][2] }) : "")).join("");
+  const focusLines = cur.days.filter(d => d.focus).map(d => `<br><b>${esc(d.name)}</b>: <span>${esc(d.focus)}</span>` + (cur.id === "run" && RUN_KIND[d.name] ? runWhy({ name: d.name, min: d.ex[0][2] }) : "")).join("");
   $("schemeNote").innerHTML = esc(cur.note) + focusLines + (cur.kine ? `<br><small class="warn-t">${esc(KINE_NOTE)}</small>` : cur.mind ? `<br><small class="warn-t">${esc(MIND_NOTE)}</small>` : "");
   const noteOpen = noteIsOpen(cur.id);
   $("schemeNote").hidden = !noteOpen;
@@ -1218,12 +1218,18 @@ function renderPicker(){
     const more = schemeMore(), shown = list.filter(s => !more.includes(s.id) || s.id === cur.id);
     rest = list.length - shown.length; list = shown;
   }
-  list.forEach(s => {
+  // Kinetherapie: grouped by body region, your own programs first
+  const byRegion = !q && pickCat === "kine", regOf = s => KINE_REGIONS.findIndex(r => r[0] === s.reg);
+  if (byRegion) list = list.slice().sort((a, b) => regOf(a) - regOf(b));
+  list.forEach((s, at) => {
+    if (byRegion && regOf(s) >= 0 && (!at || regOf(list[at - 1]) !== regOf(s))){
+      const h = document.createElement("p"); h.className = "label pick-region"; h.textContent = KINE_REGIONS[regOf(s)][1]; box.appendChild(h);
+    }
     const b = document.createElement("button");
     b.className = "pick-card"; b.type = "button"; b.dataset.id = s.id;
     b.setAttribute("aria-pressed", s.id === cur.id);
     const name = document.createElement("b"), days = document.createElement("small");
-    name.textContent = schemeTitle(s); days.textContent = s.days.length === 1 ? "1 dag" : `${s.days.length} dagen`;
+    name.textContent = schemeTitle(s); days.textContent = kineHas(s) ? (kineState(s) ? `Fase ${kinePhase(s) + 1} van ${s.days.length}` : `${s.days.length} fases`) : s.days.length === 1 ? "1 dag" : `${s.days.length} dagen`;
     b.append(name, days);
     b.onclick = () => pickScheme(s);
     box.appendChild(b);
@@ -1239,7 +1245,7 @@ function renderPicker(){
 }
 // The four main categories: schemes, group classes, physio and meditation
 const CATS = [["", "Schema"], ["cls", "Groepslessen en wedstrijd"], ["crd", "Cardio"], ["kine", "Kinetherapie en blessures"], ["mind", "Meditatie en ademhaling"]];
-const PICK_CATS = [["", "Schema's"], ["cls", "Groepslessen"], ["crd", "Cardio"], ["kine", "Kine"], ["mind", "Meditatie"]];
+const PICK_CATS = [["", "Schema's"], ["cls", "Groepslessen"], ["crd", "Cardio"], ["kine", "Kinetherapie"], ["mind", "Meditatie"]];
 const inCat = (s, cat) => cat ? !!s[cat] : !s.kine && !s.mind && !s.cls && !s.crd;
 const CLASS_FIRST = ["hyrox", "crossfit", "yoga"];
 function catSchemes(cat){
@@ -1318,6 +1324,8 @@ const inScheme = (s, l) => l.startsWith(s.name + " · ") || (!!s.was && l.starts
 const dayLabelIs = (s, day, l) => [s.name, s.was].some(n => n && (l === n + " · " + day.name || (day.was || []).some(w => l === n + " · " + w)));
 // Which day of this scheme comes next: the one after the day you trained last (or today's, if you trained today).
 function nextDayIndex(s){
+  const kp = kinePhase(s);   // a rehab program stays on the phase you are in
+  if (kp >= 0) return { idx: kp, last: s.days[kp].name, date: Object.keys(log).filter(d => log[d].days.some(l => inScheme(s, l))).sort().pop() || "" };
   for (const d of Object.keys(log).sort().reverse()){
     const labels = log[d].days.filter(l => inScheme(s, l));
     if (!labels.length) continue;
@@ -1343,6 +1351,7 @@ function renderDays(){
   });
   const on = box.children[view.day];   // keep the chosen day in view when there are many
   if (on && box.scrollWidth > box.clientWidth) box.scrollLeft = on.offsetLeft - box.offsetLeft - (box.clientWidth - on.offsetWidth) / 2;
+  renderKine();
   renderCombo();
 }
 
@@ -3076,7 +3085,7 @@ const NS_KINDS = {
   "": ["Eigen schema maken", "Bv. Mijn split", "", "Dag A", "Eigen schema. Voeg via Aanpassen oefeningen toe."],
   crd: ["Eigen cardioprogramma maken", "Bv. Mijn loopschema", "", "Training A", "Eigen cardioprogramma. Voeg via Aanpassen oefeningen toe."],
   cls: ["Eigen groepsles maken", "Bv. Mijn bootcamp", "", "Les A", "Eigen groepsles. Voeg via Aanpassen oefeningen toe."],
-  kine: ["Eigen kineprogramma maken", "Bv. Knie na operatie", "", "Fase 1", "Eigen kineprogramma. Voeg via Aanpassen de oefeningen toe, bv. die van je kinesitherapeut."],
+  kine: ["Eigen kinetherapieprogramma maken", "Bv. Knie na operatie", "", "Fase 1", "Eigen kinetherapieprogramma. Voeg via Aanpassen de oefeningen toe, bv. die van je kinesitherapeut."],
   mind: ["Eigen meditatie maken", "Bv. Avondroutine", "", "Sessie A", "Eigen meditatie of ademhaling. Voeg via Aanpassen oefeningen toe."]
 };
 // Starting points for an own strength scheme: [id, label, [[day name, [exercise names]]]]. Sets, reps and rest come
@@ -5366,7 +5375,7 @@ function showStrava(out, sm, text){
 }
 // Summary: what the app does for you, with a shortcut to each part
 const SUMMARY = [
-  ["🗂️", "Kies een schema of maak er zelf een", "Kies een kant-en-klaar programma, groepsles, cardio- of kineprogramma, of maak in drie stappen je eigen schema. Ontbreekt er een oefening? Voeg ze zelf toe.", "Naar de programma's", "plan"],
+  ["🗂️", "Kies een schema of maak er zelf een", "Kies een kant-en-klaar programma, groepsles, cardio- of kinetherapieprogramma, of maak in drie stappen je eigen schema. Ontbreekt er een oefening? Voeg ze zelf toe.", "Naar de programma's", "plan"],
   ["✅", "Log je sets in een paar seconden", "FPT stelt je volgende gewicht en herhalingen voor op basis van je vorige trainingen. Eén tik op ✓ en je set staat erin; de rusttimer start vanzelf.", "Naar Training", "train"],
   ["🧭", "De juiste oefening, goed uitgevoerd", "Elke oefening heeft een animatie, een korte uitleg en de spiergroepen die je traint. Lukt iets niet of is het toestel bezet? Dan krijg je meteen een gelijkwaardig alternatief.", "Naar de oefeningen", "ex"],
   ["🗓️", "Plan je week", "Tik aan op welke dagen je traint of zet elke training op een vaste dag. In de kalender zie je wat je deed en wat er komt, en je zet je planning in je agenda.", "Naar Planning", "week"],
@@ -5464,7 +5473,7 @@ function buildTips(){
       "Plan minstens één rustdag per week en doe op rustdagen een lichte wandeling of mobiliteit."] })[goal].forEach(t => train.push(t));
   if (days <= 2) train.push("Met 1 of 2 trainingen per week werkt een full-body-schema het best: elke spiergroep komt dan elke training aan bod.");
   else if (days >= 5) train.push("Train je 5 of meer keer per week? Wissel zware en lichte dagen af en plan minstens één volledige rustdag.");
-  if (s.kine) train.push("Je volgt een kineprogramma: train rond je blessure, niet erdoorheen, en bouw pijnvrij op.");
+  if (s.kine) train.push("Je volgt een kinetherapieprogramma: train rond je blessure, niet erdoorheen, en bouw pijnvrij op.");
   if (s.cls) train.push("Groepslessen en Hyrox vragen veel conditie: hou ook 1–2 krachttrainingen per week aan.");
   // Food
   if (kg && cm && age){
@@ -6774,81 +6783,6 @@ classScheme("hyrox", "Hyrox", "Hyrox: 8 × 1 km lopen, telkens gevolgd door een 
   { name: "Les", focus: "Je Hyrox-training in de gym: duur, hartslag en calorieën", ex: [lesson("Hyrox training")] }
 ]);
 
-// ---------- Kine (physiotherapy): exercises per common injury, grouped by body region ----------
-// [name, Dutch name, how-to, muscles strong, less, demo]
-const KINE_EX = [
-  ["Pelvic Tilt", "Bekken kantelen", "Op je rug met gebogen knieën. Duw je onderrug zacht tegen de grond door je bekken te kantelen, houd 3 tellen vast en ontspan.", ["Buikspieren (diepe buikspier)"], ["Onderrug"], "deadBug"],
-  ["McGill Curl-up", "McGill curl-up", "Op je rug, één knie gebogen, handen onder je onderrug. Til hoofd en schouders een paar centimeter op zonder je rug te buigen, houd 8–10 tellen vast.", ["Buikspieren"], ["Schuine buikspieren"], "crunch"],
-  ["Knee-to-Chest Stretch", "Knie naar borst", "Op je rug één knie met beide handen rustig naar je borst trekken, het andere been ontspannen. Per kant.", ["Onderrug", "Billen"], ["Hamstrings"], "happyBaby"],
-  ["Chin Tuck", "Kin intrekken", "Rechtop zitten of staan, kin recht naar achter schuiven (dubbele kin), houd 5 tellen vast. Niet naar beneden knikken.", ["Diepe nekbuigers"], ["Bovenrug"], "wallSlide"],
-  ["Upper Trapezius Stretch", "Nek zijwaarts rekken", "Rechtop, oor rustig naar je schouder laten zakken en met je hand licht helpen; andere schouder laag. Per kant.", ["Trapezius"], ["Nek"], "tricepsStretch"],
-  ["Scapular Squeeze", "Schouderbladen samenknijpen", "Rechtop, schouderbladen naar achter en naar beneden samenknijpen, houd 5 tellen vast. Schouders niet optrekken.", ["Bovenrug", "Achterkant schouders"], ["Trapezius"], "facePull"],
-  ["Prone Y-T-W", "Y-T-W op je buik", "Op je buik, armen in een Y, dan een T en dan een W; telkens de duimen omhoog en de schouderbladen samen. Langzaam.", ["Achterkant schouders", "Bovenrug"], ["Trapezius", "Onderrug"], "superman"],
-  ["Thoracic Extension", "Bovenrug strekken", "Foamroller dwars onder je bovenrug, handen achter je hoofd, rustig over de roller naar achter strekken. Verschuif een stukje en herhaal.", ["Bovenrug"], ["Borst"], "cobra"],
-  ["Pendulum", "Slinger (pendel)", "Voorover leunen op een tafel, de pijnlijke arm los laten hangen en kleine cirkels laten slingeren vanuit je lichaam.", ["Schouders"], [], "dbRow"],
-  ["Band External Rotation", "Buitenwaartse rotatie met elastiek", "Elleboog 90° gebogen tegen je zij (handdoekje ertussen), elastiek naar buiten draaien en langzaam terug.", ["Rotator cuff", "Achterkant schouders"], ["Bovenrug"], "facePull"],
-  ["Band Internal Rotation", "Binnenwaartse rotatie met elastiek", "Elleboog 90° tegen je zij, elastiek vanuit buiten naar je buik draaien en langzaam terug.", ["Rotator cuff", "Borst"], ["Voorkant schouders"], "facePull"],
-  ["Sleeper Stretch", "Sleeper stretch", "Op je zij op de pijnlijke schouder, arm 90° voor je en elleboog gebogen; duw je onderarm zacht naar de grond.", ["Achterkant schouders"], ["Rotator cuff"], "crossBody"],
-  ["Eccentric Wrist Extension", "Excentrisch pols strekken", "Onderarm op je dij, handpalm naar beneden, licht gewicht. Help het gewicht met je andere hand omhoog en laat het in 3–4 tellen zakken. Bij tenniselleboog.", ["Onderarmen (strekkers)"], [], "curl"],
-  ["Eccentric Wrist Flexion", "Excentrisch pols buigen", "Onderarm op je dij, handpalm naar boven, licht gewicht. Help het omhoog en laat het in 3–4 tellen zakken. Bij golferselleboog.", ["Onderarmen (buigers)"], [], "curl"],
-  ["Wrist Extensor Stretch", "Polsstrekkers rekken", "Arm gestrekt voor je, handpalm naar beneden, met je andere hand de vingers rustig naar je toe buigen.", ["Onderarmen (strekkers)"], [], "wristStretch"],
-  ["Forearm Rotation", "Onderarm draaien", "Elleboog 90° tegen je zij met een hamer of licht gewicht; draai je onderarm langzaam van handpalm boven naar handpalm onder.", ["Onderarmen"], ["Biceps"], "curl"],
-  ["Grip Squeeze", "Knijpbal", "Een zachte bal of handdoek stevig samenknijpen, 3 tellen vasthouden en loslaten.", ["Onderarmen"], [], "farmer"],
-  ["Quad Set", "Quadriceps aanspannen", "Lang zitten met een opgerolde handdoek onder je knie; duw je knie in de handdoek en span je dij 5 tellen aan.", ["Quadriceps"], [], "legExt"],
-  ["Straight Leg Raise", "Gestrekt been heffen", "Op je rug, één knie gebogen. Span het gestrekte been aan en til het tot de hoogte van je andere knie, langzaam terug.", ["Quadriceps", "Heupbuigers"], ["Buikspieren"], "legRaise"],
-  ["Step-down", "Step-down", "Op een traptrede op één been, andere hiel langzaam naar de grond laten zakken met je knie boven je voet, en terug.", ["Quadriceps", "Billen"], ["Kuiten"], "stepUp"],
-  ["Terminal Knee Extension", "Laatste strekking knie", "Elastiek achter je knie, knie licht gebogen; strek je knie helemaal door tegen het elastiek in en span je dij aan.", ["Quadriceps"], [], "legExt"],
-  ["Clamshell", "Clamshell", "Op je zij, knieën gebogen en voeten samen. Open je bovenste knie zonder je bekken te laten draaien, langzaam terug.", ["Billen (zijkant heup)"], [], "sidePlank"],
-  ["Copenhagen Plank", "Copenhagen plank", "Zijplank met je bovenste knie of voet op een bank en je onderste been los. Begin met je knie op de bank.", ["Adductoren"], ["Schuine buikspieren"], "sidePlank"],
-  ["Adductor Squeeze", "Adductoren knijpen", "Op je rug, knieën gebogen, een bal of kussen tussen je knieën; knijp 5–10 tellen.", ["Adductoren"], [], "bridge"],
-  ["Single-Leg Bridge", "Bruggetje op één been", "Op je rug, één voet op de grond en het andere been gestrekt. Duw je heupen omhoog met je hiel en zak langzaam.", ["Billen", "Hamstrings"], [], "bridge"],
-  ["Single-Leg RDL", "Romanian deadlift op één been", "Op één been met licht gebogen knie voorover kantelen vanuit je heup, rug recht, andere been naar achter. Langzaam terug.", ["Hamstrings", "Billen"], ["Onderrug"], "rdl"],
-  ["Ankle Alphabet", "Alfabet met je enkel", "Zittend met je voet los: schrijf het alfabet met je grote teen in de lucht, rustig en zo groot mogelijk.", ["Kuiten", "Scheenbeen"], [], "calfStretch"],
-  ["Band Ankle Eversion", "Enkel naar buiten met elastiek", "Zittend, elastiek rond je voorvoet; draai je voet naar buiten tegen het elastiek in en langzaam terug.", ["Kuiten (buitenkant)"], [], "calfStretch"],
-  ["Single-Leg Balance", "Balans op één been", "Op één been staan, knie licht gebogen. Moeilijker: ogen dicht of op een kussen. Per kant.", ["Kuiten", "Billen (zijkant heup)"], ["Buikspieren"], "tree"],
-  ["Single-Leg Calf Raise", "Kuitheffen op één been", "Op één been op je tenen omhoog en langzaam weer zakken; houd je vast aan de muur.", ["Kuiten"], [], "calf"],
-  ["Eccentric Heel Drop", "Excentrisch hielzakken", "Op een trede op beide tenen omhoog, dan op het pijnlijke been in 3 tellen je hiel onder de trede laten zakken. Lichte pijn mag. Bij achillespees.", ["Kuiten", "Achillespees"], [], "calf"],
-  ["Plantar Fascia Stretch", "Voetzool rekken", "Zittend met je voet op je andere knie, trek je tenen naar je scheen tot je de voetzool voelt rekken.", ["Voetzool"], ["Kuiten"], "calfStretch"],
-  ["Towel Scrunch", "Handdoek grijpen", "Zittend met je voet op een handdoek; trek de handdoek met je tenen naar je toe.", ["Voetspieren"], [], "calfStretch"],
-  ["Foot Roll", "Voet rollen", "Rol je voetzool rustig over een bal of bevroren flesje, 1–2 minuten.", ["Voetzool"], [], "calfStretch"]
-];
-KINE_EX.forEach(([n, nl, desc, strong, less, demo]) => { if (!NL[n]) NL[n] = [nl, desc]; if (!MUSCLES[n]) MUSCLES[n] = [strong, less]; });
-const KINE_NOTE = "Geen vervanging voor je kinesitherapeut: overleg bij een blessure. Oefen pijnvrij of met hooguit lichte pijn (3 op 10) die binnen een dag wegtrekt. Stop bij scherpe pijn, zwelling of tintelingen.";
-const kineScheme = (id, name, note, days) => SCHEMES.push({ id, name, note, days, more: true, kine: true, stay: true });
-const kn = (n, sets, reps, rest, mode) => st(n, sets, reps, rest, mode, "kine");
-// Each injury is its own subprogram; two phases where that is usual (start gently, then build up).
-const KINE_MORE_EX = [
-  ["Lateral Hop", "Zijwaarts springen", "Op één been zijwaarts over een lijn springen en stabiel landen, knie boven je voet. Pas als steunen pijnvrij is.", ["Kuiten", "Billen (zijkant heup)"], ["Quadriceps"], "stepUp"],
-  ["Tibialis Raise", "Tenen optrekken", "Met je rug tegen de muur, hielen een voet van de muur; trek je tenen zo hoog mogelijk op en laat ze langzaam zakken.", ["Scheenbeen"], [], "calfStretch"],
-  ["Decline Squat", "Squat op een schuine plank", "Hielen hoger dan je tenen (schuine plank of schijf onder je hielen); zak langzaam op één of twee benen en kom terug. Bij jumpersknie.", ["Quadriceps", "Patellapees"], ["Billen"], "bwSquat"],
-  ["Heel Slide", "Hiel schuiven", "Op je rug, schuif je hiel rustig naar je billen tot je knie zo ver buigt als gaat, en terug. Vroege fase na een knie-operatie.", ["Hamstrings", "Quadriceps"], [], "legCurlLie"]
-];
-KINE_MORE_EX.forEach(([n, nl, desc, strong, less, demo]) => { if (!NL[n]) NL[n] = [nl, desc]; if (!MUSCLES[n]) MUSCLES[n] = [strong, less]; KINE_EX.push([n, nl, desc, strong, less, demo]); });
-const kineOne = ex => [{ name: "Oefeningen", focus: "Dagelijks of om de dag", ex }];
-kineScheme("kine-ankle", "Enkelverstuiking", "Na een verzwikte enkel: eerst bewegen, dan kracht, balans en springen.", [
-  { name: "Fase 1 (bewegen)", focus: "De eerste weken: beweeglijkheid en lichte kracht", ex: [kn("Ankle Alphabet", "2", "1", "15 s", "bw"), kn("Band Ankle Eversion", "3", "15", "30 s", "bw"), kn("Calf Wall Stretch", "2", "30", "10 s", "time"), kn("Single-Leg Balance", "3", "30", "15 s", "time")] },
-  { name: "Fase 2 (kracht en sprong)", focus: "Als stappen pijnvrij is: kracht, balans met ogen dicht en springen", ex: [kn("Single-Leg Calf Raise", "3", "12–15", "45 s", "bw"), kn("Single-Leg Balance", "3", "45", "15 s", "time"), kn("Step-down", "3", "10", "45 s", "bw"), kn("Lateral Hop", "3", "10", "60 s", "bw")] }]);
-kineScheme("kine-achilles", "Achillespees", "Achillespeesklachten (tendinopathie): excentrisch versterken, 2× per dag, minstens 12 weken.", kineOne([kn("Eccentric Heel Drop", "3", "15", "45 s", "bw"), ["Seated Calf Raise", "3", "15", "60 s", "kine"], kn("Single-Leg Calf Raise", "3", "10–15", "45 s", "bw"), kn("Calf Wall Stretch", "2", "30", "10 s", "time")]));
-kineScheme("kine-heel", "Hielspoor", "Fasciitis plantaris: voetzool rekken en de voet- en kuitspieren versterken, vooral 's ochtends.", kineOne([kn("Plantar Fascia Stretch", "3", "30", "10 s", "time"), kn("Foot Roll", "1", "60–120", "0 s", "time"), kn("Towel Scrunch", "3", "10", "15 s", "bw"), kn("Calf Wall Stretch", "2", "30", "10 s", "time"), kn("Eccentric Heel Drop", "3", "12", "45 s", "bw")]));
-kineScheme("kine-shin", "Shin splints", "Scheenbeenvliesontsteking: minder lopen, scheen- en kuitspieren versterken en rustig weer opbouwen.", kineOne([kn("Tibialis Raise", "3", "15–20", "30 s", "bw"), kn("Single-Leg Calf Raise", "3", "12–15", "45 s", "bw"), kn("Towel Scrunch", "3", "10", "15 s", "bw"), kn("Single-Leg Balance", "3", "30", "15 s", "time"), kn("Calf Wall Stretch", "2", "30", "10 s", "time")]));
-kineScheme("kine-itb", "Lopersknie (ITB)", "Pijn aan de buitenkant van de knie bij lopen of fietsen: de zijkant van je heup versterken.", kineOne([kn("Clamshell", "3", "15", "30 s", "bw"), kn("Side-Lying Leg Lift", "3", "15", "30 s", "bw"), kn("Single-Leg Bridge", "3", "10", "30 s", "bw"), kn("Step-down", "3", "10", "45 s", "bw"), kn("Figure-4 Stretch", "2", "30", "10 s", "time")]));
-kineScheme("kine-patellar", "Jumpersknie", "Patellapeesklachten onder de knieschijf: eerst vasthouden tegen pijn, dan langzaam zwaarder.", [
-  { name: "Fase 1 (vasthouden)", focus: "Isometrisch: vermindert de pijn, ook vlak voor het sporten", ex: [kn("Wall Sit", "5", "45", "60 s", "time"), kn("Quad Set", "3", "10", "15 s", "bw")] },
-  { name: "Fase 2 (opbouw)", focus: "Langzaam en zwaarder: 3 tellen zakken", ex: [kn("Decline Squat", "3", "10–15", "60 s", "bw"), kn("Step-down", "3", "10", "45 s", "bw"), kn("Single-Leg Bridge", "3", "10", "30 s", "bw")] }]);
-kineScheme("kine-pfps", "Knieschijfpijn", "Pijn rond of achter de knieschijf (patellofemoraal): dij en heup versterken.", kineOne([kn("Quad Set", "3", "10", "15 s", "bw"), kn("Straight Leg Raise", "3", "10–12", "30 s", "bw"), kn("Terminal Knee Extension", "3", "15", "30 s", "bw"), kn("Clamshell", "3", "15", "30 s", "bw"), kn("Wall Sit", "3", "20–40", "45 s", "time"), kn("Step-down", "3", "8–10", "45 s", "bw")]));
-kineScheme("kine-acl", "Kruisband", "Revalidatie na een kruisbandletsel of -operatie. Volg altijd het schema van je chirurg en kinesitherapeut; dit zijn de gebruikelijke basisoefeningen.", [
-  { name: "Fase 1 (vroeg)", focus: "Strekken, buigen en je dij weer aanspannen", ex: [kn("Quad Set", "3", "10", "15 s", "bw"), kn("Straight Leg Raise", "3", "10", "30 s", "bw"), kn("Heel Slide", "3", "10", "15 s", "bw"), kn("Terminal Knee Extension", "3", "15", "30 s", "bw")] },
-  { name: "Fase 2 (kracht en balans)", focus: "Als je goed stapt: kracht, controle en balans", ex: [kn("Wall Sit", "3", "30–45", "45 s", "time"), kn("Step-down", "3", "10", "45 s", "bw"), kn("Single-Leg Bridge", "3", "10", "30 s", "bw"), kn("Single-Leg Balance", "3", "30–45", "15 s", "time"), kn("Glute Bridge", "3", "12", "30 s", "bw")] }]);
-kineScheme("kine-hamstring", "Hamstring", "Na een verrekte hamstring: eerst bruggetjes, daarna excentrisch tot je weer kan sprinten.", [
-  { name: "Fase 1 (bruggetjes)", focus: "Pijnvrij aanspannen en voorzichtig rekken", ex: [kn("Glute Bridge", "3", "12", "30 s", "bw"), kn("Single-Leg Bridge", "3", "8–10", "30 s", "bw"), kn("Hamstring Stretch", "2", "20–30", "10 s", "time")] },
-  { name: "Fase 2 (excentrisch)", focus: "Als het pijnvrij is: lengte en kracht, de beste bescherming tegen een nieuwe scheur", ex: [kn("Single-Leg RDL", "3", "8", "45 s", "bw"), kn("Nordic Hamstring Curl", "2", "3–5", "90 s", "bw"), kn("Single-Leg Bridge", "3", "10", "30 s", "bw")] }]);
-kineScheme("kine-groin", "Liesblessure", "Lies- en adductorklachten: adductoren versterken met de Copenhagen-oefening en je heup stabiliseren.", kineOne([kn("Adductor Squeeze", "3", "10", "20 s", "bw"), kn("Copenhagen Plank", "3", "10–20", "45 s", "time"), kn("Clamshell", "3", "15", "30 s", "bw"), kn("Side-Lying Leg Lift", "3", "12–15", "30 s", "bw"), kn("Glute Bridge", "3", "12", "30 s", "bw"), kn("90/90 Hip Switch", "2", "8–10", "15 s", "bw")]));
-kineScheme("kine-lowback", "Lage rugpijn", "Rugpijn: in beweging blijven, je romp stabiliseren met de McGill-drie en je heupen sterk houden.", kineOne([kn("Cat-Cow", "1", "8–10", "0 s", "bw"), kn("Pelvic Tilt", "2", "10", "15 s", "bw"), kn("Knee-to-Chest Stretch", "2", "30", "10 s", "time"), kn("McGill Curl-up", "3", "5", "20 s", "bw"), kn("Bird Dog", "3", "6–8", "20 s", "bw"), kn("Side Plank (left)", "2", "15–30", "15 s", "time"), kn("Side Plank (right)", "2", "15–30", "15 s", "time"), kn("Glute Bridge", "3", "10–12", "30 s", "bw")]));
-kineScheme("kine-neck", "Nekpijn", "Nekpijn en spanning: diepe nekspieren, schouderbladen en bovenrug.", kineOne([kn("Chin Tuck", "3", "10", "15 s", "bw"), kn("Upper Trapezius Stretch", "2", "30", "10 s", "time"), kn("Scapular Squeeze", "3", "10", "15 s", "bw"), kn("Wall Slide", "2", "10", "20 s", "bw"), kn("Thoracic Rotation", "2", "8", "15 s", "bw")]));
-kineScheme("kine-shoulder", "Schouder", "Impingement en rotator cuff (bv. bij zwemmen, werpen, tennis of bankdrukken): ruimte maken en de draaiers versterken.", kineOne([kn("Pendulum", "2", "30", "10 s", "time"), kn("Scapular Squeeze", "3", "10", "15 s", "bw"), kn("Band External Rotation", "3", "12–15", "30 s", "bw"), kn("Band Internal Rotation", "3", "12–15", "30 s", "bw"), kn("Prone Y-T-W", "2", "6–8", "30 s", "bw"), kn("Sleeper Stretch", "2", "30", "10 s", "time"), kn("Wall Slide", "2", "10", "20 s", "bw")]));
-kineScheme("kine-tennis", "Tenniselleboog", "Pijn aan de buitenkant van de elleboog: de polsstrekkers excentrisch versterken.", kineOne([["Eccentric Wrist Extension", "3", "15", "45 s", "kine"], kn("Wrist Extensor Stretch", "2", "30", "10 s", "time"), kn("Forearm Rotation", "2", "10–15", "30 s", "bw"), kn("Grip Squeeze", "2", "10", "20 s", "bw")]));
-kineScheme("kine-golfer", "Golferselleboog", "Pijn aan de binnenkant van de elleboog: de polsbuigers excentrisch versterken.", kineOne([["Eccentric Wrist Flexion", "3", "15", "45 s", "kine"], kn("Wrist Flexor Stretch", "2", "30", "10 s", "time"), kn("Forearm Rotation", "2", "10–15", "30 s", "bw"), kn("Grip Squeeze", "2", "10", "20 s", "bw")]));
-kineScheme("kine-posture", "Houding", "Veel zitten: borst open, bovenrug sterk en heupen los, tegen stijfheid in nek en rug.", kineOne([kn("Doorway Pec Stretch", "2", "30–45", "10 s", "time"), kn("Thoracic Extension", "2", "8–10", "15 s", "bw"), kn("Prone Y-T-W", "2", "6–8", "30 s", "bw"), kn("Chin Tuck", "2", "10", "15 s", "bw"), kn("Couch Stretch", "2", "30–45", "10 s", "time")]));
 // ---------- Meditation and breathing: its own category, with a breathing pacer ----------
 // [name, Dutch name, how-to, demo]
 const MIND_EX = [
@@ -6900,6 +6834,408 @@ mindScheme("mind-routine", "Dagelijkse routines", "Korte vaste momenten op je da
   { name: "Voor de wedstrijd", focus: "Rustig, scherp en klaar", ex: [md("Box Breathing", "120"), md("Performance Visualization", "240")] },
   { name: "Stressmoment", focus: "3 minuten als het even te veel wordt", ex: [md("Physiological Sigh", "60"), md("5-4-3-2-1 Grounding", "120")] }]);
 
+// ---------- Kinetherapie (physiotherapy): the exercises and the rehab programs per injury, in phases ----------
+// The phase card (goals, pain score, moving on to the next phase) is in kine-phases.js.
+// [name, Dutch name, how-to, muscles strong, less, demo]
+const KINE_EX = [
+  ["Pelvic Tilt", "Bekken kantelen", "Op je rug met gebogen knieën. Duw je onderrug zacht tegen de grond door je bekken te kantelen, houd 3 tellen vast en ontspan.", ["Buikspieren (diepe buikspier)"], ["Onderrug"], "deadBug"],
+  ["McGill Curl-up", "McGill curl-up", "Op je rug, één knie gebogen, handen onder je onderrug. Til hoofd en schouders een paar centimeter op zonder je rug te buigen, houd 8–10 tellen vast.", ["Buikspieren"], ["Schuine buikspieren"], "crunch"],
+  ["Knee-to-Chest Stretch", "Knie naar borst", "Op je rug één knie met beide handen rustig naar je borst trekken, het andere been ontspannen. Per kant.", ["Onderrug", "Billen"], ["Hamstrings"], "happyBaby"],
+  ["Chin Tuck", "Kin intrekken", "Rechtop zitten of staan, kin recht naar achter schuiven (dubbele kin), houd 5 tellen vast. Niet naar beneden knikken.", ["Diepe nekbuigers"], ["Bovenrug"], "wallSlide"],
+  ["Upper Trapezius Stretch", "Nek zijwaarts rekken", "Rechtop, oor rustig naar je schouder laten zakken en met je hand licht helpen; andere schouder laag. Per kant.", ["Trapezius"], ["Nek"], "tricepsStretch"],
+  ["Scapular Squeeze", "Schouderbladen samenknijpen", "Rechtop, schouderbladen naar achter en naar beneden samenknijpen, houd 5 tellen vast. Schouders niet optrekken.", ["Bovenrug", "Achterkant schouders"], ["Trapezius"], "facePull"],
+  ["Prone Y-T-W", "Y-T-W op je buik", "Op je buik, armen in een Y, dan een T en dan een W; telkens de duimen omhoog en de schouderbladen samen. Langzaam.", ["Achterkant schouders", "Bovenrug"], ["Trapezius", "Onderrug"], "superman"],
+  ["Thoracic Extension", "Bovenrug strekken", "Foamroller dwars onder je bovenrug, handen achter je hoofd, rustig over de roller naar achter strekken. Verschuif een stukje en herhaal.", ["Bovenrug"], ["Borst"], "cobra"],
+  ["Pendulum", "Slinger (pendel)", "Voorover leunen op een tafel, de pijnlijke arm los laten hangen en kleine cirkels laten slingeren vanuit je lichaam.", ["Schouders"], [], "dbRow"],
+  ["Band External Rotation", "Buitenwaartse rotatie met elastiek", "Elleboog 90° gebogen tegen je zij (handdoekje ertussen), elastiek naar buiten draaien en langzaam terug.", ["Rotator cuff", "Achterkant schouders"], ["Bovenrug"], "facePull"],
+  ["Band Internal Rotation", "Binnenwaartse rotatie met elastiek", "Elleboog 90° tegen je zij, elastiek vanuit buiten naar je buik draaien en langzaam terug.", ["Rotator cuff", "Borst"], ["Voorkant schouders"], "facePull"],
+  ["Sleeper Stretch", "Sleeper stretch", "Op je zij op de pijnlijke schouder, arm 90° voor je en elleboog gebogen; duw je onderarm zacht naar de grond.", ["Achterkant schouders"], ["Rotator cuff"], "crossBody"],
+  ["Eccentric Wrist Extension", "Excentrisch pols strekken", "Onderarm op je dij, handpalm naar beneden, licht gewicht. Help het gewicht met je andere hand omhoog en laat het in 3–4 tellen zakken. Bij tenniselleboog.", ["Onderarmen (strekkers)"], [], "curl"],
+  ["Eccentric Wrist Flexion", "Excentrisch pols buigen", "Onderarm op je dij, handpalm naar boven, licht gewicht. Help het omhoog en laat het in 3–4 tellen zakken. Bij golferselleboog.", ["Onderarmen (buigers)"], [], "curl"],
+  ["Wrist Extensor Stretch", "Polsstrekkers rekken", "Arm gestrekt voor je, handpalm naar beneden, met je andere hand de vingers rustig naar je toe buigen.", ["Onderarmen (strekkers)"], [], "wristStretch"],
+  ["Forearm Rotation", "Onderarm draaien", "Elleboog 90° tegen je zij met een hamer of licht gewicht; draai je onderarm langzaam van handpalm boven naar handpalm onder.", ["Onderarmen"], ["Biceps"], "curl"],
+  ["Grip Squeeze", "Knijpbal", "Een zachte bal of handdoek stevig samenknijpen, 3 tellen vasthouden en loslaten.", ["Onderarmen"], [], "farmer"],
+  ["Quad Set", "Quadriceps aanspannen", "Lang zitten met een opgerolde handdoek onder je knie; duw je knie in de handdoek en span je dij 5 tellen aan.", ["Quadriceps"], [], "legExt"],
+  ["Straight Leg Raise", "Gestrekt been heffen", "Op je rug, één knie gebogen. Span het gestrekte been aan en til het tot de hoogte van je andere knie, langzaam terug.", ["Quadriceps", "Heupbuigers"], ["Buikspieren"], "legRaise"],
+  ["Step-down", "Step-down", "Op een traptrede op één been, andere hiel langzaam naar de grond laten zakken met je knie boven je voet, en terug.", ["Quadriceps", "Billen"], ["Kuiten"], "stepUp"],
+  ["Terminal Knee Extension", "Laatste strekking knie", "Elastiek achter je knie, knie licht gebogen; strek je knie helemaal door tegen het elastiek in en span je dij aan.", ["Quadriceps"], [], "legExt"],
+  ["Clamshell", "Clamshell", "Op je zij, knieën gebogen en voeten samen. Open je bovenste knie zonder je bekken te laten draaien, langzaam terug.", ["Billen (zijkant heup)"], [], "sidePlank"],
+  ["Copenhagen Plank", "Copenhagen plank", "Zijplank met je bovenste knie of voet op een bank en je onderste been los. Begin met je knie op de bank.", ["Adductoren"], ["Schuine buikspieren"], "sidePlank"],
+  ["Adductor Squeeze", "Adductoren knijpen", "Op je rug, knieën gebogen, een bal of kussen tussen je knieën; knijp 5–10 tellen.", ["Adductoren"], [], "bridge"],
+  ["Single-Leg Bridge", "Bruggetje op één been", "Op je rug, één voet op de grond en het andere been gestrekt. Duw je heupen omhoog met je hiel en zak langzaam.", ["Billen", "Hamstrings"], [], "bridge"],
+  ["Single-Leg RDL", "Romanian deadlift op één been", "Op één been met licht gebogen knie voorover kantelen vanuit je heup, rug recht, andere been naar achter. Langzaam terug.", ["Hamstrings", "Billen"], ["Onderrug"], "rdl"],
+  ["Ankle Alphabet", "Alfabet met je enkel", "Zittend met je voet los: schrijf het alfabet met je grote teen in de lucht, rustig en zo groot mogelijk.", ["Kuiten", "Scheenbeen"], [], "calfStretch"],
+  ["Band Ankle Eversion", "Enkel naar buiten met elastiek", "Zittend, elastiek rond je voorvoet; draai je voet naar buiten tegen het elastiek in en langzaam terug.", ["Kuiten (buitenkant)"], [], "calfStretch"],
+  ["Single-Leg Balance", "Balans op één been", "Op één been staan, knie licht gebogen. Moeilijker: ogen dicht of op een kussen. Per kant.", ["Kuiten", "Billen (zijkant heup)"], ["Buikspieren"], "tree"],
+  ["Single-Leg Calf Raise", "Kuitheffen op één been", "Op één been op je tenen omhoog en langzaam weer zakken; houd je vast aan de muur.", ["Kuiten"], [], "calf"],
+  ["Eccentric Heel Drop", "Excentrisch hielzakken", "Op een trede op beide tenen omhoog, dan op het pijnlijke been in 3 tellen je hiel onder de trede laten zakken. Lichte pijn mag. Bij achillespees.", ["Kuiten", "Achillespees"], [], "calf"],
+  ["Plantar Fascia Stretch", "Voetzool rekken", "Zittend met je voet op je andere knie, trek je tenen naar je scheen tot je de voetzool voelt rekken.", ["Voetzool"], ["Kuiten"], "calfStretch"],
+  ["Towel Scrunch", "Handdoek grijpen", "Zittend met je voet op een handdoek; trek de handdoek met je tenen naar je toe.", ["Voetspieren"], [], "calfStretch"],
+  ["Foot Roll", "Voet rollen", "Rol je voetzool rustig over een bal of bevroren flesje, 1–2 minuten.", ["Voetzool"], [], "calfStretch"],
+  ["Lateral Hop", "Zijwaarts springen", "Op één been zijwaarts over een lijn springen en stabiel landen, knie boven je voet. Pas als steunen pijnvrij is.", ["Kuiten", "Billen (zijkant heup)"], ["Quadriceps"], "stepUp"],
+  ["Tibialis Raise", "Tenen optrekken", "Met je rug tegen de muur, hielen een voet van de muur; trek je tenen zo hoog mogelijk op en laat ze langzaam zakken.", ["Scheenbeen"], [], "calfStretch"],
+  ["Decline Squat", "Squat op een schuine plank", "Hielen hoger dan je tenen (schuine plank of schijf onder je hielen); zak langzaam op één of twee benen en kom terug. Bij jumpersknie.", ["Quadriceps", "Patellapees"], ["Billen"], "bwSquat"],
+  ["Heel Slide", "Hiel schuiven", "Op je rug, schuif je hiel rustig naar je billen tot je knie zo ver buigt als gaat, en terug. Vroege fase na een knie-operatie.", ["Hamstrings", "Quadriceps"], [], "legCurlLie"],
+  // foot and ankle
+  ["Ankle Pumps", "Voet op en neer pompen", "Zittend of liggend: trek je voet naar je toe en duw hem weer weg, vlot en ontspannen. Helpt tegen zwelling.", ["Kuiten", "Scheenbeen"], [], "ankle"],
+  ["Band Plantar Flexion", "Voet wegduwen met elastiek", "Zittend met gestrekt been, elastiek rond je voorvoet; duw je voet weg tegen het elastiek in en laat in 3 tellen terugkomen.", ["Kuiten"], [], "ankle"],
+  ["Knee-to-Wall", "Knie naar de muur", "Voet een paar centimeter van de muur; duw je knie over je tenen naar de muur en hou je hiel op de grond. Schuif je voet telkens wat verder.", ["Kuiten"], ["Scheenbeen"], "calfStretch"],
+  ["Isometric Heel Raise", "Kuitheffen vasthouden", "Ga op je tenen staan tot halverwege en blijf daar staan. Begin op twee voeten, later op één.", ["Kuiten", "Achillespees"], [], "calf"],
+  ["Short Foot", "Voetboog optrekken", "Voet plat op de grond; trek de bal van je voet naar je hiel zonder je tenen te krullen, houd 5 tellen vast.", ["Voetspieren"], ["Voetzool"], "ankle"],
+  ["Towel Heel Raise", "Kuitheffen met handdoek onder je tenen", "Op één been op een trede, opgerolde handdoek onder je tenen. 3 tellen omhoog, 2 tellen vasthouden, 3 tellen zakken.", ["Voetzool", "Kuiten"], ["Voetspieren"], "calf"],
+  ["Pogo Hop", "Kleine sprongetjes op twee voeten", "Spring laag en licht op je voorvoeten met bijna gestrekte knieën. Land zacht en stil.", ["Kuiten"], ["Quadriceps"], "rope"],
+  ["Single-Leg Hop", "Voorwaarts springen op één been", "Spring op één been naar voor en land stil: knie boven je voet, 2 tellen blijven staan.", ["Quadriceps", "Kuiten"], ["Billen"], "boxJump"],
+  ["Drop Landing", "Landen van een trede", "Stap van een trede en land zacht op twee voeten met gebogen knieën en heupen. Later op één been.", ["Quadriceps", "Billen"], ["Kuiten"], "boxJump"],
+  ["Cutting Drill", "Van richting veranderen", "Loop een paar passen, zet je buitenste voet neer en draai weg. Begin traag en met een kleine hoek.", ["Quadriceps", "Billen"], ["Adductoren", "Kuiten"], "skater"],
+  ["Sprint Build-up", "Versnellingen", "Loop 40–60 meter en versnel geleidelijk. Begin op 60% van je topsnelheid en ga pas hoger als het pijnvrij blijft.", ["Hamstrings", "Quadriceps"], ["Billen", "Kuiten"], "run"],
+  // knee, hip and thigh
+  ["Heel Prop", "Knie doorstrekken met steun onder je hiel", "Lig of zit met je hiel op een opgerolde handdoek en laat je knie ontspannen naar beneden zakken tot ze recht is.", ["Hamstrings"], ["Kuiten"], "slr"],
+  ["Short Arc Quad", "Onderbeen heffen over een rol", "Op je rug met een dikke rol onder je knie; strek je onderbeen tot je knie recht is, houd 3 tellen vast en zak rustig.", ["Quadriceps"], [], "legExt"],
+  ["Mini Squat", "Kleine squat", "Voeten op heupbreedte, eventueel met steun; zak tot ongeveer 45° en verdeel je gewicht gelijk over beide benen.", ["Quadriceps", "Billen"], [], "bwSquat"],
+  ["Sit-to-Stand", "Opstaan uit een stoel", "Zit op de rand van een stoel, armen gekruist. Sta op zonder je handen en ga in 3 tellen weer zitten.", ["Quadriceps", "Billen"], ["Hamstrings"], "bwSquat"],
+  ["Spanish Squat", "Spanish squat met elastiek", "Dik elastiek rond een paal en achter je knieën. Leun naar achter in een squat met rechte romp en blijf zitten.", ["Quadriceps", "Patellapees"], [], "wallSit"],
+  ["Standing Hip Abduction", "Been zijwaarts heffen (staand)", "Steun op een stoel en til je gestrekte been zijwaarts, tenen naar voor en romp recht. Langzaam terug.", ["Billen (zijkant heup)"], [], "abduct"],
+  ["Hip Hitch", "Bekken heffen op een trede", "Sta met één been op een trede en laat het andere hangen. Laat je bekken aan die kant zakken en trek het weer omhoog.", ["Billen (zijkant heup)"], [], "stepBw"],
+  ["Hamstring Heel Dig", "Hiel in de grond duwen", "Op je rug met licht gebogen knie; duw je hiel in de grond alsof je hem naar je toe trekt en houd vast.", ["Hamstrings"], ["Billen"], "bridge"],
+  ["Hamstring Walkout", "Bruggetje met kleine stapjes", "Maak een bruggetje en stap met je hielen beetje bij beetje van je weg en weer terug. Hou je heupen hoog.", ["Hamstrings"], ["Billen"], "bridge"],
+  ["Hamstring Slider", "Hielen wegschuiven in bruggetje", "Bruggetje met je hielen op een doek of sokken op een gladde vloer; schuif je hielen langzaam weg tot je benen bijna gestrekt zijn.", ["Hamstrings"], ["Billen"], "heelSlide"],
+  // back and neck
+  ["Prone Press-up", "Opdrukken in buiklig", "Op je buik, handen onder je schouders. Duw je romp omhoog en laat je heupen op de grond hangen. Rug ontspannen.", ["Onderrug"], ["Buikspieren"], "cobra"],
+  ["Sciatic Nerve Glide", "Heupzenuw laten glijden", "Zit op een stoel. Strek je knie terwijl je naar het plafond kijkt; buig ze weer terwijl je je kin laat zakken. Vloeiend, niet rekken.", ["Hamstrings"], ["Onderrug"], "legExt"],
+  ["Hip Hinge", "Scharnieren vanuit je heup", "Hou een stok langs je hoofd, rug en stuitje. Duw je billen naar achter en buig voorover met een rechte rug.", ["Billen", "Hamstrings"], ["Onderrug"], "rdl"],
+  ["Isometric Neck", "Nek vasthouden tegen je hand", "Duw je hoofd zacht tegen je hand, zonder te bewegen: naar voor, naar achter en naar beide kanten. Telkens 5–10 tellen.", ["Diepe nekbuigers"], ["Trapezius"], "chinTuck"],
+  ["Neck Rotation", "Hoofd draaien", "Rechtop zitten en je hoofd rustig naar links en rechts draaien, zo ver als het goed voelt.", ["Diepe nekbuigers"], ["Trapezius"], "neckStretch"],
+  // shoulder
+  ["Table Slide", "Arm schuiven over tafel", "Zit aan een tafel met je hand op een doek. Schuif je arm naar voor door met je romp mee te buigen en kom terug.", ["Schouders"], [], "puppy"],
+  ["Assisted Shoulder Raise", "Arm heffen met een stok", "Op je rug met een stok in beide handen; je goede arm tilt de andere mee omhoog, zo ver als het goed voelt.", ["Schouders"], [], "pullover"],
+  ["Assisted External Rotation", "Arm naar buiten duwen met een stok", "Elleboog tegen je zij. Duw met een stok je onderarm rustig naar buiten met je goede arm.", ["Rotator cuff"], [], "extRot"],
+  ["Isometric Shoulder Rotation", "Schouder aanspannen tegen de muur", "Elleboog 90° tegen je zij. Duw je hand tegen de muur, eerst naar buiten en dan naar binnen, zonder te bewegen.", ["Rotator cuff"], ["Schouders"], "extRot"],
+  ["Side-Lying External Rotation", "Buitenwaartse rotatie op je zij", "Op je goede zij, elleboog 90° op je romp. Draai je onderarm omhoog met een licht gewicht en zak in 3 tellen.", ["Rotator cuff"], ["Achterkant schouders"], "extRot"],
+  ["Scaption Raise", "Schuin voorwaarts heffen", "Til je armen schuin naar voor, duimen omhoog, tot schouderhoogte. Trek je schouders niet op.", ["Schouders", "Rotator cuff"], ["Bovenrug"], "frontRaise"],
+  ["Wall Push-up", "Push-up tegen de muur", "Handen op de muur op borsthoogte. Zak naar de muur, duw terug en duw op het einde je schouderbladen uit elkaar.", ["Borst", "Schouders"], ["Triceps"], "inclinePushup"],
+  ["Towel Behind Back Stretch", "Hand achter je rug met handdoek", "Hou een handdoek achter je rug; trek met je bovenste hand de onderste rustig omhoog.", ["Rotator cuff"], ["Voorkant schouders"], "tricepsStretch"],
+  ["Ball Wall Throw", "Bal tegen de muur gooien", "Gooi een lichte bal tegen de muur en vang hem op. Eerst met twee handen op borsthoogte, later met één hand boven je hoofd.", ["Schouders", "Rotator cuff"], ["Borst"], "wallBall"],
+  // elbow, wrist and hand
+  ["Isometric Wrist Extension", "Pols vasthouden", "Onderarm op tafel, handpalm naar beneden. Duw je hand omhoog tegen je andere hand, zonder te bewegen.", ["Onderarmen (strekkers)"], [], "wristCurl"],
+  ["Isometric Wrist Flexion", "Pols vasthouden (handpalm omhoog)", "Onderarm op tafel, handpalm naar boven. Duw je hand omhoog tegen je andere hand, zonder te bewegen.", ["Onderarmen (buigers)"], [], "wristCurl"],
+  ["Wrist Mobility", "Pols buigen en strekken", "Onderarm op tafel met je hand over de rand. Beweeg je pols rustig op en neer en daarna van links naar rechts.", ["Onderarmen"], [], "wristCurl"],
+  ["Tendon Glides", "Pezen laten glijden", "Strek je vingers, maak een haak, dan een volle vuist en strek weer. Traag en volledig.", ["Onderarmen (buigers)"], [], "wristCurl"],
+  ["Median Nerve Glide", "Handzenuw laten glijden", "Arm zijwaarts met handpalm omhoog. Strek je pols en buig je hoofd naar die arm; wissel vloeiend af. Mag niet tintelen.", ["Onderarmen (buigers)"], [], "wristStretch"],
+  ["Finger Extension", "Vingers openen met elastiek", "Elastiekje rond je vingers en duim; open je hand tegen het elastiek in en sluit langzaam.", ["Onderarmen (strekkers)"], [], "wristCurl"]
+];
+KINE_EX.forEach(([n, nl, desc, strong, less]) => { if (!NL[n]) NL[n] = [nl, desc]; if (!MUSCLES[n]) MUSCLES[n] = [strong, less]; });
+const KINE_NOTE = "Geen vervanging voor je kinesitherapeut: overleg bij een blessure. Oefen pijnvrij of met hooguit lichte pijn (3 op 10) die binnen een dag wegtrekt. Stop bij scherpe pijn, zwelling of tintelingen.";
+const KINE_REGIONS = [["foot", "Voet en enkel"], ["knee", "Knie"], ["hip", "Heup en bovenbeen"], ["back", "Rug en nek"], ["shoulder", "Schouder"], ["arm", "Elleboog, pols en hand"]];
+
+// What you should be able to do before you go on. The key is stored (prefs.kine[id].g), so keep the keys as they are.
+const KINE_GOALS = {
+  walk: "Stappen zonder manken", stick: "Stappen zonder krukken of stok", walk30: "30 minuten stappen zonder extra pijn", run20: "20 minuten lopen zonder pijn of zwelling achteraf",
+  swell: "Geen of bijna geen zwelling", ankle: "Je enkel even ver buigen als aan de andere kant",
+  ext: "Je knie helemaal strekken", flex90: "Je knie tot 90° buigen", flex120: "Je knie tot 120° buigen", slr: "10× je gestrekte been heffen zonder dat je knie doorzakt",
+  bal: "30 seconden op één been staan", stairs: "De trap op en af zonder pijn of leuning", squat: "10 squats zonder pijn, met evenveel gewicht op beide benen",
+  step: "10 step-downs met je knie recht boven je voet", chair: "10× opstaan uit een stoel zonder je handen",
+  calf2: "20× kuitheffen op twee benen", calf1: "10× kuitheffen op één been", calf25: "25× kuitheffen op één been, bijna even hoog als aan de andere kant",
+  str80: "Minstens 80% van de kracht van je andere kant (laat het meten)", str90: "Minstens 90% van de kracht van je andere kant (laat het meten)",
+  hop10: "10× springen op één been zonder pijn", hop90: "Op één been minstens 90% zo ver springen als met je andere been",
+  sprint: "Sprinten en draaien op volle snelheid zonder pijn", train: "Een volledige training meedoen zonder klachten", ok: "Akkoord van je chirurg of kinesitherapeut",
+  daily: "Dagelijkse dingen doen met hooguit 2 op 10 pijn", settle: "Pijn door de oefeningen is binnen 24 uur weg", morning: "'s Ochtends minder dan 10 minuten stijf",
+  night: "Slapen zonder wakker te worden van de pijn", wall45: "5× 45 seconden tegen de muur zitten met hooguit lichte pijn",
+  bridge: "10 bruggetjes op één been zonder pijn", squeeze: "Stevig knijpen met je knieën zonder pijn", copen: "20 seconden Copenhagen plank per kant",
+  sit30: "30 minuten zitten zonder dat de pijn toeneemt", leg: "De pijn in je been is weg of zit hoger dan eerst", side30: "30 seconden zijplank per kant", crate: "Een bak water van de grond tillen zonder pijn",
+  passive: "Je arm met hulp van je andere arm tot schouderhoogte heffen zonder pijn", arm90: "Je arm zelf tot schouderhoogte heffen zonder je schouder op te trekken", armfull: "Je arm zelf helemaal boven je hoofd heffen zonder pijn",
+  half: "Je arm minstens half zo ver naar buiten draaien als aan de andere kant", band: "3× 15 buitenwaartse rotaties met elastiek zonder pijn", push10: "10 push-ups zonder pijn", throw: "Gooien, smashen of zwemmen zonder pijn achteraf",
+  neck: "Je hoofd naar beide kanten even ver draaien", screen: "Een uur aan je scherm werken zonder pijn",
+  cup: "Een volle kop optillen zonder pijn", grip: "Even hard knijpen als met je andere hand", bag: "Een zware boodschappentas dragen zonder pijn",
+  wrist: "Je pols bijna even ver bewegen als je andere pols", fist: "Een volledige vuist maken en je vingers helemaal strekken", tingle: "'s Nachts geen tintelingen meer"
+};
+// When to see a doctor
+const KINE_FLAGS = {
+  clot: "Een pijnlijke, warme of gezwollen kuit, pijn op de borst of plots kortademig: bel meteen de hulpdiensten of een arts (mogelijk een bloedklonter).",
+  wound: "Koorts, of een rode, warme of lekkende wonde.",
+  bone: "Je kan na het letsel geen 4 stappen zetten, of je voelt drukpijn op het bot: laat een foto nemen.",
+  lock: "Je knie zit op slot, zakt telkens door of is plots sterk gezwollen.",
+  cauda: "Een doof gevoel rond je kruis, of je plas of stoelgang niet meer voelen of ophouden: ga meteen naar spoed.",
+  weak: "Krachtverlies of een doof gevoel dat erger wordt in je arm, hand, been of voet.",
+  snap: "Je voelde een knap en kan niet meer op je tenen staan: mogelijk is je achillespees gescheurd.",
+  stress: "Pijn op één punt van het bot, ook in rust of 's nachts: mogelijk een stressfractuur.",
+  arm: "Je kan je arm na een val niet meer heffen, of je schouder staat scheef.",
+  neck: "Nekpijn na een ongeval, of samen met koorts, hevige hoofdpijn, duizeligheid of moeite met spreken of slikken.",
+  bruise: "Een grote bloeduitstorting, een deuk in de spier of een knap bij het letsel: laat nakijken of de spier of pees is afgescheurd.",
+  six: "Geen beterschap na 6 weken oefenen."
+};
+// The aim of a phase
+const KF = {
+  calm: "Rustig in beweging blijven, zodat pijn en zwelling zakken", protect: "De herstelplek beschermen en de rest in beweging houden",
+  iso: "Aanspannen zonder te bewegen: dat vermindert de pijn en houdt je pees sterk", rom: "Het gewricht weer soepel krijgen en je spieren wakker maken",
+  load: "Kracht opbouwen: traag en gecontroleerd", heavy: "Zwaarder trainen: langzaam omhoog en in 3 tellen zakken",
+  control: "Kracht, balans en controle op één been", jump: "Springen, landen en lopen rustig opbouwen", sport: "Terug naar je sport: snelheid, sprongen en draaien",
+  keep: "Volhouden, zodat de klachten wegblijven", trunk: "Je romp en heupen sterker maken, zodat je rug meer aankan",
+  active: "Je arm zelf weer leren bewegen, zonder gewicht", cuff: "Je schouderbladen en draaispieren sterker maken", overhead: "Kracht boven je hoofd, duwen en gooien",
+  hand: "Je pols en hand weer soepel maken", daily: "Alles weer kunnen: tillen, dragen en sporten"
+};
+const KQ = { day3: "2–3× per dag", day: "Elke dag", other: "Om de dag", week3: "3× per week", week2: "2–3× per week" };
+const KC = {   // what to watch in a phase
+  less: "Doe minder van wat pijn geeft (lopen, springen, trappen), maar stop niet helemaal met bewegen.",
+  run: "Begin met 1 minuut lopen en 1 minuut wandelen, 8–10 keer. Bouw pas op als het ook de dag erna rustig blijft.",
+  weight: "Steun op je been zoals je chirurg of arts het zegt."
+};
+// "Quad Set|3|10|15": name, sets, reps, rest in seconds; "30s" = hold for seconds, "12kg" = with weight, "10min" = cardio
+const kineItem = t => {
+  if (Array.isArray(t)) return t;
+  const [n, sets, reps, rest] = t.split("|");
+  if (reps.endsWith("min")) return cdx(n, reps.slice(0, -3));
+  if (reps.endsWith("kg")) return [n, sets, reps.slice(0, -2), rest + " s", "kine"];
+  return st(n, sets, reps.replace(/s$/, ""), rest + " s", reps.endsWith("s") ? "time" : "bw", "kine");
+};
+// Days logged under the names the phases had before
+const KINE_WAS = [["Oefeningen", "Fase 1 (bewegen)", "Fase 1 (vasthouden)", "Fase 1 (vroeg)", "Fase 1 (bruggetjes)"], ["Fase 2 (kracht en sprong)", "Fase 2 (opbouw)", "Fase 2 (kracht en balans)", "Fase 2 (excentrisch)"]];
+// o: { was: old name, op: true = healing time counts (surgery, fracture, rupture), flags }
+// phase: [name, from week, to week, how often, aim, goals, exercises, watch out]
+const kineScheme = (id, reg, name, note, o, phases) => SCHEMES.push(Object.assign({ id, name, note, more: true, kine: true, stay: true, reg, op: !!o.op, flags: o.flags.split(" "),
+  days: phases.map(([pn, from, to, freq, focus, goals, ex, care], i) => ({ name: `Fase ${i + 1}: ${pn}`, was: KINE_WAS[i] || [], focus: KF[focus], from, to, freq: KQ[freq], goals: goals.split(" "), care, ex: ex.map(kineItem) })) }, o.was ? { was: o.was } : {}));
+
+// ----- foot and ankle -----
+kineScheme("kine-ankle", "foot", "Enkelverstuiking", "Na een verzwikte enkel: eerst bewegen, dan kracht, balans en springen.", { flags: "bone six" }, [
+  ["bewegen", 0, 2, "day3", "calm", "walk swell calf2", ["Ankle Pumps|3|20|15", "Ankle Alphabet|2|1|15", "Band Ankle Eversion|3|15|30", "Knee-to-Wall|3|10|15", "Calf Raise|3|10–15|30"], "Draag bij het stappen een brace of tape als dat steun geeft. Belast zoveel als het toelaat."],
+  ["kracht", 2, 6, "day", "control", "ankle bal calf1 stairs", ["Single-Leg Calf Raise|3|8–12|45", "Band Ankle Eversion|3|15|30", "Single-Leg Balance|3|30–45s|15", "Knee-to-Wall|3|10|15", "Step-down|3|10|45"]],
+  ["terug naar sport", 6, 12, "week3", "sport", "hop10 calf25 run20 sprint train", ["Pogo Hop|3|20|45", "Lateral Hop|3|10|60", "Single-Leg Hop|3|6–8|60", "Single-Leg Balance|3|45s|15", "Cutting Drill|4|4|60", "Lopen|1|15–20min|0"], "Draag bij het sporten tot een jaar na je verstuiking een brace of tape: dat halveert ongeveer de kans op een nieuwe."]]);
+kineScheme("kine-achilles", "foot", "Achillespees (overbelasting)", "Achillespeesklachten (tendinopathie): je pees in stappen sterker maken. Reken op minstens 12 weken.", { was: "Achillespees", flags: "snap six" }, [
+  ["pijn verlichten", 0, 2, "day", "iso", "settle calf2 daily", ["Isometric Heel Raise|5|45s|60", "Calf Raise|3|15|45", "Seated Calf Raise|3|15kg|60"], KC.less],
+  ["kracht", 2, 6, "day", "load", "morning settle calf1", ["Eccentric Heel Drop|3|15|60", "Single-Leg Calf Raise|3|10–15|45", "Seated Calf Raise|3|12–15kg|60"], "Zit je pijn onderaan bij de aanhechting op je hiel, zak dan niet onder de rand van de trede."],
+  ["lopen en springen", 6, 12, "week3", "jump", "calf25 hop10 run20", ["Standing Calf Raise|4|6–8kg|90", "Seated Calf Raise|3|8–10kg|90", "Pogo Hop|3|20|60", "Single-Leg Hop|3|6|60", "Lopen|1|15–20min|0"], KC.run],
+  ["terug naar sport", 12, 24, "week2", "sport", "sprint train morning", ["Standing Calf Raise|3|6–8kg|90", "Eccentric Heel Drop|3|15|60", "Single-Leg Hop|3|8|60", "Sprint Build-up|5|1|90"]]]);
+kineScheme("kine-achrup", "foot", "Gescheurde achillespees", "Na een gescheurde achillespees, met of zonder operatie. De pees moet eerst stevig genezen zonder uit te rekken.", { op: true, flags: "clot wound snap" }, [
+  ["beschermen", 0, 8, "day", "protect", "stick swell ok", ["Quad Set|3|10|15", "Straight Leg Raise|3|12|30", "Clamshell|3|15|30", "Side-Lying Leg Lift|3|15|30", "Towel Scrunch|3|10|15"], "Draag je laars met hielverhoging zoals afgesproken, ook in bed als dat gevraagd is. Trek je voet niet verder op dan de laars toelaat."],
+  ["bewegen", 8, 12, "day", "rom", "walk calf2 swell", ["Ankle Pumps|3|15|15", "Band Plantar Flexion|3|15|30", "Seated Calf Raise|3|15kg|45", "Calf Raise|3|10–15|45", "Single-Leg Balance|3|20–30s|15", "Spinning|1|10–20min|0"], "Rek je kuit nog niet: een pees die te lang geneest, blijft zwakker."],
+  ["kracht", 12, 24, "week3", "heavy", "calf1 bal stairs str80", ["Calf Raise|3|15–20|45", "Single-Leg Calf Raise|4|6–10|60", "Seated Calf Raise|3|8–12kg|60", "Step-down|3|10|45", "Single-Leg Balance|3|45s|15"], "Spring en sprint nog niet. Op je tenen staan op één been lukt vaak pas na een paar maanden."],
+  ["lopen en springen", 24, 36, "week3", "jump", "calf25 hop10 run20", ["Single-Leg Calf Raise|4|10–15|60", "Pogo Hop|3|15–20|60", "Drop Landing|3|6|60", "Single-Leg Hop|3|6|60", "Lopen|1|10–20min|0"], KC.run],
+  ["terug naar sport", 36, 52, "week2", "sport", "str90 hop90 sprint ok", ["Standing Calf Raise|4|6–8kg|90", "Single-Leg Hop|3|8|60", "Lateral Hop|3|10|60", "Cutting Drill|4|4|60", "Sprint Build-up|5|1|90"]]]);
+kineScheme("kine-anklefx", "foot", "Enkelbreuk", "Na een gebroken enkel, vanaf het moment dat je gips of laars af mag en je mag beginnen oefenen.", { op: true, flags: "clot wound bone" }, [
+  ["beschermen", 0, 6, "day", "protect", "swell ok", ["Quad Set|3|10|15", "Straight Leg Raise|3|12|30", "Clamshell|3|15|30", "Towel Scrunch|3|10|15"], KC.weight],
+  ["bewegen", 6, 10, "day3", "rom", "stick walk calf2", ["Ankle Pumps|3|20|15", "Ankle Alphabet|2|1|15", "Knee-to-Wall|3|10|15", "Band Plantar Flexion|3|15|30", "Band Ankle Eversion|3|15|30", "Calf Raise|3|10|45"], KC.weight],
+  ["kracht", 10, 16, "week3", "control", "ankle bal calf1 stairs", ["Single-Leg Calf Raise|3|8–12|45", "Mini Squat|3|12|45", "Step-down|3|10|45", "Single-Leg Balance|3|30–45s|15", "Knee-to-Wall|3|10|15", "Spinning|1|15–20min|0"]],
+  ["lopen en springen", 16, 26, "week3", "jump", "calf25 hop10 run20 train", ["Single-Leg Calf Raise|3|15–20|45", "Pogo Hop|3|20|45", "Drop Landing|3|6|60", "Lateral Hop|3|10|60", "Lopen|1|15–20min|0"], KC.run]]);
+kineScheme("kine-calf", "foot", "Kuitscheur (zweepslag)", "Na een verrekte of gescheurde kuitspier: van voorzichtig aanspannen tot weer sprinten.", { op: true, flags: "clot snap bruise" }, [
+  ["bewegen", 0, 1, "day3", "calm", "walk calf2", ["Ankle Pumps|3|20|15", "Band Plantar Flexion|3|15|30", "Isometric Heel Raise|4|30s|45", "Seated Calf Raise|3|15kg|45"], "Rek je kuit de eerste dagen niet. Een kleine hielverhoging in je schoen helpt bij het stappen."],
+  ["kracht", 1, 4, "other", "load", "calf1 bal walk30", ["Calf Raise|3|15|45", "Single-Leg Calf Raise|3|8–12|60", "Seated Calf Raise|3|10–12kg|60", "Single-Leg Balance|3|30s|15", "Calf Wall Stretch|2|30s|10"]],
+  ["terug naar sport", 4, 10, "week3", "sport", "calf25 hop10 run20 sprint", ["Standing Calf Raise|3|8–10kg|90", "Pogo Hop|3|20|60", "Single-Leg Hop|3|6|60", "Lopen|1|15–20min|0", "Sprint Build-up|5|1|90"], KC.run]]);
+kineScheme("kine-heel", "foot", "Hielspoor", "Fasciitis plantaris: je voetzool rekken en je voet en kuit in stappen sterker maken. Dat duurt vaak maanden.", { flags: "stress six" }, [
+  ["pijn verlichten", 0, 4, "day3", "calm", "settle morning", ["Plantar Fascia Stretch|3|30s|10", "Foot Roll|1|60–120s|0", "Calf Wall Stretch|3|30s|10", "Towel Scrunch|3|10|15", "Short Foot|3|10|15"], "Rek je voetzool voor je eerste stappen 's ochtends. Stevige schoenen of een zachte hiel helpen."],
+  ["kracht", 4, 12, "other", "heavy", "daily walk30 calf1", ["Towel Heel Raise|3|8–12|90", "Plantar Fascia Stretch|3|30s|10", "Short Foot|3|10|15", "Seated Calf Raise|3|12kg|60", "Single-Leg Balance|3|30s|15"]],
+  ["terug naar sport", 12, 24, "week3", "jump", "calf25 run20 morning", ["Towel Heel Raise|4|8|90", "Single-Leg Calf Raise|3|15|45", "Pogo Hop|3|15–20|60", "Lopen|1|15–20min|0", "Calf Wall Stretch|2|30s|10"], KC.run]]);
+kineScheme("kine-shin", "foot", "Shin splints", "Scheenbeenvliesontsteking: minder lopen, scheen- en kuitspieren versterken en rustig weer opbouwen.", { flags: "stress six" }, [
+  ["pijn verlichten", 0, 2, "day", "calm", "walk30 daily", ["Tibialis Raise|3|15|30", "Calf Raise|3|15|45", "Short Foot|3|10|15", "Calf Wall Stretch|2|30s|10", "Spinning|1|20–30min|0"], KC.less],
+  ["kracht", 2, 6, "other", "load", "calf25 bal settle", ["Tibialis Raise|3|20|30", "Single-Leg Calf Raise|3|12–15|45", "Seated Calf Raise|3|12kg|60", "Side-Lying Leg Lift|3|15|30", "Single-Leg Balance|3|30s|15"]],
+  ["terug naar sport", 6, 12, "week3", "jump", "hop10 run20 train", ["Pogo Hop|3|20|60", "Single-Leg Calf Raise|3|15–20|45", "Tibialis Raise|3|20|30", "Step-down|3|10|45", "Lopen|1|15–20min|0"], KC.run]]);
+
+// ----- knee -----
+kineScheme("kine-acl", "knee", "Voorste kruisband", "Revalidatie na een gescheurde kruisband, met of zonder operatie. Je gaat verder als je de doelen haalt én de knie genoeg tijd kreeg. Volg altijd het schema van je chirurg en kinesitherapeut.", { was: "Kruisband", op: true, flags: "clot wound lock" }, [
+  ["bewegen", 0, 6, "day3", "rom", "ext flex90 slr swell stick", ["Quad Set|3|10|15", "Heel Prop|3|60–120s|15", "Heel Slide|3|10|15", "Straight Leg Raise|3|10|30", "Ankle Pumps|3|20|10", "Calf Raise|3|12|30", "Mini Squat|3|10|30"], "Je knie helemaal kunnen strekken is nu het belangrijkst. Gebruik krukken tot je zonder manken stapt."],
+  ["kracht", 6, 12, "week3", "control", "flex120 squat bal stairs", ["Spinning|1|10–20min|0", "Bodyweight Squat|3|12|45", "Terminal Knee Extension|3|15|30", "Single-Leg Bridge|3|10|30", "Step-down|3|8–10|45", "Single-Leg Balance|3|30–45s|15", "Single-Leg Calf Raise|3|12|45"], "Draai niet op je voet terwijl die vaststaat. Is een hamstringpees gebruikt, train je hamstrings dan nog licht."],
+  ["kracht", 12, 20, "week3", "heavy", "str80 step swell bridge", ["Leg Press|4|8–10kg|90", "Bulgarian Split Squat|3|8–10kg|90", "Leg Extension|3|12–15kg|60", "Leg Curl|3|10–12kg|60", "Single-Leg RDL|3|8|45", "Step-down|3|10|45"], "Is je knie de dag erna gezwollen, doe dan een stap terug. Vraag je kinesitherapeut wanneer beenstrekken op het toestel mag."],
+  ["lopen en springen", 20, 36, "week3", "jump", "run20 hop10 str90", ["Lopen|1|15–20min|0", "Drop Landing|3|6|60", "Pogo Hop|3|20|45", "Single-Leg Hop|3|6|60", "Leg Press|4|6–8kg|120", "Nordic Hamstring Curl|3|4–6|90"], KC.run],
+  ["terug naar sport", 36, 52, "week3", "sport", "str90 hop90 sprint train ok", ["Cutting Drill|4|4|60", "Sprint Build-up|5|1|90", "Single-Leg Hop|3|8|60", "Lateral Hop|3|10|60", "Back Squat|3|6–8kg|120", "Nordic Hamstring Curl|3|5–8|90"], "Wacht minstens 9 maanden na je operatie met wedstrijden en sporten waarin je draait of contact hebt: te vroeg starten geeft veel meer kans op een nieuwe scheur."]]);
+kineScheme("kine-meniscus", "knee", "Meniscus (zonder hechting)", "Meniscusklachten zonder operatie, of nadat een stukje meniscus is weggehaald.", { flags: "lock clot wound" }, [
+  ["bewegen", 0, 3, "day", "rom", "ext flex90 walk swell", ["Quad Set|3|10|15", "Heel Slide|3|10|15", "Straight Leg Raise|3|10–12|30", "Mini Squat|3|10|30", "Calf Raise|3|15|30", "Spinning|1|10min|0"]],
+  ["kracht", 3, 8, "week3", "control", "flex120 squat step stairs", ["Bodyweight Squat|3|12|45", "Step-down|3|10|45", "Single-Leg Bridge|3|10|30", "Single-Leg Balance|3|30–45s|15", "Leg Press|3|12kg|60", "Spinning|1|15–20min|0"], "Vermijd diep hurken en draaien op je knie zolang dat pijn geeft."],
+  ["terug naar sport", 8, 14, "week3", "sport", "hop10 run20 str90 train", ["Leg Press|3|8–10kg|90", "Bulgarian Split Squat|3|8–10kg|90", "Drop Landing|3|6|60", "Single-Leg Hop|3|6|60", "Cutting Drill|4|4|60", "Lopen|1|15–20min|0"], KC.run]]);
+kineScheme("kine-menrep", "knee", "Gehechte meniscus", "Na een operatie waarbij je meniscus is gehecht. Dat geneest traag: de eerste weken buig en steun je beperkt.", { op: true, flags: "clot wound lock" }, [
+  ["beschermen", 0, 6, "day3", "protect", "ext flex90 slr swell", ["Quad Set|3|10|15", "Heel Prop|3|60s|15", "Heel Slide|3|10|15", "Straight Leg Raise|3|10|30", "Side-Lying Leg Lift|3|12|30", "Ankle Pumps|3|20|10"], "Buig niet voorbij 90° en steun alleen zoals je chirurg het zegt, vaak met een brace."],
+  ["kracht", 6, 12, "week3", "load", "stick walk flex120 squat", ["Spinning|1|10–15min|0", "Mini Squat|3|12|45", "Glute Bridge|3|12|30", "Terminal Knee Extension|3|15|30", "Calf Raise|3|15|30", "Single-Leg Balance|3|30s|15"], "Nog geen squats dieper dan 90° en geen zware oefeningen voor je hamstrings."],
+  ["kracht", 12, 20, "week3", "control", "step bridge str80", ["Leg Press|3|10–12kg|90", "Step-down|3|10|45", "Single-Leg Bridge|3|10|30", "Single-Leg RDL|3|8|45", "Single-Leg Calf Raise|3|12|45", "Spinning|1|20min|0"], "Wacht met diep hurken onder gewicht tot 4 à 6 maanden na je operatie."],
+  ["terug naar sport", 20, 32, "week3", "sport", "run20 hop90 str90 ok", ["Lopen|1|15–20min|0", "Drop Landing|3|6|60", "Single-Leg Hop|3|6|60", "Cutting Drill|4|4|60", "Bulgarian Split Squat|3|8–10kg|90"], KC.run]]);
+kineScheme("kine-mcl", "knee", "Binnenband van de knie", "Na een verrekte of gescheurde binnenband (MCL), bv. door een klap tegen de buitenkant van je knie.", { op: true, flags: "lock bone" }, [
+  ["beschermen", 0, 2, "day", "protect", "ext flex90 slr", ["Quad Set|3|10|15", "Heel Slide|3|10|15", "Straight Leg Raise|3|10|30", "Calf Raise|3|15|30"], "Vermijd dat je knie naar binnen knikt. Bij een zwaardere scheur draag je enkele weken een brace."],
+  ["kracht", 2, 6, "week3", "control", "walk flex120 squat stairs", ["Spinning|1|10–20min|0", "Bodyweight Squat|3|12|45", "Step-down|3|10|45", "Adductor Squeeze|3|10|20", "Single-Leg Bridge|3|10|30", "Single-Leg Balance|3|30s|15"]],
+  ["terug naar sport", 6, 12, "week3", "sport", "run20 hop10 sprint train", ["Lopen|1|15–20min|0", "Lateral Hop|3|10|60", "Copenhagen Plank|3|15–20s|45", "Cutting Drill|4|4|60", "Bulgarian Split Squat|3|8–10kg|90"], KC.run]]);
+kineScheme("kine-patellar", "knee", "Jumpersknie", "Patellapeesklachten onder de knieschijf: eerst aanspannen zonder te bewegen, dan langzaam zwaarder en pas daarna springen.", { flags: "lock six" }, [
+  ["pijn verlichten", 0, 3, "day", "iso", "wall45 settle", ["Spanish Squat|5|30–45s|60", "Wall Sit|5|45s|60", "Quad Set|3|10|15", "Glute Bridge|3|12|30"], KC.less],
+  ["kracht", 3, 8, "other", "heavy", "squat step daily", ["Decline Squat|3|10–15|60", "Leg Press|4|8–10kg|120", "Leg Extension|3|10–12kg|90", "Single-Leg Bridge|3|10|30", "Single-Leg Calf Raise|3|12|45"]],
+  ["lopen en springen", 8, 14, "week3", "jump", "hop10 run20 str90", ["Bulgarian Split Squat|3|6–8kg|120", "Drop Landing|3|6|60", "Squat Jump|3|8|60", "Single-Leg Hop|3|6|60", "Spanish Squat|3|45s|60"], "Spring om de 2 à 3 dagen, niet elke dag: een pees heeft tijd nodig om te herstellen."],
+  ["terug naar sport", 14, 26, "week2", "sport", "sprint train settle", ["Decline Squat|3|10|60", "Bulgarian Split Squat|3|6–8kg|120", "Squat Jump|4|6|90", "Cutting Drill|4|4|60", "Sprint Build-up|5|1|90"]]]);
+kineScheme("kine-pfps", "knee", "Knieschijfpijn", "Pijn rond of achter de knieschijf (patellofemoraal): je dij en vooral je heup sterker maken.", { flags: "lock six" }, [
+  ["pijn verlichten", 0, 3, "day", "calm", "settle slr", ["Quad Set|3|10|15", "Straight Leg Raise|3|10–12|30", "Clamshell|3|15|30", "Side-Lying Leg Lift|3|15|30", "Glute Bridge|3|12|30"], KC.less],
+  ["kracht", 3, 8, "week3", "control", "stairs squat step", ["Wall Sit|3|20–40s|45", "Step-down|3|8–10|45", "Band Lateral Walk|3|12|45", "Terminal Knee Extension|3|15|30", "Single-Leg Bridge|3|10|30"]],
+  ["terug naar sport", 8, 14, "week3", "jump", "hop10 run20 train", ["Bulgarian Split Squat|3|8–10kg|90", "Step-down|3|12|45", "Single-Leg RDL|3|8|45", "Drop Landing|3|6|60", "Lopen|1|15–20min|0"], "Loopt het moeilijk, neem dan kortere en snellere passen: dat ontlast je knieschijf."]]);
+kineScheme("kine-itb", "knee", "Lopersknie (ITB)", "Pijn aan de buitenkant van de knie bij lopen of fietsen: de zijkant van je heup versterken.", { flags: "lock six" }, [
+  ["pijn verlichten", 0, 2, "day", "calm", "walk30 daily", ["Clamshell|3|15|30", "Side-Lying Leg Lift|3|15|30", "Glute Bridge|3|12|30", "Figure-4 Stretch|2|30s|10"], KC.less],
+  ["kracht", 2, 6, "week3", "control", "stairs step bal", ["Hip Hitch|3|12|30", "Step-down|3|10|45", "Single-Leg Bridge|3|10|30", "Band Lateral Walk|3|12|45", "Side-Lying Leg Lift|3|15|30"]],
+  ["terug naar sport", 6, 10, "week3", "jump", "run20 hop10 train", ["Lopen|1|15–20min|0", "Single-Leg RDL|3|8|45", "Step-down|3|12|45", "Pogo Hop|3|20|45", "Hip Hitch|3|12|30"], KC.run]]);
+kineScheme("kine-kneeoa", "knee", "Knieartrose", "Slijtage van de knie: sterke benen en blijven bewegen helpen beter dan rusten. Lichte pijn tijdens het oefenen is niet schadelijk.", { flags: "lock six" }, [
+  ["bewegen", 0, 4, "day", "rom", "settle slr chair", ["Quad Set|3|10|15", "Heel Slide|3|10|15", "Straight Leg Raise|3|10|30", "Sit-to-Stand|3|8|45", "Spinning|1|10–15min|0"]],
+  ["kracht", 4, 12, "week3", "load", "stairs squat walk30 bal", ["Sit-to-Stand|3|12|45", "Step-up|3|10|45", "Glute Bridge|3|12|30", "Standing Hip Abduction|3|12|30", "Calf Raise|3|15|30", "Single-Leg Balance|3|20–30s|15", "Wandelen|1|20–30min|0"]],
+  ["volhouden", 12, null, "week2", "keep", "daily night", ["Leg Press|3|10–12kg|90", "Bodyweight Squat|3|12|45", "Step-up|3|12|45", "Side-Lying Leg Lift|3|15|30", "Spinning|1|20–30min|0"]]]);
+kineScheme("kine-tkr", "knee", "Knieprothese", "Na een nieuwe knie: eerst strekken en buigen, dan kracht en conditie.", { op: true, flags: "clot wound" }, [
+  ["bewegen", 0, 6, "day3", "rom", "ext flex90 slr stick", ["Ankle Pumps|3|20|10", "Quad Set|3|10|15", "Heel Prop|3|60–120s|15", "Heel Slide|3|10|15", "Short Arc Quad|3|10|30", "Straight Leg Raise|3|10|30", "Wandelen|1|5–10min|0"], "Leg geen kussen onder je knie als je rust, anders leert ze niet strekken. Koel na het oefenen."],
+  ["kracht", 6, 12, "day", "load", "flex120 chair stairs walk30", ["Spinning|1|10–20min|0", "Sit-to-Stand|3|10|45", "Step-up|3|10|45", "Glute Bridge|3|12|30", "Standing Hip Abduction|3|12|30", "Calf Raise|3|15|30", "Single-Leg Balance|3|20s|15"]],
+  ["volhouden", 12, 26, "week3", "keep", "bal night ok", ["Leg Press|3|10–12kg|90", "Step-down|3|8–10|45", "Bodyweight Squat|3|12|45", "Side-Lying Leg Lift|3|15|30", "Spinning|1|20–30min|0", "Wandelen|1|30min|0"], "Wandelen, fietsen en zwemmen zijn ideaal. Overleg met je chirurg over lopen, voetbal of tennis."]]);
+
+// ----- hip and thigh -----
+kineScheme("kine-hamstring", "hip", "Hamstringscheur", "Na een verrekte of gescheurde hamstring: eerst bruggetjes, daarna excentrisch tot je weer kan sprinten.", { was: "Hamstring", op: true, flags: "bruise six" }, [
+  ["bewegen", 0, 1, "day", "calm", "walk settle", ["Hamstring Heel Dig|4|20–30s|30", "Glute Bridge|3|12|30", "Heel Slide|3|10|15", "Standing Hip Abduction|3|12|30"], "Rek je hamstring nu niet hard: dat vertraagt de genezing."],
+  ["kracht", 1, 4, "other", "load", "bridge bal walk30", ["Hamstring Walkout|3|6–8|45", "Single-Leg Bridge|3|8–10|30", "Single-Leg RDL|3|8|45", "Hamstring Slider|3|6–8|60", "Lopen|1|10–15min|0"], KC.run],
+  ["terug naar sport", 4, 10, "week3", "sport", "str90 sprint train", ["Nordic Hamstring Curl|3|4–6|90", "Romanian Deadlift|3|8kg|90", "Hamstring Slider|3|8–10|60", "Sprint Build-up|6|1|90", "Cutting Drill|4|4|60"], "Blijf daarna de Nordic 1–2× per week doen: dat halveert ongeveer de kans op een nieuwe scheur."]]);
+kineScheme("kine-groin", "hip", "Liesblessure", "Lies- en adductorklachten: je adductoren in stappen versterken, tot de Copenhagen-oefening, en je heup stabiliseren.", { flags: "bruise six" }, [
+  ["pijn verlichten", 0, 2, "day", "iso", "squeeze walk30", ["Adductor Squeeze|5|10|30", "Glute Bridge|3|12|30", "Side-Lying Leg Lift|3|12|30", "Dead Bug|3|10|30"], KC.less],
+  ["kracht", 2, 8, "week3", "load", "copen side30 settle", ["Copenhagen Plank|3|10–20s|45", "Side Lunge|3|10|45", "Adductor Squeeze|3|10|20", "Side Plank (left)|2|20–30s|15", "Side Plank (right)|2|20–30s|15", "90/90 Hip Switch|2|8–10|15"]],
+  ["terug naar sport", 8, 14, "week3", "sport", "str90 sprint train", ["Copenhagen Plank|3|20–30s|45", "Side Lunge|3|12|45", "Lateral Hop|3|10|60", "Cutting Drill|4|4|60", "Sprint Build-up|5|1|90"]]]);
+kineScheme("kine-gtps", "hip", "Pijn aan de zijkant van je heup", "Peesklachten of slijmbeursontsteking aan de buitenkant van de heup, vaak met pijn als je op die zij ligt.", { flags: "six stress" }, [
+  ["pijn verlichten", 0, 4, "day", "iso", "night settle", ["Clamshell|3|10|30", "Glute Bridge|3|12|30", "Standing Hip Abduction|3|10|30", "Quad Set|2|10|15"], "Zit niet met gekruiste benen, hang niet op één heup en slaap met een kussen tussen je knieën. Rek de zijkant van je heup niet."],
+  ["kracht", 4, 10, "week3", "load", "bal stairs walk30", ["Side-Lying Leg Lift|3|12–15|30", "Single-Leg Bridge|3|10|30", "Hip Hitch|3|12|30", "Band Lateral Walk|3|12|45", "Sit-to-Stand|3|12|45"]],
+  ["volhouden", 10, null, "week2", "keep", "daily step", ["Step-down|3|10|45", "Single-Leg RDL|3|8|45", "Hip Hitch|3|12|30", "Side-Lying Leg Lift|3|15|30", "Wandelen|1|30min|0"]]]);
+kineScheme("kine-hipoa", "hip", "Heupartrose", "Slijtage van de heup: soepel en sterk blijven, zodat je minder pijn hebt en langer actief blijft.", { flags: "six stress" }, [
+  ["bewegen", 0, 4, "day", "rom", "settle chair", ["Knee-to-Chest Stretch|3|20–30s|10", "90/90 Hip Switch|2|8|15", "Glute Bridge|3|10|30", "Clamshell|3|12|30", "Spinning|1|10–15min|0"]],
+  ["kracht", 4, 12, "week3", "load", "stairs bal walk30", ["Sit-to-Stand|3|12|45", "Step-up|3|10|45", "Standing Hip Abduction|3|12|30", "Single-Leg Bridge|3|8–10|30", "Couch Stretch|2|30s|10", "Wandelen|1|20–30min|0"]],
+  ["volhouden", 12, null, "week2", "keep", "daily night", ["Bodyweight Squat|3|12|45", "Step-up|3|12|45", "Side-Lying Leg Lift|3|15|30", "Hip Hinge|3|10|30", "Spinning|1|20–30min|0"]]]);
+kineScheme("kine-thr", "hip", "Heupprothese", "Na een nieuwe heup: veilig leren stappen, dan je bilspieren en conditie opbouwen.", { op: true, flags: "clot wound" }, [
+  ["beschermen", 0, 6, "day3", "protect", "stick chair ok", ["Ankle Pumps|3|20|10", "Quad Set|3|10|15", "Glute Bridge|3|10|30", "Heel Slide|3|10|15", "Standing Hip Abduction|3|10|30", "Wandelen|1|5–15min|0"], "Volg de regels van je chirurg. Vaak: je heup niet voorbij 90° buigen, je benen niet kruisen en je been niet naar binnen draaien."],
+  ["kracht", 6, 12, "day", "load", "walk stairs walk30", ["Sit-to-Stand|3|10|45", "Step-up|3|10|45", "Side-Lying Leg Lift|3|10–12|30", "Mini Squat|3|12|45", "Calf Raise|3|15|30", "Single-Leg Balance|3|20s|15", "Spinning|1|10–20min|0"]],
+  ["volhouden", 12, 26, "week3", "keep", "bal night ok", ["Bodyweight Squat|3|12|45", "Hip Hitch|3|10|30", "Single-Leg Bridge|3|8–10|30", "Step-down|3|8|45", "Wandelen|1|30min|0"], "Wandelen, fietsen en zwemmen zijn ideaal. Overleg met je chirurg over lopen, voetbal of tennis."]]);
+
+// ----- back and neck -----
+kineScheme("kine-lowback", "back", "Lage rugpijn", "Rugpijn gaat meestal vanzelf over. Blijf bewegen, maak je romp en heupen sterker en leer weer vertrouwen op je rug.", { flags: "cauda weak six" }, [
+  ["pijn verlichten", 0, 2, "day3", "calm", "sit30 walk30", ["Cat-Cow|2|10|10", "Pelvic Tilt|2|10|15", "Knee-to-Chest Stretch|2|30s|10", "Glute Bridge|2|10|30", "Wandelen|1|10–20min|0"], "Blijf niet in bed liggen: elk uur even bewegen helpt meer dan rust."],
+  ["kracht", 2, 6, "other", "trunk", "side30 settle night", ["McGill Curl-up|3|6|20", "Bird Dog|3|8|20", "Side Plank (left)|3|15–30s|15", "Side Plank (right)|3|15–30s|15", "Glute Bridge|3|12|30", "Hip Hinge|3|10|30"]],
+  ["volhouden", 6, null, "week2", "daily", "crate daily train", ["Goblet Squat|3|10kg|60", "Romanian Deadlift|3|8–10kg|90", "Farmer's Walk|3|30–40s|60", "Bird Dog|3|8|20", "Side Plank (left)|2|30s|15", "Side Plank (right)|2|30s|15"], "Begin licht en voeg elke week wat gewicht toe: je rug is gemaakt om te tillen."]]);
+kineScheme("kine-hernia", "back", "Hernia en ischias", "Rugpijn die uitstraalt in je been. De meeste hernia's herstellen zonder operatie, vaak binnen 6 tot 12 weken.", { flags: "cauda weak six" }, [
+  ["pijn verlichten", 0, 4, "day3", "calm", "leg sit30 night", ["Prone Press-up|3|10|15", "Pelvic Tilt|2|10|15", "Sciatic Nerve Glide|2|10|15", "Cat-Cow|2|8|10", "Wandelen|1|5–15min|0"], "Zoek de houding die de pijn uit je been haalt. Zakt de pijn verder naar je voet, stop dan met die oefening."],
+  ["kracht", 4, 10, "other", "trunk", "leg side30 walk30", ["Bird Dog|3|8|20", "McGill Curl-up|3|6|20", "Side Plank (left)|3|15–30s|15", "Side Plank (right)|3|15–30s|15", "Glute Bridge|3|12|30", "Sciatic Nerve Glide|2|10|15"], "Til nog niets zwaars met een gebogen rug, zeker niet 's ochtends vroeg."],
+  ["volhouden", 10, null, "week2", "daily", "crate daily train", ["Hip Hinge|3|10|30", "Goblet Squat|3|10kg|60", "Romanian Deadlift|3|8–10kg|90", "Bird Dog|3|10|20", "Farmer's Walk|3|30–40s|60"], "Begin licht en voeg elke week wat gewicht toe: je rug is gemaakt om te tillen."]]);
+kineScheme("kine-neck", "back", "Nekpijn", "Nekpijn en spanning, ook na een whiplash: eerst bewegen, dan je nek en schouderbladen sterker maken.", { flags: "neck weak six" }, [
+  ["bewegen", 0, 2, "day3", "calm", "neck night", ["Neck Rotation|2|10|10", "Chin Tuck|3|10|15", "Upper Trapezius Stretch|2|30s|10", "Scapular Squeeze|3|10|15", "Thoracic Rotation|2|8|15"], "Draag geen halskraag tenzij je arts het vraagt, en wissel vaak van houding."],
+  ["kracht", 2, 8, "week3", "load", "screen settle", ["Isometric Neck|3|10|20", "Chin Tuck|3|12|15", "Band Row|3|12|45", "Prone Y-T-W|3|8|30", "Wall Slide|2|10|20"]],
+  ["volhouden", 8, null, "week2", "keep", "daily train", ["Dumbbell Shrug|3|12kg|60", "Band Row|3|15|45", "Prone Y-T-W|3|10|30", "Isometric Neck|3|10|20", "Thoracic Extension|2|10|15"]]]);
+SCHEMES.push({ id: "kine-posture", name: "Houding", reg: "back", more: true, kine: true, stay: true, note: "Veel zitten: borst open, bovenrug sterk en heupen los, tegen stijfheid in nek en rug.",
+  days: [{ name: "Oefeningen", focus: "Dagelijks of om de dag", ex: ["Doorway Pec Stretch|2|30–45s|10", "Thoracic Extension|2|8–10|15", "Prone Y-T-W|2|6–8|30", "Band Row|3|12|45", "Chin Tuck|2|10|15", "Couch Stretch|2|30–45s|10"].map(kineItem) }] });
+
+// ----- shoulder -----
+kineScheme("kine-shoulder", "shoulder", "Schouderpijn (impingement)", "Pijn bij het heffen van je arm, door de rotator cuff of slijmbeurs (bv. bij zwemmen, werpen, tennis of bankdrukken).", { was: "Schouder", flags: "arm weak six" }, [
+  ["pijn verlichten", 0, 3, "day", "iso", "settle arm90", ["Pendulum|2|30s|10", "Isometric Shoulder Rotation|5|30s|30", "Scapular Squeeze|3|10|15", "Assisted Shoulder Raise|3|10|15", "Wall Slide|2|10|20"], "Werk even minder boven je hoofd en slaap niet op de pijnlijke schouder."],
+  ["kracht", 3, 8, "other", "cuff", "armfull night band", ["Band External Rotation|3|12–15|30", "Band Internal Rotation|3|12–15|30", "Band Row|3|12|45", "Side-Lying External Rotation|3|12kg|45", "Scaption Raise|3|10kg|45", "Wall Push-up|3|12|45"]],
+  ["terug naar sport", 8, 14, "week3", "overhead", "push10 throw train", ["Prone Y-T-W|3|8–10|30", "Band External Rotation|3|15|30", "Band Overhead Press|3|10|60", "Push-up|3|8–12|60", "Ball Wall Throw|3|15|45"]]]);
+kineScheme("kine-cuffop", "shoulder", "Operatie rotator cuff", "Na het hechten van een pees in je schouder. De pees heeft ongeveer 3 maanden nodig voor je haar mag versterken.", { op: true, flags: "wound arm clot" }, [
+  ["beschermen", 0, 6, "day3", "protect", "passive night ok", ["Pendulum|3|30s|10", "Table Slide|3|10|15", "Assisted Shoulder Raise|3|10|15", "Scapular Squeeze|3|10|15", "Wrist Mobility|2|15|10", "Grip Squeeze|3|10|15"], "Draag je draagdoek zoals afgesproken, vaak 4 à 6 weken. Til je arm niet zelf op: je andere arm doet het werk. Begin pas met bewegen als je chirurg het zegt."],
+  ["bewegen", 6, 12, "day", "active", "arm90 half night", ["Assisted Shoulder Raise|3|10|15", "Assisted External Rotation|3|10|15", "Wall Slide|3|10|20", "Isometric Shoulder Rotation|5|10s|20", "Scapular Squeeze|3|12|15"], "Nog niets tillen, duwen of trekken met deze arm. Bij een grote scheur gaat alles trager."],
+  ["kracht", 12, 20, "other", "cuff", "armfull band str80", ["Band External Rotation|3|12–15|30", "Band Internal Rotation|3|12–15|30", "Band Row|3|12|45", "Side-Lying External Rotation|3|12kg|45", "Scaption Raise|3|10kg|45", "Wall Push-up|3|12|45"], "Begin heel licht. Til nog niets zwaars boven je hoofd."],
+  ["terug naar sport", 20, 32, "week3", "overhead", "push10 str90 throw ok", ["Prone Y-T-W|3|8–10|30", "Band Overhead Press|3|10|60", "Incline Push-up|3|8–12|60", "Band External Rotation|3|15|30", "Ball Wall Throw|3|15|45"]]]);
+kineScheme("kine-frozen", "shoulder", "Frozen shoulder", "Een schouder die steeds stijver wordt. Het geneest traag, vaak 1 tot 2 jaar, maar oefenen op maat van de fase helpt.", { flags: "arm six" }, [
+  ["pijn verlichten", 0, 12, "day", "calm", "night settle", ["Pendulum|3|30s|10", "Table Slide|2|10|15", "Assisted External Rotation|2|10|15", "Scapular Squeeze|2|10|15"], "Forceer niets: rek tot je spanning voelt, niet tot het pijn doet. Vraag je arts of een inspuiting in deze fase zin heeft."],
+  ["bewegen", 12, 36, "day3", "rom", "passive half arm90", ["Assisted Shoulder Raise|3|10|15", "Assisted External Rotation|3|10|15", "Table Slide|3|10|15", "Towel Behind Back Stretch|3|30s|10", "Cross-Body Shoulder Stretch|3|30s|10", "Wall Slide|3|10|20"], "De pijn neemt af maar de stijfheid blijft: nu mag je steviger rekken."],
+  ["kracht", 36, 60, "week3", "cuff", "armfull band daily", ["Band External Rotation|3|12–15|30", "Band Row|3|12|45", "Scaption Raise|3|10kg|45", "Wall Push-up|3|12|45", "Band Overhead Press|3|10|60", "Towel Behind Back Stretch|2|30s|10"]]]);
+kineScheme("kine-disloc", "shoulder", "Schouder uit de kom", "Nadat je schouder uit de kom was en is teruggezet: beschermen, sterk en stabiel maken en dan pas weer sporten.", { op: true, flags: "arm weak" }, [
+  ["beschermen", 0, 3, "day", "protect", "passive settle", ["Pendulum|2|30s|10", "Isometric Shoulder Rotation|5|10s|20", "Scapular Squeeze|3|10|15", "Grip Squeeze|3|10|15", "Wrist Mobility|2|15|10"], "Vermijd de werphouding: je arm opzij omhoog en naar buiten gedraaid. Draag je draagdoek zolang je arts het zegt."],
+  ["kracht", 3, 12, "other", "cuff", "armfull band str80", ["Band External Rotation|3|12–15|30", "Band Internal Rotation|3|12–15|30", "Band Row|3|12|45", "Wall Push-up|3|12|45", "Scaption Raise|3|10kg|45", "Wall Slide|2|10|20"]],
+  ["terug naar sport", 12, 24, "week3", "overhead", "push10 str90 throw ok", ["Push-up|3|8–12|60", "Plank Shoulder Tap|3|12–16|45", "Band Overhead Press|3|10|60", "Prone Y-T-W|3|8–10|30", "Ball Wall Throw|3|15|45"], "Ben je jong en doe je aan contactsport, dan is de kans op herhaling groot: bespreek met je arts of een operatie zin heeft."]]);
+
+// ----- elbow, wrist and hand -----
+kineScheme("kine-tennis", "arm", "Tenniselleboog", "Pijn aan de buitenkant van de elleboog: de polsstrekkers in stappen versterken.", { flags: "weak six" }, [
+  ["pijn verlichten", 0, 2, "day", "iso", "cup settle", ["Isometric Wrist Extension|5|30–45s|45", "Wrist Extensor Stretch|2|30s|10", "Finger Extension|3|15|20", "Scapular Squeeze|2|10|15"], "Til met je handpalm naar boven en knijp minder hard in je muis, gereedschap of racket."],
+  ["kracht", 2, 8, "other", "heavy", "grip daily", ["Eccentric Wrist Extension|3|15kg|45", "Forearm Rotation|3|10–15|30", "Grip Squeeze|3|10|20", "Band Row|3|12|45", "Wrist Extensor Stretch|2|30s|10"]],
+  ["volhouden", 8, 14, "week2", "daily", "bag train", ["Reverse Curl|3|10–12kg|60", "Eccentric Wrist Extension|3|10kg|60", "Farmer's Walk|3|30–40s|60", "Forearm Rotation|3|12|30", "Band External Rotation|3|15|30"]]]);
+kineScheme("kine-golfer", "arm", "Golferselleboog", "Pijn aan de binnenkant van de elleboog: de polsbuigers in stappen versterken.", { flags: "weak six" }, [
+  ["pijn verlichten", 0, 2, "day", "iso", "cup settle", ["Isometric Wrist Flexion|5|30–45s|45", "Wrist Flexor Stretch|2|30s|10", "Grip Squeeze|2|10|20", "Scapular Squeeze|2|10|15"], "Doe even minder oefeningen met een harde greep, zoals optrekken en curls."],
+  ["kracht", 2, 8, "other", "heavy", "grip daily", ["Eccentric Wrist Flexion|3|15kg|45", "Forearm Rotation|3|10–15|30", "Grip Squeeze|3|10|20", "Band Row|3|12|45", "Wrist Flexor Stretch|2|30s|10"]],
+  ["volhouden", 8, 14, "week2", "daily", "bag train", ["Wrist Curl|3|10–12kg|60", "Hammer Curl|3|10–12kg|60", "Farmer's Walk|3|30–40s|60", "Forearm Rotation|3|12|30"]]]);
+kineScheme("kine-wrist", "arm", "Polsbreuk", "Na een gebroken pols: je vingers en schouder blijven bewegen, daarna de pols zelf soepel en sterk maken.", { op: true, flags: "weak wound bone" }, [
+  ["beschermen", 0, 6, "day3", "protect", "fist ok", ["Tendon Glides|3|10|10", "Finger Extension|2|10|15", "Scapular Squeeze|2|10|15", "Arm Circles|2|10|15"], "Beweeg je pols pas als je gips of spalk af mag. Je vingers, elleboog en schouder beweeg je vanaf dag 1."],
+  ["bewegen", 6, 10, "day3", "hand", "wrist cup", ["Wrist Mobility|3|15|10", "Forearm Rotation|3|10|20", "Tendon Glides|2|10|10", "Wrist Flexor Stretch|2|20–30s|10", "Wrist Extensor Stretch|2|20–30s|10", "Grip Squeeze|3|10|20"]],
+  ["kracht", 10, 16, "other", "daily", "grip bag push10", ["Wrist Curl|3|12kg|45", "Reverse Curl|3|12kg|45", "Forearm Rotation|3|12|30", "Grip Squeeze|3|12|20", "Wall Push-up|3|12|45", "Farmer's Walk|3|30s|60"]]]);
+kineScheme("kine-carpal", "arm", "Carpaletunnelsyndroom", "Tintelingen in je duim, wijs- en middelvinger door druk op de zenuw in je pols.", { flags: "weak six" }, [
+  ["pijn verlichten", 0, 6, "day3", "calm", "tingle settle", ["Tendon Glides|3|10|10", "Median Nerve Glide|2|10|10", "Wrist Mobility|2|10|10", "Wrist Flexor Stretch|2|20s|10"], "Draag 's nachts een spalk die je pols recht houdt, 6 weken lang."],
+  ["volhouden", 6, 12, "other", "keep", "tingle grip daily", ["Median Nerve Glide|2|10|10", "Grip Squeeze|3|10|20", "Finger Extension|3|15|20", "Wrist Curl|2|15kg|45", "Scapular Squeeze|3|10|15"]]]);
+// ---------- Kinetherapie: the phase card (goals, pain score, on to the next phase) ----------
+// prefs.kine[<scheme id>] = { start: date of the injury or operation, phase, at: start of this phase, g: {"0.walk": date}, pain: {date: 0-10}, done }
+const kineHas = s => !!(s.kine && s.days[0].goals);
+const kineState = s => kineHas(s) && (prefs.kine || {})[s.id] || null;
+function kineSave(s, change){
+  const st0 = kineState(s) || {};
+  prefs.kine = Object.assign({}, prefs.kine, { [s.id]: change ? Object.assign({}, st0, change) : undefined });
+  if (!change) delete prefs.kine[s.id];
+  savePrefs(); render(); if (page === "today") renderToday();
+}
+// Your phase as the day to train, or -1 while the program has not started.
+const kinePhase = s => { const x = kineState(s); return x ? Math.min(Math.max(0, x.phase | 0), s.days.length - 1) : -1; };
+const kineDays = (a, b) => Math.round((new Date(b + "T12:00") - new Date(a + "T12:00")) / 864e5);
+const KINE_PAIN_HIGH = 6;
+// Where you are: "pain" (first calm down), "done"/"finish" (last phase), "early" (goals reached, but the tissue needs time),
+// "go" (goals reached), "time" (the usual time is over) or "busy".
+function kineStatus(s, x, t = today()){
+  const i = kinePhase(s), d = s.days[i], next = s.days[i + 1], g = x.g || {};
+  const got = d.goals.filter(k => g[i + "." + k]).length, all = got === d.goals.length;
+  const last = Object.keys(x.pain || {}).filter(k => k <= t).sort().pop(), high = !!last && kineDays(last, t) <= 1 && x.pain[last] >= KINE_PAIN_HIGH;
+  // Counted from the injury, but a phase you started later gets its full length.
+  const a = addDays(x.start, (d.to || 0) * 7), b = addDays(x.at, ((d.to || 0) - d.from) * 7), due = d.to ? (a > b ? a : b) : "";
+  const gate = s.op && next ? addDays(x.start, next.from * 7) : "";
+  const state = x.done ? "done" : high ? "pain" : !next ? (all ? "finish" : "busy") : all ? (gate > t ? "early" : "go") : due && t >= due ? "time" : "busy";
+  return { i, got, all, open: d.goals.length - got, due, gate, state, week: Math.max(1, Math.floor(kineDays(x.start, t) / 7) + 1) };
+}
+function kineGo(s, i){
+  const before = kineState(s), t = today();
+  view.day = i; lsSet(LS_VIEW, view);
+  kineSave(s, { phase: i, at: t, done: null });
+  toast(`Fase ${i + 1} gestart`, () => { view.day = Math.min(before.phase | 0, s.days.length - 1); lsSet(LS_VIEW, view); kineSave(s, before); });
+}
+const kineWeeks = d => d.to ? `Week ${d.from}–${d.to}` : `Vanaf week ${d.from}`;
+const kineGoalList = (s, i, x) => `<ul class="kp-goals">${s.days[i].goals.map(k => { const key = i + "." + k, on = !!(x && (x.g || {})[key]);
+  return `<li><label><input type="checkbox" data-goal="${key}"${on ? " checked" : ""}${x ? "" : " disabled"}><span>${esc(KINE_GOALS[k])}</span></label></li>`; }).join("")}</ul>`;
+let kineReset = false;
+function renderKine(){
+  const box = $("kineCard"), s = scheme();
+  const off = !kineHas(s) || editing;
+  box.hidden = off; if (off){ box.innerHTML = ""; return; }
+  const x = kineState(s), i = view.day, d = s.days[i], n = s.days.length, cur = kinePhase(s), t = today();
+  const q = x ? kineStatus(s, x) : null, on = x && i === cur;
+  const dateLab = s.op ? "Datum van je blessure of operatie" : "Wanneer begonnen de klachten of het oefenen?";
+  const btn = (act, label, cls = "save") => `<button type="button" class="${cls}" data-kp="${act}">${esc(label)}</button>`;
+  const head = `<div class="kp-steps" aria-hidden="true">${s.days.map((_, j) => `<i class="${x && (j < cur || x.done) ? "ok" : j === cur ? "on" : ""}"></i>`).join("")}</div>
+    <p class="kp-head"><b>${esc(`Fase ${i + 1} van ${n}`)}</b><span>${esc(kineWeeks(d))}</span><span>${esc(d.freq)}</span></p>
+    <p class="kp-aim">${esc(d.focus)}</p>${d.care ? `<p class="kp-care"><b>Let op</b> <span>${esc(d.care)}</span></p>` : ""}`;
+  let act = "";
+  if (!x) act = `<label class="kp-date"><span>${esc(dateLab)}</span><input type="date" id="kpDate" max="${t}" value="${t}"></label>
+    <p class="note">Je begint in fase 1. Vink af wat je al kan: haal je alle doelen, dan ga je meteen door naar de volgende fase.</p>${btn("start", "Programma starten")}`;
+  else if (!on) act = `<p class="note">${esc(`Je zit nu in fase ${cur + 1}.`)}${s.op && i > cur && addDays(x.start, d.from * 7) > t ? " <span>Volgens je datum is het nog vroeg voor deze fase: ga alleen verder na overleg met je kinesitherapeut.</span>" : ""}</p>
+    <div class="entry-row">${btn("mine", "Terug naar mijn fase", "ghost")}${btn("set", "Dit is mijn fase", "ghost")}</div>`;
+  else {
+    const next = `Naar fase ${cur + 2}`;
+    act = { pain: `<p class="kp-msg stop">Je pijn is hoog. Blijf in deze fase, doe de helft van de sets of een dag rust, en ga pas verder als je pijn weer 3 of lager is.</p>`,
+      done: `<p class="kp-msg go">Revalidatie afgerond. Blijf deze oefeningen 1–2× per week doen, zodat de klachten wegblijven.</p>`,
+      finish: `<p class="kp-msg go">Al je doelen zijn behaald: je bent klaar met dit programma.</p>${btn("finish", "Revalidatie afronden")}`,
+      early: `<p class="kp-msg wait">${esc(`Je doelen zijn behaald, maar het herstel heeft nog tijd nodig. Ga verder vanaf ${fmtDate(q.gate)}, of vroeger als je kinesitherapeut akkoord is.`)}</p>${btn("next", "Mijn kinesitherapeut is akkoord", "ghost wide")}`,
+      go: `<p class="kp-msg go">Al je doelen zijn behaald: je mag naar de volgende fase.</p>${btn("next", next)}`,
+      time: `<p class="kp-msg wait">De gebruikelijke tijd voor deze fase is voorbij. Voelt het goed, dan mag je verder. Lukken de open doelen niet, laat dan je kinesitherapeut meekijken.</p>${btn("next", next)}`,
+      busy: `<p class="note">${esc(q.open === 1 ? "Nog 1 doel te gaan." : `Nog ${q.open} doelen te gaan.`)}${q.due ? ` <span>${esc(`Deze fase duurt meestal tot ${fmtDate(q.due)}.`)}</span>` : ""}</p>` }[q.state];
+  }
+  const p = x && (x.pain || {})[t];
+  const pain = on ? `<div class="kp-pain"><p class="label">Pijn vandaag (0–10)</p><div class="kp-scale" role="group" aria-label="Pijn vandaag (0–10)">${Array.from({ length: 11 }, (_, v) =>
+      `<button type="button" class="${v <= 3 ? "p0" : v < KINE_PAIN_HIGH ? "p1" : "p2"}" data-pain="${v}" aria-pressed="${p === v}">${v}</button>`).join("")}</div>
+    ${p == null ? "" : `<p class="note">${p <= 3 ? "Goed: je mag zo verder oefenen." : p < KINE_PAIN_HIGH ? "Oefen lichter: minder herhalingen of minder gewicht. De pijn moet binnen 24 uur weg zijn." : "Te veel pijn: rust vandaag of doe alleen de lichtste oefeningen."}</p>`}</div>` : "";
+  const more = `<details class="kp-more"${renderKine.open ? " open" : ""}><summary>Wanneer naar een arts?</summary><ul>${s.flags.map(f => `<li>${esc(KINE_FLAGS[f])}</li>`).join("")}</ul><p class="note">${esc(KINE_NOTE)}</p></details>`;
+  const foot = x ? `<details class="kp-more kp-set"${kineReset ? " open" : ""}><summary>Datum aanpassen of opnieuw beginnen</summary><div class="kp-foot"><label><span>${esc(dateLab)}</span> <input type="date" id="kpStart" max="${t}" value="${esc(x.start)}"></label>${kineReset ? `<span>Alles van dit programma wissen?</span> ${btn("reset", "Ja, opnieuw beginnen", "undo")}` : btn("ask", "Opnieuw beginnen", "undo")}</div></details>` : "";
+  box.innerHTML = head + `<p class="label">Doelen van deze fase</p>` + kineGoalList(s, i, x) + act + pain + more + foot;
+
+  box.querySelectorAll("[data-goal]").forEach(c => c.onchange = () => {
+    const g = Object.assign({}, x.g); if (c.checked) g[c.dataset.goal] = t; else delete g[c.dataset.goal];
+    kineSave(s, { g });
+  });
+  box.querySelectorAll("[data-pain]").forEach(b => b.onclick = () => {
+    const pain = Object.assign({}, x.pain), v = +b.dataset.pain;
+    if (pain[t] === v) delete pain[t]; else pain[t] = v;
+    Object.keys(pain).sort().slice(0, -60).forEach(k => delete pain[k]);
+    kineSave(s, { pain });
+  });
+  box.querySelector("details").ontoggle = e => { renderKine.open = e.target.open; };
+  const valid = v => /^\d{4}-\d\d-\d\d$/.test(v) && v <= t;
+  const st = $("kpStart"); if (st) st.onchange = () => { if (!valid(st.value)){ renderKine(); return; } kineSave(s, Object.assign({ start: st.value }, cur === 0 ? { at: st.value } : {})); };
+  const acts = {
+    start: () => { const v = $("kpDate").value, a = valid(v) ? v : t; view.day = 0; lsSet(LS_VIEW, view); kineSave(s, { start: a, at: a, phase: 0, g: {}, pain: {} }); },
+    next: () => kineGo(s, cur + 1), set: () => kineGo(s, i),
+    mine: () => { view.day = cur; lsSet(LS_VIEW, view); render(); },
+    finish: () => { kineSave(s, { done: t }); toast("Revalidatie afgerond. Knap gedaan!"); },
+    ask: () => { kineReset = true; renderKine(); },
+    reset: () => { kineReset = false; view.day = 0; lsSet(LS_VIEW, view); kineSave(s, null); }
+  };
+  box.querySelectorAll("[data-kp]").forEach(b => b.onclick = acts[b.dataset.kp]);
+}
 // ---------- Tips per exercise ----------
 const TIPS = {
   "Bench Press":["Schouderbladen samen en naar beneden, voeten plat op de grond.","Halter zakt naar je onderborst, ellebogen ongeveer 45° van je lichaam.","Niet stuiteren op je borst; gecontroleerd zakken."],
