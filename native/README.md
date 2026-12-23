@@ -53,7 +53,7 @@ npm run aab                # android/app/build/outputs/bundle/release/app-releas
 ```
 
 Dan klopt `src/store/assetlinks.json` al en openen links naar fptfit.app in de app. Verhoog bij elke store-update
-`versionCode` in `android/app/build.gradle` (nu 1; package `app.fptfit`, nog nooit geüpload). `npm run apk`/`aab` vinden een JDK en SDK in
+`versionCode` in `android/app/build.gradle` (nu 2 / 1.0.1; versie 1 is op 2026-12-21 geüpload). `npm run apk`/`aab` vinden een JDK en SDK in
 `%LOCALAPPDATA%\Android` zelf.
 
 ### iOS (alleen op een Mac)

@@ -33,7 +33,7 @@ WAT FPT VOOR JE DOET
 • Snel loggen: eigen cijfertoetsenbord voor kg en reps, makkelijk met één hand in de gym.
 • Rusttimer, met een melding als je rust voorbij is, ook met het scherm uit.
 • Records en geschat 1RM: zie je beste sets per oefening.
-• Analytics: sets per spiergroep en je vooruitgang over weken en maanden.
+• Voortgang: sets per spiergroep en hoe je evolueert over weken en maanden.
 • Planning: kalender en een heatmap van je trainingsjaar.
 • Oefeningen met uitleg en animaties, plus cardio, groepslessen, kinesitherapie-oefeningen en ademhaling.
 • Lichaamsmetingen: gewicht en tailleomtrek bijhouden.
@@ -82,7 +82,7 @@ WHAT FPT DOES FOR YOU
 • Fast logging: a custom number pad for kg and reps, easy with one hand in the gym.
 • Rest timer, with a notification when your rest is over, even with the screen off.
 • Records and estimated 1RM: see your best sets per exercise.
-• Analytics: sets per muscle group and your progress over weeks and months.
+• Progress: sets per muscle group and how you improve over weeks and months.
 • Planning: a calendar and a heatmap of your training year.
 • Exercises with instructions and animations, plus cardio, group classes, physio exercises and breathing.
 • Body measurements: keep track of weight and waist.
