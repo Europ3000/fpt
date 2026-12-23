@@ -144,7 +144,7 @@ function finishWorkout(){
     ${shareButtons()}
     <div class="entry-row">
       <button class="ghost wide" type="button" id="finishClose">Sluiten</button>
-      <button class="save" type="button" id="finishStats">Bekijk Analytics</button>
+      <button class="save" type="button" id="finishStats">Bekijk Voortgang</button>
     </div>`;
   p.hidden = false;
   wireShare(p, shareSum);

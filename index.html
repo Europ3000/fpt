@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-/Z0lA70RR62jGYhP6zwphAAS1tnRxXcaTfOHU5rCIUU=' 'sha256-JXfe8TiW2OD6YCCAruym6Hf3vkKXDmCLdc0gSZ7g4yk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-o3XYqLWFt2rDOA8Cm/lHFCZt1E95HNHPDKihLdgxIIo=' 'sha256-lxXhGjd+B+lEEdWrv048p3qwXkeT/h8CISNdJPhHPT4='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=e923b382cd">
+<link rel="preload" as="script" href="app.js?v=2b15d01041">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=887a2f53ce", "fr": "i18n/fr.js?v=02f67c6f37", "es": "i18n/es.js?v=6797fcffe2", "de": "i18n/de.js?v=1b515690ca", "it": "i18n/it.js?v=b315ca3235", "pt": "i18n/pt.js?v=11653c92fb", "ru": "i18n/ru.js?v=d68dc75bc1", "zh": "i18n/zh.js?v=7d1de41850", "ar": "i18n/ar.js?v=b774624d21", "hi": "i18n/hi.js?v=22cafb9146"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=1b2215c4ae", "fr": "i18n/fr.js?v=8d6fc57138", "es": "i18n/es.js?v=107f707cd9", "de": "i18n/de.js?v=8bdb83bacc", "it": "i18n/it.js?v=9416af793b", "pt": "i18n/pt.js?v=8a31a96449", "ru": "i18n/ru.js?v=3022447ae9", "zh": "i18n/zh.js?v=0039d87f29", "ar": "i18n/ar.js?v=c74dd99c11", "hi": "i18n/hi.js?v=15a0e71340"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -66,7 +66,7 @@ window.FPT_I18N_FILES = {"en": "i18n/en.js?v=887a2f53ce", "fr": "i18n/fr.js?v=02
 /* Every phone: no font inflation when turned sideways, and no double-tap zoom on buttons you tap quickly (+/−, sets). */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{overflow-x:hidden;max-width:100%}
-@media (max-width:760px){:root[data-style="plain"] .top .views{left:0;right:0;width:auto;max-width:100vw;box-sizing:border-box;overflow:hidden}}
+@media (max-width:760px){:root[data-style] .top .views{left:0;right:0;width:auto;max-width:100vw;box-sizing:border-box;overflow:hidden}}
 button,a,label,input,select,textarea,summary{touch-action:manipulation}
 body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
@@ -1578,26 +1578,27 @@ h1,h2,h3{overflow-wrap:anywhere}
 :root[data-style="plain"] .top::after{height:3px}
 /* Phones: the four views move to a tab bar at the bottom, with icons, within reach of your thumb. */
 @media (max-width:760px){
-  :root[data-style="plain"]{--tabbar:64px}
-  :root[data-style="plain"] .top{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--paper)}
-  :root[data-style="plain"] body{padding-bottom:calc(var(--tabbar) + 36px + env(safe-area-inset-bottom,0px))}
-  :root[data-style="plain"] .top .views{position:fixed;left:0;right:0;bottom:0;z-index:19;height:auto;gap:2px;border-radius:0;
+  :root[data-style]{--tabbar:64px}
+  :root[data-style] .top{backdrop-filter:none;-webkit-backdrop-filter:none}
+  :root[data-style="plain"] .top{background:var(--paper)}
+  :root[data-style] body{padding-bottom:calc(var(--tabbar) + 36px + env(safe-area-inset-bottom,0px))}
+  :root[data-style] .top .views{position:fixed;left:0;right:0;bottom:0;z-index:19;height:auto;gap:2px;border-radius:0;
     padding:6px max(10px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));
     background:color-mix(in srgb,var(--card) 94%,transparent);border-top:1px solid var(--line);box-shadow:0 -8px 24px -12px color-mix(in srgb,var(--ink) 22%,transparent)}
   @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
-    :root[data-style="plain"] .top .views{background:color-mix(in srgb,var(--card) 80%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4)}
+    :root[data-style] .top .views{background:color-mix(in srgb,var(--card) 80%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4)}
   }
-  :root[data-style="plain"] .view-btn{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:52px;padding:4px 2px;border-radius:14px;
-    font-size:.7rem;font-weight:600;letter-spacing:0;white-space:nowrap;color:var(--muted);background:none;box-shadow:none}
-  :root[data-style="plain"] .view-btn span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
-  :root[data-style="plain"] .vb-ico{display:block;width:44px;height:28px;padding:3px 11px;border-radius:999px;fill:none;stroke:currentColor;stroke-width:1.9;
+  :root[data-style] .view-btn{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:52px;padding:4px 2px;border-radius:14px;
+    font-size:.7rem;font-weight:600;letter-spacing:0;text-transform:none;font-family:var(--body);white-space:nowrap;color:var(--muted);background:none;box-shadow:none}
+  :root[data-style] .view-btn span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  :root[data-style] .vb-ico{display:block;width:44px;height:28px;padding:3px 11px;border-radius:999px;fill:none;stroke:currentColor;stroke-width:1.9;
     stroke-linecap:round;stroke-linejoin:round;transition:background-color .2s,color .2s}
-  :root[data-style="plain"] .view-btn[aria-selected="true"]{background:none;color:var(--ink);box-shadow:none}
-  :root[data-style="plain"] .view-btn[aria-selected="true"] .vb-ico{background:var(--ember);color:var(--on-accent);stroke-width:2.1}
-  :root[data-style="plain"] .rest{bottom:calc(var(--tabbar) + env(safe-area-inset-bottom,0px));padding-bottom:10px}
-  :root[data-style="plain"] .toast{bottom:calc(var(--tabbar) + 18px + env(safe-area-inset-bottom,0px))}
-  :root[data-style="plain"] body.resting .toast{bottom:calc(var(--tabbar) + 96px + env(safe-area-inset-bottom,0px))}
-  :root[data-style="plain"] body.resting{padding-bottom:calc(var(--tabbar) + 120px + env(safe-area-inset-bottom,0px))}
+  :root[data-style] .view-btn[aria-selected="true"]{background:none;color:var(--ink);box-shadow:none}
+  :root[data-style] .view-btn[aria-selected="true"] .vb-ico{background:var(--ember);color:var(--on-accent);stroke-width:2.1}
+  :root[data-style] .rest{bottom:calc(var(--tabbar) + env(safe-area-inset-bottom,0px));padding-bottom:10px}
+  :root[data-style] .toast{bottom:calc(var(--tabbar) + 18px + env(safe-area-inset-bottom,0px))}
+  :root[data-style] body.resting .toast{bottom:calc(var(--tabbar) + 96px + env(safe-area-inset-bottom,0px))}
+  :root[data-style] body.resting{padding-bottom:calc(var(--tabbar) + 120px + env(safe-area-inset-bottom,0px))}
 }
 @media (max-width:760px) and (prefers-reduced-motion:reduce){:root[data-style="plain"] .vb-ico{transition:none}}
 </style>
@@ -1631,7 +1632,7 @@ h1,h2,h3{overflow-wrap:anywhere}
     <div class="views" role="tablist" aria-label="Weergave">
       <button class="view-btn" id="viewToday" type="button" role="tab" aria-selected="false"><svg class="vb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg><span>Vandaag</span></button>
       <button class="view-btn" id="viewTrain" type="button" role="tab" aria-selected="true"><svg class="vb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7v10M17 7v10M4 9.5v5M20 9.5v5M7 12h10"/></svg><span>Training</span></button>
-      <button class="view-btn" id="viewStats" type="button" role="tab" aria-selected="false"><svg class="vb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6M3 20h18"/></svg><span>Analytics</span></button>
+      <button class="view-btn" id="viewStats" type="button" role="tab" aria-selected="false"><svg class="vb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6M3 20h18"/></svg><span>Voortgang</span></button>
       <button class="view-btn" id="viewPlan" type="button" role="tab" aria-selected="false"><svg class="vb-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg><span>Planning</span></button>
     </div>
     <nav class="mod-jump" id="statsJump" aria-label="Ga naar een blok" hidden></nav>
@@ -1661,7 +1662,7 @@ h1,h2,h3{overflow-wrap:anywhere}
             <label>Gewicht<span class="g-in"><input id="pWeight" inputmode="decimal" autocomplete="off" placeholder="78"><b id="pWUnit">kg</b></span></label>
           </div>
           <div class="set-row"><span>Geslacht</span><div class="seg" id="pSex"><button type="button" data-v="man" aria-pressed="true">Man</button><button type="button" data-v="vrouw" aria-pressed="false">Vrouw</button><button type="button" data-v="anders" aria-pressed="false">Anders</button></div></div>
-          <p class="note">Je profiel blijft privé en wordt alleen gebruikt voor de berekeningen in Analytics (Lichaam). Een nieuw gewicht komt ook in je gewichtsgrafiek.</p>
+          <p class="note">Je profiel blijft privé en wordt alleen gebruikt voor de berekeningen in Voortgang (Lichaam). Een nieuw gewicht komt ook in je gewichtsgrafiek.</p>
     </div>
     <div class="set-data">
       <h3>Back-up en gegevens</h3>
@@ -2112,7 +2113,7 @@ h1,h2,h3{overflow-wrap:anywhere}
         <ul class="wl-tabs">
           <li><b>Vandaag</b><small>Wat er vandaag op het programma staat, met een tip.</small></li>
           <li><b>Training</b><small>Hier train je: kies je dag en log je sets.</small></li>
-          <li><b>Analytics</b><small>Grafieken, records, gewicht en herstel.</small></li>
+          <li><b>Voortgang</b><small>Grafieken, records, gewicht en herstel.</small></li>
           <li><b>Planning</b><small>Je week, de kalender en je doelen.</small></li>
         </ul>
         <p class="note">Rechtsboven zit Instellingen: taal, profiel, account en back-up.</p>
@@ -2221,6 +2222,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=e923b382cd"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=2b15d01041"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

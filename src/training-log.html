@@ -51,7 +51,7 @@
     <div class="views" role="tablist" aria-label="Weergave">
       <button class="view-btn" id="viewToday" type="button" role="tab" aria-selected="false"><svg class="vb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg><span>Vandaag</span></button>
       <button class="view-btn" id="viewTrain" type="button" role="tab" aria-selected="true"><svg class="vb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7v10M17 7v10M4 9.5v5M20 9.5v5M7 12h10"/></svg><span>Training</span></button>
-      <button class="view-btn" id="viewStats" type="button" role="tab" aria-selected="false"><svg class="vb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6M3 20h18"/></svg><span>Analytics</span></button>
+      <button class="view-btn" id="viewStats" type="button" role="tab" aria-selected="false"><svg class="vb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6M3 20h18"/></svg><span>Voortgang</span></button>
       <button class="view-btn" id="viewPlan" type="button" role="tab" aria-selected="false"><svg class="vb-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg><span>Planning</span></button>
     </div>
     <nav class="mod-jump" id="statsJump" aria-label="Ga naar een blok" hidden></nav>
@@ -60,18 +60,6 @@
 
   <section class="panel settings" id="settings" hidden>
     <h2>Instellingen</h2>
-    <div class="set-row"><span>Stijl</span><div class="seg" id="segStyle"><button type="button" data-v="retro">Retro</button><button type="button" data-v="plain">Standaard</button><button type="button" data-v="future">Future</button></div></div>
-    <div class="set-row"><span>Licht of donker</span><div class="seg" id="segTheme"><button type="button" data-v="system">Systeem</button><button type="button" data-v="light">Licht</button><button type="button" data-v="dark">Donker</button></div></div>
-    <div class="set-row"><span>Gewicht in</span><div class="seg" id="segUnit"><button type="button" data-v="kg">kg</button><button type="button" data-v="lb">lb</button></div></div>
-    <div class="set-row"><span>Grote knoppen</span><div class="seg" id="segBig"><button type="button" data-v="off">Uit</button><button type="button" data-v="on">Aan</button></div></div>
-    <p class="note">Grote knoppen maakt cijfers, invulvakken en knoppen groter, handig in de fitness. Thema en grote knoppen gelden voor dit toestel; kg of lb voor je account.</p>
-    <div class="set-row"><span>Eigen cijfertoetsenbord</span><div class="seg" id="segKb"><button type="button" data-v="off">Uit</button><button type="button" data-v="on">Aan</button></div></div>
-    <div class="set-row"><span>Oefeningen vanzelf afwisselen</span><div class="seg" id="segVary"><button type="button" data-v="off">Uit</button><button type="button" data-v="on">Aan</button></div></div>
-    <p class="note">Met ⇄ boven je oefeningen vervang je zelf één oefening een maand lang door een gelijkaardige, tegen stagnatie. Staat dit aan, dan doet de app dat om de paar weken vanzelf. Nooit meer dan één per training.</p>
-    <div class="set-row"><span>Melding na je rust</span><div class="seg" id="segRestNote"><button type="button" data-v="off">Uit</button><button type="button" data-v="on">Aan</button></div></div>
-    <p class="note" id="restNoteHelp">Tijdens je training blijft het scherm vanzelf aan en trilt je telefoon als de rusttijd om is. Met de melding weet je het ook als FPT op de achtergrond staat, bv. achter je muziekapp. Op iPhone en iPad kan dat alleen als FPT op je beginscherm staat, en iOS zet de timer stil zodra het scherm vergrendelt: houd FPT daar open.</p>
-    <div class="set-row" id="installRow" hidden><span>App installeren</span><button class="save" type="button" id="installBtn" hidden>Installeren</button></div>
-    <p class="note" id="installNote" hidden></p>
     <div class="set-profile">
       <h3>Taal en profiel</h3>
           <div class="set-row"><span>Taal</span><select id="langSel" class="lang-sel" aria-label="Taal van de app"></select></div>
@@ -81,25 +69,50 @@
             <label>Gewicht<span class="g-in"><input id="pWeight" inputmode="decimal" autocomplete="off" placeholder="78"><b id="pWUnit">kg</b></span></label>
           </div>
           <div class="set-row"><span>Geslacht</span><div class="seg" id="pSex"><button type="button" data-v="man" aria-pressed="true">Man</button><button type="button" data-v="vrouw" aria-pressed="false">Vrouw</button><button type="button" data-v="anders" aria-pressed="false">Anders</button></div></div>
-          <p class="note">Je profiel blijft privé en wordt alleen gebruikt voor de berekeningen in Analytics (Lichaam). Een nieuw gewicht komt ook in je gewichtsgrafiek.</p>
+          <p class="note">Je profiel blijft privé en wordt alleen gebruikt voor de berekeningen in Voortgang (Lichaam). Een nieuw gewicht komt ook in je gewichtsgrafiek.</p>
     </div>
     <div class="set-data">
-      <h3>Back-up en gegevens</h3>
+      <h3>Account</h3>
       <div class="store"><span class="dot" id="storeDot"></span><span id="storeText">Verbinden met je opgeslagen gegevens…</span></div>
     <div class="acct" id="acctBox" hidden></div>
-    <div class="set-row" id="backupRow" hidden><span>Back-up</span><div class="bk-btns"><button class="ghost" type="button" id="backupDl">Downloaden</button><label class="ghost file-btn">Terugzetten<input type="file" id="backupFile" accept="application/json,.json" hidden></label></div></div>
-    <div class="set-row"><span>Importeren</span><div class="bk-btns"><label class="ghost file-btn">Csv-bestand kiezen<input type="file" id="csvFile" accept=".csv,text/csv,text/comma-separated-values,text/plain" hidden></label></div></div>
-    <p class="note">Neem je trainingen mee uit Hevy, Strong, FitNotes of JEFIT: exporteer ze daar als csv-bestand en kies dat bestand hier. Wat al in je logboek staat, blijft zoals het is.</p>
-    <div class="set-row" id="wipeRow" hidden><span>Gegevens op dit toestel</span><button class="ghost danger-btn" type="button" id="wipeBtn">Wissen</button></div>
-    <div class="set-row"><span>Probleem melden</span><button class="ghost" type="button" id="errMail">Mail sturen</button></div>
-    <p class="note" id="errNote">Je mailapp opent met je toestel, je app-versie en de laatste foutmeldingen van de app erin. Je ziet alles voor je verstuurt.</p>
-    <p class="note" id="privacyNote" hidden><a href="privacy.html" target="_blank" rel="noopener">Privacybeleid</a> · wat FPT bewaart, waar, en hoe je alles verwijdert.</p>
-    <p class="note" id="termsNote" hidden><a href="terms.html" target="_blank" rel="noopener">Gebruiksvoorwaarden</a> · regels voor gebruik, sport- en blessurerisico, abonnement en opzeggen.</p>
-    <p class="note" id="backupNote" hidden>Je gegevens staan alleen op dit toestel, in deze browser. Download af en toe een back-up (bv. naar Google Drive) zodat je niets verliest als je van telefoon wisselt.</p>
     </div>
-    <div class="entry-row"><button class="ghost wide sum-btn" type="button" id="settingsSummary">Samenvatting</button></div>
-    <div class="entry-row"><button class="ghost wide" type="button" id="obRestartBtn">Snelle start opnieuw doen</button></div>
-    <div class="entry-row"><button class="ghost wide" type="button" id="showWelcomeBtn">Uitleg opnieuw tonen</button><button class="save" type="button" id="settingsClose">Klaar</button></div>
+    <div class="set-data">
+      <h3>Trainen</h3>
+    <div class="set-row"><span>Gewicht in</span><div class="seg" id="segUnit"><button type="button" data-v="kg">kg</button><button type="button" data-v="lb">lb</button></div></div>
+    <div class="set-row"><span>Melding na je rust</span><div class="seg" id="segRestNote"><button type="button" data-v="off">Uit</button><button type="button" data-v="on">Aan</button></div></div>
+    <p class="note" id="restNoteHelp">Tijdens je training blijft het scherm vanzelf aan en trilt je telefoon als de rusttijd om is. Met de melding weet je het ook als FPT op de achtergrond staat, bv. achter je muziekapp. Op iPhone en iPad kan dat alleen als FPT op je beginscherm staat, en iOS zet de timer stil zodra het scherm vergrendelt: houd FPT daar open.</p>
+    <div class="set-row" id="installRow" hidden><span>App installeren</span><button class="save" type="button" id="installBtn" hidden>Installeren</button></div>
+    <p class="note" id="installNote" hidden></p>
+    </div>
+    <details class="bd set-more" id="setMore">
+      <summary>Meer instellingen</summary>
+      <div class="bd-body set-more-body">
+      <h3>Weergave</h3>
+      <div class="set-row"><span>Stijl</span><div class="seg" id="segStyle"><button type="button" data-v="retro">Retro</button><button type="button" data-v="plain">Standaard</button><button type="button" data-v="future">Future</button></div></div>
+      <div class="set-row"><span>Licht of donker</span><div class="seg" id="segTheme"><button type="button" data-v="system">Systeem</button><button type="button" data-v="light">Licht</button><button type="button" data-v="dark">Donker</button></div></div>
+      <div class="set-row"><span>Grote knoppen</span><div class="seg" id="segBig"><button type="button" data-v="off">Uit</button><button type="button" data-v="on">Aan</button></div></div>
+      <p class="note">Grote knoppen maakt cijfers, invulvakken en knoppen groter, handig in de fitness. Thema en grote knoppen gelden voor dit toestel; kg of lb voor je account.</p>
+      <div class="set-row"><span>Eigen cijfertoetsenbord</span><div class="seg" id="segKb"><button type="button" data-v="off">Uit</button><button type="button" data-v="on">Aan</button></div></div>
+      <h3>Training</h3>
+      <div class="set-row"><span>Oefeningen vanzelf afwisselen</span><div class="seg" id="segVary"><button type="button" data-v="off">Uit</button><button type="button" data-v="on">Aan</button></div></div>
+      <p class="note">Met ⇄ boven je oefeningen vervang je zelf één oefening een maand lang door een gelijkaardige, tegen stagnatie. Staat dit aan, dan doet de app dat om de paar weken vanzelf. Nooit meer dan één per training.</p>
+      <h3>Back-up en gegevens</h3>
+      <div class="set-row" id="backupRow" hidden><span>Back-up</span><div class="bk-btns"><button class="ghost" type="button" id="backupDl">Downloaden</button><label class="ghost file-btn">Terugzetten<input type="file" id="backupFile" accept="application/json,.json" hidden></label></div></div>
+      <div class="set-row"><span>Importeren</span><div class="bk-btns"><label class="ghost file-btn">Csv-bestand kiezen<input type="file" id="csvFile" accept=".csv,text/csv,text/comma-separated-values,text/plain" hidden></label></div></div>
+      <p class="note">Neem je trainingen mee uit Hevy, Strong, FitNotes of JEFIT: exporteer ze daar als csv-bestand en kies dat bestand hier. Wat al in je logboek staat, blijft zoals het is.</p>
+      <div class="set-row" id="wipeRow" hidden><span>Gegevens op dit toestel</span><button class="ghost danger-btn" type="button" id="wipeBtn">Wissen</button></div>
+      <p class="note" id="backupNote" hidden>Je gegevens staan alleen op dit toestel, in deze browser. Download af en toe een back-up (bv. naar Google Drive) zodat je niets verliest als je van telefoon wisselt.</p>
+      <h3>Hulp</h3>
+      <div class="set-row"><span>Probleem melden</span><button class="ghost" type="button" id="errMail">Mail sturen</button></div>
+      <p class="note" id="errNote">Je mailapp opent met je toestel, je app-versie en de laatste foutmeldingen van de app erin. Je ziet alles voor je verstuurt.</p>
+      <div class="entry-row"><button class="ghost wide sum-btn" type="button" id="settingsSummary">Samenvatting</button></div>
+      <div class="entry-row"><button class="ghost wide" type="button" id="obRestartBtn">Snelle start opnieuw doen</button></div>
+      <div class="entry-row"><button class="ghost wide" type="button" id="showWelcomeBtn">Uitleg opnieuw tonen</button></div>
+      <p class="note" id="privacyNote" hidden><a href="privacy.html" target="_blank" rel="noopener">Privacybeleid</a> · wat FPT bewaart, waar, en hoe je alles verwijdert.</p>
+      <p class="note" id="termsNote" hidden><a href="terms.html" target="_blank" rel="noopener">Gebruiksvoorwaarden</a> · regels voor gebruik, sport- en blessurerisico, abonnement en opzeggen.</p>
+      </div>
+    </details>
+    <div class="entry-row"><button class="save" type="button" id="settingsClose">Klaar</button></div>
   </section>
 
   <section class="panel settings friends" id="friends" hidden>
@@ -532,7 +545,7 @@
         <ul class="wl-tabs">
           <li><b>Vandaag</b><small>Wat er vandaag op het programma staat, met een tip.</small></li>
           <li><b>Training</b><small>Hier train je: kies je dag en log je sets.</small></li>
-          <li><b>Analytics</b><small>Grafieken, records, gewicht en herstel.</small></li>
+          <li><b>Voortgang</b><small>Grafieken, records, gewicht en herstel.</small></li>
           <li><b>Planning</b><small>Je week, de kalender en je doelen.</small></li>
         </ul>
         <p class="note">Rechtsboven zit Instellingen: taal, profiel, account en back-up.</p>

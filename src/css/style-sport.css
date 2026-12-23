@@ -21,25 +21,26 @@
 :root[data-style="plain"] .top::after{height:3px}
 /* Phones: the four views move to a tab bar at the bottom, with icons, within reach of your thumb. */
 @media (max-width:760px){
-  :root[data-style="plain"]{--tabbar:64px}
-  :root[data-style="plain"] .top{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--paper)}
-  :root[data-style="plain"] body{padding-bottom:calc(var(--tabbar) + 36px + env(safe-area-inset-bottom,0px))}
-  :root[data-style="plain"] .top .views{position:fixed;left:0;right:0;bottom:0;z-index:19;height:auto;gap:2px;border-radius:0;
+  :root[data-style]{--tabbar:64px}
+  :root[data-style] .top{backdrop-filter:none;-webkit-backdrop-filter:none}
+  :root[data-style="plain"] .top{background:var(--paper)}
+  :root[data-style] body{padding-bottom:calc(var(--tabbar) + 36px + env(safe-area-inset-bottom,0px))}
+  :root[data-style] .top .views{position:fixed;left:0;right:0;bottom:0;z-index:19;height:auto;gap:2px;border-radius:0;
     padding:6px max(10px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));
     background:color-mix(in srgb,var(--card) 94%,transparent);border-top:1px solid var(--line);box-shadow:0 -8px 24px -12px color-mix(in srgb,var(--ink) 22%,transparent)}
   @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
-    :root[data-style="plain"] .top .views{background:color-mix(in srgb,var(--card) 80%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4)}
+    :root[data-style] .top .views{background:color-mix(in srgb,var(--card) 80%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4)}
   }
-  :root[data-style="plain"] .view-btn{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:52px;padding:4px 2px;border-radius:14px;
-    font-size:.7rem;font-weight:600;letter-spacing:0;white-space:nowrap;color:var(--muted);background:none;box-shadow:none}
-  :root[data-style="plain"] .view-btn span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
-  :root[data-style="plain"] .vb-ico{display:block;width:44px;height:28px;padding:3px 11px;border-radius:999px;fill:none;stroke:currentColor;stroke-width:1.9;
+  :root[data-style] .view-btn{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:52px;padding:4px 2px;border-radius:14px;
+    font-size:.7rem;font-weight:600;letter-spacing:0;text-transform:none;font-family:var(--body);white-space:nowrap;color:var(--muted);background:none;box-shadow:none}
+  :root[data-style] .view-btn span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  :root[data-style] .vb-ico{display:block;width:44px;height:28px;padding:3px 11px;border-radius:999px;fill:none;stroke:currentColor;stroke-width:1.9;
     stroke-linecap:round;stroke-linejoin:round;transition:background-color .2s,color .2s}
-  :root[data-style="plain"] .view-btn[aria-selected="true"]{background:none;color:var(--ink);box-shadow:none}
-  :root[data-style="plain"] .view-btn[aria-selected="true"] .vb-ico{background:var(--ember);color:var(--on-accent);stroke-width:2.1}
-  :root[data-style="plain"] .rest{bottom:calc(var(--tabbar) + env(safe-area-inset-bottom,0px));padding-bottom:10px}
-  :root[data-style="plain"] .toast{bottom:calc(var(--tabbar) + 18px + env(safe-area-inset-bottom,0px))}
-  :root[data-style="plain"] body.resting .toast{bottom:calc(var(--tabbar) + 96px + env(safe-area-inset-bottom,0px))}
-  :root[data-style="plain"] body.resting{padding-bottom:calc(var(--tabbar) + 120px + env(safe-area-inset-bottom,0px))}
+  :root[data-style] .view-btn[aria-selected="true"]{background:none;color:var(--ink);box-shadow:none}
+  :root[data-style] .view-btn[aria-selected="true"] .vb-ico{background:var(--ember);color:var(--on-accent);stroke-width:2.1}
+  :root[data-style] .rest{bottom:calc(var(--tabbar) + env(safe-area-inset-bottom,0px));padding-bottom:10px}
+  :root[data-style] .toast{bottom:calc(var(--tabbar) + 18px + env(safe-area-inset-bottom,0px))}
+  :root[data-style] body.resting .toast{bottom:calc(var(--tabbar) + 96px + env(safe-area-inset-bottom,0px))}
+  :root[data-style] body.resting{padding-bottom:calc(var(--tabbar) + 120px + env(safe-area-inset-bottom,0px))}
 }
 @media (max-width:760px) and (prefers-reduced-motion:reduce){:root[data-style="plain"] .vb-ico{transition:none}}
