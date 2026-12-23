@@ -51,5 +51,4 @@ $("settingsSummary").onclick = () => openSummary();
 $("showWelcomeBtn").onclick = () => { $("settings").hidden = true; showWelcome(true); };
 $("segStyle").onclick = e => { const b = e.target.closest("button"); if (!b) return; devSet(LS_STYLE, b.dataset.v); applyTheme(); renderSettings(); };
 $("segTheme").onclick = e => { const b = e.target.closest("button"); if (!b) return; devSet(LS_THEME, b.dataset.v); applyTheme(); renderSettings(); };
-$("segBig").onclick = e => { const b = e.target.closest("button"); if (!b) return; devSet(LS_BIG, b.dataset.v === "on"); applyTheme(); renderSettings(); };
 

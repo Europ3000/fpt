@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-02zfa3NxS9qoCs26RxrMRsyN4cZN23Wjco0snmkTbfg=' 'sha256-f9sxwaEC3FCd8QTUKJXwhhmytENHB4YBWeZQp9xnbfs='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-vOttrVdfdA7qaQB7R9rObfE7hsg3c6bIDGVjOql7kIc=' 'sha256-2b2MyQitcqo3Z2etkLPeXYeW6+SL2JM1kH/qktyqEuU='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=cc8c2fa955">
+<link rel="preload" as="script" href="app.js?v=3f17f629da">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=cb5ce61b50", "fr": "i18n/fr.js?v=fd311610ef", "es": "i18n/es.js?v=bea4685db2", "de": "i18n/de.js?v=6d398d4f51", "it": "i18n/it.js?v=8c186c0c8d", "pt": "i18n/pt.js?v=6c13672c5e", "ru": "i18n/ru.js?v=fc05ef33f8", "zh": "i18n/zh.js?v=e23abd7cf9", "ar": "i18n/ar.js?v=389027d273", "hi": "i18n/hi.js?v=66550acc15"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=ea20abc973", "fr": "i18n/fr.js?v=31ec0c4f28", "es": "i18n/es.js?v=d90843781b", "de": "i18n/de.js?v=04c591af35", "it": "i18n/it.js?v=635adc2634", "pt": "i18n/pt.js?v=d0eb4a19a3", "ru": "i18n/ru.js?v=df55bd44af", "zh": "i18n/zh.js?v=cb21b8bb94", "ar": "i18n/ar.js?v=80bc57eb36", "hi": "i18n/hi.js?v=700bae3379"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -714,8 +714,6 @@ body.focus .ex.focused{margin-top:0}
 .cm .field b{padding-right:10px;font-size:.8rem;color:var(--muted);white-space:nowrap}
 .prev-c{color:var(--muted)}
 .ex-body > .entry-row .save{flex:1;min-height:54px;font-size:1.05rem}
-body.big .cm .field{min-height:58px}
-body.big .cm .field input{font-size:1.35rem}
 
 /* Quick workout, repeat, tips, strength, balance, search, calendar */
 .day-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
@@ -987,22 +985,7 @@ body.rest-each #restBar{display:none}
 .weeks.vol .wk b{font-size:.68rem}
 #volGroup{font:inherit;font-weight:600;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;align-self:flex-start}
 
-/* ---------- Big buttons, welcome, onboarding ---------- */
-/* Big buttons mode (per device) */
-body.big{font-size:18px}
-body.big .sr{grid-template-columns:2rem 4.2rem minmax(0,1fr) 4.2rem 3.4rem}
-body.big .sr.nw{grid-template-columns:2rem 4.2rem minmax(0,1fr) 3.4rem}
-body.big .sr.act .field{min-height:60px}
-body.big .sr.act .field input{font-size:1.45rem}
-body.big .sr-ck{width:3.4rem;height:3.2rem}
-body.big .sr-ck.go{height:60px;font-size:1.5rem}
-body.big .save,body.big .ghost{min-height:64px;font-size:1.15rem}
-body.big .pill{padding:11px 16px;font-size:1rem}
-body.big .rest-txt strong{font-size:2.6rem}
-body.big .rest button{min-height:58px;font-size:1.1rem}
-body.big .ex-name{font-size:1.25rem}
-body.big .badge{font-size:1rem}
-
+/* ---------- Welcome, onboarding ---------- */
 /* Welcome */
 .welcome{position:fixed;inset:0;z-index:30;background:color-mix(in srgb,var(--ink) 55%,transparent);display:grid;place-items:center;
   padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));overflow-y:auto}
@@ -1252,7 +1235,6 @@ body.kb-open{padding-bottom:calc(48px + var(--kb-h,0px))}
 body.kb-open .rest{bottom:var(--kb-h,0px)}
 body.kb-open .toast{bottom:calc(var(--kb-h,0px) + 20px)}
 body.kb-open .sheet{padding-bottom:calc(12px + var(--kb-h,0px))}
-body.big .kb button{min-height:58px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);
   background:var(--ink);color:var(--paper);padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;
   transition:opacity .2s,transform .2s;max-width:calc(100% - 32px);text-align:center}
@@ -1713,8 +1695,7 @@ h1,h2,h3{overflow-wrap:anywhere}
       <h3>Weergave</h3>
       <div class="set-row"><span>Stijl</span><div class="seg" id="segStyle"><button type="button" data-v="retro">Retro</button><button type="button" data-v="plain">Standaard</button><button type="button" data-v="future">Future</button></div></div>
       <div class="set-row"><span>Licht of donker</span><div class="seg" id="segTheme"><button type="button" data-v="system">Systeem</button><button type="button" data-v="light">Licht</button><button type="button" data-v="dark">Donker</button></div></div>
-      <div class="set-row"><span>Grote knoppen</span><div class="seg" id="segBig"><button type="button" data-v="off">Uit</button><button type="button" data-v="on">Aan</button></div></div>
-      <p class="note">Grote knoppen maakt cijfers, invulvakken en knoppen groter, handig in de fitness. Thema en grote knoppen gelden voor dit toestel; kg of lb voor je account.</p>
+      <p class="note">Stijl en licht of donker gelden voor dit toestel; kg of lb voor je account.</p>
       <div class="set-row"><span>Eigen cijfertoetsenbord</span><div class="seg" id="segKb"><button type="button" data-v="off">Uit</button><button type="button" data-v="on">Aan</button></div></div>
       <h3>Oefeningen</h3>
       <div class="set-row"><span>Oefeningen vanzelf afwisselen</span><div class="seg" id="segVary"><button type="button" data-v="off">Uit</button><button type="button" data-v="on">Aan</button></div></div>
@@ -1729,7 +1710,6 @@ h1,h2,h3{overflow-wrap:anywhere}
       <div class="set-row"><span>Probleem melden</span><button class="ghost" type="button" id="errMail">Mail sturen</button></div>
       <p class="note" id="errNote">Je mailapp opent met je toestel, je app-versie en de laatste foutmeldingen van de app erin. Je ziet alles voor je verstuurt.</p>
       <div class="entry-row"><button class="ghost wide sum-btn" type="button" id="settingsSummary">Samenvatting</button></div>
-      <div class="entry-row"><button class="ghost wide" type="button" id="obRestartBtn">Snelle start opnieuw doen</button></div>
       <div class="entry-row"><button class="ghost wide" type="button" id="showWelcomeBtn">Uitleg opnieuw tonen</button></div>
       <p class="note" id="privacyNote" hidden><a href="privacy.html" target="_blank" rel="noopener">Privacybeleid</a> · wat FPT bewaart, waar, en hoe je alles verwijdert.</p>
       <p class="note" id="termsNote" hidden><a href="terms.html" target="_blank" rel="noopener">Gebruiksvoorwaarden</a> · regels voor gebruik, sport- en blessurerisico, abonnement en opzeggen.</p>
@@ -2300,6 +2280,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=cc8c2fa955"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=3f17f629da"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

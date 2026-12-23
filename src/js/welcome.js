@@ -204,8 +204,8 @@ function renderLangSlide(){
 }
 // First open: language, a short how-to you swipe through (tabs, training, progress, tips), then your profile
 // (birth date, sex, height) with the start button. Goal and days per week are asked later in the app.
-// "Uitleg opnieuw tonen" in Instellingen: the how-to and the pitch again, skip language/days/scheme (already set).
-const WL_SKIP_FIRST = ["summary", "hero", "inzicht", "goal", "days", "start"], WL_SKIP_REPLAY = ["lang", "summary", "days", "start"];
+// "Uitleg opnieuw tonen" in Instellingen: the same slides as the first start, without the language choice.
+const WL_SKIP_FIRST = ["summary", "hero", "inzicht", "goal", "days", "start"], WL_SKIP_REPLAY = ["lang", ...WL_SKIP_FIRST];
 let wlReplay = false;
 const wlSex = () => $("wSex").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === sexOf()));
 const wlSlides = () => [...document.querySelectorAll(".wl-slide")].filter(sl => !sl.hidden);
@@ -317,7 +317,6 @@ function obAccount(){
   };
 }
 new MutationObserver(obAccount).observe($("finishPanel"), { childList: true, attributes: true, attributeFilter: ["hidden"] });
-$("obRestartBtn").onclick = () => { $("settings").hidden = true; $("settingsBtn").setAttribute("aria-expanded", false); showWelcome(); };
 
 // Swipe: the strip follows your finger, a short flick or a third of the width turns the page.
 let wlX = null, wlY = 0, wlT = 0, wlDrag = false;

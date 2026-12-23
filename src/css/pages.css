@@ -140,8 +140,6 @@
 .cm .field b{padding-right:10px;font-size:.8rem;color:var(--muted);white-space:nowrap}
 .prev-c{color:var(--muted)}
 .ex-body > .entry-row .save{flex:1;min-height:54px;font-size:1.05rem}
-body.big .cm .field{min-height:58px}
-body.big .cm .field input{font-size:1.35rem}
 
 /* Quick workout, repeat, tips, strength, balance, search, calendar */
 .day-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}

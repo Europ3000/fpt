@@ -99,7 +99,7 @@ const fmtDate = iso => { try { return new Date(iso).toLocaleDateString(LOC(),{da
 function lsGet(k, fallback){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v, (key, x) => key === "__proto__" ? undefined : x) : fallback; } catch { return fallback; } }
 function lsSet(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 // Layout, theme, focus and welcome: on this device and in your prefs, so a new version or device keeps them.
-const DEV_KEYS = ["ppl.style", "ppl.theme", "ppl.big", "ppl.kbd", "ppl.storyStyle", "ppl.storyFmt", "ppl.focus", "ppl.welcomed"];
+const DEV_KEYS = ["ppl.style", "ppl.theme", "ppl.kbd", "ppl.storyStyle", "ppl.storyFmt", "ppl.focus", "ppl.welcomed"];
 function devSet(k, v){ lsSet(k, v); prefs.dev = Object.assign({}, prefs.dev, { [k]: v }); savePrefs(); }
 function devRestore(){
   let n = 0;

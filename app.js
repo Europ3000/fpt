@@ -384,7 +384,7 @@ const fmtDate = iso => { try { return new Date(iso).toLocaleDateString(LOC(),{da
 function lsGet(k, fallback){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v, (key, x) => key === "__proto__" ? undefined : x) : fallback; } catch { return fallback; } }
 function lsSet(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 // Layout, theme, focus and welcome: on this device and in your prefs, so a new version or device keeps them.
-const DEV_KEYS = ["ppl.style", "ppl.theme", "ppl.big", "ppl.kbd", "ppl.storyStyle", "ppl.storyFmt", "ppl.focus", "ppl.welcomed"];
+const DEV_KEYS = ["ppl.style", "ppl.theme", "ppl.kbd", "ppl.storyStyle", "ppl.storyFmt", "ppl.focus", "ppl.welcomed"];
 function devSet(k, v){ lsSet(k, v); prefs.dev = Object.assign({}, prefs.dev, { [k]: v }); savePrefs(); }
 function devRestore(){
   let n = 0;
@@ -3314,8 +3314,8 @@ function renderLangSlide(){
 }
 // First open: language, a short how-to you swipe through (tabs, training, progress, tips), then your profile
 // (birth date, sex, height) with the start button. Goal and days per week are asked later in the app.
-// "Uitleg opnieuw tonen" in Instellingen: the how-to and the pitch again, skip language/days/scheme (already set).
-const WL_SKIP_FIRST = ["summary", "hero", "inzicht", "goal", "days", "start"], WL_SKIP_REPLAY = ["lang", "summary", "days", "start"];
+// "Uitleg opnieuw tonen" in Instellingen: the same slides as the first start, without the language choice.
+const WL_SKIP_FIRST = ["summary", "hero", "inzicht", "goal", "days", "start"], WL_SKIP_REPLAY = ["lang", ...WL_SKIP_FIRST];
 let wlReplay = false;
 const wlSex = () => $("wSex").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === sexOf()));
 const wlSlides = () => [...document.querySelectorAll(".wl-slide")].filter(sl => !sl.hidden);
@@ -3427,7 +3427,6 @@ function obAccount(){
   };
 }
 new MutationObserver(obAccount).observe($("finishPanel"), { childList: true, attributes: true, attributeFilter: ["hidden"] });
-$("obRestartBtn").onclick = () => { $("settings").hidden = true; $("settingsBtn").setAttribute("aria-expanded", false); showWelcome(); };
 
 // Swipe: the strip follows your finger, a short flick or a third of the width turns the page.
 let wlX = null, wlY = 0, wlT = 0, wlDrag = false;
@@ -3473,8 +3472,8 @@ const knownExercise = n => {
 };
 const allExerciseNames = () => [...new Set(SCHEMES.flatMap(s => s.days.flatMap(d => d.ex.map(x => x[0]))).concat(LIB.map(l => l[0])))].sort();
 
-// ---------- Settings: theme, kg/lb, big buttons ----------
-const LS_THEME = "ppl.theme", LS_BIG = "ppl.big", LS_STYLE = "ppl.style";
+// ---------- Settings: theme, kg/lb ----------
+const LS_THEME = "ppl.theme", LS_STYLE = "ppl.style";
 const STYLES = ["retro", "plain", "future"];
 const styleNow = () => { const v = lsGet(LS_STYLE, "plain"); return v === "sport" ? "plain" : STYLES.includes(v) ? v : "plain"; };
 // Tab names that are too long in some language shrink until they fit; all four keep the same size.
@@ -3496,7 +3495,6 @@ function applyTheme(){
   const t = lsGet(LS_THEME, "system"), st = styleNow();
   document.documentElement.setAttribute("data-style", st);
   if (t === "system") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t);
-  document.body.classList.toggle("big", lsGet(LS_BIG, false));
   fitTabs();
 }
 function renderSettings(){
@@ -3504,7 +3502,6 @@ function renderSettings(){
   seg("segTheme", lsGet(LS_THEME, "system"));
   seg("segStyle", styleNow());
   seg("segUnit", prefs.unit === "lb" ? "lb" : "kg");
-  seg("segBig", lsGet(LS_BIG, false) ? "on" : "off");
   seg("segKb", kbOn() ? "on" : "off");
   seg("segVary", prefs.vary === true ? "on" : "off");
   seg("segRestNote", restNoteOn() ? "on" : "off");
@@ -9217,7 +9214,6 @@ $("settingsSummary").onclick = () => openSummary();
 $("showWelcomeBtn").onclick = () => { $("settings").hidden = true; showWelcome(true); };
 $("segStyle").onclick = e => { const b = e.target.closest("button"); if (!b) return; devSet(LS_STYLE, b.dataset.v); applyTheme(); renderSettings(); };
 $("segTheme").onclick = e => { const b = e.target.closest("button"); if (!b) return; devSet(LS_THEME, b.dataset.v); applyTheme(); renderSettings(); };
-$("segBig").onclick = e => { const b = e.target.closest("button"); if (!b) return; devSet(LS_BIG, b.dataset.v === "on"); applyTheme(); renderSettings(); };
 
 // ---------- Own number keypad ----------
 // Chrome on Android puts a bar (passwords / cards / addresses) above the phone keyboard and ignores autocomplete="off",

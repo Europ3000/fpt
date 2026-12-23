@@ -19,8 +19,8 @@ const knownExercise = n => {
 };
 const allExerciseNames = () => [...new Set(SCHEMES.flatMap(s => s.days.flatMap(d => d.ex.map(x => x[0]))).concat(LIB.map(l => l[0])))].sort();
 
-// ---------- Settings: theme, kg/lb, big buttons ----------
-const LS_THEME = "ppl.theme", LS_BIG = "ppl.big", LS_STYLE = "ppl.style";
+// ---------- Settings: theme, kg/lb ----------
+const LS_THEME = "ppl.theme", LS_STYLE = "ppl.style";
 const STYLES = ["retro", "plain", "future"];
 const styleNow = () => { const v = lsGet(LS_STYLE, "plain"); return v === "sport" ? "plain" : STYLES.includes(v) ? v : "plain"; };
 // Tab names that are too long in some language shrink until they fit; all four keep the same size.
@@ -42,7 +42,6 @@ function applyTheme(){
   const t = lsGet(LS_THEME, "system"), st = styleNow();
   document.documentElement.setAttribute("data-style", st);
   if (t === "system") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t);
-  document.body.classList.toggle("big", lsGet(LS_BIG, false));
   fitTabs();
 }
 function renderSettings(){
@@ -50,7 +49,6 @@ function renderSettings(){
   seg("segTheme", lsGet(LS_THEME, "system"));
   seg("segStyle", styleNow());
   seg("segUnit", prefs.unit === "lb" ? "lb" : "kg");
-  seg("segBig", lsGet(LS_BIG, false) ? "on" : "off");
   seg("segKb", kbOn() ? "on" : "off");
   seg("segVary", prefs.vary === true ? "on" : "off");
   seg("segRestNote", restNoteOn() ? "on" : "off");
