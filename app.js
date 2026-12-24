@@ -4236,11 +4236,13 @@ function runOn(iso){
   return w ? w.sessions.find(s => s.date === iso && !s.did) || null : null;
 }
 // ---------- Each run explained, with pace and heart rate from your own numbers ----------
-// Your maximum heart rate: the highest one your runs showed, or 208 − 0.7 × your age when that is higher.
+// Your maximum heart rate, from your watch when it can be trusted: the highest one your runs of the last year showed, when
+// that beats the estimate 208 − 0.7 × your age, or when 10 or more runs stay at most 10 below it. Otherwise the estimate.
 function hrMaxNow(){
-  const seen = Math.max(0, ...Object.keys(log).filter(d => daysAgo(d) < 365).flatMap(d => runsOf(d).map(c => c.hrmax || 0)));
-  const age = profileAge(prefs.profile || {}), est = age ? Math.round(208 - .7 * age) : 0, v = Math.max(seen >= 150 ? seen : 0, est);
-  return v ? { v, seen: v === seen, age } : null;
+  const peaks = Object.keys(log).filter(d => daysAgo(d) < 365).flatMap(d => runsOf(d).map(c => c.hrmax || 0)).filter(x => x > 0 && x <= 220);
+  const peak = Math.max(0, ...peaks), age = profileAge(prefs.profile || {}), est = age ? Math.round(208 - .7 * age) : 0;
+  const seen = peak >= 150 && (peak >= est || (peaks.length >= 10 && peak >= est - 10)), v = seen ? peak : est;
+  return v ? { v, seen, age } : null;
 }
 // Your 5 km pace now (min/km): your best run of the last 12 weeks, scaled to 5 km (Riegel). A run with a low heart rate
 // was not flat out, so it counts for more; without a heart rate we take it as 10% below your best.
@@ -4253,7 +4255,10 @@ function runFitness(hm, at = today()){
   }));
   return best;
 }
-const hrZone = x => x < .65 ? 1 : x < .78 ? 2 : x < .85 ? 3 : x < .92 ? 4 : 5;
+// Where zone 2, 3, 4 and 5 start, and where 5 ends, as a share of your maximum.
+const HR_ZONES = [.65, .78, .85, .92, 1];
+const hrZone = x => 1 + HR_ZONES.slice(0, 4).filter(b => x >= b).length;
+const hrZoneRows = v => [2, 3, 4, 5].map((zone, i) => ({ zone, hr: [Math.round(HR_ZONES[i] * v), Math.round(HR_ZONES[i + 1] * v)] }));
 // [pace as a factor of your 5 km pace, heart rate as a share of your maximum]; race pace depends on the distance.
 const RUN_ZONES = { easy: [[1.22, 1.35], [.65, .78]], long: [[1.25, 1.38], [.65, .75]], tempo: [[1.04, 1.08], [.85, .9]], interval: [[.95, .99], [.9, .97]] };
 const RACE_HR = [[6, [.9, .96]], [11, [.88, .94]], [22, [.85, .91]], [99, [.8, .87]]];
@@ -4295,7 +4300,9 @@ function runZonesHtml(z){
   const src = z.fit ? `Je tempo's komen uit je snelste loop van de laatste 12 weken: ${fmt(z.fit.km)} km in ${paceText(z.fit.min)}.` : "Nog geen loopjes met afstand en tijd in je logboek, dus volg je gevoel. Log je tijden, dan berekent de app je tempo's.";
   const hr = !z.hm ? "Vul je geboortedatum in bij Instellingen, dan krijg je hartslagen in bpm." : z.hm.seen ? `Je maximale hartslag: ${z.hm.v} bpm, de hoogste uit je loopjes.` : `Je maximale hartslag: ± ${z.hm.v} bpm, geschat uit je leeftijd (${z.hm.age}).`;
   const row = (name, o) => `<div class="why-lv"><span>${esc(name)}</span><b>${o.pace ? `${paceSpan(o.pace)} · ` : ""}${hrSpan(o)}</b></div>`;
-  return rpDetails("zones", "Jouw tempo's en hartslagzones", `<p>${esc(src)}</p><p>${esc(hr)}</p>${row("Rustige duurloop", z.easy)}${row("Tempoloop", z.tempo)}${row("Intervallen", z.interval)}${row("Wedstrijdtempo", z.pace)}`);
+  const zones = z.hm ? hrZoneRows(z.hm.v).map(x => `<div class="why-lv"><span>Zone ${x.zone}</span><b>${x.hr[0]}–${x.hr[1]} bpm</b></div>`).join("") + "<hr>" : "";
+  const runs = [["Rustige duurloop", z.easy], ["Tempoloop", z.tempo], ["Intervallen", z.interval], ["Wedstrijdtempo", z.pace]].sort((a, b) => a[1].zone - b[1].zone).map(x => row(...x)).join("");
+  return rpDetails("zones", "Jouw tempo's en hartslagzones", `<p>${esc(src)}</p><p>${esc(hr)}</p>${zones}${runs}`);
 }
 // ---------- Steering: what you did against the plan, your load and your recovery score ----------
 // state: rest, behind, more or ok. Works without Garmin numbers; the recovery score only adds to it.
@@ -10232,10 +10239,8 @@ function renderProfile(){
     tile("energy", "Energie per dag", Math.round(bmr * f) + " kcal", `bij ${fmt(Math.round(perWeek * 10) / 10)} trainingen per week`);
   }
   if (kg) tile("protein", "Eiwit per dag", `${Math.round(kg * 1.6)}–${Math.round(kg * 2.2)} g`, "1,6–2,2 g per kg voor spiergroei");
-  if (age){
-    const max = Math.round(208 - .7 * age);
-    tile("maxhr", "Maximale hartslag", max + " bpm", `zone 2 (duur): ${Math.round(max * .6)}–${Math.round(max * .7)} bpm`);
-  }
+  const hm = hrMaxNow();   // follows your watch, so the zones move with it
+  if (hm) tile("maxhr", "Maximale hartslag", hm.v + " bpm", hrZoneRows(hm.v).map(x => `<span>Zone ${x.zone}</span> · ${x.hr[0]}–${x.hr[1]} bpm`).join("<br>"));
   // Calories of your trainings
   if (kg && dates.length){
     const lastD = dates[dates.length - 1], week = dates.filter(d => daysAgo(d) < 7).reduce((a, d) => a + trainingKcal(d, kg), 0);

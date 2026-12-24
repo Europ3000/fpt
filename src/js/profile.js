@@ -167,10 +167,8 @@ function renderProfile(){
     tile("energy", "Energie per dag", Math.round(bmr * f) + " kcal", `bij ${fmt(Math.round(perWeek * 10) / 10)} trainingen per week`);
   }
   if (kg) tile("protein", "Eiwit per dag", `${Math.round(kg * 1.6)}–${Math.round(kg * 2.2)} g`, "1,6–2,2 g per kg voor spiergroei");
-  if (age){
-    const max = Math.round(208 - .7 * age);
-    tile("maxhr", "Maximale hartslag", max + " bpm", `zone 2 (duur): ${Math.round(max * .6)}–${Math.round(max * .7)} bpm`);
-  }
+  const hm = hrMaxNow();   // follows your watch, so the zones move with it
+  if (hm) tile("maxhr", "Maximale hartslag", hm.v + " bpm", hrZoneRows(hm.v).map(x => `<span>Zone ${x.zone}</span> · ${x.hr[0]}–${x.hr[1]} bpm`).join("<br>"));
   // Calories of your trainings
   if (kg && dates.length){
     const lastD = dates[dates.length - 1], week = dates.filter(d => daysAgo(d) < 7).reduce((a, d) => a + trainingKcal(d, kg), 0);
