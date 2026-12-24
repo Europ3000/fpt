@@ -229,16 +229,36 @@ function renderAddNameList(){
   const shown = addAll ? found : found.slice(0, ADD_SHOWN);
   box.innerHTML = shown.map(it => {
     const has = on.has(it.n.toLowerCase()), mus = MUSCLES[it.n] ? MUSCLES[it.n][0].map(m => tr(m)).join(", ") : "";
-    return `<button type="button" class="add-hit" data-add="${esc(it.n)}"${has ? " disabled" : ""}><span><b>${esc(it.label)}</b>${mus ? `<small>${esc(mus)}</small>` : ""}</span><i aria-hidden="true">${has ? "✓" : "+"}</i></button>`;
+    return `<button type="button" class="add-hit${has ? " on" : ""}" ${has ? `data-del="${esc(it.n)}" aria-label="${esc(tr(`Verwijder ${it.label} van deze dag`))}"` : `data-add="${esc(it.n)}"`}><span><b>${esc(it.label)}</b>${mus ? `<small>${esc(mus)}</small>` : ""}</span><i aria-hidden="true">${has ? "−" : "+"}</i></button>`;
   }).join("") + (found.length > shown.length ? `<button type="button" class="reset add-all" data-more>${esc(tr(`Toon meer (${found.length - shown.length})`))}</button>` : "")
     + (found.length ? "" : `<p class="note">${esc(tr("Niets gevonden."))}</p>`);
   box.querySelectorAll("[data-add]").forEach(b => b.onclick = () => quickAdd(b.dataset.add));
+  box.querySelectorAll("[data-del]").forEach(b => b.onclick = () => removeByName(b.dataset.del));
   const more = box.querySelector("[data-more]");
   if (more) more.onclick = () => { addAll = true; renderAddNameList(); };
   const own = $("addOwnBtn");
   own.hidden = !val || addCatalog.some(it => it.n.toLowerCase() === val.toLowerCase() || it.label.toLowerCase() === val.toLowerCase());
   own.textContent = tr(`“${val}” als eigen oefening toevoegen`);
 }
+// Tapping an exercise of this day in the list takes it off the day again, standard ones too.
+function removeByName(n){
+  const sn = takeSnapshot(), lo = n.toLowerCase();
+  changeDay(scheme(), view.day, list => list.filter(x => x[0].toLowerCase() !== lo));
+  undoToast("Oefening verwijderd van deze dag", sn);
+  renderExercises();
+}
+// "Terug naar standaardschema of programma": every day of this scheme as it came, without your own changes.
+function resetScheme(){
+  const s = scheme(), sn = takeSnapshot();
+  // Days of the schemes this one replaced go too, or carryOverOldSchemes would bring your changes back.
+  const ids = [s.id].concat(Object.keys(OLD_SCHEMES).filter(from => OLD_SCHEMES[from].to === s.id));
+  const keys = Object.keys(layouts).filter(k => ids.some(id => k.startsWith(id + ":")));
+  if (!keys.length){ toast("Dit schema is al standaard"); return; }
+  layouts = Object.assign({}, layouts); keys.forEach(k => delete layouts[k]);
+  saveLayouts(); renderExercises();
+  undoToast("Schema staat terug op standaard", sn);
+}
+$("resetScheme").onclick = resetScheme;
 // Fill the add form with the usual sets/reps when you pick a known exercise.
 function prefillKnown(){
   const name = $("addName").value.trim().toLowerCase();

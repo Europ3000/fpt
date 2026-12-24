@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-yaAEXa9ysuTAAuY3GzMb3wG5116T2aPYDnFaBIZi6oo=' 'sha256-pPm+aGrFuMD/w72NRYpMdTy3++YwLcZWB6yRe9dLPsc='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-eb03axdCT43GmWvdWRycx1oQqVBOFTS1+wVj1uY9FUs=' 'sha256-/j5Q8RR2G59Inap7uxgtOkAja8/zah54u9CorYVqBVw='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=dd9cc52551">
+<link rel="preload" as="script" href="app.js?v=035d6b402c">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi", "tr", "id", "ja"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=d08df4bc1b", "fr": "i18n/fr.js?v=552b9d568a", "es": "i18n/es.js?v=b36461b7de", "de": "i18n/de.js?v=116c33492d", "it": "i18n/it.js?v=933b0a8da4", "pt": "i18n/pt.js?v=b9b543fa3f", "ru": "i18n/ru.js?v=7ff3e05bcf", "zh": "i18n/zh.js?v=bd439b1ee3", "ar": "i18n/ar.js?v=28470dcec2", "hi": "i18n/hi.js?v=26a4e59f97", "tr": "i18n/tr.js?v=67b196307f", "id": "i18n/id.js?v=7b06934f2f", "ja": "i18n/ja.js?v=cd75203c33"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=2409e33f6d", "fr": "i18n/fr.js?v=3e91805e4d", "es": "i18n/es.js?v=44dd350c8a", "de": "i18n/de.js?v=d7f752d2c5", "it": "i18n/it.js?v=e20797637e", "pt": "i18n/pt.js?v=9afaf9c139", "ru": "i18n/ru.js?v=7d66503b60", "zh": "i18n/zh.js?v=ab196d8da1", "ar": "i18n/ar.js?v=6a636f5bca", "hi": "i18n/hi.js?v=5817aa55ff", "tr": "i18n/tr.js?v=0db52502df", "id": "i18n/id.js?v=a9e04b26a4", "ja": "i18n/ja.js?v=47d46a2431"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -218,8 +218,8 @@ button.mb.open span{font-weight:700;text-decoration:none}
 .add-hit b{font-size:.95rem;font-weight:650;overflow-wrap:anywhere}
 .add-hit small{font-size:.76rem;color:var(--muted)}
 .add-hit i{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;font-style:normal;font-size:1.25rem;font-weight:700;background:var(--ember);color:var(--on-accent)}
-.add-hit:disabled{cursor:default;opacity:.6}
-.add-hit:disabled i{background:var(--teal)}
+.add-hit.on b,.add-hit.on small{opacity:.6}
+.add-hit.on i{background:var(--teal)}
 .add-all{align-self:center}
 .add-name-list .note{margin:4px 0}
 .add-grid .check{flex-direction:row;align-items:center;gap:8px;font-size:.9rem;color:var(--ink)}
@@ -2291,6 +2291,7 @@ h1,h2,h3{overflow-wrap:anywhere}
       </label>
       <div class="add-subs" id="addSubs"></div>
     </details>
+    <button class="ghost wide" id="resetScheme" type="button">Terug naar standaardschema of programma</button>
   </section>
 
   <div class="focusbar" id="focusBar" hidden>
@@ -2636,6 +2637,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=dd9cc52551"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=035d6b402c"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>
