@@ -283,9 +283,21 @@ function renderBodyStats(k, a, b, daily){
     row("Verwachting over een week", esc(physFmt(k, fc.v1)), `${shortDate(fc.to)} · op basis van de laatste 30 dagen`);
     if (fcp && fcp.n > 7) row("Verwachting over 12 dagen", esc(physFmt(k, fcp.v1)), `${shortDate(fcp.to)} · op basis van de laatste 30 dagen`);
   }
+  if (fc && k === "w") weightPace(fc.f, row);
   const allD = Object.keys(daily).sort();
   if ((MASS.has(k) || k === "tw") && allD.length > 1) row("Sinds je eerste meting", esc(sign(daily[allD[allD.length - 1]] - daily[allD[0]])), new Date(allD[0] + "T12:00").toLocaleDateString(LOC(), { day: "numeric", month: "short", year: "numeric" }));
   $("bcStats").innerHTML = rows.join("");
+}
+// Weight only, from the line through the last 30 days: the pace as part of your body weight, and when you reach your target.
+function weightPace(f, row){
+  const now = f.at(today()); if (!(now > 0)) return;
+  const pct = Math.round(f.slope * 7 / now * 1000) / 10;
+  row("Tempo per week", esc(`${pct > 0 ? "+" : pct < 0 ? "−" : "±"}${fmt(Math.abs(pct))}%`), pct < -1 ? "meer dan 1% per week afvallen is aan de hoge kant" : "van je lichaamsgewicht, laatste 30 dagen");
+  const g = bodyGoal(); if (!g) return;
+  const target = toU(g.v), label = `Streefgewicht ${fmt(Math.round(target * 10) / 10)} ${U()}`;
+  if (bodyGoalDone(g)){ row(label, esc("behaald")); return; }
+  const days = Math.ceil((target - now) / f.slope);
+  row(label, esc(days > 0 && days <= 730 ? `rond ${new Date(addDays(today(), days) + "T12:00").toLocaleDateString(LOC(), { day: "numeric", month: "short", year: "numeric" })}` : "niet in zicht aan dit tempo"), "op basis van de laatste 30 dagen");
 }
 // The arrows on a tile; wireTileOrder makes them work.
 const TILE_ORDER = `<span class="mod-order"><button class="mod-order-btn mod-order-toggle" type="button" aria-label="Volgorde aanpassen" title="Volgorde aanpassen"><span aria-hidden="true">⌃</span><span aria-hidden="true">⌄</span></button><button class="mod-order-btn mod-up" type="button" aria-label="Omhoog" title="Omhoog" hidden>▲</button><button class="mod-order-btn mod-down" type="button" aria-label="Omlaag" title="Omlaag" hidden>▼</button></span>`;
