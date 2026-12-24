@@ -99,7 +99,8 @@ function renderHeat(){
   const cols = idx; idx = 0;
   for (let w = first; w <= dec; w = addDays(w, 7), idx++){
     const wk = isoWeek(addDays(w, 3)), now = w === nowW, last = idx === cols - 1, tail = idx >= cols - 2 ? " end" : "";
-    html += idx % 2 === nowIdx % 2 ? `<b class="hw${now ? " now" : ""}${last ? " end" : ""}" aria-hidden="true">${wk}</b>` : "<b></b>";
+    // Every other week number is only shown in the enlarged view.
+    html += `<b class="hw${idx % 2 === nowIdx % 2 ? "" : " alt"}${now ? " now" : ""}${last ? " end" : ""}" aria-hidden="true">${wk}</b>`;
     let mon = "";
     for (let i = 0; i < 7; i++){
       const d = addDays(w, i);
@@ -116,12 +117,18 @@ function renderHeat(){
     html += mon ? `<b class="hm${tail}" aria-hidden="true">${esc(new Date(mon + "T12:00").toLocaleDateString(LOC(), { month: "short" }).replace(".", ""))}</b>` : "<b></b>";
   }
   $("heatYear").textContent = yr;
-  $("heat").innerHTML = html; $("heat").hidden = $("heatCap").hidden = $("heatTitle").hidden = !n;
+  $("heat").innerHTML = html; $("heat").hidden = $("heatCap").hidden = $("heatTitle").hidden = $("heatKinds").hidden = $("heatWrap").hidden = !n;
   // The shade key is drawn in the colour you trained most.
   const kinds = Object.keys(used).sort((a, b) => used[b] - used[a]), vars = kindVars(kinds.slice(0, 1));
   $("heatCap").innerHTML = `<span>${n === 1 ? "1 trainingsdag dit jaar" : `${n} trainingsdagen dit jaar`}</span><span class="heat-key"><span>minder</span>${HEAT_KEY.map((_, i) => `<i class="l${i + 1}"${vars}></i>`).join("")}<span>meer</span></span>`
-    + `<span class="heat-levels">${HEAT_KEY.map((txt, i) => `<span><i class="l${i + 1}"${vars}></i><span>${txt}</span></span>`).join("")}</span>`
-    + `<span class="heat-kinds">${kinds.map(k => `<span><i style="--c1:${TRAIN_KINDS[k][1]}"></i><span>${esc(TRAIN_KINDS[k][0])}</span></span>`).join("")}</span>`;
+    + `<span class="heat-levels">${HEAT_KEY.map((txt, i) => `<span><i class="l${i + 1}"${vars}></i><span>${txt}</span></span>`).join("")}</span>`;
+  $("heatKinds").innerHTML = kinds.map(k => `<span><i style="--c1:${TRAIN_KINDS[k][1]}"></i><span>${esc(TRAIN_KINDS[k][0])}</span></span>`).join("");
+}
+// A tap on the year overview enlarges it (it then scrolls sideways, starting at this week); another tap shrinks it.
+function toggleHeatZoom(){
+  const wrap = $("heatWrap"), on = wrap.classList.toggle("zoom");
+  wrap.setAttribute("aria-pressed", on);
+  if (on) $("heat").querySelector(".hw.now").scrollIntoView({ block: "nearest", inline: "center" });
 }
 function renderCalendar(){
   const dates = new Set(Object.keys(log));

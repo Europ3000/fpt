@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-6U+itRdPsIS5OBDvyq0Z159iqmyDvrN/ZuyFZ+Fm44g=' 'sha256-pwu60iA/xUR2hc+cZXYLVmzEJ+Ngokg2IliJMDjINsc='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-Yc6JQV+J/czfUZ2aM7w6F3D4dNrgE1mrCme9iB6SnxE=' 'sha256-Th+rUIyI+TLzA81mXcg7Orsdftd6dZfBNuA3T01w+GE='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=80fe5aac7b">
+<link rel="preload" as="script" href="app.js?v=fb7e8adce5">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=d984788434", "fr": "i18n/fr.js?v=9c38697aa2", "es": "i18n/es.js?v=16f6b841b5", "de": "i18n/de.js?v=1394a6b11a", "it": "i18n/it.js?v=25002ade75", "pt": "i18n/pt.js?v=cfeeaa6c9f", "ru": "i18n/ru.js?v=3c399459a2", "zh": "i18n/zh.js?v=9fd2820d9b", "ar": "i18n/ar.js?v=bebc395ec9", "hi": "i18n/hi.js?v=9f42654812"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=c992a62820", "fr": "i18n/fr.js?v=34153f483e", "es": "i18n/es.js?v=5be3e393c3", "de": "i18n/de.js?v=1ec45d34fd", "it": "i18n/it.js?v=784d025531", "pt": "i18n/pt.js?v=c33b00cbe8", "ru": "i18n/ru.js?v=7060a9502f", "zh": "i18n/zh.js?v=a733e088e1", "ar": "i18n/ar.js?v=c851dd1a8c", "hi": "i18n/hi.js?v=927c8b633b"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -523,8 +523,17 @@ body.focus .ex.focused{margin-top:0}
 .heat i:is(.l1,.l2,.l3,.l4),.heat-cap i:is(.l1,.l2,.l3,.l4){--h1:color-mix(in srgb,var(--c1,#f97316) var(--p),var(--w));--h2:color-mix(in srgb,var(--c2,#f97316) var(--p),var(--w));--h3:color-mix(in srgb,var(--c3,#f97316) var(--p),var(--w));background:var(--h1)}
 .heat i.two{background:linear-gradient(135deg,var(--h1) 50%,var(--h2) 50%)}
 .heat i.three{background:linear-gradient(135deg,var(--h1) 33.3%,var(--h2) 33.3% 66.7%,var(--h3) 66.7%)}
-.heat-levels{flex:1 0 100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:3px 12px}
-.heat-kinds{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:3px 12px}
+.heat-levels{flex:1 0 100%;display:grid;grid-auto-flow:column;grid-template-rows:auto auto;grid-auto-columns:1fr;gap:3px 12px}
+.heat-kinds{display:flex;flex-wrap:wrap;gap:3px 12px;margin:8px 0 4px;font-size:.78rem;color:var(--muted)}
+.heat-kinds i{display:block;width:10px;height:10px;flex:none;border-radius:2px;background:var(--c1)}
+.heat-kinds[hidden],.heat-wrap[hidden]{display:none}
+.heat-wrap{cursor:zoom-in}
+.heat b.alt{visibility:hidden}
+.heat-wrap.zoom{cursor:zoom-out;overflow-x:auto;margin-bottom:6px}
+.heat-wrap.zoom .heat{grid-template-rows:18px repeat(7,auto) 20px;grid-auto-columns:20px;gap:3px;width:max-content;max-width:none;padding-bottom:6px}
+.heat-wrap.zoom .heat i{border-radius:4px}
+.heat-wrap.zoom .heat b{font-size:.75rem;line-height:18px;visibility:visible}
+.heat-wrap.zoom .heat b.hm{font-size:.8rem;line-height:1}
 .heat-levels>span,.heat-kinds>span{display:flex;align-items:center;gap:6px}
 .heat-cap{display:flex;justify-content:space-between;align-items:center;gap:4px 10px;flex-wrap:wrap;margin:0 0 10px;font-size:.78rem;color:var(--muted)}
 .heat-key{display:inline-flex;align-items:center;gap:3px}
@@ -2080,8 +2089,9 @@ h1,h2,h3{overflow-wrap:anywhere}
           <div class="plan-list" id="planList" hidden></div>
           <button type="button" class="plan-h plan-toggle" id="heatToggle" aria-expanded="false" aria-controls="heatBody"><span class="chev" aria-hidden="true">▸</span> <span>Jaaroverzicht</span> <small id="heatYear"></small></button>
           <div id="heatBody" hidden>
-          <p class="heat-title" id="heatTitle" hidden><span>Elk vakje is een dag, elke kolom een week (maandag boven); bovenaan het weeknummer, onderaan de maand. De kleur is die van je training in de planning; hoe sterker de kleur, hoe meer je deed (3 minuten cardio telt als 1 set).</span></p>
-          <div class="heat" id="heat" role="img" aria-label="Je trainingsdagen van het afgelopen jaar" hidden></div>
+          <p class="heat-title" id="heatTitle" hidden><span>Elk vakje is een dag, elke kolom een week (maandag boven); bovenaan het weeknummer, onderaan de maand. De kleur is die van je training in de planning; hoe sterker de kleur, hoe meer je deed (3 minuten cardio telt als 1 set).</span> <span>Tik op het wekenveld om het te vergroten of te verkleinen.</span></p>
+          <div class="heat-kinds" id="heatKinds" hidden></div>
+          <div class="heat-wrap" id="heatWrap" role="button" tabindex="0" aria-pressed="false" aria-label="Jaaroverzicht vergroten"><div class="heat" id="heat" role="img" aria-label="Je trainingsdagen van het afgelopen jaar" hidden></div></div>
           <p class="heat-cap" id="heatCap" hidden></p>
           </div>
         </div>
@@ -2528,6 +2538,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=80fe5aac7b"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=fb7e8adce5"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

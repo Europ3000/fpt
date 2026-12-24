@@ -30,6 +30,8 @@ $("addProg").addEventListener("change", () => { addProgOpen = null; renderAddPro
 setupModules();
 document.querySelectorAll(".mod-today").forEach(b => b.onclick = () => selectDay(today(), b.dataset.from));
 $("calIcsMonth").onclick = toggleCalPanel;
+$("heatWrap").onclick = toggleHeatZoom;
+$("heatWrap").onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); toggleHeatZoom(); } };
 document.querySelectorAll("#calPanel [data-range]").forEach(b => b.onclick = () => exportRange(b.dataset.range));
 $("calPrev").onclick = () => { const [y, m] = calMonth.split("-").map(Number); const d = new Date(y, m - 2, 1); calMonth = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); renderCalendar(); };
 $("calNext").onclick = () => { const [y, m] = calMonth.split("-").map(Number); const d = new Date(y, m, 1); calMonth = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); renderCalendar(); };

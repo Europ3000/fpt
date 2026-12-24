@@ -27,8 +27,17 @@
 .heat i:is(.l1,.l2,.l3,.l4),.heat-cap i:is(.l1,.l2,.l3,.l4){--h1:color-mix(in srgb,var(--c1,#f97316) var(--p),var(--w));--h2:color-mix(in srgb,var(--c2,#f97316) var(--p),var(--w));--h3:color-mix(in srgb,var(--c3,#f97316) var(--p),var(--w));background:var(--h1)}
 .heat i.two{background:linear-gradient(135deg,var(--h1) 50%,var(--h2) 50%)}
 .heat i.three{background:linear-gradient(135deg,var(--h1) 33.3%,var(--h2) 33.3% 66.7%,var(--h3) 66.7%)}
-.heat-levels{flex:1 0 100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:3px 12px}
-.heat-kinds{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:3px 12px}
+.heat-levels{flex:1 0 100%;display:grid;grid-auto-flow:column;grid-template-rows:auto auto;grid-auto-columns:1fr;gap:3px 12px}
+.heat-kinds{display:flex;flex-wrap:wrap;gap:3px 12px;margin:8px 0 4px;font-size:.78rem;color:var(--muted)}
+.heat-kinds i{display:block;width:10px;height:10px;flex:none;border-radius:2px;background:var(--c1)}
+.heat-kinds[hidden],.heat-wrap[hidden]{display:none}
+.heat-wrap{cursor:zoom-in}
+.heat b.alt{visibility:hidden}
+.heat-wrap.zoom{cursor:zoom-out;overflow-x:auto;margin-bottom:6px}
+.heat-wrap.zoom .heat{grid-template-rows:18px repeat(7,auto) 20px;grid-auto-columns:20px;gap:3px;width:max-content;max-width:none;padding-bottom:6px}
+.heat-wrap.zoom .heat i{border-radius:4px}
+.heat-wrap.zoom .heat b{font-size:.75rem;line-height:18px;visibility:visible}
+.heat-wrap.zoom .heat b.hm{font-size:.8rem;line-height:1}
 .heat-levels>span,.heat-kinds>span{display:flex;align-items:center;gap:6px}
 .heat-cap{display:flex;justify-content:space-between;align-items:center;gap:4px 10px;flex-wrap:wrap;margin:0 0 10px;font-size:.78rem;color:var(--muted)}
 .heat-key{display:inline-flex;align-items:center;gap:3px}
