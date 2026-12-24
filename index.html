@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-o5elMIO1Fv3dGFc9Z76knNJ7BYwMhsbcjN0KpsWfy1E=' 'sha256-rBuTsFbkB97qVNlcgMa2hDcuTIwzerDWJwItHOIXgiU='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-7mRwKQN569KsBhiGcKWhbwVlToTJQYwbyZ5CLIA2yn4=' 'sha256-JIxpI8qnHSplmedAaW5D+4r1suaSuSRgv2JAinmCfIc='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=30d71dc57f">
+<link rel="preload" as="script" href="app.js?v=83b94b9c04">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=bd299bc5fb", "fr": "i18n/fr.js?v=4a4db8a23c", "es": "i18n/es.js?v=36d65c8d6b", "de": "i18n/de.js?v=3aa22dae5e", "it": "i18n/it.js?v=9be352e01b", "pt": "i18n/pt.js?v=3ad225218d", "ru": "i18n/ru.js?v=95a0f131e0", "zh": "i18n/zh.js?v=c706e26479", "ar": "i18n/ar.js?v=4df560db74", "hi": "i18n/hi.js?v=202114f46b"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=5d0e80e365", "fr": "i18n/fr.js?v=7182602189", "es": "i18n/es.js?v=840210a7f2", "de": "i18n/de.js?v=52098e02bb", "it": "i18n/it.js?v=b2d5609d4d", "pt": "i18n/pt.js?v=db7d14d631", "ru": "i18n/ru.js?v=926a10ae14", "zh": "i18n/zh.js?v=ea60fffed0", "ar": "i18n/ar.js?v=a167e94406", "hi": "i18n/hi.js?v=f5ba9aeab9"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -1117,9 +1117,6 @@ body.rest-each #restBar{display:none}
 .wl-again i{font-style:normal;color:var(--muted)}
 .wl-list b{color:var(--ink)}
 .goal-pick{display:grid;gap:8px}
-.days-pick{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.day-opt{font:inherit;font-weight:800;font-size:1.15rem;padding:12px 0;min-width:0;border-radius:12px;cursor:pointer;background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
-.day-opt[aria-pressed="true"]{border-color:var(--ember);background:var(--ember-soft)}
 .wl-rec{font-style:normal;font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ember)}
 .goal-opt{font:inherit;text-align:start;display:grid;gap:2px;padding:12px 14px;border-radius:12px;cursor:pointer;background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
 .goal-opt b{font-size:1rem}
@@ -1221,6 +1218,17 @@ body.rest-each #restBar{display:none}
 .ex-desc{margin:0;color:var(--muted);font-size:.88rem;max-width:60ch}
 .ex-nl:empty,.ex-desc:empty{display:none}
 .demo{display:flex;gap:8px;flex-wrap:wrap}
+.wl-pp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.wl-pp>div{background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:10px}
+.wl-pp b{color:var(--ember)}
+.wl-pp ul{margin:6px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.wl-pp li span{display:block;font-size:.82rem;font-weight:700;line-height:1.25}
+.wl-pp li small{color:var(--muted);font-size:.76rem}
+.wl-ex{gap:8px}
+.wl-slide .wl-demo svg{display:block;width:100%;max-height:150px;margin:0 auto}
+.wl-demo .demo-key{display:none}
+.wl-slide .wl-how{font-size:.85rem}
+.wl-scheme[aria-pressed="true"]{border-color:var(--ember);background:var(--ember-soft)}
 /* Animated example */
 /* A small gym: a wall lit from above and a floor that runs on under the caption */
 .demo-stage{--dm-wall:color-mix(in srgb,var(--teal-soft) 50%,var(--card));--dm-wall2:color-mix(in srgb,var(--ink) 6%,var(--paper));
@@ -2259,7 +2267,7 @@ h1,h2,h3{overflow-wrap:anywhere}
         <div class="wl-globe" aria-hidden="true">🌐</div>
         <h2 id="wlLangTitle" translate="no"></h2>
         <div class="wl-langgrid" id="wlLangs" role="group" translate="no"></div>
-        <p class="note">Je begint met Push / Pull. Geen account nodig.</p>
+        <p class="note">Geen account nodig.</p>
       </section>
       <section class="wl-slide wl-sum" data-wl="summary">
         <p class="wl-kicker">Fitness Progress Tracker</p>
@@ -2304,6 +2312,42 @@ h1,h2,h3{overflow-wrap:anywhere}
           <li><span>Tik op de i naast je schema om te lezen hoe vaak je het doet.</span></li>
           <li><span>Met + Iets nieuws maken stel je je eigen schema samen.</span></li>
         </ul>
+      </section>
+      <section class="wl-slide wl-ex" data-wl="vbpush">
+        <p class="wl-kicker">Voorbeeld</p>
+        <h2>Push / Pull</h2>
+        <p>Twee dagen die elkaar afwisselen: op Push duw je, op Pull trek je.</p>
+        <div class="wl-pp" id="wlPP"></div>
+        <p class="note">Elke oefening heeft een voorbeeld met uitleg.</p>
+      </section>
+      <section class="wl-slide wl-ex" data-wl="vbyoga">
+        <p class="wl-kicker">Voorbeeld</p>
+        <h2>Yoga: bijvoorbeeld Yin</h2>
+        <p>Tik in Training op Wissel, kies Groepslessen en Yoga, en kies je stijl.</p>
+        <div class="wl-chips days" aria-hidden="true"><span>Vinyasa</span><span class="on">Yin</span><span>Hatha</span><span>Ashtanga</span></div>
+        <div class="demo-stage wl-demo" data-ex="Butterfly Stretch"></div>
+        <p class="wl-how"></p>
+        <p class="note">In Yin houd je elke houding 3 tot 5 minuten vast.</p>
+      </section>
+      <section class="wl-slide wl-ex" data-wl="vbkine">
+        <p class="wl-kicker">Voorbeeld</p>
+        <h2>Kine: lage rugpijn</h2>
+        <p>Een van de klachten waarvoor mensen het vaakst naar de kinesitherapeut gaan. FPT werkt in fases:</p>
+        <div class="wl-chips days" id="wlPhases" aria-hidden="true"></div>
+        <div class="demo-stage wl-demo" data-ex="Cat-Cow"></div>
+        <p class="wl-how"></p>
+        <p class="note">Geen medisch advies. Straalt de pijn uit of verlies je kracht, ga dan eerst naar je arts.</p>
+      </section>
+      <section class="wl-slide" data-wl="kies">
+        <p class="wl-kicker">Jouw start</p>
+        <h2>Wat kies je?</h2>
+        <div class="wl-schemes" id="wlChoice" role="group"></div>
+        <div id="wlPlan" hidden>
+          <p><b>Op welke twee dagen train je?</b></p>
+          <div class="wd-pick" id="wlWd" role="group"></div>
+          <p class="note" id="wlPlanNote" aria-live="polite"></p>
+        </div>
+        <p class="note">Later wijzig je dit in Training en Planning.</p>
       </section>
       <section class="wl-slide" data-wl="sets">
         <p class="wl-kicker">Training</p>
@@ -2494,12 +2538,6 @@ h1,h2,h3{overflow-wrap:anywhere}
         <p>De app past herhalingen, rust en voorstellen aan je doel aan. Je kan het later wijzigen in Instellingen.</p>
         <div class="goal-pick" id="wlGoals"></div>
       </section>
-      <section class="wl-slide wl-days" data-wl="days">
-        <p class="wl-kicker">Je week</p>
-        <h2>Hoeveel dagen per week wil je trainen?</h2>
-        <p>De app zet je weekplanning klaar en raadt een schema aan dat daarbij past. Wijzigen kan later in Instellingen.</p>
-        <div class="days-pick" id="wlDays"></div>
-      </section>
       <section class="wl-slide" data-wl="start">
         <p class="wl-kicker">Start</p>
         <h2>Kies je schema</h2>
@@ -2540,6 +2578,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=30d71dc57f"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=83b94b9c04"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

@@ -32,7 +32,6 @@ function renderToday(){
       </section>` : "";
   $("todayView").innerHTML = `
     <div class="hello"><h2>${hello}</h2><p class="note">${esc(longDate(today()))}</p></div>
-    ${prefs.daysPerWeek ? "" : `<section class="panel"><h2>Hoeveel dagen per week?</h2><p class="note">Kies hoe vaak je wil trainen; de app zet je weekplanning klaar.</p><div class="days-pick" id="todayDays">${dayButtons()}</div></section>`}
     <div class="mods" id="todayMods">
       <section class="panel mod next-card" data-mod="next">
         ${modHead(inWorkout() ? "Huidige training" : "Volgende training")}
@@ -64,7 +63,6 @@ function renderToday(){
         <div class="entry-row"><button class="ghost wide sum-btn" type="button" id="toSummary">Samenvatting</button><button class="ghost wide tips-btn" type="button" id="toTips">Tips</button></div>`;
 
   setupModulesIn("todayMods", "todayOrder", "todayClosed");
-  const td = $("todayDays"); if (td) td.querySelectorAll("[data-days]").forEach(b => b.onclick = () => { setDaysPerWeek(+b.dataset.days); toast(b.dataset.days === "1" ? "1 dag per week ingepland." : `${b.dataset.days} dagen per week ingepland.`); });
   wireTip(s, idx);
   $("startBtn").onclick = () => { if (fx && fx.scheme.id !== view.scheme) view = { scheme: s.id, day: idx, home: homeFor(s) }; else view.day = idx; lsSet(LS_VIEW, view); showPage("train"); render(); scrollToExercise(); };
   $("toWeek").onclick = () => { showPage("plan"); openTrainMod("week"); };

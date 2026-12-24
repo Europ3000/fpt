@@ -531,7 +531,7 @@
         <div class="wl-globe" aria-hidden="true">🌐</div>
         <h2 id="wlLangTitle" translate="no"></h2>
         <div class="wl-langgrid" id="wlLangs" role="group" translate="no"></div>
-        <p class="note">Je begint met Push / Pull. Geen account nodig.</p>
+        <p class="note">Geen account nodig.</p>
       </section>
       <section class="wl-slide wl-sum" data-wl="summary">
         <p class="wl-kicker">Fitness Progress Tracker</p>
@@ -576,6 +576,42 @@
           <li><span>Tik op de i naast je schema om te lezen hoe vaak je het doet.</span></li>
           <li><span>Met + Iets nieuws maken stel je je eigen schema samen.</span></li>
         </ul>
+      </section>
+      <section class="wl-slide wl-ex" data-wl="vbpush">
+        <p class="wl-kicker">Voorbeeld</p>
+        <h2>Push / Pull</h2>
+        <p>Twee dagen die elkaar afwisselen: op Push duw je, op Pull trek je.</p>
+        <div class="wl-pp" id="wlPP"></div>
+        <p class="note">Elke oefening heeft een voorbeeld met uitleg.</p>
+      </section>
+      <section class="wl-slide wl-ex" data-wl="vbyoga">
+        <p class="wl-kicker">Voorbeeld</p>
+        <h2>Yoga: bijvoorbeeld Yin</h2>
+        <p>Tik in Training op Wissel, kies Groepslessen en Yoga, en kies je stijl.</p>
+        <div class="wl-chips days" aria-hidden="true"><span>Vinyasa</span><span class="on">Yin</span><span>Hatha</span><span>Ashtanga</span></div>
+        <div class="demo-stage wl-demo" data-ex="Butterfly Stretch"></div>
+        <p class="wl-how"></p>
+        <p class="note">In Yin houd je elke houding 3 tot 5 minuten vast.</p>
+      </section>
+      <section class="wl-slide wl-ex" data-wl="vbkine">
+        <p class="wl-kicker">Voorbeeld</p>
+        <h2>Kine: lage rugpijn</h2>
+        <p>Een van de klachten waarvoor mensen het vaakst naar de kinesitherapeut gaan. FPT werkt in fases:</p>
+        <div class="wl-chips days" id="wlPhases" aria-hidden="true"></div>
+        <div class="demo-stage wl-demo" data-ex="Cat-Cow"></div>
+        <p class="wl-how"></p>
+        <p class="note">Geen medisch advies. Straalt de pijn uit of verlies je kracht, ga dan eerst naar je arts.</p>
+      </section>
+      <section class="wl-slide" data-wl="kies">
+        <p class="wl-kicker">Jouw start</p>
+        <h2>Wat kies je?</h2>
+        <div class="wl-schemes" id="wlChoice" role="group"></div>
+        <div id="wlPlan" hidden>
+          <p><b>Op welke twee dagen train je?</b></p>
+          <div class="wd-pick" id="wlWd" role="group"></div>
+          <p class="note" id="wlPlanNote" aria-live="polite"></p>
+        </div>
+        <p class="note">Later wijzig je dit in Training en Planning.</p>
       </section>
       <section class="wl-slide" data-wl="sets">
         <p class="wl-kicker">Training</p>
@@ -765,12 +801,6 @@
         <h2>Waar train je voor?</h2>
         <p>De app past herhalingen, rust en voorstellen aan je doel aan. Je kan het later wijzigen in Instellingen.</p>
         <div class="goal-pick" id="wlGoals"></div>
-      </section>
-      <section class="wl-slide wl-days" data-wl="days">
-        <p class="wl-kicker">Je week</p>
-        <h2>Hoeveel dagen per week wil je trainen?</h2>
-        <p>De app zet je weekplanning klaar en raadt een schema aan dat daarbij past. Wijzigen kan later in Instellingen.</p>
-        <div class="days-pick" id="wlDays"></div>
       </section>
       <section class="wl-slide" data-wl="start">
         <p class="wl-kicker">Start</p>

@@ -3455,6 +3455,53 @@ function deleteScheme(){
 }
 
 let wlAt = 0;
+// The examples in the tour, and the choice on the "kies" slide: [scheme id, title, line under it].
+const WL_CHOICES = [["pp2", "Push / Pull", "Krachttraining, 2 dagen"], ["yoga", "Yoga Yin", "Rustig rekken en herstellen"], ["kine-lowback", "Kine: lage rugpijn", "Oefeningen in fases"]];
+let wlPlan = { s: "", days: [] };
+const wlYin = () => Math.max(0, findScheme("yoga").days.findIndex(d => d.name.startsWith("Yin")));
+// What the scheme puts on the k-th chosen day: Push and Pull in turn, the Yin day, or your rehab phase.
+const wlSlot = (id, k) => id === "pp2" ? "pp2:" + k % 2 : id === "yoga" ? "yoga:" + wlYin() : id + ":n";
+function renderChoice(){
+  $("wlChoice").innerHTML = WL_CHOICES.map(([id, name, sub]) => `<button type="button" class="wl-scheme" data-c="${id}" aria-pressed="${wlPlan.s === id}"><b>${esc(name)}</b><small>${esc(sub)}</small></button>`).join("");
+  $("wlChoice").querySelectorAll("[data-c]").forEach(b => b.onclick = () => { wlPlan.s = b.dataset.c; renderChoice(); });
+  $("wlPlan").hidden = !wlPlan.s;
+  $("wlWd").innerHTML = WD.map((w, i) => `<button type="button" class="wd${wlPlan.days.includes(i) ? " on" : ""}" data-i="${i}" aria-pressed="${wlPlan.days.includes(i)}">${w}</button>`).join("");
+  $("wlWd").querySelectorAll("[data-i]").forEach(b => b.onclick = () => {
+    const i = +b.dataset.i, d = wlPlan.days;
+    wlPlan.days = d.includes(i) ? d.filter(x => x !== i) : d.concat([i]).slice(-2);   // a third day takes the place of the first
+    renderChoice();
+  });
+  const what = k => wlPlan.s === "pp2" ? (k % 2 ? "Pull" : "Push") : wlPlan.s === "yoga" ? "Yin" : "Lage rugpijn";
+  $("wlPlanNote").innerHTML = [...wlPlan.days].sort().map((wd, k) => `<span>${WD[wd]}</span>: <span>${esc(what(k))}</span>`).join(" · ");
+}
+// Closing the tour puts the choice in place: the scheme in Training, the two days in a fixed week schedule.
+function wlApply(){
+  const { s: id, days } = wlPlan;
+  wlPlan = { s: "", days: [] };
+  if (!id || !findScheme(id)) return;
+  view = { scheme: id, day: id === "yoga" ? wlYin() : 0 }; lsSet(LS_VIEW, view);
+  if (days.length){
+    const s = {};
+    [...days].sort().forEach((wd, k) => { s["0." + wd] = wlSlot(id, k); });
+    prefs.weekMap = { n: 1, start: weekOf(today()), s }; wmSync(); savePrefs();
+  }
+  render();
+}
+function wlExamples(){
+  const pp = findScheme("pp2");
+  $("wlPP").innerHTML = pp.days.map((d, i) => `<div><b>${esc(d.name)}</b><ul translate="no">${exercisesFor(pp, i).slice(0, 4).map(e => `<li><span>${esc(e[0])}</span><small>${esc(e[1])} × ${esc(e[2])}</small></li>`).join("")}</ul></div>`).join("");
+  $("wlPhases").innerHTML = findScheme("kine-lowback").days.map((d, i) => `<span${i ? "" : ' class="on"'}>${esc(d.name)}</span>`).join("");
+  document.querySelectorAll(".wl-ex").forEach(sl => {
+    const box = sl.querySelector(".wl-demo"); if (!box) return;
+    sl.querySelector(".wl-how").textContent = (NL[box.dataset.ex] || ["", ""])[1];
+  });
+}
+// An animation only runs while its slide is in view.
+function wlDemos(slide){
+  demoLive.forEach(d => { if (d.el.classList.contains("wl-demo")) demoLive.delete(d); });
+  const box = slide.querySelector(".wl-demo");
+  if (box) mountDemo(box, box.dataset.ex);
+}
 // Simple, obvious proposals per training goal (no PHUL here: it stays in the full list).
 const WL_SCHEMES = {
   muscle: ["prog-beginner", "pp2", "ul", "ppl"],
@@ -3484,19 +3531,18 @@ function renderLangSlide(){
   $("wlLangs").innerHTML = LANGS.map(([c, n]) => `<button type="button" class="wl-langbtn" data-l="${c}" lang="${c}" dir="${c === "ar" ? "rtl" : "ltr"}" aria-pressed="${c === lang}">${esc(n)}</button>`).join("");
   $("wlLangs").querySelectorAll("[data-l]").forEach(b => b.onclick = () => { setLang(b.dataset.l); renderLangSlide(); $("wlNext").focus({ preventScroll: true }); });
 }
-// First open: language, then a welcome slide (swipe on or skip), a short how-to (tabs, scheme, sets, muscles, planning, looks and
-// where to find this again), then your profile with the start button. Goal and days per week are asked later in the app.
+// First open: language, then a welcome slide (swipe on or skip), a short how-to (tabs, scheme, three examples, your choice with two
+// weekdays, sets, muscles, planning, looks and where to find this again), then your profile with the start button.
 // "Uitleg opnieuw tonen" (Instellingen, and on top of the Samenvatting) is the full tour: it opens on the same welcome slide (no
 // language choice) and has extra slides (WL_MORE) on the features and the planning tools. The first start stays short.
-const WL_SKIP = ["summary", "inzicht", "goal", "days", "start"], WL_MORE = ["knoppen", "rust", "eigen", "oefening", "meer", "volgen", "kalender", "vast", "doelen", "gegevens"];
-const WL_SKIP_FIRST = [...WL_SKIP, ...WL_MORE], WL_SKIP_REPLAY = ["lang", ...WL_SKIP];
+const WL_SKIP = ["summary", "inzicht", "goal", "start"], WL_MORE = ["knoppen", "rust", "eigen", "oefening", "meer", "volgen", "kalender", "vast", "doelen", "gegevens"];
+const WL_SKIP_FIRST = [...WL_SKIP, ...WL_MORE], WL_SKIP_REPLAY = ["lang", "kies", ...WL_SKIP];   // the replay leaves your scheme and planning alone
 let wlReplay = false;
 const wlSex = () => $("wSex").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === sexOf()));
 const wlSlides = () => [...document.querySelectorAll(".wl-slide")].filter(sl => !sl.hidden);
 function showWelcome(replay){
   wlReplay = !!replay;
-  const wireDays = () => $("wlDays").querySelectorAll("[data-days]").forEach(b => b.onclick = () => { setDaysPerWeek(+b.dataset.days); $("wlDays").innerHTML = dayButtons(); wireDays(); welcomeSchemeList(); wlGo(wlAt + 1); });
-  $("wlDays").innerHTML = dayButtons(); wireDays();
+  wlPlan = { s: "", days: [] }; renderChoice(); wlExamples();
   $("wlGoals").innerHTML = goalButtons();
   showWelcome.wire();
   if (!localStorage.getItem("ppl.lang") && !prefs.lang) setLang(deviceLang());
@@ -3540,6 +3586,7 @@ function wlGo(i){
   wlAt = Math.max(0, Math.min(n - 1, i));
   if (slides[wlAt].dataset.wl === "start") welcomeSchemeList();   // follows the goal picked a few slides earlier
   wlLook(slides[wlAt].dataset.wl === "weergave");
+  wlDemos(slides[wlAt]);
   $("wlTrack").parentElement.scrollLeft = 0; // focus moving inside a slide must not shift the strip
   $("wlTrack").style.transform = `translateX(${(document.documentElement.dir === "rtl" ? 1 : -1) * wlAt * 100}%)`;
   slides.forEach((sl, j) => { sl.setAttribute("aria-hidden", j !== wlAt); sl.inert = j !== wlAt; });
@@ -3552,7 +3599,7 @@ function wlGo(i){
   $("wlNext").hidden = last && !wlReplay;   // the first open ends with its own start button
   $("wlNext").textContent = last ? "Klaar" : "Volgende";
 }
-function closeWelcome(){ wlLook(false); $("welcome").hidden = true; if (!lsGet("ppl.welcomed", false) || !(prefs.dev || {})["ppl.welcomed"]) devSet("ppl.welcomed", true); }
+function closeWelcome(){ wlLook(false); $("welcome").hidden = true; wlApply(); if (!lsGet("ppl.welcomed", false) || !(prefs.dev || {})["ppl.welcomed"]) devSet("ppl.welcomed", true); }
 // "Over jou": the answers go through the same saving as the profile in Instellingen.
 [["wBirth", "pBirth"], ["wHeight", "pHeight"], ["wWeight", "pWeight"]].forEach(([w, p]) => $(w).addEventListener("change", () => { $(p).value = $(w).value; saveProfileField(p); if (w === "wBirth") $("wAgeNote").textContent = ageNote(prefs.profile || {}); }));
 $("wlNext").onclick = () => { if (document.activeElement && document.activeElement.closest(".wl-fields")) document.activeElement.blur(); if (wlAt === wlSlides().length - 1) closeWelcome(); else wlGo(wlAt + 1); };
@@ -4457,14 +4504,8 @@ function dayItems(){
   const q = quickMin();
   return !q || editing ? items : q === LONG_MIN ? longItems(items) : quickItems(items, q);
 }
-// ---------- Training days per week: fills the week plan and suggests a scheme ----------
-const DAY_SPREAD = { 1: [2], 2: [0, 3], 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 2, 3, 4], 6: [0, 1, 2, 3, 4, 5], 7: [0, 1, 2, 3, 4, 5, 6] };
+// ---------- Which scheme suits a number of training days ----------
 const SCHEME_FOR_DAYS = { 1: "prog-beginner", 2: "pp2", 3: "prog-beginner", 4: "ul", 5: "ppl", 6: "ppl", 7: "ppl" };
-function setDaysPerWeek(n){
-  prefs.daysPerWeek = n; prefs.planDays = DAY_SPREAD[n].slice(); savePrefs();
-  render(); if (page === "today") renderToday();
-}
-const dayButtons = () => [1, 2, 3, 4, 5, 6, 7].map(n => `<button type="button" class="day-opt" data-days="${n}" aria-pressed="${prefs.daysPerWeek === n}">${n}</button>`).join("");
 // ---------- Training goal: muscle, strength or fat loss ----------
 // Changes the rep ranges and rest of the weighted exercises, and what the app suggests.
 const TRAIN_GOALS = {
@@ -6011,7 +6052,6 @@ function renderToday(){
       </section>` : "";
   $("todayView").innerHTML = `
     <div class="hello"><h2>${hello}</h2><p class="note">${esc(longDate(today()))}</p></div>
-    ${prefs.daysPerWeek ? "" : `<section class="panel"><h2>Hoeveel dagen per week?</h2><p class="note">Kies hoe vaak je wil trainen; de app zet je weekplanning klaar.</p><div class="days-pick" id="todayDays">${dayButtons()}</div></section>`}
     <div class="mods" id="todayMods">
       <section class="panel mod next-card" data-mod="next">
         ${modHead(inWorkout() ? "Huidige training" : "Volgende training")}
@@ -6043,7 +6083,6 @@ function renderToday(){
         <div class="entry-row"><button class="ghost wide sum-btn" type="button" id="toSummary">Samenvatting</button><button class="ghost wide tips-btn" type="button" id="toTips">Tips</button></div>`;
 
   setupModulesIn("todayMods", "todayOrder", "todayClosed");
-  const td = $("todayDays"); if (td) td.querySelectorAll("[data-days]").forEach(b => b.onclick = () => { setDaysPerWeek(+b.dataset.days); toast(b.dataset.days === "1" ? "1 dag per week ingepland." : `${b.dataset.days} dagen per week ingepland.`); });
   wireTip(s, idx);
   $("startBtn").onclick = () => { if (fx && fx.scheme.id !== view.scheme) view = { scheme: s.id, day: idx, home: homeFor(s) }; else view.day = idx; lsSet(LS_VIEW, view); showPage("train"); render(); scrollToExercise(); };
   $("toWeek").onclick = () => { showPage("plan"); openTrainMod("week"); };

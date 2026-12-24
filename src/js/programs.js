@@ -55,14 +55,8 @@ function dayItems(){
   const q = quickMin();
   return !q || editing ? items : q === LONG_MIN ? longItems(items) : quickItems(items, q);
 }
-// ---------- Training days per week: fills the week plan and suggests a scheme ----------
-const DAY_SPREAD = { 1: [2], 2: [0, 3], 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 2, 3, 4], 6: [0, 1, 2, 3, 4, 5], 7: [0, 1, 2, 3, 4, 5, 6] };
+// ---------- Which scheme suits a number of training days ----------
 const SCHEME_FOR_DAYS = { 1: "prog-beginner", 2: "pp2", 3: "prog-beginner", 4: "ul", 5: "ppl", 6: "ppl", 7: "ppl" };
-function setDaysPerWeek(n){
-  prefs.daysPerWeek = n; prefs.planDays = DAY_SPREAD[n].slice(); savePrefs();
-  render(); if (page === "today") renderToday();
-}
-const dayButtons = () => [1, 2, 3, 4, 5, 6, 7].map(n => `<button type="button" class="day-opt" data-days="${n}" aria-pressed="${prefs.daysPerWeek === n}">${n}</button>`).join("");
 // ---------- Training goal: muscle, strength or fat loss ----------
 // Changes the rep ranges and rest of the weighted exercises, and what the app suggests.
 const TRAIN_GOALS = {
