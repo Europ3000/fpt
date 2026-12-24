@@ -291,7 +291,7 @@ function removeByName(n){
   undoToast("Oefening verwijderd van deze dag", sn);
   renderExercises();
 }
-// "Terug naar standaardprogramma": every day of this scheme as it came, without your own changes.
+// "Terug naar standaard": every day of this scheme as it came, without your own changes.
 function resetScheme(){
   const s = scheme(), sn = takeSnapshot();
   // Days of the schemes this one replaced go too, or carryOverOldSchemes would bring your changes back.
@@ -410,7 +410,7 @@ function renderPicker(){
 }
 // The four main categories: schemes, group classes, physio and meditation
 const CATS = [["", "Schema"], ["cls", "Groepslessen en wedstrijd"], ["spt", "Sport"], ["crd", "Cardio"], ["kine", "Kinetherapie en blessures"], ["mind", "Meditatie en ademhaling"]];
-const PICK_CATS = [["", "Schema's"], ["cls", "Groepslessen"], ["spt", "Sport"], ["crd", "Cardio"], ["kine", "Kinetherapie"], ["mind", "Meditatie"]];
+const PICK_CATS = [["", "Schema"], ["cls", "Groepslessen"], ["spt", "Sport"], ["crd", "Cardio"], ["kine", "Kinetherapie"], ["mind", "Meditatie"]];
 const inCat = (s, cat) => cat ? !!s[cat] : !s.kine && !s.mind && !s.cls && !s.crd && !s.spt;
 const CLASS_FIRST = ["hyrox", "crossfit", "yoga"];
 function catSchemes(cat){
