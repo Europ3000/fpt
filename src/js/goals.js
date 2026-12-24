@@ -1,5 +1,5 @@
 // ---------- Analytics: report, goals, milestones, volume, cardio ----------
-let repPeriod = "w", repMonth = today().slice(0, 7), repWeek = weekOf(today());
+let repPeriod = "w", repMonth = today().slice(0, 7), repWeek = weekOf(today()), repYear = today().slice(0, 4);
 const monthOf = d => d.slice(0, 7);
 const prevMonth = m => { const [y, mm] = m.split("-").map(Number); const d = new Date(y, mm - 2, 1); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); };
 // Totals of the logged days that `inPeriod` accepts
@@ -10,20 +10,22 @@ function periodStats(inPeriod){
   return { trainings: dates.length, sets, volume, cardio: Math.round(cardio) };
 }
 const monthStats = m => periodStats(d => monthOf(d) === m);
-// The week or month the report shows, next to the one before it
+// The week, month or year the report shows, next to the one before it
 function renderReport(){
-  const week = repPeriod === "w";
-  const start = week ? repWeek : repMonth + "-01";
-  const inCur = week ? d => weekOf(d) === repWeek : d => monthOf(d) === repMonth;
-  const prevKey = week ? addDays(repWeek, -7) : prevMonth(repMonth);
-  const a = periodStats(inCur), b = periodStats(week ? d => weekOf(d) === prevKey : d => monthOf(d) === prevKey);
-  if (week) $("repTitle").textContent = shortDate(repWeek) + " – " + shortDate(addDays(repWeek, 6));
+  const per = repPeriod, key = { w: repWeek, m: repMonth, y: repYear }[per];
+  const keyOfDay = per === "w" ? weekOf : per === "m" ? monthOf : d => d.slice(0, 4);
+  const prevKey = per === "w" ? addDays(repWeek, -7) : per === "m" ? prevMonth(repMonth) : String(repYear - 1);
+  const start = per === "w" ? key : per === "m" ? key + "-01" : key + "-01-01";
+  const inCur = d => keyOfDay(d) === key;
+  const a = periodStats(inCur), b = periodStats(d => keyOfDay(d) === prevKey);
+  if (per === "w") $("repTitle").textContent = shortDate(repWeek) + " – " + shortDate(addDays(repWeek, 6));
+  else if (per === "y") $("repTitle").textContent = repYear;
   else {
     const [y, mm] = repMonth.split("-").map(Number);
     $("repTitle").textContent = new Date(y, mm - 1, 1).toLocaleDateString(LOC(), { month: "long", year: "numeric" }).replace(/^./, c => c.toUpperCase());
   }
   $("repPeriod").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === repPeriod));
-  const same = week ? "= vorige week" : "= vorige maand";
+  const same = { w: "= vorige week", m: "= vorige maand", y: "= vorig jaar" }[per];
   const delta = (x, y2, f = v => v) => { const d = x - y2; return d ? `<small class="${d > 0 ? "up" : "down"}">${d > 0 ? "▲ +" : "▼ "}${f(Math.abs(d) * Math.sign(d))}</small>` : `<small>${same}</small>`; };
   // Records broken and biggest risers in this period (by estimated 1RM)
   const before = {}, inP = {}, firstIn = {}, names = {};
@@ -43,11 +45,12 @@ function renderReport(){
       <div class="tile"><small>Volume</small><strong class="small">${fw(Math.round(a.volume))}</strong>${delta(a.volume, b.volume, v => fw(Math.round(v)))}</div>
       <div class="tile"><small>Cardio</small><strong class="small">${a.cardio} min</strong>${delta(a.cardio, b.cardio, v => v + " min")}</div>
     </div>
-    <p class="fin-line">${prs.length ? `▲ <b>${prs.length} ${prs.length === 1 ? "record" : "records"}</b>: ${esc(prs.map(k => names[k]).join(", "))}` : week ? "Nog geen nieuwe records deze week." : "Nog geen nieuwe records deze maand."}</p>
+    <p class="fin-line">${prs.length ? `▲ <b>${prs.length} ${prs.length === 1 ? "record" : "records"}</b>: ${esc(prs.map(k => names[k]).join(", "))}` : { w: "Nog geen nieuwe records deze week.", m: "Nog geen nieuwe records deze maand.", y: "Nog geen nieuwe records dit jaar." }[per]}</p>
     ${risers.length ? `<p class="fin-line">Sterkste stijgers (geschatte 1RM): ${risers.map(x => `<b>${esc(names[x.k])}</b> +${fw(Math.round(x.gain * 2) / 2)}`).join(" · ")}</p>` : ""}`;
 }
 function shiftReport(dir){
   if (repPeriod === "w") repWeek = addDays(repWeek, 7 * dir);
+  else if (repPeriod === "y") repYear = String(+repYear + dir);
   else { const [y, m] = repMonth.split("-").map(Number); const d = new Date(y, m - 1 + dir, 1); repMonth = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); }
   renderReport();
 }

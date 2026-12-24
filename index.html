@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-RNqihUvWG0x+dUtazAGSpykJBL6UNn4Nd1Xb6Y8WeF4=' 'sha256-+CauYFlggqh4R23RtsXedBL4jUfejVTbVwQPI75PqI4='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-9LDuuZ6tfiDJmqZ+vFAlKHhZLLVvo+wJtH/+L1cNb7g=' 'sha256-JPo+kjHbmTug6ExYIGvvtXFmO6F9DjUzkyBS6m+h6ag='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=99a8298bdf">
+<link rel="preload" as="script" href="app.js?v=8491cb217f">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=b765d75814", "fr": "i18n/fr.js?v=648a5603cb", "es": "i18n/es.js?v=d3bfba89b7", "de": "i18n/de.js?v=9a350cf232", "it": "i18n/it.js?v=3af7a0e8cc", "pt": "i18n/pt.js?v=af12248b61", "ru": "i18n/ru.js?v=93dd8f496c", "zh": "i18n/zh.js?v=7ffa309dac", "ar": "i18n/ar.js?v=dcf4292df8", "hi": "i18n/hi.js?v=5d5f2f52e7"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=959a634b19", "fr": "i18n/fr.js?v=afb56e21f4", "es": "i18n/es.js?v=cfd46bd2af", "de": "i18n/de.js?v=7b7b3a787e", "it": "i18n/it.js?v=63a08cc497", "pt": "i18n/pt.js?v=8567a83360", "ru": "i18n/ru.js?v=ce709cc8dd", "zh": "i18n/zh.js?v=375e8334a9", "ar": "i18n/ar.js?v=4eb5714488", "hi": "i18n/hi.js?v=ad26d345e3"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -1927,7 +1927,7 @@ h1,h2,h3{overflow-wrap:anywhere}
           <p class="note" id="cardioSum"></p>
           <div class="records-list" id="cardioTypes"></div>
           <div class="ov-report" id="repBox">
-            <div class="seg seg-sm" id="repPeriod"><button type="button" data-v="w" aria-pressed="true">Weekrapport</button><button type="button" data-v="m" aria-pressed="false">Maandrapport</button></div>
+            <div class="seg seg-sm" id="repPeriod"><button type="button" data-v="w" aria-pressed="true">Weekrapport</button><button type="button" data-v="m" aria-pressed="false">Maandrapport</button><button type="button" data-v="y" aria-pressed="false">Jaarrapport</button></div>
             <div class="panel-head"><b id="repTitle">Week</b>
               <div class="cal-nav"><button type="button" id="repPrev" aria-label="Vorige periode">‹</button><button type="button" id="repNext" aria-label="Volgende periode">›</button></div></div>
             <div id="report"></div>
@@ -2431,7 +2431,7 @@ h1,h2,h3{overflow-wrap:anywhere}
         <h2>Volg je vooruitgang</h2>
         <ul class="wl-tabs wl-stack">
           <li><b>Vooruitgang</b><small>Een grafiek per oefening: zo zie je of je sterker wordt. Eronder staat je krachtniveau.</small></li>
-          <li><b>Overzicht</b><small>Je trainingen, sets en cardio, met een week- en maandrapport.</small></li>
+          <li><b>Overzicht</b><small>Je trainingen, sets en cardio, met een week-, maand- en jaarrapport.</small></li>
           <li><b>Lichaam</b><small>Je gewicht en hoe het verloopt per week, maand of jaar.</small></li>
           <li><b>Logboek</b><small>Al je trainingen. Tik er een aan om ze te bekijken of te verbeteren.</small></li>
         </ul>
@@ -2578,6 +2578,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=99a8298bdf"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=8491cb217f"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>
