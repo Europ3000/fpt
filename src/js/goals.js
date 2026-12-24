@@ -47,6 +47,7 @@ function renderReport(){
     </div>
     <p class="fin-line">${prs.length ? `▲ <b>${prs.length} ${prs.length === 1 ? "record" : "records"}</b>: ${esc(prs.map(k => names[k]).join(", "))}` : { w: "Nog geen nieuwe records deze week.", m: "Nog geen nieuwe records deze maand.", y: "Nog geen nieuwe records dit jaar." }[per]}</p>
     ${risers.length ? `<p class="fin-line">Sterkste stijgers (geschatte 1RM): ${risers.map(x => `<b>${esc(names[x.k])}</b> +${fw(Math.round(x.gain * 2) / 2)}`).join(" · ")}</p>` : ""}`;
+  reportBars();
 }
 function shiftReport(dir){
   if (repPeriod === "w") repWeek = addDays(repWeek, 7 * dir);
@@ -391,28 +392,46 @@ function renderMilestones(){
       <b>${esc(x.t)}</b><small>${x.ok ? "behaald" : esc(x.p)}</small></div>`).join("") + `</div>`;
 }
 
+// One bar per period in `keys`; `now` is the running period, `name` the label under a bar
+function periodBars(boxId, keys, values, labelFn, now, name, title = name){
+  const vals = keys.map(k => values[k] || 0), max = Math.max(1, ...vals);
+  $(boxId).innerHTML = keys.map((k, i) => `<div class="wk${k === now ? " now" : ""}" title="${esc(title(k))}: ${esc(labelFn(vals[i]))}"><b>${esc(labelFn(vals[i], true))}</b>
+    <div class="wk-bar${vals[i] ? "" : " zero"}" style="height:${vals[i] ? Math.max(4, Math.round(vals[i] / max * 80)) : 2}%"></div>
+    <small>${k === now ? "nu" : esc(name(k))}</small></div>`).join("");
+}
 function weekBars(boxId, values, labelFn){
   const thisWeek = weekOf(today()), wk = [];
   for (let i = 7; i >= 0; i--) wk.push(addDays(thisWeek, -7 * i));
-  const vals = wk.map(w => values[w] || 0), max = Math.max(1, ...vals);
-  $(boxId).innerHTML = wk.map((w, i) => `<div class="wk${w === thisWeek ? " now" : ""}" title="Week van ${esc(shortDate(w))}: ${esc(labelFn(vals[i]))}"><b>${esc(labelFn(vals[i], true))}</b>
-    <div class="wk-bar${vals[i] ? "" : " zero"}" style="height:${vals[i] ? Math.max(4, Math.round(vals[i] / max * 80)) : 2}%"></div>
-    <small>${w === thisWeek ? "nu" : esc(shortDate(w))}</small></div>`).join("");
+  periodBars(boxId, wk, values, labelFn, thisWeek, shortDate, w => "Week van " + shortDate(w));
+}
+// Trainings per week, month or year under the report, ending at the period you are looking at
+function reportBars(){
+  const per = repPeriod, keys = [], count = {};
+  if (per === "w") for (let i = 7; i >= 0; i--) keys.push(addDays(repWeek, -7 * i));
+  else if (per === "m") for (let i = 0, m = repMonth; i < 8; i++, m = prevMonth(m)) keys.unshift(m);
+  else for (let i = 4; i >= 0; i--) keys.push(String(repYear - i));
+  const keyOfDay = per === "w" ? weekOf : per === "m" ? monthOf : d => d.slice(0, 4);
+  Object.keys(log).forEach(d => { const k = keyOfDay(d); count[k] = (count[k] || 0) + 1; });
+  const name = per === "w" ? shortDate : per === "m" ? m => new Date(m + "-15T12:00").toLocaleDateString(LOC(), { month: "short" }) : y => y;
+  periodBars("volWeeks", keys, count, (v, short) => short ? String(v) : v + (v === 1 ? " training" : " trainingen"), keyOfDay(today()), name,
+    per === "w" ? w => "Week van " + shortDate(w) : name);
+  $("volNote").textContent = { w: "Aantal trainingen per week, 8 weken.", m: "Aantal trainingen per maand, 8 maanden.", y: "Aantal trainingen per jaar, 5 jaar." }[per];
 }
 // The view picked above the overview (trainings, cardio, all volume or one muscle group) drives everything below it.
 function renderVolume(){
-  const sel = $("volGroup"), groups = ["Trainingen", "Cardio", "Alles"].concat(RECOVERY_SHOWN);
+  const sel = $("volGroup"), groups = ["Rapporten", "Cardio", "Alles"].concat(RECOVERY_SHOWN);
   if (!sel.options.length) sel.innerHTML = groups.map(g => `<option>${esc(g)}</option>`).join("");
-  const g = sel.value || "Trainingen", dates = Object.keys(log);
-  const cardio = g === "Cardio", trainings = g === "Trainingen";
+  const g = sel.value || "Rapporten", dates = Object.keys(log);
+  const cardio = g === "Cardio", reports = g === "Rapporten";
   $("cardioSum").hidden = $("cardioTypes").hidden = !cardio;
-  $("repBox").hidden = !trainings;
+  $("repBox").hidden = !reports;
+  $("tiles").hidden = reports;
+  if (reports){ renderReport(); return; }
   // Per day what this view counts; only days that count appear
   const day = {};
   dates.forEach(d => {
     let v = 0;
-    if (trainings) v = 1;
-    else if (cardio) v = (log[d].cardio || []).reduce((a, c) => a + (c.min || 0), 0);
+    if (cardio) v = (log[d].cardio || []).reduce((a, c) => a + (c.min || 0), 0);
     else Object.values(log[d].ex).forEach(e => {
       let f = 1;
       if (g !== "Alles"){
@@ -426,20 +445,13 @@ function renderVolume(){
   const sum = n => Object.entries(day).reduce((a, [d, v]) => daysAgo(d) < n ? a + v : a, 0);
   const amount = v => cardio ? Math.round(v) + " min" : fw(Math.round(v));
   const last = Object.keys(day).sort().pop();
-  const lastText = !last ? "–" : trainings ? log[last].days.map(l => splitLabel(l)[1]).join(" + ")
-    : cardio ? [...new Set((log[last].cardio || []).map(c => c.type))].join(" + ") : amount(day[last]);
+  const lastText = !last ? "–" : cardio ? [...new Set((log[last].cardio || []).map(c => c.type))].join(" + ") : amount(day[last]);
   const tile = (title, value, sub, small) => `<div class="tile"><small>${title}</small><strong${small ? ' class="small"' : ""}>${esc(value)}</strong><em>${esc(sub)}</em></div>`;
-  $("tiles").innerHTML = (trainings
-      ? tile("Trainingen", String(dates.length), "in totaal") + tile("Laatste 7 dagen", String(sum(7)), `${sum(30)} in 30 dagen`)
-      : tile("Laatste 7 dagen", amount(sum(7)), cardio ? "cardio" : "volume", true) + tile("Laatste 30 dagen", amount(sum(30)), cardio ? "cardio" : "volume", true))
+  $("tiles").innerHTML = tile("Laatste 7 dagen", amount(sum(7)), cardio ? "cardio" : "volume", true) + tile("Laatste 30 dagen", amount(sum(30)), cardio ? "cardio" : "volume", true)
     + tile(cardio ? "Laatste cardio" : "Laatste training", lastText, last ? relDate(last) : "Nog niets gelogd", true);
   const per = {};
   Object.entries(day).forEach(([d, v]) => { per[weekOf(d)] = (per[weekOf(d)] || 0) + v; });
-  if (trainings){
-    weekBars("volWeeks", per, (v, short) => short ? String(v) : v + (v === 1 ? " training" : " trainingen"));
-    $("volNote").textContent = "Aantal trainingen per week, laatste 8 weken.";
-    renderReport();
-  } else if (cardio){
+  if (cardio){
     weekBars("volWeeks", per, (v, short) => short ? String(Math.round(v)) : Math.round(v) + " min");
     $("volNote").textContent = "Cardio-minuten per week, laatste 8 weken.";
     renderCardioStats();

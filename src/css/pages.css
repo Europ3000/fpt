@@ -417,7 +417,8 @@ body.rest-each #restBar{display:none}
 .mbadge small{font-size:.7rem;color:var(--muted)}
 .tiles.rep{grid-template-columns:repeat(2,1fr)}
 .tiles.rep .tile:last-child{grid-column:auto}
-.ov-report{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:12px}
+.ov-report{display:flex;flex-direction:column;gap:10px}
+.tiles[hidden]{display:none}
 .ov-report[hidden]{display:none}
 .ov-report .seg{align-self:flex-start}
 .tile small.up,.tile small.down{font-size:.75rem;letter-spacing:0;text-transform:none}
