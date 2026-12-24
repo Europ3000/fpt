@@ -179,12 +179,18 @@
           <span class="mod-order"><button class="mod-order-btn mod-order-toggle" type="button" aria-label="Volgorde aanpassen" title="Volgorde aanpassen"><span aria-hidden="true">⌃</span><span aria-hidden="true">⌄</span></button><button class="mod-order-btn mod-up" type="button" aria-label="Omhoog" title="Omhoog" hidden>▲</button><button class="mod-order-btn mod-down" type="button" aria-label="Omlaag" title="Omlaag" hidden>▼</button></span>
         </div>
         <div class="mod-body">
-          <div class="tiles" id="tiles"></div>
           <select id="volGroup" aria-label="Weergave per week"></select>
+          <div class="tiles" id="tiles"></div>
           <div class="weeks vol" id="volWeeks"></div>
           <p class="note" id="volNote"></p>
           <p class="note" id="cardioSum"></p>
           <div class="records-list" id="cardioTypes"></div>
+          <div class="ov-report" id="repBox">
+            <div class="seg seg-sm" id="repPeriod"><button type="button" data-v="w" aria-pressed="true">Weekrapport</button><button type="button" data-v="m" aria-pressed="false">Maandrapport</button></div>
+            <div class="panel-head"><b id="repTitle">Week</b>
+              <div class="cal-nav"><button type="button" id="repPrev" aria-label="Vorige periode">‹</button><button type="button" id="repNext" aria-label="Volgende periode">›</button></div></div>
+            <div id="report"></div>
+          </div>
         </div>
       </section>
       <section class="panel mod" data-mod="progress" id="chartPanel" data-need>
@@ -274,17 +280,6 @@
               </div>
             </div>
           </details>
-        </div>
-      </section>
-      <section class="panel mod" data-mod="report" data-need>
-        <div class="mod-head">
-          <button class="mod-toggle" type="button" aria-expanded="true"><h2>Maandrapport</h2><span class="chev" aria-hidden="true">▾</span></button>
-          <span class="mod-order"><button class="mod-order-btn mod-order-toggle" type="button" aria-label="Volgorde aanpassen" title="Volgorde aanpassen"><span aria-hidden="true">⌃</span><span aria-hidden="true">⌄</span></button><button class="mod-order-btn mod-up" type="button" aria-label="Omhoog" title="Omhoog" hidden>▲</button><button class="mod-order-btn mod-down" type="button" aria-label="Omlaag" title="Omlaag" hidden>▼</button></span>
-        </div>
-        <div class="mod-body">
-          <div class="panel-head"><b id="repTitle">Maand</b>
-            <div class="cal-nav"><button type="button" id="repPrev" aria-label="Vorige maand">‹</button><button type="button" id="repNext" aria-label="Volgende maand">›</button></div></div>
-          <div id="report"></div>
         </div>
       </section>
       <section class="panel mod" data-mod="food">
@@ -695,11 +690,11 @@
         <h2>Volg je vooruitgang</h2>
         <ul class="wl-tabs wl-stack">
           <li><b>Vooruitgang</b><small>Een grafiek per oefening: zo zie je of je sterker wordt. Eronder staat je krachtniveau.</small></li>
-          <li><b>Overzicht</b><small>Je trainingen, sets en cardio per week.</small></li>
+          <li><b>Overzicht</b><small>Je trainingen, sets en cardio, met een week- en maandrapport.</small></li>
           <li><b>Lichaam</b><small>Je gewicht en hoe het verloopt per week, maand of jaar.</small></li>
           <li><b>Logboek</b><small>Al je trainingen. Tik er een aan om ze te bekijken of te verbeteren.</small></li>
         </ul>
-        <p class="note">Onder Meer blokken tonen vind je ook herstel, spierbalans, voeding, een maandrapport en mijlpalen.</p>
+        <p class="note">Onder Meer blokken tonen vind je ook herstel, spierbalans, voeding en mijlpalen.</p>
       </section>
       <section class="wl-slide" data-wl="planning">
         <p class="wl-kicker">Planning</p>

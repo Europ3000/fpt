@@ -1,29 +1,41 @@
 // ---------- Analytics: report, goals, milestones, volume, cardio ----------
-let repMonth = today().slice(0, 7);
+let repPeriod = "w", repMonth = today().slice(0, 7), repWeek = weekOf(today());
 const monthOf = d => d.slice(0, 7);
 const prevMonth = m => { const [y, mm] = m.split("-").map(Number); const d = new Date(y, mm - 2, 1); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); };
-function monthStats(m){
-  const dates = Object.keys(log).filter(d => monthOf(d) === m);
+// Totals of the logged days that `inPeriod` accepts
+function periodStats(inPeriod){
+  const dates = Object.keys(log).filter(inPeriod);
   let sets = 0, volume = 0, cardio = 0;
   dates.forEach(d => { Object.values(log[d].ex).forEach(e => e.sets.forEach(st => { sets++; volume += (st.w || 0) * (st.r || 0); })); (log[d].cardio || []).forEach(c => cardio += c.min); });
-  return { trainings: dates.length, sets, volume, cardio };
+  return { trainings: dates.length, sets, volume, cardio: Math.round(cardio) };
 }
+const monthStats = m => periodStats(d => monthOf(d) === m);
+// The week or month the report shows, next to the one before it
 function renderReport(){
-  const m = repMonth, p = prevMonth(m), a = monthStats(m), b = monthStats(p);
-  const [y, mm] = m.split("-").map(Number);
-  $("repTitle").textContent = new Date(y, mm - 1, 1).toLocaleDateString(LOC(), { month: "long", year: "numeric" }).replace(/^./, c => c.toUpperCase());
-  const delta = (x, y2, f = v => v) => { const d = x - y2; return d ? `<small class="${d > 0 ? "up" : "down"}">${d > 0 ? "▲ +" : "▼ "}${f(Math.abs(d) * Math.sign(d))}</small>` : `<small>= vorige maand</small>`; };
-  // Records broken and biggest risers this month (by estimated 1RM)
-  const before = {}, inM = {}, firstIn = {}, names = {};
+  const week = repPeriod === "w";
+  const start = week ? repWeek : repMonth + "-01";
+  const inCur = week ? d => weekOf(d) === repWeek : d => monthOf(d) === repMonth;
+  const prevKey = week ? addDays(repWeek, -7) : prevMonth(repMonth);
+  const a = periodStats(inCur), b = periodStats(week ? d => weekOf(d) === prevKey : d => monthOf(d) === prevKey);
+  if (week) $("repTitle").textContent = shortDate(repWeek) + " – " + shortDate(addDays(repWeek, 6));
+  else {
+    const [y, mm] = repMonth.split("-").map(Number);
+    $("repTitle").textContent = new Date(y, mm - 1, 1).toLocaleDateString(LOC(), { month: "long", year: "numeric" }).replace(/^./, c => c.toUpperCase());
+  }
+  $("repPeriod").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === repPeriod));
+  const same = week ? "= vorige week" : "= vorige maand";
+  const delta = (x, y2, f = v => v) => { const d = x - y2; return d ? `<small class="${d > 0 ? "up" : "down"}">${d > 0 ? "▲ +" : "▼ "}${f(Math.abs(d) * Math.sign(d))}</small>` : `<small>${same}</small>`; };
+  // Records broken and biggest risers in this period (by estimated 1RM)
+  const before = {}, inP = {}, firstIn = {}, names = {};
   Object.keys(log).sort().forEach(d => Object.entries(log[d].ex).forEach(([k, e]) => {
     names[k] = e.name;
     const v = Math.max(...e.sets.map(st => st.w > 0 ? e1rm(st) : 0));
     if (!(v > 0)) return;
-    if (d < m + "-01") before[k] = Math.max(before[k] || 0, v);
-    else if (monthOf(d) === m){ inM[k] = Math.max(inM[k] || 0, v); if (firstIn[k] == null) firstIn[k] = v; }
+    if (d < start) before[k] = Math.max(before[k] || 0, v);
+    else if (inCur(d)){ inP[k] = Math.max(inP[k] || 0, v); if (firstIn[k] == null) firstIn[k] = v; }
   }));
-  const prs = Object.keys(inM).filter(k => before[k] && inM[k] > before[k]);
-  const risers = Object.keys(inM).map(k => ({ k, gain: inM[k] - (before[k] || firstIn[k]) })).filter(x => x.gain > 0).sort((x, y2) => y2.gain - x.gain).slice(0, 3);
+  const prs = Object.keys(inP).filter(k => before[k] && inP[k] > before[k]);
+  const risers = Object.keys(inP).map(k => ({ k, gain: inP[k] - (before[k] || firstIn[k]) })).filter(x => x.gain > 0).sort((x, y2) => y2.gain - x.gain).slice(0, 3);
   $("report").innerHTML = `
     <div class="tiles rep">
       <div class="tile"><small>Trainingen</small><strong>${a.trainings}</strong>${delta(a.trainings, b.trainings)}</div>
@@ -31,8 +43,13 @@ function renderReport(){
       <div class="tile"><small>Volume</small><strong class="small">${fw(Math.round(a.volume))}</strong>${delta(a.volume, b.volume, v => fw(Math.round(v)))}</div>
       <div class="tile"><small>Cardio</small><strong class="small">${a.cardio} min</strong>${delta(a.cardio, b.cardio, v => v + " min")}</div>
     </div>
-    <p class="fin-line">${prs.length ? `▲ <b>${prs.length} ${prs.length === 1 ? "record" : "records"}</b>: ${esc(prs.map(k => names[k]).join(", "))}` : "Nog geen nieuwe records deze maand."}</p>
+    <p class="fin-line">${prs.length ? `▲ <b>${prs.length} ${prs.length === 1 ? "record" : "records"}</b>: ${esc(prs.map(k => names[k]).join(", "))}` : week ? "Nog geen nieuwe records deze week." : "Nog geen nieuwe records deze maand."}</p>
     ${risers.length ? `<p class="fin-line">Sterkste stijgers (geschatte 1RM): ${risers.map(x => `<b>${esc(names[x.k])}</b> +${fw(Math.round(x.gain * 2) / 2)}`).join(" · ")}</p>` : ""}`;
+}
+function shiftReport(dir){
+  if (repPeriod === "w") repWeek = addDays(repWeek, 7 * dir);
+  else { const [y, m] = repMonth.split("-").map(Number); const d = new Date(y, m - 1 + dir, 1); repMonth = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); }
+  renderReport();
 }
 
 // ---------- Goals: per exercise type (weight, bodyweight reps, hold time, cardio) plus body weight and frequency ----------
@@ -379,37 +396,54 @@ function weekBars(boxId, values, labelFn){
     <div class="wk-bar${vals[i] ? "" : " zero"}" style="height:${vals[i] ? Math.max(4, Math.round(vals[i] / max * 80)) : 2}%"></div>
     <small>${w === thisWeek ? "nu" : esc(shortDate(w))}</small></div>`).join("");
 }
+// The view picked above the overview (trainings, cardio, all volume or one muscle group) drives everything below it.
 function renderVolume(){
   const sel = $("volGroup"), groups = ["Trainingen", "Cardio", "Alles"].concat(RECOVERY_SHOWN);
   if (!sel.options.length) sel.innerHTML = groups.map(g => `<option>${esc(g)}</option>`).join("");
-  const g = sel.value || "Trainingen";
-  if (g === "Trainingen"){
-    const per = {};
-    Object.keys(log).forEach(d => { per[weekOf(d)] = (per[weekOf(d)] || 0) + 1; });
+  const g = sel.value || "Trainingen", dates = Object.keys(log);
+  const cardio = g === "Cardio", trainings = g === "Trainingen";
+  $("cardioSum").hidden = $("cardioTypes").hidden = !cardio;
+  $("repBox").hidden = !trainings;
+  // Per day what this view counts; only days that count appear
+  const day = {};
+  dates.forEach(d => {
+    let v = 0;
+    if (trainings) v = 1;
+    else if (cardio) v = (log[d].cardio || []).reduce((a, c) => a + (c.min || 0), 0);
+    else Object.values(log[d].ex).forEach(e => {
+      let f = 1;
+      if (g !== "Alles"){
+        const m = MUSCLES[e.name]; if (!m) return;
+        f = m[0].map(muscleGroup).includes(g) ? 1 : m[1].map(muscleGroup).includes(g) ? 0.5 : 0;
+      }
+      v += e.sets.reduce((a, st) => a + (st.w || 0) * (st.r || 0), 0) * f;
+    });
+    if (v > 0) day[d] = v;
+  });
+  const sum = n => Object.entries(day).reduce((a, [d, v]) => daysAgo(d) < n ? a + v : a, 0);
+  const amount = v => cardio ? Math.round(v) + " min" : fw(Math.round(v));
+  const last = Object.keys(day).sort().pop();
+  const lastText = !last ? "–" : trainings ? log[last].days.map(l => splitLabel(l)[1]).join(" + ")
+    : cardio ? [...new Set((log[last].cardio || []).map(c => c.type))].join(" + ") : amount(day[last]);
+  const tile = (title, value, sub, small) => `<div class="tile"><small>${title}</small><strong${small ? ' class="small"' : ""}>${esc(value)}</strong><em>${esc(sub)}</em></div>`;
+  $("tiles").innerHTML = (trainings
+      ? tile("Trainingen", String(dates.length), "in totaal") + tile("Laatste 7 dagen", String(sum(7)), `${sum(30)} in 30 dagen`)
+      : tile("Laatste 7 dagen", amount(sum(7)), cardio ? "cardio" : "volume", true) + tile("Laatste 30 dagen", amount(sum(30)), cardio ? "cardio" : "volume", true))
+    + tile(cardio ? "Laatste cardio" : "Laatste training", lastText, last ? relDate(last) : "Nog niets gelogd", true);
+  const per = {};
+  Object.entries(day).forEach(([d, v]) => { per[weekOf(d)] = (per[weekOf(d)] || 0) + v; });
+  if (trainings){
     weekBars("volWeeks", per, (v, short) => short ? String(v) : v + (v === 1 ? " training" : " trainingen"));
     $("volNote").textContent = "Aantal trainingen per week, laatste 8 weken.";
-    return;
-  }
-  if (g === "Cardio"){
-    const per = {};
-    Object.keys(log).forEach(d => (log[d].cardio || []).forEach(c => { per[weekOf(d)] = (per[weekOf(d)] || 0) + c.min; }));
-    weekBars("volWeeks", per, (v, short) => short ? String(v) : v + " min");
+    renderReport();
+  } else if (cardio){
+    weekBars("volWeeks", per, (v, short) => short ? String(Math.round(v)) : Math.round(v) + " min");
     $("volNote").textContent = "Cardio-minuten per week, laatste 8 weken.";
-    return;
+    renderCardioStats();
+  } else {
+    weekBars("volWeeks", per, (v, short) => short ? (v ? (toU(v) >= 1000 ? fmt(Math.round(toU(v) / 100) / 10) + "k" : String(Math.round(toU(v)))) : "0") : fw(Math.round(v)));
+    $("volNote").textContent = "Volume = gewicht × reps van al je sets. Stijgt het over de weken, dan verzet je meer werk.";
   }
-  const per = {};
-  Object.keys(log).forEach(d => Object.values(log[d].ex).forEach(e => {
-    let f = 1;
-    if (g !== "Alles"){
-      const m = MUSCLES[e.name]; if (!m) return;
-      f = m[0].map(muscleGroup).includes(g) ? 1 : m[1].map(muscleGroup).includes(g) ? 0.5 : 0;
-      if (!f) return;
-    }
-    const v = e.sets.reduce((a, st) => a + (st.w || 0) * (st.r || 0), 0) * f;
-    per[weekOf(d)] = (per[weekOf(d)] || 0) + v;
-  }));
-  weekBars("volWeeks", per, (v, short) => short ? (v ? (toU(v) >= 1000 ? fmt(Math.round(toU(v) / 100) / 10) + "k" : String(Math.round(toU(v)))) : "0") : fw(Math.round(v)));
-  $("volNote").textContent = "Volume = gewicht × reps van al je sets. Stijgt het over de weken, dan verzet je meer werk.";
 }
 function renderCardioStats(){
   let monthMin = 0, monthKm = 0, total = 0;
@@ -423,6 +457,6 @@ function renderCardioStats(){
     if (v && (!o.best || v < o.best.v)) o.best = { v, lab: c.km ? paceText(v) + "/km" : paceText(v) + "/500 m" }; }));
   $("cardioTypes").innerHTML = Object.entries(perType).sort((a, b) => b[1].min - a[1].min).map(([t, o]) =>
     `<div class="rec-row"><span class="rec-name">${esc(t)}</span><span class="rec-vals"><b>${Math.round(o.min)} min</b> in ${o.n} ${o.n === 1 ? "keer" : "keer"}${o.best ? ` · snelste tempo <b>${esc(o.best.lab)}</b>` : ""}</span></div>`).join("");
-  $("cardioSum").textContent = total ? `Deze maand: ${monthMin} minuten${monthKm ? ", " + fmt(Math.round(monthKm * 10) / 10) + " km" : ""}. Richtlijn: 150 minuten matige beweging per week.` : "Nog geen cardio gelogd. Kies in Training het schema Cardio.";
+  $("cardioSum").textContent = total ? `Deze maand: ${Math.round(monthMin)} minuten${monthKm ? ", " + fmt(Math.round(monthKm * 10) / 10) + " km" : ""}. Richtlijn: 150 minuten matige beweging per week.` : "Nog geen cardio gelogd. Kies in Training het schema Cardio.";
 }
 

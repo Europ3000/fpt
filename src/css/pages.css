@@ -416,8 +416,13 @@ body.rest-each #restBar{display:none}
 .mbadge b{font-size:.75rem;line-height:1.2}
 .mbadge small{font-size:.7rem;color:var(--muted)}
 .tiles.rep{grid-template-columns:repeat(2,1fr)}
+.tiles.rep .tile:last-child{grid-column:auto}
+.ov-report{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:12px}
+.ov-report[hidden]{display:none}
+.ov-report .seg{align-self:flex-start}
 .tile small.up,.tile small.down{font-size:.75rem;letter-spacing:0;text-transform:none}
 .tiles.rep .tile small:not(.up):not(.down):last-child{letter-spacing:0;text-transform:none}
 .weeks.vol .wk b{font-size:.68rem}
 #volGroup{font:inherit;font-weight:600;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;align-self:flex-start}
 
+.records-list[hidden]{display:none}

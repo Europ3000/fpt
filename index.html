@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-7mRwKQN569KsBhiGcKWhbwVlToTJQYwbyZ5CLIA2yn4=' 'sha256-JIxpI8qnHSplmedAaW5D+4r1suaSuSRgv2JAinmCfIc='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-RNqihUvWG0x+dUtazAGSpykJBL6UNn4Nd1Xb6Y8WeF4=' 'sha256-HBqZCCK7lSwpJ6p3sAtHII/+YfTc5YfoOA0NrbEbtIc='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=83b94b9c04">
+<link rel="preload" as="script" href="app.js?v=65a3d6727e">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=5d0e80e365", "fr": "i18n/fr.js?v=7182602189", "es": "i18n/es.js?v=840210a7f2", "de": "i18n/de.js?v=52098e02bb", "it": "i18n/it.js?v=b2d5609d4d", "pt": "i18n/pt.js?v=db7d14d631", "ru": "i18n/ru.js?v=926a10ae14", "zh": "i18n/zh.js?v=ea60fffed0", "ar": "i18n/ar.js?v=a167e94406", "hi": "i18n/hi.js?v=f5ba9aeab9"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=b765d75814", "fr": "i18n/fr.js?v=648a5603cb", "es": "i18n/es.js?v=d3bfba89b7", "de": "i18n/de.js?v=9a350cf232", "it": "i18n/it.js?v=3af7a0e8cc", "pt": "i18n/pt.js?v=af12248b61", "ru": "i18n/ru.js?v=93dd8f496c", "zh": "i18n/zh.js?v=7ffa309dac", "ar": "i18n/ar.js?v=dcf4292df8", "hi": "i18n/hi.js?v=5d5f2f52e7"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -1056,11 +1056,16 @@ body.rest-each #restBar{display:none}
 .mbadge b{font-size:.75rem;line-height:1.2}
 .mbadge small{font-size:.7rem;color:var(--muted)}
 .tiles.rep{grid-template-columns:repeat(2,1fr)}
+.tiles.rep .tile:last-child{grid-column:auto}
+.ov-report{display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--line);padding-top:12px}
+.ov-report[hidden]{display:none}
+.ov-report .seg{align-self:flex-start}
 .tile small.up,.tile small.down{font-size:.75rem;letter-spacing:0;text-transform:none}
 .tiles.rep .tile small:not(.up):not(.down):last-child{letter-spacing:0;text-transform:none}
 .weeks.vol .wk b{font-size:.68rem}
 #volGroup{font:inherit;font-weight:600;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;align-self:flex-start}
 
+.records-list[hidden]{display:none}
 /* ---------- Welcome, onboarding ---------- */
 /* Welcome */
 .welcome{position:fixed;inset:0;z-index:30;background:color-mix(in srgb,var(--ink) 55%,transparent);display:grid;place-items:center;
@@ -1915,12 +1920,18 @@ h1,h2,h3{overflow-wrap:anywhere}
           <span class="mod-order"><button class="mod-order-btn mod-order-toggle" type="button" aria-label="Volgorde aanpassen" title="Volgorde aanpassen"><span aria-hidden="true">⌃</span><span aria-hidden="true">⌄</span></button><button class="mod-order-btn mod-up" type="button" aria-label="Omhoog" title="Omhoog" hidden>▲</button><button class="mod-order-btn mod-down" type="button" aria-label="Omlaag" title="Omlaag" hidden>▼</button></span>
         </div>
         <div class="mod-body">
-          <div class="tiles" id="tiles"></div>
           <select id="volGroup" aria-label="Weergave per week"></select>
+          <div class="tiles" id="tiles"></div>
           <div class="weeks vol" id="volWeeks"></div>
           <p class="note" id="volNote"></p>
           <p class="note" id="cardioSum"></p>
           <div class="records-list" id="cardioTypes"></div>
+          <div class="ov-report" id="repBox">
+            <div class="seg seg-sm" id="repPeriod"><button type="button" data-v="w" aria-pressed="true">Weekrapport</button><button type="button" data-v="m" aria-pressed="false">Maandrapport</button></div>
+            <div class="panel-head"><b id="repTitle">Week</b>
+              <div class="cal-nav"><button type="button" id="repPrev" aria-label="Vorige periode">‹</button><button type="button" id="repNext" aria-label="Volgende periode">›</button></div></div>
+            <div id="report"></div>
+          </div>
         </div>
       </section>
       <section class="panel mod" data-mod="progress" id="chartPanel" data-need>
@@ -2010,17 +2021,6 @@ h1,h2,h3{overflow-wrap:anywhere}
               </div>
             </div>
           </details>
-        </div>
-      </section>
-      <section class="panel mod" data-mod="report" data-need>
-        <div class="mod-head">
-          <button class="mod-toggle" type="button" aria-expanded="true"><h2>Maandrapport</h2><span class="chev" aria-hidden="true">▾</span></button>
-          <span class="mod-order"><button class="mod-order-btn mod-order-toggle" type="button" aria-label="Volgorde aanpassen" title="Volgorde aanpassen"><span aria-hidden="true">⌃</span><span aria-hidden="true">⌄</span></button><button class="mod-order-btn mod-up" type="button" aria-label="Omhoog" title="Omhoog" hidden>▲</button><button class="mod-order-btn mod-down" type="button" aria-label="Omlaag" title="Omlaag" hidden>▼</button></span>
-        </div>
-        <div class="mod-body">
-          <div class="panel-head"><b id="repTitle">Maand</b>
-            <div class="cal-nav"><button type="button" id="repPrev" aria-label="Vorige maand">‹</button><button type="button" id="repNext" aria-label="Volgende maand">›</button></div></div>
-          <div id="report"></div>
         </div>
       </section>
       <section class="panel mod" data-mod="food">
@@ -2431,11 +2431,11 @@ h1,h2,h3{overflow-wrap:anywhere}
         <h2>Volg je vooruitgang</h2>
         <ul class="wl-tabs wl-stack">
           <li><b>Vooruitgang</b><small>Een grafiek per oefening: zo zie je of je sterker wordt. Eronder staat je krachtniveau.</small></li>
-          <li><b>Overzicht</b><small>Je trainingen, sets en cardio per week.</small></li>
+          <li><b>Overzicht</b><small>Je trainingen, sets en cardio, met een week- en maandrapport.</small></li>
           <li><b>Lichaam</b><small>Je gewicht en hoe het verloopt per week, maand of jaar.</small></li>
           <li><b>Logboek</b><small>Al je trainingen. Tik er een aan om ze te bekijken of te verbeteren.</small></li>
         </ul>
-        <p class="note">Onder Meer blokken tonen vind je ook herstel, spierbalans, voeding, een maandrapport en mijlpalen.</p>
+        <p class="note">Onder Meer blokken tonen vind je ook herstel, spierbalans, voeding en mijlpalen.</p>
       </section>
       <section class="wl-slide" data-wl="planning">
         <p class="wl-kicker">Planning</p>
@@ -2578,6 +2578,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=83b94b9c04"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=65a3d6727e"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

@@ -114,13 +114,6 @@ function renderStats(){
     return;
   }
 
-  // Summary tiles
-  const lastDays = log[dates[0]].days.map(l => splitLabel(l)[1]).join(" + ");
-  $("tiles").innerHTML = `
-    <div class="tile"><small>Trainingen</small><strong>${dates.length}</strong><em>in totaal</em></div>
-    <div class="tile"><small>Laatste 7 dagen</small><strong>${dates.filter(d => daysAgo(d) < 7).length}</strong><em>${dates.filter(d => daysAgo(d) < 30).length} in 30 dagen</em></div>
-    <div class="tile"><small>Laatste training</small><strong class="small">${esc(lastDays)}</strong><em>${esc(relDate(dates[0]))}</em></div>`;
-
   // Progress chart + exercise picker
   const prog = progressByExercise();
   const keys = Object.keys(prog).sort((a, b) => {
@@ -219,7 +212,7 @@ function renderStats(){
   musPick = g => pickMuscle(g, true);
   if (musOpen) showMuscle(musOpen, mus);
   renderCalendar(); renderBodyWeight();
-  renderReport(); renderGoals(); renderMilestones(); renderVolume(); renderCardioStats(); renderStrength(); renderBalance(); renderProfile(); renderAdvice(); renderKcal(); renderFood();
+  renderGoals(); renderMilestones(); renderVolume(); renderStrength(); renderBalance(); renderProfile(); renderAdvice(); renderKcal(); renderFood();
 
   // How often each day type was trained
   const counts = {};

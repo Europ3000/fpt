@@ -107,8 +107,9 @@ $("goalForm").addEventListener("submit", e => {
 });
 $("shareSheetClose").onclick = () => { $("shareSheet").hidden = true; };
 $("shareSheet").addEventListener("click", e => { if (e.target.id === "shareSheet") $("shareSheet").hidden = true; });
-$("repPrev").onclick = () => { repMonth = prevMonth(repMonth); renderReport(); };
-$("repNext").onclick = () => { const [y, m] = repMonth.split("-").map(Number); const d = new Date(y, m, 1); repMonth = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); renderReport(); };
+$("repPrev").onclick = () => shiftReport(-1);
+$("repNext").onclick = () => shiftReport(1);
+$("repPeriod").onclick = e => { const b = e.target.closest("button"); if (b){ repPeriod = b.dataset.v; renderReport(); } };
 $("volGroup").addEventListener("change", renderVolume);
 let logFilter = "all", logSearchTimer;
 const logOpen = new Set(), logMonths = new Map();   // Logboek: trainings and months you opened or closed
