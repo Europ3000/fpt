@@ -3822,7 +3822,8 @@ function renderWeek(){
     <div class="wk-plan">${wk.map(wpCell).join("")}</div>
     <div id="wkDetail">${selFrom === "wk" && selDate >= wkMonday && selDate <= sun ? dayDetail(selDate, true) : ""}</div>
     ${wmOn() ? "" : `<p class="note wk-days-note">Op welke dagen train je? Tik om aan of uit te zetten.</p>
-    <div class="wd-pick">${WD.map((w, i) => `<button type="button" class="wd${plan.includes(i) ? " on" : ""}" data-i="${i}" aria-pressed="${plan.includes(i)}">${w}</button>`).join("")}</div>`}
+    <div class="wd-pick">${WD.map((w, i) => { const on = plan.includes(i), k = wk[i].kinds.length ? wk[i].kinds : [kindOf(mainPlanScheme())];   // the colour of that day's training
+      return `<button type="button" class="wd${on ? " on" + kindSplit(k) : ""}"${on ? kindVars(k) : ""} data-i="${i}" aria-pressed="${on}">${w}</button>`; }).join("")}</div>`}
     ${wmHtml()}`;
   if ($("calGo")) $("calGo").onclick = addToCalendar;
   $("calIcsWeek").onclick = () => { calOpen = !calOpen; $("calPanel").hidden = !calOpen; $("calIcsWeek").setAttribute("aria-expanded", calOpen); };
@@ -10435,7 +10436,7 @@ const localIso = (date, hm, plusMin = 0) => {
 let calOpen = false;   // hour and duration only show after a tap on Exporteer
 function calendarControls(main){
   const g = mcpNs ? `<button class="save" type="button" id="calGo">Zet in Google Agenda</button>` : "";
-  return `<div class="wm-actions">${main}<button class="ghost-sm cal-toggle" type="button" id="calIcsWeek" aria-expanded="${calOpen}" aria-controls="calPanel">Exporteer naar je agenda</button></div>
+  return `<div class="wm-actions">${main}<button class="cal-toggle" type="button" id="calIcsWeek" aria-expanded="${calOpen}" aria-controls="calPanel">Exporteer naar je agenda</button></div>
   <div class="cal-add" id="calPanel"${calOpen ? "" : " hidden"}>
     <label>Uur<input type="time" id="calTime" value="${esc(prefs.calTime || "18:00")}"></label>
     <label>Duur<select id="calDur">${[45, 60, 75, 90].map(m => `<option value="${m}"${(prefs.calDur || 60) === m ? " selected" : ""}>${m} min</option>`).join("")}</select></label>

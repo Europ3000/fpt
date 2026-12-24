@@ -97,13 +97,15 @@
 .rday.on{border-color:var(--ember)}
 .wd-pick{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .wd{font:inherit;font-weight:700;padding:9px 0;border-radius:9px;border:1.5px solid var(--line);background:var(--paper);color:var(--muted);cursor:pointer}
-.wd.on{background:var(--ember);border-color:var(--ember);color:var(--on-accent)}
+.wd.on{background:var(--c1,var(--ember)) border-box;border-color:transparent;color:#fff}
+.wd.on.two{background:linear-gradient(135deg,var(--c1) 50%,var(--c2) 50%) border-box}
+.wd.on.three{background:linear-gradient(135deg,var(--c1) 33.3%,var(--c2) 33.3% 66.7%,var(--c3) 66.7%) border-box}
 .wm{display:grid;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .wm-actions{display:flex;gap:8px;align-items:stretch}
 .wm-go{flex:1 1 0;min-width:0;font:inherit;font-weight:700;border:0;border-radius:10px;min-height:46px;padding:8px 14px;background:var(--teal);color:var(--on-accent);cursor:pointer}
 .wm-go.off{background:var(--card);color:var(--teal);border:1.5px solid var(--teal)}
-.cal-toggle{flex:0 1 36%;line-height:1.2;font:inherit;font-size:.8rem;font-weight:700;border:1.5px solid var(--line);background:var(--card);color:var(--muted);border-radius:10px;padding:6px 10px;cursor:pointer}
-.cal-toggle[aria-expanded="true"]{color:var(--ink);border-color:var(--ink)}
+.cal-toggle{flex:1 1 0;min-width:0;line-height:1.2;font:inherit;font-weight:700;border:0;border-radius:10px;min-height:46px;padding:8px 14px;background:var(--teal);color:var(--on-accent);cursor:pointer}
+.cal-toggle[aria-expanded="true"]{box-shadow:0 0 0 2px var(--ink)}
 .cal-add[hidden]{display:none}
 .wm-cycle{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .wm-cycle .seg button,.wm-tabs button{padding:7px 10px}

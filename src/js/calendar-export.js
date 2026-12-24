@@ -9,7 +9,7 @@ const localIso = (date, hm, plusMin = 0) => {
 let calOpen = false;   // hour and duration only show after a tap on Exporteer
 function calendarControls(main){
   const g = mcpNs ? `<button class="save" type="button" id="calGo">Zet in Google Agenda</button>` : "";
-  return `<div class="wm-actions">${main}<button class="ghost-sm cal-toggle" type="button" id="calIcsWeek" aria-expanded="${calOpen}" aria-controls="calPanel">Exporteer naar je agenda</button></div>
+  return `<div class="wm-actions">${main}<button class="cal-toggle" type="button" id="calIcsWeek" aria-expanded="${calOpen}" aria-controls="calPanel">Exporteer naar je agenda</button></div>
   <div class="cal-add" id="calPanel"${calOpen ? "" : " hidden"}>
     <label>Uur<input type="time" id="calTime" value="${esc(prefs.calTime || "18:00")}"></label>
     <label>Duur<select id="calDur">${[45, 60, 75, 90].map(m => `<option value="${m}"${(prefs.calDur || 60) === m ? " selected" : ""}>${m} min</option>`).join("")}</select></label>

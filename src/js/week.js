@@ -98,7 +98,8 @@ function renderWeek(){
     <div class="wk-plan">${wk.map(wpCell).join("")}</div>
     <div id="wkDetail">${selFrom === "wk" && selDate >= wkMonday && selDate <= sun ? dayDetail(selDate, true) : ""}</div>
     ${wmOn() ? "" : `<p class="note wk-days-note">Op welke dagen train je? Tik om aan of uit te zetten.</p>
-    <div class="wd-pick">${WD.map((w, i) => `<button type="button" class="wd${plan.includes(i) ? " on" : ""}" data-i="${i}" aria-pressed="${plan.includes(i)}">${w}</button>`).join("")}</div>`}
+    <div class="wd-pick">${WD.map((w, i) => { const on = plan.includes(i), k = wk[i].kinds.length ? wk[i].kinds : [kindOf(mainPlanScheme())];   // the colour of that day's training
+      return `<button type="button" class="wd${on ? " on" + kindSplit(k) : ""}"${on ? kindVars(k) : ""} data-i="${i}" aria-pressed="${on}">${w}</button>`; }).join("")}</div>`}
     ${wmHtml()}`;
   if ($("calGo")) $("calGo").onclick = addToCalendar;
   $("calIcsWeek").onclick = () => { calOpen = !calOpen; $("calPanel").hidden = !calOpen; $("calIcsWeek").setAttribute("aria-expanded", calOpen); };

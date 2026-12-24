@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-/UPampX81K2NMR0thtYLpQUsbCiA9M8MBMo2D9yNz6c=' 'sha256-uvmH++mcO35DcptojdhgVp9SJSHj5H/qZADeTghajPc='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-/UPampX81K2NMR0thtYLpQUsbCiA9M8MBMo2D9yNz6c=' 'sha256-74ib8Uu+KFKhOvfwGnJDtj0dZ8p81mJfPJIKfw1yDZE='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=49270634df">
+<link rel="preload" as="script" href="app.js?v=dac7eb9e27">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
@@ -720,13 +720,15 @@ body.focus .ex.focused{margin-top:0}
 .rday.on{border-color:var(--ember)}
 .wd-pick{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .wd{font:inherit;font-weight:700;padding:9px 0;border-radius:9px;border:1.5px solid var(--line);background:var(--paper);color:var(--muted);cursor:pointer}
-.wd.on{background:var(--ember);border-color:var(--ember);color:var(--on-accent)}
+.wd.on{background:var(--c1,var(--ember)) border-box;border-color:transparent;color:#fff}
+.wd.on.two{background:linear-gradient(135deg,var(--c1) 50%,var(--c2) 50%) border-box}
+.wd.on.three{background:linear-gradient(135deg,var(--c1) 33.3%,var(--c2) 33.3% 66.7%,var(--c3) 66.7%) border-box}
 .wm{display:grid;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .wm-actions{display:flex;gap:8px;align-items:stretch}
 .wm-go{flex:1 1 0;min-width:0;font:inherit;font-weight:700;border:0;border-radius:10px;min-height:46px;padding:8px 14px;background:var(--teal);color:var(--on-accent);cursor:pointer}
 .wm-go.off{background:var(--card);color:var(--teal);border:1.5px solid var(--teal)}
-.cal-toggle{flex:0 1 36%;line-height:1.2;font:inherit;font-size:.8rem;font-weight:700;border:1.5px solid var(--line);background:var(--card);color:var(--muted);border-radius:10px;padding:6px 10px;cursor:pointer}
-.cal-toggle[aria-expanded="true"]{color:var(--ink);border-color:var(--ink)}
+.cal-toggle{flex:1 1 0;min-width:0;line-height:1.2;font:inherit;font-weight:700;border:0;border-radius:10px;min-height:46px;padding:8px 14px;background:var(--teal);color:var(--on-accent);cursor:pointer}
+.cal-toggle[aria-expanded="true"]{box-shadow:0 0 0 2px var(--ink)}
 .cal-add[hidden]{display:none}
 .wm-cycle{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .wm-cycle .seg button,.wm-tabs button{padding:7px 10px}
@@ -1606,6 +1608,12 @@ button.cal-d{font:inherit;font-size:.85rem;padding:5px 0;background:none;cursor:
 .le-btns > *{flex:1}
 .le-delday{font:inherit;font-weight:600;font-size:.88rem;background:none;border:0;color:var(--ember);text-decoration:underline;cursor:pointer;justify-self:start;padding:4px 0}
 .h-share{gap:8px}
+/* Blue and green next to the main colour: export buttons blue, the year overview green */
+:root[data-style] :is(#calIcsMonth,#calIcsGo){background:var(--teal);box-shadow:none}
+.heat i.l1,.heat-key i.l1{background:color-mix(in srgb,#16a34a 30%,var(--line))}
+.heat i.l2,.heat-key i.l2{background:color-mix(in srgb,#16a34a 55%,var(--line))}
+.heat i.l3,.heat-key i.l3{background:color-mix(in srgb,#16a34a 80%,var(--line))}
+.heat i.l4,.heat-key i.l4{background:#16a34a}
 /* Sets per muscle group: the colours the note under it describes, in every style */
 :root[data-style] #musBars .mb .mb-fill{background:color-mix(in srgb,var(--muted) 65%,transparent);box-shadow:none}
 :root[data-style] #musBars .mb.ok .mb-fill{background:#22a55a}
@@ -2504,6 +2512,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=49270634df"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=dac7eb9e27"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>
