@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-hK26zF39PfLrCuDmyvWn+Ps2mWFh5xpE4Ou0R6H4Oyo=' 'sha256-R62Vd5B6bi6Ny0Ym63a4hnFu0zdZAUupZ25EKfu9j44='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-NKY/bJZgW9Q0gPqZ+Axub2gqXNouyPQHgj91BGzNiF8=' 'sha256-R62Vd5B6bi6Ny0Ym63a4hnFu0zdZAUupZ25EKfu9j44='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -21,7 +21,7 @@
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=c5f81ba90e", "fr": "i18n/fr.js?v=8ed9bfdd2f", "es": "i18n/es.js?v=95af57ce76", "de": "i18n/de.js?v=a1e18850d1", "it": "i18n/it.js?v=3391198e1b", "pt": "i18n/pt.js?v=85aacf6ba3", "ru": "i18n/ru.js?v=dd7b403ff0", "zh": "i18n/zh.js?v=2bd920b80f", "ar": "i18n/ar.js?v=a9b45bb523", "hi": "i18n/hi.js?v=567f5c9820"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=ee87c7e768", "fr": "i18n/fr.js?v=ed5bf2f921", "es": "i18n/es.js?v=b225110c98", "de": "i18n/de.js?v=34297b0313", "it": "i18n/it.js?v=ce4d37ea94", "pt": "i18n/pt.js?v=be98333561", "ru": "i18n/ru.js?v=f729ab1d64", "zh": "i18n/zh.js?v=96c8db973d", "ar": "i18n/ar.js?v=966116e305", "hi": "i18n/hi.js?v=c2fe99e5f3"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -2341,9 +2341,9 @@ h1,h2,h3{overflow-wrap:anywhere}
         <p class="wl-kicker">Zo werkt FPT</p>
         <h2>Vier tabbladen</h2>
         <ul class="wl-tabs">
-          <li><b>Vandaag</b><small>Je volgende training, je week, je doelen en een tip van de dag.</small></li>
+          <li><b>Vandaag</b><small>Je volgende training, je week, je doelen en een tip van de dag. Onderaan vind je de Samenvatting en Tips.</small></li>
           <li><b>Training</b><small>Hier train je: kies je dag en log je sets.</small></li>
-          <li><b>Data</b><small>Grafieken, records, gewicht en herstel.</small></li>
+          <li><b>Data</b><small>Grafieken, rapporten, je lichaam en je logboek.</small></li>
           <li><b>Planning</b><small>Je week, de kalender en je doelen.</small></li>
         </ul>
         <p class="note">Rechtsboven zitten Delen en Instellingen: taal, profiel, account en back-up.</p>
@@ -2359,6 +2359,7 @@ h1,h2,h3{overflow-wrap:anywhere}
         </div>
         <ul class="wl-list">
           <li><span>Tik op een schema en daarna op de dag die je gaat doen.</span></li>
+          <li><span>Heb je een vast weekschema? Dan kies je meteen op welke dagen het komt.</span></li>
           <li><span>Tik op de i naast je schema om te lezen hoe vaak je het doet.</span></li>
           <li><span>Met + Iets nieuws maken stel je je eigen schema samen.</span></li>
         </ul>
@@ -2421,7 +2422,7 @@ h1,h2,h3{overflow-wrap:anywhere}
           <li><b>Wissel</b><small>Kies een ander schema, zoek er een of maak er zelf een.</small></li>
           <li><b>Start training</b><small>Begin je training. Je ziet één oefening per keer; met Opties → Alles tonen zie je alles.</small></li>
           <li><b>Oefeningen aanpassen</b><small>Oefeningen toevoegen, verplaatsen of verwijderen.</small></li>
-          <li><b>Opties</b><small>Alles tonen of één per keer, volgorde husselen, rusttimer bij elke oefening, duur van de training en een oefening vervangen.</small></li>
+          <li><b>Opties</b><small>Extra bij je sets (opwarmsets, dropsets, supersets, RPE en RIR), alles tonen of één per keer, volgorde husselen, rusttimer bij elke oefening, duur van de training en een oefening vervangen.</small></li>
         </ul>
       </section>
       <section class="wl-slide" data-wl="rust">
@@ -2482,8 +2483,9 @@ h1,h2,h3{overflow-wrap:anywhere}
         <h2>Volg je vooruitgang</h2>
         <ul class="wl-tabs wl-stack">
           <li><b>Vooruitgang</b><small>Een grafiek per oefening: zo zie je of je sterker wordt. Eronder staat je krachtniveau.</small></li>
+          <li><b>Balans en voorstellen</b><small>Hoe evenwichtig je traint, wat je kan toevoegen en je kracht in verhouding tot je lichaam.</small></li>
           <li><b>Overzicht</b><small>Je trainingen, sets en cardio, met een week-, maand- en jaarrapport.</small></li>
-          <li><b>Lichaam</b><small>Je gewicht en hoe het verloopt per week, maand of jaar.</small></li>
+          <li><b>Lichaam</b><small>Je gewicht en taille in een grafiek met statistiek. Daaronder Gezondheid (van je Garmin via intervals.icu) en Energie (BMI en verbruik).</small></li>
           <li><b>Logboek</b><small>Al je trainingen. Tik er een aan om ze te bekijken of te verbeteren.</small></li>
         </ul>
         <p class="note">Onder Meer blokken tonen vind je ook herstel, spierbalans, voeding en mijlpalen.</p>
@@ -2496,7 +2498,7 @@ h1,h2,h3{overflow-wrap:anywhere}
         </div>
         <ul class="wl-list">
           <li><span><b>Weekplanning</b>: tik aan op welke dagen je traint. FPT zet je trainingen om de beurt klaar.</span></li>
-          <li><span><b>Vast schema per dag</b>: bijvoorbeeld altijd Push op maandag.</span></li>
+          <li><span><b>Vast schema per dag</b>: kies zelf wat op welke weekdag komt. Koos je bij de start twee dagen, dan staat dit al aan.</span></li>
           <li><span><b>Kalender</b>: tik op een dag om te zien wat je deed of wat gepland staat.</span></li>
           <li><span><b>Doelen</b>: kies een gewicht of prestatie met een einddatum.</span></li>
         </ul>
@@ -2506,8 +2508,8 @@ h1,h2,h3{overflow-wrap:anywhere}
         <h2>Alle planningstools</h2>
         <ul class="wl-tabs wl-stack">
           <li><b>Kalender</b><small>Tik op een dag om te zien wat je deed of wat gepland staat.</small></li>
-          <li><b>Gepland</b><small>Je komende trainingen onder elkaar, onder de kalender.</small></li>
-          <li><b>Jaaroverzicht</b><small>Elk vakje is een dag. Zo zie je hoe vaak je traint.</small></li>
+          <li><b>Gepland</b><small>Tik onder de kalender op Gepland: je komende trainingen onder elkaar.</small></li>
+          <li><b>Jaaroverzicht</b><small>Tik erop om het te openen. Elk vakje is een dag, zo zie je hoe vaak je traint.</small></li>
           <li><b>Loopschema</b><small>Verschijnt als je bij Doelen een loopwedstrijd instelt: een plan per week dat meegroeit met je loopjes, met feedback op je vooruitgang.</small></li>
           <li><b>Deloadweek</b><small>Tijd voor een lichtere week? Dan stelt FPT dat zelf voor in Training.</small></li>
         </ul>
@@ -2517,6 +2519,7 @@ h1,h2,h3{overflow-wrap:anywhere}
         <h2>Vaste dagen en je agenda</h2>
         <ul class="wl-list">
           <li><span>Altijd hetzelfde op dezelfde dag? Tik bij Weekplanning op Vast schema instellen en kies per dag wat je traint.</span></li>
+          <li><span>Met + naast een dag zet je er een tweede training bij, bv. kracht en core.</span></li>
           <li><span>Wil je afwisselen, bv. core om de twee weken? Kies een cyclus van 2 tot 4 weken.</span></li>
           <li><span>Met Exporteer naar je agenda zet je je geplande trainingen in de agenda van je telefoon.</span></li>
         </ul>
@@ -2529,7 +2532,7 @@ h1,h2,h3{overflow-wrap:anywhere}
           <li><b>Trainingsdoel</b><small>Spieropbouw, kracht, vetverlies, conditie of atletisch. FPT past herhalingen, rust en voorstellen eraan aan.</small></li>
           <li><b>Lichaamsgewicht</b><small>Vul in wat je wil wegen en tegen wanneer.</small></li>
           <li><b>Trainingen per week</b><small>Kies hoe vaak je wil trainen.</small></li>
-          <li><b>Oefening</b><small>Kies een spiergroep, een oefening, een soort doel (bv. je zwaarste set) en een datum.</small></li>
+          <li><b>Oefening of cardio</b><small>Kies een categorie of zoek, dan een soort doel (bv. je zwaarste set of een afstand) en een datum.</small></li>
           <li><b>Wedstrijd</b><small>Loop je een wedstrijd? Dan krijg je een loopschema per week.</small></li>
         </ul>
         <p class="note">Bij elk doel zie je hoe ver je staat, met een plan en tips.</p>
