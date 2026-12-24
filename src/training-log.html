@@ -52,7 +52,7 @@
     <div class="views" role="tablist" aria-label="Weergave">
       <button class="view-btn" id="viewToday" type="button" role="tab" aria-selected="false"><svg class="vb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg><span>Vandaag</span></button>
       <button class="view-btn" id="viewTrain" type="button" role="tab" aria-selected="true"><svg class="vb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7v10M17 7v10M4 9.5v5M20 9.5v5M7 12h10"/></svg><span>Training</span></button>
-      <button class="view-btn" id="viewStats" type="button" role="tab" aria-selected="false"><svg class="vb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6M3 20h18"/></svg><span>Voortgang</span></button>
+      <button class="view-btn" id="viewStats" type="button" role="tab" aria-selected="false"><svg class="vb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M12 20V5M19 20v-6M3 20h18"/></svg><span>Data</span></button>
       <button class="view-btn" id="viewPlan" type="button" role="tab" aria-selected="false"><svg class="vb-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg><span>Planning</span></button>
     </div>
     <nav class="mod-jump" id="statsJump" aria-label="Ga naar een blok" hidden></nav>
@@ -70,7 +70,7 @@
             <label>Gewicht<span class="g-in"><input id="pWeight" inputmode="decimal" autocomplete="off" placeholder="78"><b id="pWUnit">kg</b></span></label>
           </div>
           <div class="set-row"><span>Geslacht</span><div class="seg" id="pSex"><button type="button" data-v="man" aria-pressed="true">Man</button><button type="button" data-v="vrouw" aria-pressed="false">Vrouw</button><button type="button" data-v="anders" aria-pressed="false">Anders</button></div></div>
-          <p class="note">Je profiel blijft privé en wordt alleen gebruikt voor de berekeningen in Voortgang (Lichaam). Een nieuw gewicht komt ook in je gewichtsgrafiek.</p>
+          <p class="note">Je profiel blijft privé en wordt alleen gebruikt voor de berekeningen in Data (Lichaam). Een nieuw gewicht komt ook in je gewichtsgrafiek.</p>
     </div>
     <div class="set-data">
       <div class="store"><span class="dot" id="storeDot"></span><span id="storeText">Verbinden met je opgeslagen gegevens…</span></div>
@@ -555,7 +555,7 @@
         <ul class="wl-tabs">
           <li><b>Vandaag</b><small>Je volgende training, je week, je doelen en een tip van de dag.</small></li>
           <li><b>Training</b><small>Hier train je: kies je dag en log je sets.</small></li>
-          <li><b>Voortgang</b><small>Grafieken, records, gewicht en herstel.</small></li>
+          <li><b>Data</b><small>Grafieken, records, gewicht en herstel.</small></li>
           <li><b>Planning</b><small>Je week, de kalender en je doelen.</small></li>
         </ul>
         <p class="note">Rechtsboven zitten Delen en Instellingen: taal, profiel, account en back-up.</p>
@@ -646,14 +646,14 @@
         </ul>
       </section>
       <section class="wl-slide" data-wl="spieren">
-        <p class="wl-kicker">Voortgang</p>
+        <p class="wl-kicker">Data</p>
         <h2>Zie welke spieren je traint</h2>
         <div class="bodymap wl-body" id="wlBody" aria-hidden="true"></div>
-        <p>Tabblad <b>Voortgang</b>, blok <b>Sets per spiergroep</b>: je laatste 7 dagen: hoe donkerder de spier, hoe meer sets. Richtlijn: 10–20 per week. Tik op een spier voor het aantal.</p>
+        <p>Tabblad <b>Data</b>, blok <b>Sets per spiergroep</b>: je laatste 7 dagen: hoe donkerder de spier, hoe meer sets. Richtlijn: 10–20 per week. Tik op een spier voor het aantal.</p>
         <p class="note">Zie je het blok nog niet? Tik onderaan op <b>Meer blokken tonen</b>.</p>
       </section>
       <section class="wl-slide" data-wl="volgen">
-        <p class="wl-kicker">Voortgang</p>
+        <p class="wl-kicker">Data</p>
         <h2>Volg je vooruitgang</h2>
         <ul class="wl-tabs wl-stack">
           <li><b>Vooruitgang</b><small>Een grafiek per oefening: zo zie je of je sterker wordt. Eronder staat je krachtniveau.</small></li>

@@ -1806,7 +1806,7 @@ function finishWorkout(){
     ${shareButtons()}
     <div class="entry-row">
       <button class="ghost wide" type="button" id="finishClose">Sluiten</button>
-      <button class="save" type="button" id="finishStats">Bekijk Voortgang</button>
+      <button class="save" type="button" id="finishStats">Bekijk Data</button>
     </div>`;
   p.hidden = false;
   wireShare(p, shareSum);
@@ -5617,7 +5617,7 @@ const SUMMARY = [
   ["🧭", "De juiste oefening, goed uitgevoerd", "Elke oefening heeft een animatie, een korte uitleg en de spiergroepen die je traint. Lukt iets niet of is het toestel bezet? Dan krijg je meteen een gelijkwaardig alternatief.", "Naar de oefeningen", "ex"],
   ["🗓️", "Plan je week", "Tik aan op welke dagen je traint of zet elke training op een vaste dag. In de kalender zie je wat je deed en wat er komt, en je zet je planning in je agenda.", "Naar Planning", "week"],
   ["🎯", "Train naar een doel", "Kies waarvoor je traint, je streefgewicht, een prestatie op een oefening of een loopwedstrijd. Je ziet hoe ver je staat en krijgt een plan met tips.", "Doelen bekijken", "goals"],
-  ["📈", "Zie wat je bereikt", "Voortgang toont je grafiek per oefening, je gewicht en je logboek. Met Meer blokken tonen zie je ook je getrainde spieren, herstel, balans en mijlpalen.", "Naar Voortgang", "stats"]
+  ["📈", "Zie wat je bereikt", "Data toont je grafiek per oefening, je gewicht en je logboek. Met Meer blokken tonen zie je ook je getrainde spieren, herstel, balans en mijlpalen.", "Naar Data", "stats"]
 ];
 function openSummary(){
   const sh = $("shareSheet");
@@ -5972,7 +5972,7 @@ const GOAL_TYPES = {
   dist: { label: "Afstand in één sessie", unit: "dist", hint: "De grootste afstand in één training." },
   dur:  { label: "Duur in één sessie", unit: "min", hint: "Je langste sessie in minuten." },
   pace: { label: "Afstand binnen tijd", unit: "km", unit2: "min", hint: "Deze afstand afleggen binnen deze tijd. Berekend uit je tempo, ook als je een andere afstand liep." },
-  body: { label: "Lichaamsgewicht", unit: "w", hint: "Je gewicht uit Voortgang → Lichaam. Werkt om af te vallen en om aan te komen." },
+  body: { label: "Lichaamsgewicht", unit: "w", hint: "Je gewicht uit Data → Lichaam. Werkt om af te vallen en om aan te komen." },
   freq: { label: "Trainingen per week", unit: "", hint: "Gemiddeld over de laatste 4 weken." },
   race: { label: "Wedstrijd", unit: "km", hint: "Kies de datum van je wedstrijd. In Planning krijg je een loopschema per week, afgestemd op je trainingsdagen." }
 };
@@ -6069,11 +6069,33 @@ function goalStatus(g, ev){
   const per = v2 => ev.unit === "w" ? fw(Math.round(Math.abs(v2) * 10) / 10) : `${fmt(Math.round(Math.abs(v2) * 10) / 10)}${ev.unit === "min" && ev.type === "pace" ? " min" : unitText(ev.unit, g.name) ? " " + unitText(ev.unit, g.name) : ""}`;
   return ok ? `Op schema: met je tempo (${per(rate)}/week) haal je het.` : `Iets achter: je hebt ongeveer ${per((ev.target - ev.cur) / Math.max(left, 0.1))} per week nodig.`;
 }
+// Under a body weight goal: enter your weight or waist right there. Both go where Data → Lichaam reads them.
+const goalMeasureHtml = () => `<div class="gm"><div class="gm-btns"><button type="button" class="gm-btn" data-gm="w" aria-expanded="false">Gewicht ingeven</button><button type="button" class="gm-btn" data-gm="tw" aria-expanded="false">Taille ingeven</button></div><div class="gm-box" hidden></div></div>`;
+function goalMeasureForm(k){
+  const w = k === "w", last = w ? latestBw() : latestWaist();
+  const unit = w ? U() : waistUnit() === "in" ? "inch" : "cm";
+  const hint = last ? fmt(Math.round((w ? toU(last) : toWaist(last)) * 10) / 10) : w ? "78,5" : "85";
+  return `<form class="entry-row bw-form" data-gmf="${k}"><label class="field weight"><input type="text" inputmode="decimal" autocomplete="off" placeholder="${esc(hint)}" aria-label="${w ? "Je lichaamsgewicht vandaag" : "Tailleomtrek"}"><span>${unit}</span></label><button class="save" type="submit">Opslaan</button></form>${w ? "" : `<div class="waist-how">${$("waistHowBox").innerHTML}</div>`}`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-gm]"); if (!b) return;
+  const box = b.closest(".gm"), body = box.querySelector(".gm-box"), open = b.getAttribute("aria-expanded") !== "true";
+  box.querySelectorAll("[data-gm]").forEach(x => x.setAttribute("aria-expanded", open && x === b));
+  body.hidden = !open; body.innerHTML = open ? goalMeasureForm(b.dataset.gm) : "";
+});
+document.addEventListener("submit", e => {
+  const f = e.target.closest && e.target.closest("[data-gmf]"); if (!f) return;
+  e.preventDefault();
+  const v = parseFloat(f.querySelector("input").value.trim().replace(",", "."));
+  if (!(f.dataset.gmf === "w" ? saveBodyWeight(fromU(v)) : saveWaist(waistUnit() === "in" ? v * 2.54 : v))) return;
+  renderPlanning(); if (page === "today") renderToday();
+});
 function goalRow(g){
   const ev = goalEval(g), name = goalLabel(g.name);
   return `<div class="goal${ev.done ? " done" : ""}"><div class="goal-top"><b>${esc(name)}</b><span>${esc(ev.curText)} / ${esc(ev.targetText)}${g.date ? ` · tegen ${esc(shortDate(g.date))}` : ""}</span></div>
     <small class="goal-type">${esc(GOAL_TYPES[ev.type].label)}</small>
     <div class="mb-track"><div class="mb-fill" style="width:${ev.pct}%"></div></div><p class="note">${esc(goalStatus(g, ev))}</p>
+    ${ev.type === "body" ? goalMeasureHtml() : ""}
     ${ev.done ? "" : `<details class="how goal-plan"><summary>Plan en tips</summary>${goalPlanHtml(g)}</details>`}</div>`;
 }
 // ---------- Goal coach: is the goal realistic, how often to train, and the next step ----------
@@ -9892,7 +9914,7 @@ function renderKcal(){
   const kg = latestBw();
   if (!kg){
     $("kcalWeeks").innerHTML = ""; $("kcalSplit").innerHTML = "";
-    $("kcalNote").textContent = "Vul je lichaamsgewicht in (Instellingen → Taal en profiel, of Voortgang → Lichaam), dan berekent de app je calorieverbruik.";
+    $("kcalNote").textContent = "Vul je lichaamsgewicht in (Instellingen → Taal en profiel, of Data → Lichaam), dan berekent de app je calorieverbruik.";
     return;
   }
   const per = {};
@@ -10098,9 +10120,7 @@ function saveProfileField(id){
 $("waistForm").addEventListener("submit", e => {
   e.preventDefault();
   const v = parseFloat(String($("pWaist").value.trim() || $("pWaist").placeholder).replace(",", ".")), cm = waistUnit() === "in" ? v * 2.54 : v;
-  if (!(cm >= 40 && cm <= 200)){ toast("Vul je tailleomtrek in, bv. 85 cm of 33,5 inch"); return; }
-  prefs.waist = Object.assign({}, waistLog(), { [today()]: Math.round(cm * 10) / 10 }); clearProfileWaist(); savePrefs();
-  $("pWaist").value = ""; renderBodyChart(); renderProfile(); demoRefit(); toast("Tailleomtrek opgeslagen: " + physFmt("tw", toWaist(cm)));
+  if (saveWaist(cm)) $("pWaist").value = "";
 });
 $("pWaistUnit").onclick = e => { const b = e.target.closest("button"); if (!b) return; prefs.waistUnit = b.dataset.v; savePrefs(); renderBodyChart(); renderProfile(); };
 $("waistHow").onclick = () => { const box = $("waistHowBox"); box.hidden = !box.hidden; $("waistHow").setAttribute("aria-expanded", !box.hidden); };
@@ -10639,12 +10659,20 @@ document.querySelectorAll(".mod-today").forEach(b => b.onclick = () => selectDay
 $("calIcsMonth").onclick = () => { const [y, m] = calMonth.split("-").map(Number), last = `${calMonth}-${String(new Date(y, m, 0).getDate()).padStart(2, "0")}`; exportIcs(`${calMonth}-01` < today() ? today() : `${calMonth}-01`, last, `fpt-${calMonth}.ics`); };
 $("calPrev").onclick = () => { const [y, m] = calMonth.split("-").map(Number); const d = new Date(y, m - 2, 1); calMonth = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); renderCalendar(); };
 $("calNext").onclick = () => { const [y, m] = calMonth.split("-").map(Number); const d = new Date(y, m, 1); calMonth = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); renderCalendar(); };
+// Today's weight (kg) and waist (cm), from the Lichaam block or from a body weight goal. False = not a valid number.
+function saveBodyWeight(w){
+  if (!(w > 20 && w < 400)){ toast("Vul je gewicht in " + U() + " in"); return false; }
+  prefs.body = Object.assign({}, prefs.body, { [today()]: w }); savePrefs();
+  renderBodyWeight(); renderProfile(); toast("Gewicht opgeslagen: " + fw(w)); return true;
+}
+function saveWaist(cm){
+  if (!(cm >= 40 && cm <= 200)){ toast("Vul je tailleomtrek in, bv. 85 cm of 33,5 inch"); return false; }
+  prefs.waist = Object.assign({}, waistLog(), { [today()]: Math.round(cm * 10) / 10 }); clearProfileWaist(); savePrefs();
+  renderBodyChart(); renderProfile(); demoRefit(); toast("Tailleomtrek opgeslagen: " + physFmt("tw", toWaist(cm))); return true;
+}
 $("bwForm").addEventListener("submit", e => {
   e.preventDefault();
-  const w = fromU(parseFloat(String($("bwInput").value.trim() || $("bwInput").placeholder).replace(",", ".")));
-  if (!(w > 20 && w < 400)){ toast("Vul je gewicht in " + U() + " in"); return; }
-  prefs.body = Object.assign({}, prefs.body, { [today()]: w }); savePrefs();
-  $("bwInput").value = ""; renderBodyWeight(); renderProfile(); toast("Gewicht opgeslagen: " + fw(w));
+  if (saveBodyWeight(fromU(parseFloat(String($("bwInput").value.trim() || $("bwInput").placeholder).replace(",", "."))))) $("bwInput").value = "";
 });
 // The tabs at the bottom: every page keeps its own scroll position; a tap on the tab you are on goes to the top.
 const pageY = {};
@@ -11973,7 +12001,7 @@ function renderLinks(){
     row("G", "garmin", "Garmin Connect", `<small>Garmin geeft alleen goedgekeurde partners rechtstreeks toegang. Daarom loopt het via intervals.icu (gratis, hieronder): elke activiteit op je Garmin, zoals een looptocht, komt dan vanzelf als training in je logboek. Garmin → intervals.icu → FPT.</small>
         <small>Of eenmalig: exporteer de activiteit op connect.garmin.com (⚙ → Origineel exporteren) en laad het bestand hier in.</small>`,
       I ? "Via intervals.icu" : viaS ? "Via Strava" : "Via bestand", !!(I || viaS), `<button class="ghost" type="button" data-lk-in>Garmin-bestand inladen</button><button class="ghost" type="button" data-lk-file>Bestand van je laatste training</button>`) +
-    row("i", "icu", "intervals.icu", I ? `<small>Gekoppeld. Nieuwe activiteiten (ook van je Garmin) komen vanzelf in je logboek, je gewicht en je fysiologie (slaap, HRV, stappen …) bij Voortgang → Lichaam.</small>${I.name ? `<small translate="no">${esc(I.name)}</small>` : ""}${I.bad ? "<small>intervals.icu weigert je API-sleutel. Koppel opnieuw met een nieuwe sleutel.</small>" : ""}`
+    row("i", "icu", "intervals.icu", I ? `<small>Gekoppeld. Nieuwe activiteiten (ook van je Garmin) komen vanzelf in je logboek, je gewicht en je fysiologie (slaap, HRV, stappen …) bij Data → Lichaam.</small>${I.name ? `<small translate="no">${esc(I.name)}</small>` : ""}${I.bad ? "<small>intervals.icu weigert je API-sleutel. Koppel opnieuw met een nieuwe sleutel.</small>" : ""}`
         : `<small>Gratis en automatisch. Zo koppel je het:</small><small>1. Maak een gratis account op intervals.icu en koppel daar Garmin Connect (Settings → Connections).</small><small>2. Kopieer bij Settings → Developer Settings je Athlete ID en API key en vul ze hier in.</small>`,
       I ? (I.bad ? "Opnieuw koppelen" : "Gekoppeld") : "Niet gekoppeld", !!(I && !I.bad),
       I && !I.bad ? `<label class="lk-auto"><input type="checkbox" id="lkIcuPull"${I.pull !== false ? " checked" : ""}>Activiteiten in je logboek zetten</label><label class="lk-auto"><input type="checkbox" id="lkIcuWell"${I.well !== false ? " checked" : ""}>Gewicht en fysiologie ophalen</label><button class="ghost" type="button" id="lkIcuGet">Nu ophalen</button><button class="ghost" type="button" id="lkIcuOff">Ontkoppelen</button>`

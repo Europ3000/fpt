@@ -57,7 +57,7 @@ function renderKcal(){
   const kg = latestBw();
   if (!kg){
     $("kcalWeeks").innerHTML = ""; $("kcalSplit").innerHTML = "";
-    $("kcalNote").textContent = "Vul je lichaamsgewicht in (Instellingen → Taal en profiel, of Voortgang → Lichaam), dan berekent de app je calorieverbruik.";
+    $("kcalNote").textContent = "Vul je lichaamsgewicht in (Instellingen → Taal en profiel, of Data → Lichaam), dan berekent de app je calorieverbruik.";
     return;
   }
   const per = {};
@@ -263,9 +263,7 @@ function saveProfileField(id){
 $("waistForm").addEventListener("submit", e => {
   e.preventDefault();
   const v = parseFloat(String($("pWaist").value.trim() || $("pWaist").placeholder).replace(",", ".")), cm = waistUnit() === "in" ? v * 2.54 : v;
-  if (!(cm >= 40 && cm <= 200)){ toast("Vul je tailleomtrek in, bv. 85 cm of 33,5 inch"); return; }
-  prefs.waist = Object.assign({}, waistLog(), { [today()]: Math.round(cm * 10) / 10 }); clearProfileWaist(); savePrefs();
-  $("pWaist").value = ""; renderBodyChart(); renderProfile(); demoRefit(); toast("Tailleomtrek opgeslagen: " + physFmt("tw", toWaist(cm)));
+  if (saveWaist(cm)) $("pWaist").value = "";
 });
 $("pWaistUnit").onclick = e => { const b = e.target.closest("button"); if (!b) return; prefs.waistUnit = b.dataset.v; savePrefs(); renderBodyChart(); renderProfile(); };
 $("waistHow").onclick = () => { const box = $("waistHowBox"); box.hidden = !box.hidden; $("waistHow").setAttribute("aria-expanded", !box.hidden); };

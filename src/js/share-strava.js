@@ -87,7 +87,7 @@ const SUMMARY = [
   ["🧭", "De juiste oefening, goed uitgevoerd", "Elke oefening heeft een animatie, een korte uitleg en de spiergroepen die je traint. Lukt iets niet of is het toestel bezet? Dan krijg je meteen een gelijkwaardig alternatief.", "Naar de oefeningen", "ex"],
   ["🗓️", "Plan je week", "Tik aan op welke dagen je traint of zet elke training op een vaste dag. In de kalender zie je wat je deed en wat er komt, en je zet je planning in je agenda.", "Naar Planning", "week"],
   ["🎯", "Train naar een doel", "Kies waarvoor je traint, je streefgewicht, een prestatie op een oefening of een loopwedstrijd. Je ziet hoe ver je staat en krijgt een plan met tips.", "Doelen bekijken", "goals"],
-  ["📈", "Zie wat je bereikt", "Voortgang toont je grafiek per oefening, je gewicht en je logboek. Met Meer blokken tonen zie je ook je getrainde spieren, herstel, balans en mijlpalen.", "Naar Voortgang", "stats"]
+  ["📈", "Zie wat je bereikt", "Data toont je grafiek per oefening, je gewicht en je logboek. Met Meer blokken tonen zie je ook je getrainde spieren, herstel, balans en mijlpalen.", "Naar Data", "stats"]
 ];
 function openSummary(){
   const sh = $("shareSheet");

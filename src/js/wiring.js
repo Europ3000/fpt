@@ -32,12 +32,20 @@ document.querySelectorAll(".mod-today").forEach(b => b.onclick = () => selectDay
 $("calIcsMonth").onclick = () => { const [y, m] = calMonth.split("-").map(Number), last = `${calMonth}-${String(new Date(y, m, 0).getDate()).padStart(2, "0")}`; exportIcs(`${calMonth}-01` < today() ? today() : `${calMonth}-01`, last, `fpt-${calMonth}.ics`); };
 $("calPrev").onclick = () => { const [y, m] = calMonth.split("-").map(Number); const d = new Date(y, m - 2, 1); calMonth = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); renderCalendar(); };
 $("calNext").onclick = () => { const [y, m] = calMonth.split("-").map(Number); const d = new Date(y, m, 1); calMonth = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); renderCalendar(); };
+// Today's weight (kg) and waist (cm), from the Lichaam block or from a body weight goal. False = not a valid number.
+function saveBodyWeight(w){
+  if (!(w > 20 && w < 400)){ toast("Vul je gewicht in " + U() + " in"); return false; }
+  prefs.body = Object.assign({}, prefs.body, { [today()]: w }); savePrefs();
+  renderBodyWeight(); renderProfile(); toast("Gewicht opgeslagen: " + fw(w)); return true;
+}
+function saveWaist(cm){
+  if (!(cm >= 40 && cm <= 200)){ toast("Vul je tailleomtrek in, bv. 85 cm of 33,5 inch"); return false; }
+  prefs.waist = Object.assign({}, waistLog(), { [today()]: Math.round(cm * 10) / 10 }); clearProfileWaist(); savePrefs();
+  renderBodyChart(); renderProfile(); demoRefit(); toast("Tailleomtrek opgeslagen: " + physFmt("tw", toWaist(cm))); return true;
+}
 $("bwForm").addEventListener("submit", e => {
   e.preventDefault();
-  const w = fromU(parseFloat(String($("bwInput").value.trim() || $("bwInput").placeholder).replace(",", ".")));
-  if (!(w > 20 && w < 400)){ toast("Vul je gewicht in " + U() + " in"); return; }
-  prefs.body = Object.assign({}, prefs.body, { [today()]: w }); savePrefs();
-  $("bwInput").value = ""; renderBodyWeight(); renderProfile(); toast("Gewicht opgeslagen: " + fw(w));
+  if (saveBodyWeight(fromU(parseFloat(String($("bwInput").value.trim() || $("bwInput").placeholder).replace(",", "."))))) $("bwInput").value = "";
 });
 // The tabs at the bottom: every page keeps its own scroll position; a tap on the tab you are on goes to the top.
 const pageY = {};

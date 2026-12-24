@@ -46,7 +46,7 @@ const GOAL_TYPES = {
   dist: { label: "Afstand in één sessie", unit: "dist", hint: "De grootste afstand in één training." },
   dur:  { label: "Duur in één sessie", unit: "min", hint: "Je langste sessie in minuten." },
   pace: { label: "Afstand binnen tijd", unit: "km", unit2: "min", hint: "Deze afstand afleggen binnen deze tijd. Berekend uit je tempo, ook als je een andere afstand liep." },
-  body: { label: "Lichaamsgewicht", unit: "w", hint: "Je gewicht uit Voortgang → Lichaam. Werkt om af te vallen en om aan te komen." },
+  body: { label: "Lichaamsgewicht", unit: "w", hint: "Je gewicht uit Data → Lichaam. Werkt om af te vallen en om aan te komen." },
   freq: { label: "Trainingen per week", unit: "", hint: "Gemiddeld over de laatste 4 weken." },
   race: { label: "Wedstrijd", unit: "km", hint: "Kies de datum van je wedstrijd. In Planning krijg je een loopschema per week, afgestemd op je trainingsdagen." }
 };
@@ -143,11 +143,33 @@ function goalStatus(g, ev){
   const per = v2 => ev.unit === "w" ? fw(Math.round(Math.abs(v2) * 10) / 10) : `${fmt(Math.round(Math.abs(v2) * 10) / 10)}${ev.unit === "min" && ev.type === "pace" ? " min" : unitText(ev.unit, g.name) ? " " + unitText(ev.unit, g.name) : ""}`;
   return ok ? `Op schema: met je tempo (${per(rate)}/week) haal je het.` : `Iets achter: je hebt ongeveer ${per((ev.target - ev.cur) / Math.max(left, 0.1))} per week nodig.`;
 }
+// Under a body weight goal: enter your weight or waist right there. Both go where Data → Lichaam reads them.
+const goalMeasureHtml = () => `<div class="gm"><div class="gm-btns"><button type="button" class="gm-btn" data-gm="w" aria-expanded="false">Gewicht ingeven</button><button type="button" class="gm-btn" data-gm="tw" aria-expanded="false">Taille ingeven</button></div><div class="gm-box" hidden></div></div>`;
+function goalMeasureForm(k){
+  const w = k === "w", last = w ? latestBw() : latestWaist();
+  const unit = w ? U() : waistUnit() === "in" ? "inch" : "cm";
+  const hint = last ? fmt(Math.round((w ? toU(last) : toWaist(last)) * 10) / 10) : w ? "78,5" : "85";
+  return `<form class="entry-row bw-form" data-gmf="${k}"><label class="field weight"><input type="text" inputmode="decimal" autocomplete="off" placeholder="${esc(hint)}" aria-label="${w ? "Je lichaamsgewicht vandaag" : "Tailleomtrek"}"><span>${unit}</span></label><button class="save" type="submit">Opslaan</button></form>${w ? "" : `<div class="waist-how">${$("waistHowBox").innerHTML}</div>`}`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-gm]"); if (!b) return;
+  const box = b.closest(".gm"), body = box.querySelector(".gm-box"), open = b.getAttribute("aria-expanded") !== "true";
+  box.querySelectorAll("[data-gm]").forEach(x => x.setAttribute("aria-expanded", open && x === b));
+  body.hidden = !open; body.innerHTML = open ? goalMeasureForm(b.dataset.gm) : "";
+});
+document.addEventListener("submit", e => {
+  const f = e.target.closest && e.target.closest("[data-gmf]"); if (!f) return;
+  e.preventDefault();
+  const v = parseFloat(f.querySelector("input").value.trim().replace(",", "."));
+  if (!(f.dataset.gmf === "w" ? saveBodyWeight(fromU(v)) : saveWaist(waistUnit() === "in" ? v * 2.54 : v))) return;
+  renderPlanning(); if (page === "today") renderToday();
+});
 function goalRow(g){
   const ev = goalEval(g), name = goalLabel(g.name);
   return `<div class="goal${ev.done ? " done" : ""}"><div class="goal-top"><b>${esc(name)}</b><span>${esc(ev.curText)} / ${esc(ev.targetText)}${g.date ? ` · tegen ${esc(shortDate(g.date))}` : ""}</span></div>
     <small class="goal-type">${esc(GOAL_TYPES[ev.type].label)}</small>
     <div class="mb-track"><div class="mb-fill" style="width:${ev.pct}%"></div></div><p class="note">${esc(goalStatus(g, ev))}</p>
+    ${ev.type === "body" ? goalMeasureHtml() : ""}
     ${ev.done ? "" : `<details class="how goal-plan"><summary>Plan en tips</summary>${goalPlanHtml(g)}</details>`}</div>`;
 }
 // ---------- Goal coach: is the goal realistic, how often to train, and the next step ----------
