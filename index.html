@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-Yc6JQV+J/czfUZ2aM7w6F3D4dNrgE1mrCme9iB6SnxE=' 'sha256-1Dy+/ymNfx4xNqugvpHXnPlsrWqUB7F5piCCnCTcvN4='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-hZ6YydGms3pHu4OdGpx30jiFqqOGLN/fp+4PAKCb2YM=' 'sha256-3xfknmc6sLJY9Zn0uAY7+nADaGVvFDPIAqZI7XA2Yqg='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=016f81b7fc">
+<link rel="preload" as="script" href="app.js?v=4d50a115da">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=c992a62820", "fr": "i18n/fr.js?v=34153f483e", "es": "i18n/es.js?v=5be3e393c3", "de": "i18n/de.js?v=1ec45d34fd", "it": "i18n/it.js?v=784d025531", "pt": "i18n/pt.js?v=c33b00cbe8", "ru": "i18n/ru.js?v=7060a9502f", "zh": "i18n/zh.js?v=a733e088e1", "ar": "i18n/ar.js?v=c851dd1a8c", "hi": "i18n/hi.js?v=927c8b633b"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=9f00a32b03", "fr": "i18n/fr.js?v=a8ccf79db0", "es": "i18n/es.js?v=5704ddde46", "de": "i18n/de.js?v=e1998db87f", "it": "i18n/it.js?v=f00f751b69", "pt": "i18n/pt.js?v=3a6285fbdc", "ru": "i18n/ru.js?v=f98aeff61d", "zh": "i18n/zh.js?v=aaf564eec9", "ar": "i18n/ar.js?v=a39ee15659", "hi": "i18n/hi.js?v=d78c8d7bfc"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -601,7 +601,8 @@ body.focus .ex.focused{margin-top:0}
 .mod-today:active{background:var(--ember);color:var(--on-accent)}
 .chev{color:var(--muted);font-size:1rem;transition:transform .2s}
 .mod.closed .chev{transform:rotate(-90deg)}
-.mod.closed .mod-body{display:none}
+/* !important: a body with its own display (#raceBody is a grid) must fold too. */
+.mod.closed .mod-body{display:none!important}
 .mod-body{display:flex;flex-direction:column;gap:12px;min-width:0}
 .mod-order{display:flex;gap:6px;flex:none}
 .mod-order-btn{font:inherit;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:9px;
@@ -2531,6 +2532,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=016f81b7fc"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=4d50a115da"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

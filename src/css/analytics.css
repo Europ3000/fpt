@@ -105,7 +105,8 @@
 .mod-today:active{background:var(--ember);color:var(--on-accent)}
 .chev{color:var(--muted);font-size:1rem;transition:transform .2s}
 .mod.closed .chev{transform:rotate(-90deg)}
-.mod.closed .mod-body{display:none}
+/* !important: a body with its own display (#raceBody is a grid) must fold too. */
+.mod.closed .mod-body{display:none!important}
 .mod-body{display:flex;flex-direction:column;gap:12px;min-width:0}
 .mod-order{display:flex;gap:6px;flex:none}
 .mod-order-btn{font:inherit;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:9px;

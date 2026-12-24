@@ -62,6 +62,6 @@ async function exportIcs(from, to, name, msg){
   const r = icsBuild(from, to);
   if (!r.n){ if (msg) msg.textContent = "Er staat niets gepland in deze periode."; toast("Niets gepland in deze periode"); return; }
   await saveFile(name, new Blob([r.text], { type: "text/calendar" }));
-  if (msg) msg.textContent = "Agendabestand klaar. Open het bestand om alles in je agenda te zetten.";
+  if (msg) msg.innerHTML = `<span>${r.n === 1 ? "1 afspraak in het agendabestand." : `${r.n} afspraken in het agendabestand.`}</span> <span>Ze staan pas in je agenda als je het bestand opent of importeert.</span> <span>Google Agenda op de pc: Instellingen → Importeren en exporteren.</span>`;
   toast("Agendabestand klaar");
 }
