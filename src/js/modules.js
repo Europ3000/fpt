@@ -4,7 +4,7 @@ function setupModules(){
   setupModulesIn("planBody", "planOrder", "planClosed");
 }
 const STATS_CLOSED = ["week", "cal"], TODAY_CLOSED = [];
-const STATS_CORE = ["progress", "overview", "body", "history"], STATS_OPEN = ["progress", "overview", "body"];
+const STATS_CORE = ["progress", "advice", "overview", "body", "history"], STATS_OPEN = ["progress", "overview", "body"];
 const statsClassic = () => !prefs.modNew && !!(prefs.modOrder || prefs.modClosed);
 const statsLess = () => !statsClassic() && !prefs.modMore;
 const statsIds = () => [...$("statsBody").querySelectorAll(".mod")].map(m => m.dataset.mod);
@@ -24,6 +24,8 @@ function setupModulesIn(boxId, orderKey, closedKey){
   if (boxId === "statsBody" && prefs[orderKey] && !prefs.orderV5){ prefs[orderKey] = prefs[orderKey].filter(x => x !== "history").concat(["history"]); prefs.orderV5 = true; savePrefs(); }
   if (boxId === "statsBody" && prefs[orderKey] && !prefs.orderV4){ prefs[orderKey] = ["muscles"].concat(prefs[orderKey].filter(x => x !== "muscles" && x !== "food"), ["food"]); prefs.orderV4 = true; savePrefs(); }
   if (boxId === "statsBody" && prefs[orderKey] && !prefs.orderV6){ const o = prefs[orderKey].filter(x => x !== "balance"); o.splice(Math.min(1, o.length), 0, "balance"); prefs[orderKey] = o; prefs.orderV6 = true; savePrefs(); }
+  // Balans en voorstellen sits right under Vooruitgang; once also for an arranged Voortgang.
+  if (boxId === "statsBody" && prefs[orderKey] && !prefs.orderV7){ const o = prefs[orderKey].filter(x => x !== "advice"); o.splice(o.indexOf("progress") + 1, 0, "advice"); prefs[orderKey] = o; prefs.orderV7 = true; savePrefs(); }
   if (boxId === "statsBody" && prefs[orderKey] && !prefs[orderKey].includes("food")){ const o = prefs[orderKey].slice(), i = o.indexOf("kcal"); o.splice(i < 0 ? 0 : i + 1, 0, "food"); prefs[orderKey] = o; savePrefs(); }
   if (boxId === "statsBody" && prefs[orderKey] && !prefs[orderKey].includes("recovery")){ const o = prefs[orderKey].slice(), i = o.indexOf("muscles"); o.splice(i < 0 ? 0 : i + 1, 0, "recovery"); prefs[orderKey] = o; savePrefs(); }
   // Milestones sit folded at the bottom; once also for arranged or folded Analytics.

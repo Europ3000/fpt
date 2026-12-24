@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-B2Y2GMKE+wpZ/MohbzbIE7MeU+fp/YFIZKKXWHnwmM0=' 'sha256-ZeEREu27ewmW9yxJerCQoSr8rc8YOX0g6AIhC71nMyc='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-B2Y2GMKE+wpZ/MohbzbIE7MeU+fp/YFIZKKXWHnwmM0=' 'sha256-rz7mwmvBAIXSAtjwo8b1vAdJHUODZleVasrmaianSfI='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=f2844719cb">
+<link rel="preload" as="script" href="app.js?v=bf406acaa0">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
@@ -1928,16 +1928,6 @@ h1,h2,h3{overflow-wrap:anywhere}
 
         </div>
       </section>
-      <section class="panel mod" data-mod="advice">
-        <div class="mod-head">
-          <button class="mod-toggle" type="button" aria-expanded="true"><h2>Balans en voorstellen</h2><span class="chev" aria-hidden="true">▾</span></button>
-          <span class="mod-order"><button class="mod-order-btn mod-order-toggle" type="button" aria-label="Volgorde aanpassen" title="Volgorde aanpassen"><span aria-hidden="true">⌃</span><span aria-hidden="true">⌄</span></button><button class="mod-order-btn mod-up" type="button" aria-label="Omhoog" title="Omhoog" hidden>▲</button><button class="mod-order-btn mod-down" type="button" aria-label="Omlaag" title="Omlaag" hidden>▼</button></span>
-        </div>
-        <div class="mod-body">
-          <div id="advice"></div>
-          <div id="profStrength"></div>
-        </div>
-      </section>
       <section class="panel mod" data-mod="overview" data-need>
         <div class="mod-head">
           <button class="mod-toggle" type="button" aria-expanded="true"><h2>Overzicht</h2><span class="chev" aria-hidden="true">▾</span></button>
@@ -1980,6 +1970,16 @@ h1,h2,h3{overflow-wrap:anywhere}
           <div class="trends" id="trends" hidden></div>
           <h3 class="lvl-head">Krachtniveau</h3>
           <div id="strength"></div>
+        </div>
+      </section>
+      <section class="panel mod" data-mod="advice">
+        <div class="mod-head">
+          <button class="mod-toggle" type="button" aria-expanded="true"><h2>Balans en voorstellen</h2><span class="chev" aria-hidden="true">▾</span></button>
+          <span class="mod-order"><button class="mod-order-btn mod-order-toggle" type="button" aria-label="Volgorde aanpassen" title="Volgorde aanpassen"><span aria-hidden="true">⌃</span><span aria-hidden="true">⌄</span></button><button class="mod-order-btn mod-up" type="button" aria-label="Omhoog" title="Omhoog" hidden>▲</button><button class="mod-order-btn mod-down" type="button" aria-label="Omlaag" title="Omlaag" hidden>▼</button></span>
+        </div>
+        <div class="mod-body">
+          <div id="advice"></div>
+          <div id="profStrength"></div>
         </div>
       </section>
       <section class="panel mod" data-mod="body">
@@ -2619,6 +2619,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=f2844719cb"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=bf406acaa0"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>
