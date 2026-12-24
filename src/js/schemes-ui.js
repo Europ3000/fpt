@@ -190,7 +190,7 @@ function exerciseCatalog(){
 }
 // Search text for one exercise: its name, Dutch label, description and muscles, so typing a body part
 // (bv. "borst") or a word from the name (bv. "curl") both find it, in whichever language is shown.
-const normSearch = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+const normSearch = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ı/g, "i");
 function addNameHaystack(n, label){
   const [, desc] = NL[n] || ["", ""], mus = MUSCLES[n] ? MUSCLES[n][0].concat(MUSCLES[n][1]) : [];
   return normSearch([n, label, tr(desc), ...mus.map(m => tr(m))].join(" "));

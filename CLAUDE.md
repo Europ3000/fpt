@@ -1,6 +1,6 @@
 # FPT – Fitness Progress Tracker
 
-Phone-first training app (Dutch source text, translated in the page to 10 more languages).
+Phone-first training app (Dutch source text, translated in the page to 13 more languages).
 
 - The app's source (no bundler, no modules system; `src/appsource.py` explains it):
   - `src/training-log.html`: the page itself (head, markup) and, in load order, `<link>` tags for `src/css/*.css`,
@@ -212,7 +212,7 @@ Phone-first training app (Dutch source text, translated in the page to 10 more l
 ## Translations
 
 - All visible text is written in Dutch. `src/i18n/*.tsv` holds one line per Dutch string:
-  `dutch<TAB>en<TAB>fr<TAB>es<TAB>de<TAB>it<TAB>pt<TAB>ru<TAB>zh<TAB>ar<TAB>hi`.
+  `dutch<TAB>en<TAB>fr<TAB>es<TAB>de<TAB>it<TAB>pt<TAB>ru<TAB>zh<TAB>ar<TAB>hi<TAB>tr<TAB>id<TAB>ja`.
   Dynamic text uses placeholders: `Set {0} opslaan`.
 - After changing text or translations: `python src/tools/i18n_build.py src/training-log.html src/i18n`
   (writes the table to `src/i18n/i18n-data.js`, generated: do not edit it by hand), then `python src/build.py`.

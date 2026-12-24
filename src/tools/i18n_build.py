@@ -1,12 +1,12 @@
 """Write the translation table: src/i18n/i18n-data.js (training-log.html loads it; build.py splits it per language).
-Translation files: i18n/*.tsv, one line per Dutch string:  dutch<TAB>en<TAB>fr<TAB>es<TAB>de<TAB>it<TAB>pt<TAB>ru<TAB>zh<TAB>ar<TAB>hi
+Translation files: i18n/*.tsv, one line per Dutch string:  dutch<TAB>en<TAB>fr<TAB>es<TAB>de<TAB>it<TAB>pt<TAB>ru<TAB>zh<TAB>ar<TAB>hi<TAB>tr<TAB>id<TAB>ja
 An empty cell (or "=") keeps the Dutch/original text. Placeholders {0} {1} must survive in every language.
 usage: py src/tools/i18n_build.py src/training-log.html src/i18n
 """
 import sys, re, json, pathlib
 
 page_path, d = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
-LANGS = ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi"]
+LANGS = ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi", "tr", "id", "ja"]
 rows, problems = {}, []
 for f in sorted(d.glob("*.tsv")):
     for ln, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):

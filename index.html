@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-NKY/bJZgW9Q0gPqZ+Axub2gqXNouyPQHgj91BGzNiF8=' 'sha256-R62Vd5B6bi6Ny0Ym63a4hnFu0zdZAUupZ25EKfu9j44='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-yaAEXa9ysuTAAuY3GzMb3wG5116T2aPYDnFaBIZi6oo=' 'sha256-pPm+aGrFuMD/w72NRYpMdTy3++YwLcZWB6yRe9dLPsc='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=1f8b58a7d9">
+<link rel="preload" as="script" href="app.js?v=dd9cc52551">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
-window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=ee87c7e768", "fr": "i18n/fr.js?v=ed5bf2f921", "es": "i18n/es.js?v=b225110c98", "de": "i18n/de.js?v=34297b0313", "it": "i18n/it.js?v=ce4d37ea94", "pt": "i18n/pt.js?v=be98333561", "ru": "i18n/ru.js?v=f729ab1d64", "zh": "i18n/zh.js?v=96c8db973d", "ar": "i18n/ar.js?v=966116e305", "hi": "i18n/hi.js?v=c2fe99e5f3"};
+window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi", "tr", "id", "ja"]};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=d08df4bc1b", "fr": "i18n/fr.js?v=552b9d568a", "es": "i18n/es.js?v=b36461b7de", "de": "i18n/de.js?v=116c33492d", "it": "i18n/it.js?v=933b0a8da4", "pt": "i18n/pt.js?v=b9b543fa3f", "ru": "i18n/ru.js?v=7ff3e05bcf", "zh": "i18n/zh.js?v=bd439b1ee3", "ar": "i18n/ar.js?v=28470dcec2", "hi": "i18n/hi.js?v=26a4e59f97", "tr": "i18n/tr.js?v=67b196307f", "id": "i18n/id.js?v=7b06934f2f", "ja": "i18n/ja.js?v=cd75203c33"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -414,6 +414,10 @@ body.resting .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .day-btns .edit-toggle{padding-inline:10px;line-height:1.2;white-space:normal}
 .day-btns .start-btn{flex:1 0 auto;white-space:nowrap}
 @media (max-width:400px){ .day-btns .edit-toggle{font-size:.84rem} }
+@media (max-width:400px){
+  :root:is(:lang(tr),:lang(fr),:lang(es),:lang(ru)) .day-btns .start-btn{flex-shrink:1;white-space:normal}   /* long words: the row must still fit */
+  :root:lang(ja) .day-btns .edit-toggle{padding-inline:6px;white-space:nowrap}
+}
 .focusbar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px}
 .focusbar button{font:inherit;font-size:1.5rem;font-weight:700;width:52px;height:44px;border-radius:10px;border:0;background:var(--paper);color:var(--ink);cursor:pointer}
 .focusbar button:disabled{opacity:.3}
@@ -2632,6 +2636,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=1f8b58a7d9"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=dd9cc52551"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

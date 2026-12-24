@@ -61,7 +61,7 @@ JOUW GEGEVENS
 HANDIG
 • Snel loggen met een eigen cijfertoetsenbord, makkelijk met één hand.
 • Werkt ook zonder internet.
-• In 11 talen: Nederlands, Engels, Frans, Spaans, Duits, Italiaans, Portugees, Russisch, Chinees, Arabisch en Hindi.
+• In 14 talen: Nederlands, Engels, Frans, Spaans, Duits, Italiaans, Portugees, Russisch, Chinees, Arabisch, Hindi, Turks, Indonesisch en Japans.
 • Licht en donker thema.
 
 FPT is een hulpmiddel om te trainen en bij te houden, geen medisch hulpmiddel en geen vervanging voor advies van een arts of kinesitherapeut. Twijfel je over je gezondheid of een blessure, praat dan eerst met een zorgverlener.
@@ -119,7 +119,7 @@ YOUR DATA
 HANDY
 • Fast logging with a custom number pad, easy with one hand.
 • Works without internet.
-• In 11 languages: Dutch, English, French, Spanish, German, Italian, Portuguese, Russian, Chinese, Arabic and Hindi.
+• In 14 languages: Dutch, English, French, Spanish, German, Italian, Portuguese, Russian, Chinese, Arabic, Hindi, Turkish, Indonesian and Japanese.
 • Light and dark theme.
 
 FPT is a tool for training and tracking, not a medical device and no replacement for advice from a doctor or physiotherapist. If you doubt your health or an injury, talk to a healthcare professional first.
@@ -127,7 +127,7 @@ FPT is a tool for training and tracking, not a medical device and no replacement
 Questions or ideas? privacy@fptfit.app
 ```
 
-Andere talen: laat Play Console vertalen of plak de Engelse tekst (de app zelf kent 11 talen). Houd de titel per taal ≤ 30 tekens.
+Andere talen: laat Play Console vertalen of plak de Engelse tekst (de app zelf kent 14 talen). Houd de titel per taal ≤ 30 tekens.
 
 ---
 

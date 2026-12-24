@@ -13,7 +13,7 @@ test("tip van de dag: geen dubbele tips en alles is vertaald", async () => {
   assert.equal(new Set(all).size, all.length);
   const dir = path.join(__dirname, "../src/i18n"), rows = new Map();
   fs.readdirSync(dir).filter(f => f.endsWith(".tsv")).forEach(f => fs.readFileSync(path.join(dir, f), "utf8").split(/\r?\n/).forEach(l => { const c = l.split("\t"); rows.set(c[0], c); }));
-  assert.deepEqual(all.filter(t => !rows.has(t) || rows.get(t).length !== 11 || rows.get(t).some(x => !x)), []);
+  assert.deepEqual(all.filter(t => !rows.has(t) || rows.get(t).length !== 14 || rows.get(t).some(x => !x)), []);
   assert.ok(J(a, "GENERAL_TIPS.concat(Object.values(FOR_TIPS).flat()).every(t => TIP_CATS[t[0]])"));
 });
 

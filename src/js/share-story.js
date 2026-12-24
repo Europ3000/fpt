@@ -68,7 +68,7 @@ const STORY_STYLES = {
       x.save(); x.translate(cx, ty + 110); x.scale(k, k); x.translate(-cx, -(ty + 110));
       x.fillStyle = "rgba(42,29,20,.14)"; roundRect(x, tx + 8, ty + 8, tw, 220, 28); x.fill();
       x.fillStyle = CARD; roundRect(x, tx, ty, tw, 220, 28); x.fill();
-      const lab = tl.lab.toUpperCase(), val = countText(tl, phase(t, 1.3 + i * .2, 2.8 + i * .2));
+      const lab = tl.lab.toLocaleUpperCase(LOC()), val = countText(tl, phase(t, 1.3 + i * .2, 2.8 + i * .2));
       x.fillStyle = MUTED; fitFont(x, lab, "700 {s}px Inter", 30, tw - 24); x.fillText(lab, cx, ty + 60);
       x.fillStyle = i === 2 ? TEAL : INK; fitFont(x, val, "900 {s}px Fraunces", 84, tw - 24); x.fillText(val, cx, ty + 155);
       x.fillStyle = MUTED; x.font = "500 30px Inter"; x.fillText(tl.unit, cx, ty + 198);
@@ -109,7 +109,7 @@ const STORY_STYLES = {
     x.direction = rtl ? "rtl" : "ltr";
     const lp = popIn(phase(t, .1, 1));
     if (A.logo && lp > 0){ const z = 140 * lp, lx0 = rtl ? W - 80 - 140 : 80; x.drawImage(A.logo, lx0 + (140 - z) / 2, 90 + (140 - z) / 2, z, z); }
-    const tp = easeOut(phase(t, .45, 1.2)), title = d.title.toUpperCase();
+    const tp = easeOut(phase(t, .45, 1.2)), title = d.title.toLocaleUpperCase(LOC());
     x.globalAlpha = tp; x.textAlign = al; x.fillStyle = "#fff";
     fitFont(x, title, "italic 800 {s}px 'Barlow Condensed'", 170, W - 160); x.fillText(title, lx - (1 - tp) * 90 * sx, 420);
     x.font = "600 40px Inter"; x.fillText(d.date, lx, 490);
@@ -123,7 +123,7 @@ const STORY_STYLES = {
       x.fillStyle = "#fff"; roundRect(x, tx, ty, tw, 230, 26); x.fill(); x.restore();
       x.fillStyle = i === 0 ? ORANGE : i === 1 ? BLUE : INK; x.fillRect(tx + 26, ty + 26, 46, 8);
       x.textAlign = "center";
-      const lab = tl.lab.toUpperCase(), val = countText(tl, phase(t, 1.2 + i * .18, 2.7 + i * .18));
+      const lab = tl.lab.toLocaleUpperCase(LOC()), val = countText(tl, phase(t, 1.2 + i * .18, 2.7 + i * .18));
       x.fillStyle = MUTED; fitFont(x, lab, "700 {s}px Inter", 28, tw - 30); x.fillText(lab, cx, ty + 80);
       x.fillStyle = INK; fitFont(x, val, "italic 800 {s}px 'Barlow Condensed'", 112, tw - 30); x.fillText(val, cx, ty + 175);
       x.fillStyle = MUTED; x.font = "600 28px Inter"; x.fillText(tl.unit, cx, ty + 212);
@@ -175,7 +175,7 @@ const STORY_STYLES = {
     x.strokeStyle = rg; x.lineWidth = 8; x.setLineDash([60, 26]); glow(CY, 24); x.beginPath(); x.arc(0, 0, 170 * Math.max(.01, lp), 0, Math.PI * 2); x.stroke();
     x.restore(); x.shadowBlur = 0;
     if (A.logo && lp > 0){ const z = 230 * lp; x.drawImage(A.logo, W / 2 - z / 2, 330 - z / 2, z, z); }
-    const tp = easeOut(phase(t, .6, 1.3)), title = d.title.toUpperCase();
+    const tp = easeOut(phase(t, .6, 1.3)), title = d.title.toLocaleUpperCase(LOC());
     x.globalAlpha = tp;
     const tg = x.createLinearGradient(140, 0, W - 140, 0); tg.addColorStop(0, CY); tg.addColorStop(.5, VI); tg.addColorStop(1, PK);
     x.fillStyle = tg; glow(VI, 30); fitFont(x, title, "800 {s}px Orbitron", 88, W - 140); x.fillText(title, W / 2, 640 + (1 - tp) * 40);
@@ -190,7 +190,7 @@ const STORY_STYLES = {
       x.fillStyle = "rgba(255,255,255,.06)"; roundRect(x, tx, ty, tw, 220, 26); x.fill();
       const bg2 = x.createLinearGradient(tx, ty, tx + tw, ty + 220); bg2.addColorStop(0, CY); bg2.addColorStop(1, PK);
       x.strokeStyle = bg2; x.lineWidth = 3; glow(i === 1 ? VI : CY, 18); roundRect(x, tx, ty, tw, 220, 26); x.stroke(); x.shadowBlur = 0;
-      const lab = tl.lab.toUpperCase(), val = countText(tl, phase(t, 1.3 + i * .2, 2.8 + i * .2));
+      const lab = tl.lab.toLocaleUpperCase(LOC()), val = countText(tl, phase(t, 1.3 + i * .2, 2.8 + i * .2));
       x.fillStyle = MUTED; fitFont(x, lab, "700 {s}px Inter", 28, tw - 24); x.fillText(lab, cx, ty + 60);
       x.fillStyle = INK; glow(CY, 16); fitFont(x, val, "800 {s}px Orbitron", 70, tw - 30); x.fillText(val, cx, ty + 150); x.shadowBlur = 0;
       x.fillStyle = MUTED; x.font = "500 28px Inter"; x.fillText(tl.unit, cx, ty + 195);
@@ -241,13 +241,13 @@ const STORY_STYLES = {
     const bob = Math.round(Math.abs(Math.sin(t * 3)) * -30 / 6) * 6, px = 22, ox = W / 2 - 8 * px, oy = 230 + bob;
     DB.forEach((row, r) => [...row].forEach((ch, c) => { if (ch === ".") return; x.fillStyle = ch === "X" ? (r === 0 || r === 4 ? "#c21f7e" : PINK) : "#d8d8e8"; x.fillRect(ox + c * px, oy + r * px, px, px); }));
     // title, typed letter by letter
-    const title = d.title.toUpperCase(), shown = title.slice(0, Math.ceil(title.length * phase(t, .4, 1.4)));
+    const title = d.title.toLocaleUpperCase(LOC()), shown = title.slice(0, Math.ceil(title.length * phase(t, .4, 1.4)));
     const z = fitFont(x, title, `{s}px ${PX}`, 64, W - 140);
     x.font = `${z}px ${PX}`; x.fillStyle = PINK; x.fillText(shown, W / 2 + 7, 487); x.fillStyle = "#fff"; x.fillText(shown, W / 2, 480);
     if (t > 1.5 && (blink(2, 1.5) || t > 4)){ x.fillStyle = YEL; x.font = `40px ${PX}`; x.fillText("STAGE CLEAR!", W / 2, 570); }
     x.globalAlpha = easeOut(phase(t, 1, 1.6));
-    x.fillStyle = CYAN; fitFont(x, d.sub.toUpperCase(), `{s}px ${PX}`, 26, W - 160); x.fillText(d.sub.toUpperCase(), W / 2, 640);
-    x.fillStyle = "rgba(255,255,255,.75)"; fitFont(x, d.date.toUpperCase(), `{s}px ${PX}`, 20, W - 160); x.fillText(d.date.toUpperCase(), W / 2, 690);
+    x.fillStyle = CYAN; fitFont(x, d.sub.toLocaleUpperCase(LOC()), `{s}px ${PX}`, 26, W - 160); x.fillText(d.sub.toLocaleUpperCase(LOC()), W / 2, 640);
+    x.fillStyle = "rgba(255,255,255,.75)"; fitFont(x, d.date.toLocaleUpperCase(LOC()), `{s}px ${PX}`, 20, W - 160); x.fillText(d.date.toLocaleUpperCase(LOC()), W / 2, 690);
     x.globalAlpha = 1;
     const tw = (W - 200) / 3;
     d.tiles.forEach((tl, i) => {
@@ -255,10 +255,10 @@ const STORY_STYLES = {
       const tx = 70 + i * (tw + 30), ty = 760, cx = tx + tw / 2;
       x.fillStyle = "rgba(41,230,255,.08)"; x.fillRect(tx, ty, tw, 200);
       x.strokeStyle = CYAN; x.lineWidth = 6; x.strokeRect(tx + 3, ty + 3, tw - 6, 194);
-      const lab = tl.lab.toUpperCase(), val = countText(tl, phase(t, 1.5 + i * .25, 3 + i * .25));
+      const lab = tl.lab.toLocaleUpperCase(LOC()), val = countText(tl, phase(t, 1.5 + i * .25, 3 + i * .25));
       x.fillStyle = PINK; fitFont(x, lab, `{s}px ${PX}`, 20, tw - 30); x.fillText(lab, cx, ty + 50);
       x.fillStyle = YEL; fitFont(x, val, `{s}px ${PX}`, 44, tw - 30); x.fillText(val, cx, ty + 125);
-      x.fillStyle = "#fff"; x.font = `18px ${PX}`; x.fillText(tl.unit.toUpperCase(), cx, ty + 170);
+      x.fillStyle = "#fff"; x.font = `18px ${PX}`; x.fillText(tl.unit.toLocaleUpperCase(LOC()), cx, ty + 170);
     });
     // experience bar
     const xp = easeOut(phase(t, 2.6, 3.6)), bx = 100, by = 1010, bw = W - 200;
@@ -271,16 +271,16 @@ const STORY_STYLES = {
     const max = d.pr ? 6 : 7, lx = d.rtl ? W - 100 : 100, rx = d.rtl ? 100 : W - 100;
     d.rows.slice(0, max).forEach(([n, v], i) => {
       const u = phase(t, 3 + i * .2, 3.4 + i * .2); if (!u) return;
-      const y = 1200 + i * 62, name = n.toUpperCase(), val = v.toUpperCase();
+      const y = 1200 + i * 62, name = n.toLocaleUpperCase(LOC()), val = v.toLocaleUpperCase(LOC());
       x.textAlign = d.rtl ? "right" : "left"; x.fillStyle = i % 2 ? CYAN : "#fff";
       fitFont(x, name, `{s}px ${PX}`, 22, 560); x.fillText(name.slice(0, Math.ceil(name.length * u)), lx, y);
       x.textAlign = d.rtl ? "left" : "right"; x.fillStyle = YEL; fitFont(x, val, `{s}px ${PX}`, 22, 330); if (u >= 1) x.fillText(val, rx, y);
     });
     x.textAlign = "center";
     if (d.pr && t > 4.2 && blink(2, 4.2)){
-      const y = 1200 + max * 62 + 40, txt = `★ ${d.prLabel.toUpperCase()} ★`;
+      const y = 1200 + max * 62 + 40, txt = `★ ${d.prLabel.toLocaleUpperCase(LOC())} ★`;
       x.fillStyle = YEL; fitFont(x, txt, `{s}px ${PX}`, 34, W - 140); x.fillText(txt, W / 2, y);
-      x.fillStyle = "#fff"; fitFont(x, d.pr.toUpperCase(), `{s}px ${PX}`, 20, W - 160); x.fillText(d.pr.toUpperCase(), W / 2, y + 48);
+      x.fillStyle = "#fff"; fitFont(x, d.pr.toLocaleUpperCase(LOC()), `{s}px ${PX}`, 20, W - 160); x.fillText(d.pr.toLocaleUpperCase(LOC()), W / 2, y + 48);
     }
     x.fillStyle = CYAN; x.font = `22px ${PX}`; x.fillText("FITNESS PROGRESS TRACKER", W / 2, H - 120);
     if (blink(1.2)){ x.fillStyle = "#fff"; x.font = `18px ${PX}`; x.fillText("INSERT COIN TO CONTINUE", W / 2, H - 72); }
@@ -309,7 +309,7 @@ const STORY_STYLES = {
     // chrome title with a glitch now and then
     const glitch = Math.floor(t * 12) % 29 === 0 ? 14 : 0, tp = easeOut(phase(t, .3, 1.1));
     x.textAlign = "center"; x.direction = d.rtl ? "rtl" : "ltr";
-    const title = d.title.toUpperCase(), z = fitFont(x, title, "italic 800 {s}px 'Barlow Condensed', Inter, sans-serif", 150, W - 120);
+    const title = d.title.toLocaleUpperCase(LOC()), z = fitFont(x, title, "italic 800 {s}px 'Barlow Condensed', Inter, sans-serif", 150, W - 120);
     const ty = 330 - (1 - tp) * 200;
     x.globalAlpha = tp;
     const chrome = x.createLinearGradient(0, ty - z * .8, 0, ty + 10); chrome.addColorStop(0, "#ffffff"); chrome.addColorStop(.45, CYAN); chrome.addColorStop(.5, "#1b1464"); chrome.addColorStop(.75, "#ff8ee8"); chrome.addColorStop(1, "#ffffff");
@@ -324,7 +324,7 @@ const STORY_STYLES = {
     x.textAlign = "right"; x.fillText("SP", W - 70, 110);
     x.textAlign = "left"; x.font = `bold 34px ${MONO}`;
     const sec = Math.floor(Math.min(t, STORY_DUR + STORY_HOLD)), stamp = `00:00:${String(sec).padStart(2, "0")}`;
-    x.fillText(stamp, 70, H - 110); x.font = `bold 28px ${MONO}`; x.fillText(d.date.toUpperCase().slice(0, 30), 70, H - 66);
+    x.fillText(stamp, 70, H - 110); x.font = `bold 28px ${MONO}`; x.fillText(d.date.toLocaleUpperCase(LOC()).slice(0, 30), 70, H - 66);
     x.shadowBlur = 0;
     // neon tiles
     const tw = (W - 200) / 3;
@@ -334,7 +334,7 @@ const STORY_STYLES = {
       x.globalAlpha = u;
       x.fillStyle = "rgba(14,2,33,.55)"; roundRect(x, tx, tyy, tw, 210, 24); x.fill();
       x.strokeStyle = CYAN; x.lineWidth = 4; x.shadowColor = CYAN; x.shadowBlur = 18; roundRect(x, tx, tyy, tw, 210, 24); x.stroke(); x.shadowBlur = 0;
-      const lab = tl.lab.toUpperCase(), val = countText(tl, phase(t, 1.3 + i * .2, 2.8 + i * .2));
+      const lab = tl.lab.toLocaleUpperCase(LOC()), val = countText(tl, phase(t, 1.3 + i * .2, 2.8 + i * .2));
       x.textAlign = "center"; x.fillStyle = "#ff8ee8"; fitFont(x, lab, "700 {s}px Inter", 28, tw - 24); x.fillText(lab, cx, tyy + 55);
       x.fillStyle = "#fff"; fitFont(x, val, "italic 800 {s}px 'Barlow Condensed', Inter, sans-serif", 92, tw - 24); x.fillText(val, cx, tyy + 150);
       x.fillStyle = CYAN; x.font = "600 28px Inter"; x.fillText(tl.unit, cx, tyy + 192);
@@ -384,7 +384,7 @@ const STORY_STYLES = {
     x.font = "600 26px Inter"; x.textAlign = al; x.fillText(d.date, lx, 224); x.textAlign = ar; x.fillText(tr("Extra editie"), rx, 224);
     x.fillRect(L, 242, R - L, 2); x.fillRect(L, 248, R - L, 6);
     // headline
-    const head = d.title.toUpperCase(); x.textAlign = "center";
+    const head = d.title.toLocaleUpperCase(LOC()); x.textAlign = "center";
     fitFont(x, head, "900 {s}px Fraunces", 150, R - L); x.fillText(head, PW / 2, 400);
     if (d.sub){ x.fillStyle = RED; fitFont(x, d.sub, "italic 700 {s}px Fraunces", 52, R - L - 40); x.fillText(d.sub, PW / 2, 466); }
     // the "photo": a halftone sunburst with the badge
@@ -396,7 +396,7 @@ const STORY_STYLES = {
     // the numbers in three columns
     const cy = 975, cw = (R - L) / 3;
     d.tiles.forEach((tl, i) => {
-      const cx = L + cw * (rtl ? 2 - i : i) + cw / 2, lab = tl.lab.toUpperCase(), val = countText(tl, phase(t, 1.4 + i * .2, 2.8 + i * .2));
+      const cx = L + cw * (rtl ? 2 - i : i) + cw / 2, lab = tl.lab.toLocaleUpperCase(LOC()), val = countText(tl, phase(t, 1.4 + i * .2, 2.8 + i * .2));
       if (i){ x.fillStyle = INK; x.fillRect(L + cw * i, cy - 12, 2, 175); }
       x.fillStyle = MUTED; fitFont(x, lab, "700 {s}px Inter", 26, cw - 30); x.fillText(lab, cx, cy + 20);
       x.fillStyle = i === 2 ? RED : INK; fitFont(x, val, "900 {s}px Fraunces", 96, cw - 30); x.fillText(val, cx, cy + 118);
@@ -424,7 +424,7 @@ const STORY_STYLES = {
       const u = phase(t, 3.6, 3.85), k = 2.4 - 1.4 * easeOut(u);
       x.save(); x.translate(PW - 250, py + ph - 20); x.rotate(-.16); x.scale(k, k); x.globalAlpha = .9 * Math.min(1, u * 3);
       x.strokeStyle = RED; x.lineWidth = 7; roundRect(x, -210, -80, 420, 160, 16); x.stroke(); x.lineWidth = 3; roundRect(x, -194, -64, 388, 128, 10); x.stroke();
-      x.fillStyle = RED; x.textAlign = "center"; const lab = d.prLabel.toUpperCase();
+      x.fillStyle = RED; x.textAlign = "center"; const lab = d.prLabel.toLocaleUpperCase(LOC());
       fitFont(x, lab, "900 {s}px Fraunces", 50, 350); x.fillText(lab, 0, -2);
       fitFont(x, d.pr, "700 {s}px Inter", 28, 350); x.fillText(d.pr, 0, 40);
       x.restore();
@@ -444,8 +444,8 @@ const STORY_STYLES = {
     const max = d.pr ? 6 : 7, rows = d.rows.slice(0, max), lines = [];
     const dash = y => { x.fillStyle = MUTED; for (let p = RX + 40; p < RX + RW - 40; p += 22) x.fillRect(p, y, 12, 3); };
     lines.push([170, y => { if (A.logo) x.drawImage(A.logo, W / 2 - 60, y + 30, 120, 120); }]);
-    lines.push([96, y => { const s = d.title.toUpperCase(); x.fillStyle = INK; x.textAlign = "center"; fitFont(x, s, "italic 800 {s}px 'Barlow Condensed', Inter, sans-serif", 84, RW - 80); x.fillText(s, W / 2, y + 74); }]);
-    lines.push([46, y => { x.fillStyle = INK; x.textAlign = "center"; fitFont(x, d.date.toUpperCase(), `bold {s}px ${MONO}`, 28, RW - 80); x.fillText(d.date.toUpperCase(), W / 2, y + 32); }]);
+    lines.push([96, y => { const s = d.title.toLocaleUpperCase(LOC()); x.fillStyle = INK; x.textAlign = "center"; fitFont(x, s, "italic 800 {s}px 'Barlow Condensed', Inter, sans-serif", 84, RW - 80); x.fillText(s, W / 2, y + 74); }]);
+    lines.push([46, y => { x.fillStyle = INK; x.textAlign = "center"; fitFont(x, d.date.toLocaleUpperCase(LOC()), `bold {s}px ${MONO}`, 28, RW - 80); x.fillText(d.date.toLocaleUpperCase(LOC()), W / 2, y + 32); }]);
     if (d.sub) lines.push([46, y => { x.fillStyle = MUTED; x.textAlign = "center"; fitFont(x, d.sub, `bold {s}px ${MONO}`, 28, RW - 80); x.fillText(d.sub, W / 2, y + 32); }]);
     lines.push([40, y => dash(y + 22)]);
     rows.forEach(([n, v]) => lines.push([54, y => {
@@ -455,13 +455,13 @@ const STORY_STYLES = {
     if (d.rows.length > max) lines.push([50, y => { x.fillStyle = MUTED; x.textAlign = al; x.font = `bold 28px ${MONO}`; x.fillText(`+${d.rows.length - max}`, lx, y + 36); }]);
     lines.push([40, y => dash(y + 22)]);
     d.tiles.forEach((tl, i) => lines.push([i === 2 ? 84 : 50, y => {
-      const big = i === 2, val = `${countText(tl, phase(t, 1.6 + i * .3, 3.2 + i * .2))} ${tl.unit}`.trim(), lab = (big ? tr("Totaal") + " · " + tl.lab : tl.lab).toUpperCase();
+      const big = i === 2, val = `${countText(tl, phase(t, 1.6 + i * .3, 3.2 + i * .2))} ${tl.unit}`.trim(), lab = (big ? tr("Totaal") + " · " + tl.lab : tl.lab).toLocaleUpperCase(LOC());
       x.fillStyle = INK; x.textAlign = al; fitFont(x, lab, `bold {s}px ${MONO}`, big ? 34 : 30, 380); x.fillText(lab, lx, y + (big ? 56 : 36));
       x.textAlign = ar; fitFont(x, val, big ? "italic 800 {s}px 'Barlow Condensed', Inter, sans-serif" : `bold {s}px ${MONO}`, big ? 70 : 30, 300); if (big) x.fillStyle = ORANGE; x.fillText(val, rx, y + (big ? 62 : 36));
     }]));
     if (d.pr) lines.push([120, y => {
       x.fillStyle = BLUE; roundRect(x, RX + 40, y + 16, RW - 80, 92, 14); x.fill();
-      x.fillStyle = "#fff"; x.textAlign = "center"; const lab = `*** ${d.prLabel.toUpperCase()} ***`;
+      x.fillStyle = "#fff"; x.textAlign = "center"; const lab = `*** ${d.prLabel.toLocaleUpperCase(LOC())} ***`;
       fitFont(x, lab, `bold {s}px ${MONO}`, 30, RW - 120); x.fillText(lab, W / 2, y + 54); fitFont(x, d.pr, `bold {s}px ${MONO}`, 26, RW - 120); x.fillText(d.pr, W / 2, y + 92);
     }]);
     lines.push([150, y => {
@@ -512,7 +512,7 @@ const STORY_STYLES = {
     x.textAlign = "center"; x.font = "800 32px Inter"; x.fillText("LIVE", rtl ? W - 70 - 98 : 168, 112);
     if (A.logo){ x.globalAlpha = .9; x.drawImage(A.logo, rtl ? 70 : W - 70 - 96, 52, 96, 96); x.globalAlpha = 1; }
     // title on a skewed orange bar, sub and date on a blue one, both sliding in
-    const tp = easeOut(phase(t, .25, .9)), sp2 = easeOut(phase(t, .5, 1.15)), title = d.title.toUpperCase();
+    const tp = easeOut(phase(t, .25, .9)), sp2 = easeOut(phase(t, .5, 1.15)), title = d.title.toLocaleUpperCase(LOC());
     x.save(); x.translate(-(1 - tp) * W * sx, 0); x.fillStyle = ORANGE; skew(40, 250, W - 100, 190, 50); x.fill();
     x.fillStyle = "#fff"; x.textAlign = al; fitFont(x, title, COND, 160, W - 220); x.fillText(title, lx + 30 * sx, 400); x.restore();
     x.save(); x.translate((1 - sp2) * W * sx, 0); x.fillStyle = BLUE; skew(100, 450, W - 160, 84, 30); x.fill();
@@ -525,7 +525,7 @@ const STORY_STYLES = {
       x.save(); x.translate(0, ty + 130); x.scale(1, u); x.translate(0, -(ty + 130));
       x.fillStyle = "rgba(255,255,255,.07)"; roundRect(x, tx, ty, tw, 260, 14); x.fill();
       x.fillStyle = col; roundRect(x, tx, ty, tw, 58, 14); x.fill(); x.fillRect(tx, ty + 30, tw, 28);
-      const lab = tl.lab.toUpperCase(), val = countText(tl, phase(t, 1.2 + i * .18, 2.7 + i * .18));
+      const lab = tl.lab.toLocaleUpperCase(LOC()), val = countText(tl, phase(t, 1.2 + i * .18, 2.7 + i * .18));
       x.textAlign = "center"; x.fillStyle = i === 2 ? "#111" : "#fff"; fitFont(x, lab, "800 {s}px Inter", 28, tw - 24); x.fillText(lab, cx, ty + 40);
       x.fillStyle = "#fff"; fitFont(x, val, COND, 130, tw - 24); x.fillText(val, cx, ty + 190);
       x.fillStyle = MUTED; x.font = "700 28px Inter"; x.fillText(tl.unit, cx, ty + 236);
@@ -550,7 +550,7 @@ const STORY_STYLES = {
       const u = popIn(phase(t, 3.6, 4.2)), y = rEnd + (d.rows.length > max ? 56 : 24), flash = Math.floor((t - 3.6) * 4) % 2 === 0 && t < 5;
       x.save(); x.translate(W / 2, y + 48); x.scale(u, u); x.translate(-W / 2, -(y + 48));
       x.fillStyle = flash ? "#fff" : YEL; skew(60, y, W - 120, 96, 30); x.fill();
-      const txt = `▲ ${d.prLabel.toUpperCase()}: ${d.pr}`; x.fillStyle = "#111"; fitFont(x, txt, COND, 60, W - 220); x.fillText(txt, W / 2, y + 70);
+      const txt = `▲ ${d.prLabel.toLocaleUpperCase(LOC())}: ${d.pr}`; x.fillStyle = "#111"; fitFont(x, txt, COND, 60, W - 220); x.fillText(txt, W / 2, y + 70);
       x.restore();
     }
     // news ticker with every exercise, then the channel name
@@ -591,7 +591,7 @@ const STORY_STYLES = {
     x.fillStyle = MUTED; x.textAlign = al; x.font = "600 32px Inter"; x.fillText(d.date, lx + 64 * sx, 112);
     if (A.logo) x.drawImage(A.logo, rtl ? 80 : W - 80 - 84, 56, 84, 84);
     // title
-    const tp = easeOut(phase(t, .5, 1.2)), title = d.title.toUpperCase();
+    const tp = easeOut(phase(t, .5, 1.2)), title = d.title.toLocaleUpperCase(LOC());
     x.globalAlpha = tp; x.fillStyle = "#fff"; x.textAlign = al; fitFont(x, title, COND, 190, W - 160); x.fillText(title, lx, 640 + (1 - tp) * 50);
     if (d.sub){ x.fillStyle = ORANGE; fitFont(x, d.sub, "700 {s}px Inter", 44, W - 160); x.fillText(d.sub, lx, 708); }
     x.globalAlpha = 1;
@@ -600,7 +600,7 @@ const STORY_STYLES = {
       const u = easeOut(phase(t, 1.1 + i * .2, 1.6 + i * .2)), y = 770 + i * 150; if (!u) return;
       x.fillStyle = LINE; x.fillRect(80, y, (W - 160) * u, 3);
       x.globalAlpha = u;
-      const lab = tl.lab.toUpperCase(), val = countText(tl, phase(t, 1.2 + i * .2, 2.8 + i * .2));
+      const lab = tl.lab.toLocaleUpperCase(LOC()), val = countText(tl, phase(t, 1.2 + i * .2, 2.8 + i * .2));
       x.fillStyle = MUTED; x.textAlign = al; fitFont(x, lab, "700 {s}px Inter", 30, 360); x.fillText(lab, lx, y + 90);
       x.textAlign = ar; x.font = "700 34px Inter"; const uw = tl.unit ? x.measureText(tl.unit).width + 16 : 0;
       x.fillStyle = ORANGE; if (tl.unit) x.fillText(tl.unit, rx, y + 118);
@@ -651,7 +651,7 @@ const STORY_STYLES = {
     if (A.logo && lp > 0){ const z = 270 * lp; x.drawImage(A.logo, W / 2 - z / 2, 340 - z / 2, z, z); }
     x.fillStyle = "#fff"; [[230, 180, 0], [860, 250, 1.3], [790, 520, 2.6], [170, 470, 3.9]].forEach(([a, b, o]) => spark(a, b, 26 * Math.max(0, Math.sin(t * 2.2 + o)) * lp));
     // title
-    const tp = easeOut(phase(t, .6, 1.3)), title = d.title.toUpperCase();
+    const tp = easeOut(phase(t, .6, 1.3)), title = d.title.toLocaleUpperCase(LOC());
     x.globalAlpha = tp; const tg = x.createLinearGradient(140, 0, W - 140, 0); tg.addColorStop(0, VI); tg.addColorStop(.5, PK); tg.addColorStop(1, CY);
     x.fillStyle = tg; fitFont(x, title, "800 {s}px Orbitron", 86, W - 140); x.fillText(title, W / 2, 660 + (1 - tp) * 40);
     x.fillStyle = MUTED; x.font = "500 36px Inter"; x.fillText(d.date, W / 2, 722);
@@ -663,7 +663,7 @@ const STORY_STYLES = {
       const u = easeOut(phase(t, 1.2 + i * .2, 1.8 + i * .2)); if (!u) return;
       const tx = 70 + i * (tw + 30), ty = 840 + (1 - u) * 80 + 8 * Math.sin(t * 2 + i * 1.4), cx = tx + tw / 2;
       x.globalAlpha = u; pane(tx, ty, tw, 220, 34);
-      const lab = tl.lab.toUpperCase(), val = countText(tl, phase(t, 1.3 + i * .2, 2.8 + i * .2));
+      const lab = tl.lab.toLocaleUpperCase(LOC()), val = countText(tl, phase(t, 1.3 + i * .2, 2.8 + i * .2));
       x.fillStyle = MUTED; fitFont(x, lab, "700 {s}px Inter", 27, tw - 30); x.fillText(lab, cx, ty + 60);
       x.fillStyle = INK; fitFont(x, val, "800 {s}px Orbitron", 66, tw - 30); x.fillText(val, cx, ty + 150);
       x.fillStyle = VI; x.font = "600 28px Inter"; x.fillText(tl.unit, cx, ty + 195);
@@ -710,7 +710,7 @@ const STORY_STYLES = {
     x.strokeStyle = CY; x.lineWidth = 5; [[40, 40, 1, 1], [W - 40, 40, -1, 1], [40, H - 40, 1, -1], [W - 40, H - 40, -1, -1]].forEach(([a, b, u, v]) => { x.beginPath(); x.moveTo(a, b + 70 * v); x.lineTo(a, b); x.lineTo(a + 70 * u, b); x.stroke(); });
     x.direction = rtl ? "rtl" : "ltr";
     x.fillStyle = MUTED; x.font = `bold 26px ${MONO}`; x.textAlign = al; x.fillText("FPT / LAB", lx, 110);
-    x.textAlign = ar; fitFont(x, d.date.toUpperCase(), `bold {s}px ${MONO}`, 26, 560); x.fillText(d.date.toUpperCase(), rx, 110);
+    x.textAlign = ar; fitFont(x, d.date.toLocaleUpperCase(LOC()), `bold {s}px ${MONO}`, 26, 560); x.fillText(d.date.toLocaleUpperCase(LOC()), rx, 110);
     const scan = H * phase(t, .2, 3.4), done = scan >= H;
     x.save(); x.beginPath(); x.rect(0, 0, W, done ? H : scan); x.clip();
     // the dial with a turning sweep
@@ -721,19 +721,19 @@ const STORY_STYLES = {
     x.strokeStyle = CY; x.lineWidth = 4; x.beginPath(); x.moveTo(DX, DY); x.lineTo(DX + Math.cos(sw) * R, DY + Math.sin(sw) * R); x.stroke();
     if (A.logo){ const z = 250; x.drawImage(A.logo, DX - z / 2, DY - z / 2, z, z); }
     const pct = Math.round(100 * phase(t, .2, 3.4)); x.textAlign = "center"; x.font = `bold 30px ${MONO}`;
-    x.fillStyle = pct < 100 ? CY : "#059669"; x.fillText(pct < 100 ? `${tr("Analyse").toUpperCase()} ${pct}%` : `✓ ${tr("Scan voltooid").toUpperCase()}`, W / 2, 712);
+    x.fillStyle = pct < 100 ? CY : "#059669"; x.fillText(pct < 100 ? `${tr("Analyse").toLocaleUpperCase(LOC())} ${pct}%` : `✓ ${tr("Scan voltooid").toLocaleUpperCase(LOC())}`, W / 2, 712);
     // title
-    const title = d.title.toUpperCase(); x.fillStyle = INK; fitFont(x, title, "800 {s}px Orbitron", 84, W - 160); x.fillText(title, W / 2, 810);
+    const title = d.title.toLocaleUpperCase(LOC()); x.fillStyle = INK; fitFont(x, title, "800 {s}px Orbitron", 84, W - 160); x.fillText(title, W / 2, 810);
     if (d.sub){ x.fillStyle = VI; fitFont(x, d.sub, "700 {s}px Inter", 40, W - 180); x.fillText(d.sub, W / 2, 868); }
     // read-outs with corner brackets and a gauge
     const tw = (W - 200) / 3, ty = 920;
     d.tiles.forEach((tl, i) => {
       const tx = rtl ? W - 70 - (i + 1) * tw - i * 30 : 70 + i * (tw + 30), cx = tx + tw / 2, u = phase(t, 1.3 + i * .2, 2.8 + i * .2);
       x.strokeStyle = INK; x.lineWidth = 3; [[tx, ty, 1, 1], [tx + tw, ty, -1, 1], [tx, ty + 210, 1, -1], [tx + tw, ty + 210, -1, -1]].forEach(([a, b, p, q]) => { x.beginPath(); x.moveTo(a, b + 26 * q); x.lineTo(a, b); x.lineTo(a + 26 * p, b); x.stroke(); });
-      const lab = tl.lab.toUpperCase(), val = countText(tl, u);
+      const lab = tl.lab.toLocaleUpperCase(LOC()), val = countText(tl, u);
       x.fillStyle = MUTED; fitFont(x, lab, `bold {s}px ${MONO}`, 24, tw - 30); x.fillText(lab, cx, ty + 52);
       x.fillStyle = INK; fitFont(x, val, "800 {s}px Orbitron", 64, tw - 30); x.fillText(val, cx, ty + 132);
-      x.fillStyle = CY; x.font = `bold 24px ${MONO}`; x.fillText(tl.unit.toUpperCase(), cx, ty + 168);
+      x.fillStyle = CY; x.font = `bold 24px ${MONO}`; x.fillText(tl.unit.toLocaleUpperCase(LOC()), cx, ty + 168);
       x.fillStyle = "rgba(8,145,178,.15)"; x.fillRect(tx + 24, ty + 186, tw - 48, 6); x.fillStyle = [CY, VI, INK][i]; x.fillRect(tx + 24, ty + 186, (tw - 48) * easeOut(u), 6);
     });
     // the exercises as a numbered table
@@ -757,7 +757,7 @@ const STORY_STYLES = {
       const y = 1210 + Math.min(max, d.rows.length) * 62 + (d.rows.length > max ? 50 : 16), on = Math.floor((t - 3.6) * 3) % 2 === 0 || t > 5;
       x.globalAlpha = easeOut(phase(t, 3.6, 3.9));
       x.fillStyle = "rgba(225,29,72,.08)"; x.fillRect(80, y, W - 160, 100); x.strokeStyle = RED; x.lineWidth = on ? 4 : 2; x.setLineDash([16, 10]); x.strokeRect(80, y, W - 160, 100); x.setLineDash([]);
-      const txt = `▲ ${d.prLabel.toUpperCase()}: ${d.pr}`; x.fillStyle = RED; x.textAlign = "center"; fitFont(x, txt, `bold {s}px ${MONO}`, 34, W - 220); x.fillText(txt, W / 2, y + 62);
+      const txt = `▲ ${d.prLabel.toLocaleUpperCase(LOC())}: ${d.pr}`; x.fillStyle = RED; x.textAlign = "center"; fitFont(x, txt, `bold {s}px ${MONO}`, 34, W - 220); x.fillText(txt, W / 2, y + 62);
       x.globalAlpha = 1;
     }
     x.textAlign = "center"; x.fillStyle = INK; fitFont(x, "FITNESS PROGRESS TRACKER", "800 {s}px Orbitron", 40, W - 180); x.fillText("FITNESS PROGRESS TRACKER", W / 2, H - 120);
@@ -801,8 +801,8 @@ const STORY_STYLES = {
     const sec = Math.floor(Math.min(t, STORY_DUR + STORY_HOLD)); x.fillText(`T+00:00:${String(sec).padStart(2, "0")}`, lx, 110);
     x.textAlign = ar; x.fillStyle = MUTED; x.fillText("FPT-01", rx, 110);
     // title
-    const tp = easeOut(phase(t, .7, 1.4)), title = d.title.toUpperCase(); x.textAlign = "center"; x.globalAlpha = tp;
-    x.fillStyle = CY; x.font = `bold 30px ${MONO}`; x.fillText(`— ${tr("Missie").toUpperCase()} —`, W / 2, 580);
+    const tp = easeOut(phase(t, .7, 1.4)), title = d.title.toLocaleUpperCase(LOC()); x.textAlign = "center"; x.globalAlpha = tp;
+    x.fillStyle = CY; x.font = `bold 30px ${MONO}`; x.fillText(`— ${tr("Missie").toLocaleUpperCase(LOC())} —`, W / 2, 580);
     const tg = x.createLinearGradient(140, 0, W - 140, 0); tg.addColorStop(0, CY); tg.addColorStop(.5, "#a78bfa"); tg.addColorStop(1, PK);
     x.save(); x.shadowColor = "#a78bfa"; x.shadowBlur = 30; x.fillStyle = tg; fitFont(x, title, "800 {s}px Orbitron", 88, W - 140); x.fillText(title, W / 2, 670 + (1 - tp) * 40); x.restore();
     x.fillStyle = MUTED; x.font = "500 34px Inter"; x.fillText(d.date, W / 2, 730);
@@ -816,7 +816,7 @@ const STORY_STYLES = {
       x.globalAlpha = u; x.fillStyle = "rgba(10,16,48,.75)"; roundRect(x, tx, ty, tw, 210, 18); x.fill();
       x.strokeStyle = "rgba(34,211,238,.7)"; x.lineWidth = 2; roundRect(x, tx, ty, tw, 210, 18); x.stroke();
       x.fillStyle = [CY, "#a78bfa", PK][i]; x.fillRect(tx + 20, ty + 20, 34, 6);
-      const lab = tl.lab.toUpperCase(), val = countText(tl, phase(t, 1.4 + i * .2, 2.9 + i * .2));
+      const lab = tl.lab.toLocaleUpperCase(LOC()), val = countText(tl, phase(t, 1.4 + i * .2, 2.9 + i * .2));
       x.textAlign = "center"; x.fillStyle = MUTED; fitFont(x, lab, `bold {s}px ${MONO}`, 24, tw - 30); x.fillText(lab, cx, ty + 66);
       x.fillStyle = INK; fitFont(x, val, "800 {s}px Orbitron", 64, tw - 30); x.fillText(val, cx, ty + 145);
       x.fillStyle = CY; x.font = "600 26px Inter"; x.fillText(tl.unit, cx, ty + 186);

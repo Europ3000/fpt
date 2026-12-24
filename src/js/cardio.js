@@ -102,7 +102,7 @@ function lastCardio(name){
   return null;
 }
 // A metric name in the app language, lower case inside a sentence (German keeps its capital).
-const metricName = k => { const t = tr(CARDIO_METRICS[k][0]); return lang === "de" ? t : t.toLowerCase(); };
+const metricName = k => { const t = tr(CARDIO_METRICS[k][0]); return lang === "de" ? t : t.toLocaleLowerCase(LOC()); };
 const metricText = (k, v) => { if (k === "split") return paceText(v); const [, unit] = CARDIO_METRICS[k]; return `${fmt(v)}${unit ? " " + unit : ""}`; };
 const cardioText = c => {
   const t = cardioType(c.type), keys = t ? t[3] : ["min", "km", "kcal"];

@@ -2,12 +2,14 @@
 // Every text node and label is looked up in a table (exact text, or a pattern like "Set {0} opslaan");
 // a MutationObserver translates whatever the app renders, so the rest of the code stays Dutch.
 const LANGS = [["nl", "Nederlands"], ["en", "English"], ["fr", "Français"], ["es", "Español"], ["de", "Deutsch"], ["it", "Italiano"],
-  ["pt", "Português"], ["ru", "Русский"], ["zh", "中文（普通话）"], ["ar", "العربية (الفصحى)"], ["hi", "हिन्दी"]];
-const LOCALES = { nl: "nl-BE", en: "en-GB", fr: "fr-FR", es: "es-ES", de: "de-DE", it: "it-IT", pt: "pt-PT", ru: "ru-RU", zh: "zh-CN", ar: "ar-EG", hi: "hi-IN" };
+  ["pt", "Português"], ["ru", "Русский"], ["zh", "中文（普通话）"], ["ar", "العربية (الفصحى)"], ["hi", "हिन्दी"],
+  ["tr", "Türkçe"], ["id", "Bahasa Indonesia"], ["ja", "日本語"]];
+const LOCALES = { nl: "nl-BE", en: "en-GB", fr: "fr-FR", es: "es-ES", de: "de-DE", it: "it-IT", pt: "pt-PT", ru: "ru-RU", zh: "zh-CN", ar: "ar-EG", hi: "hi-IN",
+  tr: "tr-TR", id: "id-ID", ja: "ja-JP" };
 const I18N = window.FPT_I18N || { langs: [], src: [] };
 let lang = (() => { try { const v = JSON.parse(localStorage.getItem("ppl.lang")); return LOCALES[v] ? v : "nl"; } catch { return "nl"; } })();
 const LOC = () => LOCALES[lang] || "nl-BE";
-function DEC(){ return ["en", "zh", "hi", "ar"].includes(lang) ? "." : ","; }
+function DEC(){ return ["en", "zh", "hi", "ar", "ja"].includes(lang) ? "." : ","; }
 let trMap = new Map(), trTpl = [];
 function buildLang(){
   trMap = new Map(); trTpl = [];
