@@ -201,6 +201,9 @@ Phone-first training app (Dutch source text, translated in the page to 10 more l
   the patterns (`DEMOS`) and which exercise uses which (`DEMO_OF`); `demo-kine.js` the rehab ones and close-ups; `demo-runtime.js` timing and playback.
 - Depth is oblique: `dmZ(p, z)` shifts a point `z` units back (z < 0 = towards you). `az: 1/-1` on a pattern = seen a bit from the front/from behind.
   Walking and running are gait tables with IK (`dmGait`), a foot that steps is `dmStep`, a hop `dmHop`. Pose keys: top of `demo-figure.js`.
+- Hands are a small 3D model (`dmHand3`: palm, four fingers, thumb), turned by the forearm. How a pattern holds its gear: `sup` (palms up), `side` (thumbs up),
+  `turn` (how far a dumbbell is turned), `ax` (direction per hand), `flat` (palms on a bench), `hang` (a dumbbell under the palms), set at the end of `DEMOS`.
+  A closed hand is drawn over what it holds; an arm stretched overhead, or under the head when lying on the side, is drawn behind the head.
 - `tests/demo.test.js` plays every pattern and fails on joints beyond their range, hands or feet that do not reach their target, limbs through the floor
   and jerks. A new pattern must pass it; `OUT_OF_PLANE` is only for limbs that turn out of the plane of the picture.
 

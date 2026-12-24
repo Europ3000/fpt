@@ -31,6 +31,13 @@ const DG = {
     const h = s => { const pts = [q(s * 3.1, -3.4), q(s * 3.7, -4.1), q(s * 6.9, -4.1), q(s * 7.7, -3.1), q(s * 7.7, 3.1), q(s * 6.9, 4.1), q(s * 3.7, 4.1), q(s * 3.1, 3.4)], o = dmPoly(pts, "dm-iron");
       return o + dmFillPath(o, dmGrad(q(s * 5.4, 0), nn, 4.3)) + `<path d="M${dmPt(q(s * 3.4, -1.7))}L${dmPt(q(s * 7.6, -1.7))}M${dmPt(q(s * 3.4, 1.7))}L${dmPt(q(s * 7.6, 1.7))}" class="dm-facet"/>`; };
     return DG.rod(q(-4, 0), q(4, 0), 1.7) + h(1) + h(-1); },
+  // the same in three dimensions, along axis u = [x, y, z] (z towards you): what is behind the hand and what is in front of it
+  db3: (p, u) => { const D = dmDepth, U = dmUnit3(u), a = dmUnit3(dmCross(U, Math.abs(U[1]) < .8 ? [0, 1, 0] : [1, 0, 0])), b = dmCross(U, a);
+    const at = (l, x, y) => { const q = [0, 1, 2].map(i => U[i] * l + a[i] * x + b[i] * y); return [p[0] + q[0] - D[0] * q[2], p[1] + q[1] - D[1] * q[2]]; };
+    const hex = (l, r) => [0, 1, 2, 3, 4, 5].map(i => at(l, r * Math.cos(i * Math.PI / 3), r * Math.sin(i * Math.PI / 3)));
+    const head = s => { const o = dmPoly(dmHull(hex(s * 3.2, 3.8).concat(hex(s * 3.8, 4.4), hex(s * 6.9, 4.4), hex(s * 7.6, 3.6))), "dm-iron"), c = at(s * 5.4, 0, 0), v = dmDir(dmAng(at(0, 0, 0), at(5, 0, .01)) + 90), n = v[0] * dmLamp[0] + v[1] * dmLamp[1] > 0 ? v : [-v[0], -v[1]];
+      const f = Math.sign(U[2]) === s || !U[2] ? s * 7.6 : s * 3.2; return o + dmFillPath(o, dmGrad(c, n, 4.8)) + dmPoly(hex(f, 3.6), "dm-facet") + (Math.abs(U[2]) > .45 && f === s * 7.6 ? dmFillPath(dmPoly(hex(f, 3.6), ""), 'fill="#fff" opacity=".09"') : ""); };
+    const w = U[2] > 0 ? 1 : -1; return [head(-w) + DG.rod(at(-4, 0, 0), at(4, 0, 0), 1.7), head(w)]; },
   // a kettlebell hanging from the hand along angle a
   kb: (p, a = 90) => { const v = dmDir(a), n = dmDir(a + 90), c = dmAdd(p, v, 8.6), q = (x, y) => dmAdd(dmAdd(p, n, x), v, y);
     const o = dmSmooth([q(-3.2, 4.4), q(-5.9, 7.6), q(-5.4, 12), q(-2.8, 14), q(2.8, 14), q(5.4, 12), q(5.9, 7.6), q(3.2, 4.4)], "dm-iron");

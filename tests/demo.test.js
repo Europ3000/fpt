@@ -61,3 +61,20 @@ test("elke animatie tekent zonder NaN, met geldige verwijzingen", async () => {
     return [...new Set(out)].join("\\n"); })()`);
   assert.equal(bad, "");
 });
+
+test("op je zij: de onderste arm ligt onder het hoofd, niet ervoor", async () => {
+  const { ev } = await loadApp();
+  for (const k of ["clam", "sideLeg", "sideExtRot"]){
+    const s = ev(`demoSvg(DEMOS.${k}, demoPose(DEMOS.${k}, .5).P)`);
+    // de vingers van de onderste hand worden getekend voor het oor, dus liggen ze erachter
+    assert.ok(s.indexOf("dm-fo") > 0 && s.indexOf("dm-fo") < s.indexOf("dm-ear"), k);
+  }
+});
+
+test("een beeld van net voor de start tekent gewoon het begin", async () => {
+  const { ev } = await loadApp();
+  const got = ev(`(() => { const got = [], real = demoPose; demoPose = (p, sec) => { got.push(sec); return real(p, sec); };
+    demoLive.clear(); demoLive.add({ el: { isConnected: true, closest: () => null }, pat: DEMOS.bench, g: {}, label: {}, t0: 100, ph: -1, mus: null, path: "" });
+    try { demoLast = -1e9; demoTick(80); } catch(e){} demoPose = real; demoLive.clear(); return got; })()`);
+  assert.deepEqual([...got], [0]);
+});

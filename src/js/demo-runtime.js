@@ -83,11 +83,22 @@ function demoSvg(pat, P, path = "", over = "", mus = null){
   const s = pat.draw ? pat.draw(P, mus) : demoDraw(pat, P, path, over, mus);   // draw: a close-up of a hand or foot
   return `<defs>${dmDefs.join("")}</defs>${s}`;
 }
+// The direction of a dumbbell handle in hand i (1 near, 2 far), pointing to the side of the thumb.
+function dmHoldAxis(J, i, pat){
+  const e = dmDir(dmAng(J["E" + i], J["W" + i]));
+  if (pat.turn === "up") return [0, -1, .001];
+  if (J.front) return dmThumb(e, Math.sign(J.S[0] - J["S" + i][0]) || 1, J.view === "b" ? -1 : 1, pat.turn);
+  const t = (pat.turn || 0) * Math.PI / 180;
+  return [e[1] * Math.cos(t), -e[0] * Math.cos(t), (i === 1 ? -1 : 1) * (pat.sup ? -1 : 1) * Math.sin(t)];
+}
 function demoDraw(pat, P, path, over, mus){
   if (pat.lie) dmLamp = [.68, -.42, .6];   // the figure is turned a quarter, the lamp is not
   const J = dmDeep(dmSolve(P, !!pat.front), pat), eq = pat.eq;
   J.view = dmView(pat, mus);
-  J.grip = pat.grip !== undefined ? pat.grip : !!(eq && eq !== "none" && eq !== "ball" || pat.anchor || pat.cables);
+  J.hold = pat.sup ? "sup" : pat.side ? "side" : "over"; J.eq = eq; J.flat = pat.flat; J.hf = pat.hf;
+  if (pat.ax) J.ax = pat.ax(J);   // what each hand holds, when it does not follow from the gear
+  if (pat.hang){ P = Object.assign({}, P, { hc: .6 }); J.P = P; J.hang = true; }
+  J.grip = pat.hang ? false : pat.grip !== undefined ? pat.grip : !!(eq && eq !== "none" && eq !== "ball" || pat.anchor || pat.cables);
   const c = dmMix(J.W1, J.W2, .5);   // between the hands: where a bar or cable is held
   let back = path + (pat.mat ? DG.mat(pat.mat[0], pat.mat[1]) : "") + (pat.back ? pat.back(J) : ""), front = "", mid = "", over_ = false;
   if (pat.anchor) back += DG.cable(J.front || pat.one ? J.W1 : c, pat.anchor);
@@ -105,7 +116,15 @@ function demoDraw(pat, P, path, over, mus){
       front += DG.rod(p(-11), p(-27), 1.9) + DG.plate(p(-20), r, "dm-near");
     }
   }
-  else if (eq === "db"){ if (J.front) front += DG.db(J.W1, dbA) + DG.db(J.W2, dbA); else { mid = DG.db(J.W2, dbA); over_ = false; front += DG.db(J.W1, dbA); } }
+  else if (eq === "db"){
+    // the handle lies across the palm, so it follows the forearm: turn 0 = thumbs up (hammer grip), 90 = thumbs in (or out with sup)
+    J.ax = [1, 2].map(i => dmHoldAxis(J, i, pat));
+    const a = DG.db3(J.W1, J.ax[0]), b = DG.db3(J.W2, J.ax[1]);
+    J.overTop = a[1]; front += a[0];
+    if (pat.one) J.ax[1] = null;
+    else if (J.front){ front += b[0]; J.overTop += b[1]; } else { mid = b[0]; J.midTop = b[1]; over_ = false; }
+  }
+  else if (eq === "db1" && pat.hang) front += DG.db(dmAdd(c, [pat.hang, 5.4]), 90);   // hanging from both palms, under the upper head
   else if (eq === "db1") front += DG.db(pat.one ? J.W1 : c, dbA);
   else if (eq === "kb") front += DG.kb(c, dmAng(J.E1, J.W1));
   else if (eq === "ball") front += DG.ball(J.front ? c : dmAdd(c, dmDir(dmAng(J.E1, J.W1)), 4));
@@ -117,10 +136,11 @@ function demoDraw(pat, P, path, over, mus){
     back += `<path d="M${dmPt(J.W2)}Q${dmPt(q)} ${dmPt(J.W1)}" class="dm-cable dm-rope"/>`;
   }
   front += over;
-  const k = dmBody.k, top = pat.top ? pat.top(J) : "";
-  if (pat.lie) return dmRoom(true) + DG.mat(8, 142) + (pat.under ? pat.under() : "") + dmSoft(80, 108, 66, 5, .9) + `<g transform="matrix(0 -1 1 0 20 173)">${dmFigure(J, mus, back, front)}${top}</g>`;
-  if (pat.plan) return `<rect x="-90" y="-50" width="340" height="200" class="dm-floor"/>${dmSoft(83, 62, 44, 82, .8)}<rect x="50" y="-8" width="60" height="140" rx="3" class="dm-mat"/>${dmSoft(83, 60, 30, 62, .8)}${dmFigure(J, mus, back, front)}${top}`;
-  return dmRoom(J.front) + `<g transform="translate(80 108.5) scale(${dmF(k * 100) / 100}) translate(-80 -108.5)">${dmShadows(J)}${dmFigure(J, mus, back, front, mid, over_)}${top}</g>`;
+  // what is drawn on top of the figure (pat.top) can lie in the hands: then the fingers close over it
+  const k = dmBody.k, fig = dmFigure(J, mus, back, front, mid, over_), top = pat.top ? pat.top(J) + (J.grip ? J.fists() : "") : "";
+  if (pat.lie) return dmRoom(true) + DG.mat(8, 142) + (pat.under ? pat.under() : "") + dmSoft(80, 108, 66, 5, .9) + `<g transform="matrix(0 -1 1 0 20 173)">${fig}${top}</g>`;
+  if (pat.plan) return `<rect x="-90" y="-50" width="340" height="200" class="dm-floor"/>${dmSoft(83, 62, 44, 82, .8)}<rect x="50" y="-8" width="60" height="140" rx="3" class="dm-mat"/>${dmSoft(83, 60, 30, 62, .8)}${fig}${top}`;
+  return dmRoom(J.front) + `<g transform="translate(80 108.5) scale(${dmF(k * 100) / 100}) translate(-80 -108.5)">${dmShadows(J)}${fig}${top}</g>`;
 }
 const demoLive = new Set(), demoAll = new Set();
 // Frame the view to the movement (the top follows the highest point of figure and gear) and trace the path of
@@ -194,7 +214,7 @@ function demoTick(now){
   demoLive.forEach(d => {
     if (!d.el.isConnected || (d.details && !d.details.open) || d.el.closest("[hidden]")){ demoLive.delete(d); return; }
     if (d.paused) return;
-    const sec = (now - d.t0) / 1000, { P, ph } = demoPose(d.pat, sec);
+    const sec = Math.max(0, now - d.t0) / 1000, { P, ph } = demoPose(d.pat, sec);
     d.P = P; d.g.innerHTML = demoSvg(d.pat, P, d.path, demoArrow(d, ph), d.mus);
     if (ph !== d.ph){ d.ph = ph; d.label.textContent = demoLabel(d.pat, ph); }
   });
@@ -226,7 +246,7 @@ function mountBreath(box, phases){
   };
   const tick = now => {
     if (!box.isConnected || (details && !details.open) || paused){ raf = 0; return; }
-    show((now - t0) / 1000); raf = requestAnimationFrame(tick);
+    show(Math.max(0, now - t0) / 1000); raf = requestAnimationFrame(tick);
   };
   const start = () => { if (demoReduced() || paused || raf) return; raf = requestAnimationFrame(tick); };
   show(0);

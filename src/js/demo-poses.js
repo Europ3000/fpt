@@ -26,7 +26,7 @@ const DM_PUSH = [[0, 9, 102, 36], [.3, -6, 102, 38], [.62, -29, 98.5, 58], [.74,
 const dmGait = (T, g, o) => Object.assign({ period: g.period, hl: ["th"], fn: p => {
   const w = 2 * Math.PI, sl = Math.tan((g.slope || 0) * Math.PI / 180), foot = q => { const x = dmCyc(T, q, 1) * (g.len || 1); return [80 + x, dmCyc(T, q, 2) - x * sl]; }, c = Math.cos(w * (p - (g.lead || 0))), A = g.arms;
   const P = { x: 80, y: g.y + g.bob * Math.cos(2 * w * (p - g.dip)), t: g.t, foot: foot(p), foot2: foot(p + .5), fd: dmCyc(T, p, 3) - (g.slope || 0), fd2: dmCyc(T, p + .5, 3) - (g.slope || 0), tw: g.tw === undefined ? -1.3 * c : g.tw * c };
-  if (A){ P.ua = A[0] + A[1] * c; P.ub = A[0] - A[1] * c; P.fa = P.ua - A[2] + A[1] * .35 * c; P.fb = P.ub - A[2] - A[1] * .35 * c; }
+  if (A){ P.hc = A[2] > 50 ? .78 : .4; P.ua = A[0] + A[1] * c; P.ub = A[0] - A[1] * c; P.fa = P.ua - A[2] + A[1] * .35 * c; P.fb = P.ub - A[2] - A[1] * .35 * c; }
   return Object.assign(P, g.pose || {}); } }, o);
 const DG_WALK = { period: 1.15, y: 59.7, bob: .7, dip: .05, t: -87, arms: [92, 21, 26] }, DG_RUN = { period: .78, y: 58.1, bob: 2.3, dip: .16, t: -81, arms: [98, 36, 92], tw: -2 };
 // a treadmill: the belt between two side rails, the uprights and the console (up: degrees uphill)
@@ -81,7 +81,7 @@ const DEMOS = {
   pushdown: dmPair(Object.assign({}, DS, { x: 77, t: -80, ua: 95, fa: -35 }), Object.assign({}, DS, { x: 77, t: -80, ua: 95, fa: 86 }),
     { eq: "handle", anchor: [94, -14], back: () => DG.tower(104), gz: 4, hl: ["ua"], ph: ["Naar beneden duwen", "Gecontroleerd terug"], tm: [1, 2] }),
   ohExt: dmPair(Object.assign({}, DS, { ua: -100, fa: 120 }), Object.assign({}, DS, { ua: -98, fa: -94 }),
-    { eq: "db1", dbA: "arm", gz: 2, hl: ["ua"], ph: ["Onderarmen strekken", "Achter je hoofd laten zakken"], tm: [1, 2] }),
+    { eq: "db1", hang: 1, gz: 2, hl: ["ua"], ph: ["Onderarmen strekken", "Achter je hoofd laten zakken"], tm: [1, 2] }),
   ohExtCable: dmPair(Object.assign({}, DS, { x: 74, t: -62, foot: [84, 105], foot2: [62, 101], fd2: 34, ua: -44, fa: 172 }), Object.assign({}, DS, { x: 74, t: -62, foot: [84, 105], foot2: [62, 101], fd2: 34, ua: -40, fa: -38 }),
     { eq: "handle", anchor: [26, 86], gz: 4, back: () => DG.tower(20), hl: ["ua"], ph: ["Naar voor strekken", "Gecontroleerd terug"], tm: [1, 2] }),
   skull: dmPair(Object.assign({}, DLIE, { ua: -104, fa: 172 }), Object.assign({}, DLIE, { ua: -100, fa: -98 }),
@@ -103,7 +103,7 @@ const DEMOS = {
   saPulldown: dmPair({ x: 76, y: 60, t: -66, foot: [82, 105], hand: [114, 6] }, { x: 76, y: 60, t: -66, foot: [82, 105], hand: [96, 64] },
     { eq: "handle", anchor: [134, -12], back: () => DG.tower(140), gz: 7, hl: ["t"], ph: ["Gestrekte armen naar je dijen", "Langzaam terug"], tm: [1, 2] }),
   pullover: dmPair(Object.assign({}, DLIE, { ua: 176, fa: 178 }), Object.assign({}, DLIE, { ua: -86, fa: -86 }),
-    { eq: "db", back: dmBenchGear, gz: 2, hl: ["t"], ph: ["Boog naar boven", "Langzaam achter je hoofd"], tm: [1.2, 2] }),
+    { eq: "db1", hang: 1, back: dmBenchGear, gz: 2, hl: ["t"], ph: ["Boog naar boven", "Langzaam achter je hoofd"], tm: [1.2, 2] }),
   row: dmPair({ x: 68, y: 62, t: -22, foot: [80, 105], hand: [97, 86] }, { x: 68, y: 62, t: -22, foot: [80, 105], hand: [85, 69] },
     { eq: "bb", hl: ["t", "ua"], ph: ["Naar je buik roeien", "Gecontroleerd laten zakken"], tm: [1, 2] }),
   tbar: dmPair({ x: 68, y: 62, t: -24, foot: [80, 105], hand: [99, 85] }, { x: 68, y: 62, t: -24, foot: [80, 105], hand: [88, 71] },
@@ -134,7 +134,7 @@ const DEMOS = {
   frontSquat: dmPair(Object.assign({}, DS, { hr: [10, -1] }), { x: 68, y: 80, t: -68, foot: [80, 105], hr: [10, -1] },
     { eq: "bb", hl: ["th"], ph: ["Rechtop zakken", "Omhoog duwen"], tm: [2, 1] }),
   goblet: dmPair(Object.assign({}, DS, { hr: [9, 9] }), { x: 67, y: 80, t: -64, foot: [80, 105], hr: [9, 9] },
-    { eq: "db1", dbA: 90, hl: ["th"], ph: ["Diep zakken, borst omhoog", "Omhoog duwen"], tm: [2, 1] }),
+    { eq: "db1", hang: 4, gz: 2, hl: ["th"], ph: ["Diep zakken, borst omhoog", "Omhoog duwen"], tm: [2, 1] }),
   bwSquat: dmPair(Object.assign({}, DS, { ua: 0, fa: 0 }), { x: 65, y: 78, t: -58, foot: [80, 105], ua: -4, fa: -4 },
     { hl: ["th"], ph: ["Zakken: heupen naar achter", "Omhoog duwen"], tm: [2, 1] }),
   hack: dmPair({ x: 72, y: 62, t: -108, foot: [93, 103], fd: -20, hr: [11, -3] }, { x: 78.8, y: 83, t: -108, foot: [93, 103], fd: -20, hr: [11, -3] },
@@ -504,6 +504,23 @@ Object.assign(DEMOS, {
   camel: dmHold({ x: 74, y: 80, t: -110, n: -30, cv: 6, th: 90, sh: 180, fd: 180, hand: [68, 74] }, { mat: [20, 130], hl: ["t"] }, { t: -2 }),
 });
 
+// The same movement with another grip.
+DEMOS.chinup = Object.assign({}, DEMOS.pullup, { sup: true });
+DEMOS.curlRev = Object.assign({}, DEMOS.curl);
+DEMOS.curlHammer = Object.assign({}, DEMOS.curlDb);
+// How the hands hold: sup = palms up or towards you, side = neutral (thumbs up), turn = how far a dumbbell is turned (0 = thumbs up, 90 = like a bar).
+Object.entries({ sup: "curl curlDb curlCable preacher spiderCurl inclineCurl concCurl bayesian",
+  side: "dips chestDip rope battleRopes sledPush sledPull facePull pushdown ohExtCable cableCrunch skierg kickback cableRow pullThrough elliptical airbike versa legExt legPress hack legCurlSeat" })
+  .forEach(([k, names]) => names.split(" ").forEach(n => { DEMOS[n][k] = true; }));
+Object.entries({ 62: "benchDb incline ohpSeat floorPress curlDb inclineCurl concCurl", 78: "frontRaise revFlyBent", 30: "singleRdl calf" })
+  .forEach(([t, names]) => names.split(" ").forEach(n => { DEMOS[n].turn = +t; }));
+DEMOS.dbFly.turn = "up";
+// flat = palms flat on what is under them, hf = seen from behind with the hands in front of the body, hc = fingers bent (0-1).
+["inclinePushup", "latStretch", "benchDip"].forEach(n => { DEMOS[n].flat = true; });
+DEMOS.latWalk.hf = true;
+Object.entries({ figure4: .55, happyBaby: .6, calfSeat: .45 }).forEach(([n, c]) => DEMOS[n].k.forEach(P => { P.hc = c; }));
+DEMOS.legSwing.k.forEach(P => { P.hc2 = .8; });
+
 // Exercise name → pattern (explicit first, then key words, then the exercise type).
 const DEMO_OF = {
   "Bench Press": "bench", "Close-Grip Bench Press": "bench", "Decline Bench Press": "decline", "Dumbbell Bench Press": "benchDb",
@@ -514,12 +531,12 @@ const DEMO_OF = {
   "Lateral Raise": "latRaise", "Dumbbell Lateral Raise": "latRaise", "Cable Lateral Raise": "latRaise", "Front Raise": "frontRaise",
   "Triceps Pushdown": "pushdown", "Rope Triceps Pushdown": "pushdown", "Overhead Triceps Extension": "ohExt", "One-Arm Dumbbell Overhead Extension": "ohExt",
   "Cable Overhead Triceps Extension": "ohExtCable", "Skull Crusher": "skull", "Cable Triceps Kickback": "kickback",
-  "Pull-up (added weight)": "pullup", "Chin-up": "pullup", "Assisted Pull-up": "pullup", "Lat Pulldown": "pulldown", "Close-Grip Lat Pulldown": "pulldown",
+  "Pull-up (added weight)": "pullup", "Chin-up": "chinup", "Assisted Pull-up": "pullup", "Lat Pulldown": "pulldown", "Close-Grip Lat Pulldown": "pulldown",
   "Straight-Arm Pulldown": "saPulldown", "Dumbbell Pullover": "pullover", "Barbell Row": "row", "T-Bar Row": "tbar", "Seated Cable Row": "cableRow",
   "Single-Arm Cable Row": "cableRow", "Machine Row": "cableRow", "Chest-Supported Dumbbell Row": "csRow", "Single-Arm Dumbbell Row": "dbRow", "Inverted Row": "invRow",
   "Face Pull": "facePull", "Machine Reverse Fly": "revFly", "Reverse Cable Fly": "revFly", "Bent-Over Dumbbell Reverse Fly": "revFly",
   "Upright Row": "uprightRow", "Cable Upright Row": "uprightRow", "Dumbbell Shrug": "shrug", "Rack Pull": "rdl",
-  "Barbell Curl": "curl", "EZ-Bar Curl": "curl", "Reverse Curl": "curl", "Wrist Curl": "curl", "Hammer Curl": "curlDb", "Cable Curl": "curlCable", "Rope Hammer Curl": "curlCable",
+  "Barbell Curl": "curl", "EZ-Bar Curl": "curl", "Reverse Curl": "curlRev", "Wrist Curl": "curl", "Hammer Curl": "curlHammer", "Cable Curl": "curlCable", "Rope Hammer Curl": "curlCable",
   "Preacher Curl": "preacher", "Incline Dumbbell Curl": "inclineCurl", "Concentration Curl": "concCurl", "Spider Curl": "spiderCurl", "Bayesian Cable Curl": "bayesian",
   "Deadlift": "deadlift", "Sumo Deadlift": "deadlift", "Romanian Deadlift": "rdl", "Back Squat": "squat", "Front Squat": "frontSquat", "Goblet Squat": "goblet",
   "Hack Squat": "hack", "Bodyweight Squat": "bwSquat", "Wall Sit": "wallSit", "Leg Press": "legPress", "Leg Curl": "legCurlSeat", "Lying Leg Curl": "legCurlLie",
