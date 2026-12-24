@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-JMRxzs5RWiPcnw4GaWT+EC0CeY4IzoucUpSlhH7iv/I=' 'sha256-/j5Q8RR2G59Inap7uxgtOkAja8/zah54u9CorYVqBVw='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-gxhd0FfvQ5OClLqIh0Z0U2Pf2zbK2iHv3ck/h/l5dMc=' 'sha256-OEPNNCfo147ryKq10P80TaQKKq01kYtipLn87C2/nZQ='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=035d6b402c">
+<link rel="preload" as="script" href="app.js?v=04438c6ebb">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi", "tr", "id", "ja"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=2409e33f6d", "fr": "i18n/fr.js?v=3e91805e4d", "es": "i18n/es.js?v=44dd350c8a", "de": "i18n/de.js?v=d7f752d2c5", "it": "i18n/it.js?v=e20797637e", "pt": "i18n/pt.js?v=9afaf9c139", "ru": "i18n/ru.js?v=7d66503b60", "zh": "i18n/zh.js?v=ab196d8da1", "ar": "i18n/ar.js?v=6a636f5bca", "hi": "i18n/hi.js?v=5817aa55ff", "tr": "i18n/tr.js?v=19ec9642c2", "id": "i18n/id.js?v=fd288f0d39", "ja": "i18n/ja.js?v=fc535f39b8"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=533ba5de5d", "fr": "i18n/fr.js?v=2c309ea6a4", "es": "i18n/es.js?v=0486c23308", "de": "i18n/de.js?v=886603b1e5", "it": "i18n/it.js?v=814c4a77a1", "pt": "i18n/pt.js?v=a3dc8bab54", "ru": "i18n/ru.js?v=e8e173264b", "zh": "i18n/zh.js?v=93d55f71f0", "ar": "i18n/ar.js?v=1f7f2a0a1d", "hi": "i18n/hi.js?v=4ed5a16223", "tr": "i18n/tr.js?v=e85e454c23", "id": "i18n/id.js?v=2615bbc934", "ja": "i18n/ja.js?v=0c43f47fd8"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -210,6 +210,13 @@ button.mb.open span{font-weight:700;text-decoration:none}
 .add-days{display:flex;flex-wrap:wrap;gap:6px}
 .add-days .chip{font:inherit;font-size:.85rem}
 .add-search{grid-column:1/-1}
+/* "Kies per spier" and "Kies per categorie": both fold */
+.add-fold{grid-column:1/-1;min-width:0;border-top:1px solid var(--line);padding-top:4px}
+.add-fold>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:44px;font-weight:650}
+.add-fold>summary::-webkit-details-marker{display:none}
+.add-fold:not([open])>summary .chev{transform:rotate(-90deg)}
+.add-fold .add-cats,.add-fold .bm-info{margin-bottom:10px}
+.add-name-list[hidden],.add-fold[hidden]{display:none}
 .add-cats{grid-column:1/-1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;min-width:0}
 .add-cats .chip{flex:none;font-size:.85rem;padding:7px 12px}
 .add-name-list{display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -663,6 +670,8 @@ body.focus .ex.focused{margin-top:0}
 .bm-sil{fill:var(--paper);stroke:var(--line);stroke-width:1.5}
 .bodymap .bm{stroke:var(--card);stroke-width:1.2;stroke-linejoin:round;cursor:pointer;transition:opacity .2s,filter .2s}
 .bodymap .bm.l0{fill:color-mix(in srgb,var(--muted) 22%,var(--paper))}
+/* the figures to pick an exercise from: every muscle can be tapped, so none looks switched off */
+.add-map .bm.l0{fill:color-mix(in srgb,var(--teal) 32%,var(--paper))}
 .bm-line{fill:none;stroke:var(--line);stroke-width:1.2;stroke-linecap:round}
 /* The tapped muscle: green with a thick outline and a glow; the others keep their colour */
 .bodymap .bm.sel{fill:#22a55a;fill-opacity:1;stroke:var(--ink);stroke-width:2.6;filter:drop-shadow(0 0 3px color-mix(in srgb,#22a55a 70%,transparent))}
@@ -2259,9 +2268,19 @@ h1,h2,h3{overflow-wrap:anywhere}
     <h2>Oefening toevoegen</h2>
     <form id="addForm" class="add-grid">
       <input class="add-search" id="addName" type="search" autocomplete="off" placeholder="Zoek of typ een oefening, bv. borst, curl" aria-label="Oefening zoeken in bibliotheek">
-      <div class="add-cats" id="addCats" role="group" aria-label="Categorie" translate="no"></div>
-      <div class="add-name-list" id="addNameList" translate="no"></div>
+      <div class="add-name-list" id="addFound" translate="no" hidden></div>
       <button class="save add-btn" type="submit" id="addOwnBtn" translate="no" hidden></button>
+      <details class="add-fold" id="addByMus" open>
+        <summary>Kies per spier <span class="chev" aria-hidden="true">▾</span></summary>
+        <div class="bodymap add-map" id="addMap"></div>
+        <p class="bm-info" id="addMusInfo" aria-live="polite"></p>
+        <div class="add-name-list" id="addMusList" translate="no"></div>
+      </details>
+      <details class="add-fold" id="addByCat" open>
+        <summary>Kies per categorie <span class="chev" aria-hidden="true">▾</span></summary>
+        <div class="add-cats" id="addCats" role="group" aria-label="Categorie" translate="no"></div>
+        <div class="add-name-list" id="addNameList" translate="no"></div>
+      </details>
       <details class="add-more" id="addMore">
       <summary>Meer opties</summary>
       <div class="add-grid add-more-grid">
@@ -2458,7 +2477,7 @@ h1,h2,h3{overflow-wrap:anywhere}
         <h2>Zo voeg je oefeningen toe of maak je er zelf een</h2>
         <ul class="wl-list">
           <li><span>Kies je dag en tik boven je oefeningen op Oefeningen aanpassen.</span></li>
-          <li><span>Onder je schema zoek je een oefening, bv. op borst of curl, of kies je een categorie. Tik erop en ze staat meteen op je dag.</span></li>
+          <li><span>Onder je schema zoek je een oefening, bv. op borst of curl, tik je op een spier of kies je een categorie. Tik op een oefening en ze staat meteen op je dag.</span></li>
           <li><span>Staat ze er niet bij? Typ zelf een naam en voeg ze toe als eigen oefening.</span></li>
           <li><span>Bij Meer opties kies je sets, herhalingen, rust, hoe je meet (kg, reps, seconden) en op welke dagen ze komt.</span></li>
           <li><span>Met de pijlen wijzig je de volgorde, met Verwijder haal je een oefening weg.</span></li>
@@ -2637,6 +2656,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=035d6b402c"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=04438c6ebb"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

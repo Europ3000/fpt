@@ -262,11 +262,13 @@ function smoothPath(pts, closed = true){
 }
 const mirror = pts => pts.map(([x, y]) => [200 - x, y]);
 
-function bodyMapSvg(mus){
+// With `pick` it only serves to choose a muscle: no sets, info line or colour key.
+function bodyMapSvg(mus, pick){
+  const tip = (grp, v) => pick ? esc(grp) : `${esc(grp)}: ${fmt(Math.round(v * 2) / 2)} sets`;
   const lvl = v => !v ? 0 : v < 5 ? 1 : v < 10 ? 2 : v <= 20 ? 3 : 4;
   const shape = (grp, d) => {
     const v = mus[grp] || 0, also = BM_SHOULDERS.has(grp) ? ` data-also="Schouders"` : "";
-    return `<path class="bm l${lvl(v)}" data-g="${esc(grp)}"${also} d="${d}"><title>${esc(grp)}: ${fmt(Math.round(v * 2) / 2)} sets</title></path>`;
+    return `<path class="bm l${lvl(v)}" data-g="${esc(grp)}"${also} d="${d}"><title>${tip(grp, v)}</title></path>`;
   };
   const sil = smoothPath(BM_SILHOUETTE.concat(mirror(BM_SILHOUETTE).reverse().slice(1)), true);
   const traps = smoothPath(BM_TRAPS.concat(mirror(BM_TRAPS).reverse().slice(1, -1)));
@@ -277,26 +279,28 @@ function bodyMapSvg(mus){
     if (front){
       const v = mus["Buikspieren"] || 0;
       BM_ABS.forEach(([x, y, w, h]) => {
-        [x, 200 - x - w].forEach(xx => { g += `<rect class="bm l${lvl(v)}" data-g="Buikspieren" x="${xx}" y="${y}" width="${w}" height="${h}" rx="4"><title>Buikspieren: ${fmt(Math.round(v * 2) / 2)} sets</title></rect>`; });
+        [x, 200 - x - w].forEach(xx => { g += `<rect class="bm l${lvl(v)}" data-g="Buikspieren" x="${xx}" y="${y}" width="${w}" height="${h}" rx="4"><title>${tip("Buikspieren", v)}</title></rect>`; });
       });
       g += BM_KNEES.map(d => `<path class="bm-line" d="${d}"/>`).join("");
     }
     return g + `<text class="bm-label" x="100" y="432" text-anchor="middle">${front ? "Voorkant" : "Achterkant"}</text></g>`;
   };
-  return `<svg viewBox="0 0 410 442" role="img" aria-label="Spierkaart: gekleurd naar aantal sets per spiergroep in de laatste 7 dagen">${figure(true, 0)}${figure(false, 210)}</svg>
+  return `<svg viewBox="0 0 410 442" role="img" aria-label="${pick ? "Kies per spier" : "Spierkaart: gekleurd naar aantal sets per spiergroep in de laatste 7 dagen"}">${figure(true, 0)}${figure(false, 210)}</svg>${pick ? "" : `
     <p class="bm-info" id="bmInfo">Tik op een spier voor het aantal sets.</p>
-    <div class="bm-legend"><span><i class="bm l0"></i>0</span><span><i class="bm l1"></i>1–4</span><span><i class="bm l2"></i>5–9</span><span><i class="bm l3"></i>10–20</span><span><i class="bm l4"></i>20+</span></div>`;
+    <div class="bm-legend"><span><i class="bm l0"></i>0</span><span><i class="bm l1"></i>1–4</span><span><i class="bm l2"></i>5–9</span><span><i class="bm l3"></i>10–20</span><span><i class="bm l4"></i>20+</span></div>`}`;
 }
 // The muscle tapped on the map or in the list below it: outlined on the map with the rest faded, its sets in the info line.
 let musOpen = "", musPick = null;
-function showMuscle(g, mus){
-  const map = $("bodyMap");
+function markMuscle(map, g){
   map.querySelectorAll(".bm.sel").forEach(x => x.classList.remove("sel"));
   const hit = g ? [...map.querySelectorAll(`svg [data-g="${CSS.escape(g)}"], svg [data-also="${CSS.escape(g)}"]`)] : [];
   // drawn last, so the outline lies on top of its neighbours
   hit.forEach(x => { x.classList.add("sel"); x.parentNode.appendChild(x); });
   map.classList.toggle("has-sel", hit.length > 0);
   map.dataset.sel = g || "";
+}
+function showMuscle(g, mus){
+  markMuscle($("bodyMap"), g);
   if (!g){ $("bmInfo").textContent = "Tik op een spier voor het aantal sets."; return; }
   const v = mus[g] || 0;
   $("bmInfo").innerHTML = `<b>${esc(g)}</b>: ${fmt(Math.round(v * 2) / 2)} sets in de laatste 7 dagen${v >= 10 && v <= 20 ? " · goed" : v > 20 ? " · veel" : v ? " · mag meer" : ""}`;

@@ -482,9 +482,19 @@
     <h2>Oefening toevoegen</h2>
     <form id="addForm" class="add-grid">
       <input class="add-search" id="addName" type="search" autocomplete="off" placeholder="Zoek of typ een oefening, bv. borst, curl" aria-label="Oefening zoeken in bibliotheek">
-      <div class="add-cats" id="addCats" role="group" aria-label="Categorie" translate="no"></div>
-      <div class="add-name-list" id="addNameList" translate="no"></div>
+      <div class="add-name-list" id="addFound" translate="no" hidden></div>
       <button class="save add-btn" type="submit" id="addOwnBtn" translate="no" hidden></button>
+      <details class="add-fold" id="addByMus" open>
+        <summary>Kies per spier <span class="chev" aria-hidden="true">▾</span></summary>
+        <div class="bodymap add-map" id="addMap"></div>
+        <p class="bm-info" id="addMusInfo" aria-live="polite"></p>
+        <div class="add-name-list" id="addMusList" translate="no"></div>
+      </details>
+      <details class="add-fold" id="addByCat" open>
+        <summary>Kies per categorie <span class="chev" aria-hidden="true">▾</span></summary>
+        <div class="add-cats" id="addCats" role="group" aria-label="Categorie" translate="no"></div>
+        <div class="add-name-list" id="addNameList" translate="no"></div>
+      </details>
       <details class="add-more" id="addMore">
       <summary>Meer opties</summary>
       <div class="add-grid add-more-grid">
@@ -681,7 +691,7 @@
         <h2>Zo voeg je oefeningen toe of maak je er zelf een</h2>
         <ul class="wl-list">
           <li><span>Kies je dag en tik boven je oefeningen op Oefeningen aanpassen.</span></li>
-          <li><span>Onder je schema zoek je een oefening, bv. op borst of curl, of kies je een categorie. Tik erop en ze staat meteen op je dag.</span></li>
+          <li><span>Onder je schema zoek je een oefening, bv. op borst of curl, tik je op een spier of kies je een categorie. Tik op een oefening en ze staat meteen op je dag.</span></li>
           <li><span>Staat ze er niet bij? Typ zelf een naam en voeg ze toe als eigen oefening.</span></li>
           <li><span>Bij Meer opties kies je sets, herhalingen, rust, hoe je meet (kg, reps, seconden) en op welke dagen ze komt.</span></li>
           <li><span>Met de pijlen wijzig je de volgorde, met Verwijder haal je een oefening weg.</span></li>

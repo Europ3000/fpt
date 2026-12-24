@@ -135,6 +135,8 @@
 .bm-sil{fill:var(--paper);stroke:var(--line);stroke-width:1.5}
 .bodymap .bm{stroke:var(--card);stroke-width:1.2;stroke-linejoin:round;cursor:pointer;transition:opacity .2s,filter .2s}
 .bodymap .bm.l0{fill:color-mix(in srgb,var(--muted) 22%,var(--paper))}
+/* the figures to pick an exercise from: every muscle can be tapped, so none looks switched off */
+.add-map .bm.l0{fill:color-mix(in srgb,var(--teal) 32%,var(--paper))}
 .bm-line{fill:none;stroke:var(--line);stroke-width:1.2;stroke-linecap:round}
 /* The tapped muscle: green with a thick outline and a glow; the others keep their colour */
 .bodymap .bm.sel{fill:#22a55a;fill-opacity:1;stroke:var(--ink);stroke-width:2.6;filter:drop-shadow(0 0 3px color-mix(in srgb,#22a55a 70%,transparent))}
