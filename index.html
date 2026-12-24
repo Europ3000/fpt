@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-FwpZ+bwAM2XdyCWqurhXEM+rcv3EJCXzsuYnjSFlbZE=' 'sha256-NQHd8iPk2wPc4V97Z5ZNAUaKKhuWU8SNwrx+UOHzCIU='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-o5elMIO1Fv3dGFc9Z76knNJ7BYwMhsbcjN0KpsWfy1E=' 'sha256-rBuTsFbkB97qVNlcgMa2hDcuTIwzerDWJwItHOIXgiU='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=60ee72e266">
+<link rel="preload" as="script" href="app.js?v=30d71dc57f">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=9bd0e3ab5e", "fr": "i18n/fr.js?v=ef5a3a69aa", "es": "i18n/es.js?v=b103321e59", "de": "i18n/de.js?v=4337c4fcc9", "it": "i18n/it.js?v=92c0254fdc", "pt": "i18n/pt.js?v=37d8c2b0e5", "ru": "i18n/ru.js?v=9e33dfb484", "zh": "i18n/zh.js?v=cb8ded5345", "ar": "i18n/ar.js?v=65c0c41279", "hi": "i18n/hi.js?v=a5d2d6859b"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=bd299bc5fb", "fr": "i18n/fr.js?v=4a4db8a23c", "es": "i18n/es.js?v=36d65c8d6b", "de": "i18n/de.js?v=3aa22dae5e", "it": "i18n/it.js?v=9be352e01b", "pt": "i18n/pt.js?v=3ad225218d", "ru": "i18n/ru.js?v=95a0f131e0", "zh": "i18n/zh.js?v=c706e26479", "ar": "i18n/ar.js?v=4df560db74", "hi": "i18n/hi.js?v=202114f46b"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -539,7 +539,7 @@ body.focus .ex.focused{margin-top:0}
 .cal-h{font-size:.7rem;font-weight:600;color:var(--muted);text-transform:uppercase}
 .cal-d{font-size:.85rem;padding:7px 0;border-radius:8px;color:var(--muted)}
 .cal-d.on{background:var(--ember);color:var(--on-accent);font-weight:700}
-.cal-d.now{outline:2px solid var(--teal);outline-offset:-2px}
+.cal-d.now{outline:3px solid var(--ink);outline-offset:-3px}
 .cal-d.on{background:var(--c1);color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.25)}
 
 .cal-d.plan{color:var(--ink);font-weight:700;background:color-mix(in srgb,var(--c1) 16%,transparent);box-shadow:inset 0 0 0 2px var(--c1)}
@@ -757,11 +757,12 @@ body.focus .ex.focused{margin-top:0}
 .wm-when{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
 .wm-rows{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center}
 .wm-row{display:contents}
-.wm-sel{display:grid;gap:6px;min-width:0}
-.wm-line{display:flex;align-items:center;gap:6px;min-width:0}
+/* Two trainings on a day sit next to each other; on a narrow phone the second one wraps. */
+.wm-sel{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.wm-line{display:flex;align-items:center;gap:6px;min-width:0;flex:1 1 150px}
 .wm-line select{flex:1}
 .wm-plus{flex:none;width:36px;height:36px;border:1.5px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);font:inherit;font-size:1.1rem;font-weight:700;cursor:pointer}
-.wm-and{flex:none;width:36px;text-align:center;font-weight:700;color:var(--muted)}
+.wm-and{flex:none;width:14px;text-align:center;font-weight:700;color:var(--muted)}
 .wm-row>span{font-weight:700;color:var(--muted);text-transform:capitalize}
 .wm-row.on>span{color:var(--ink)}
 .wm-row select{font:inherit;font-size:.9rem;font-weight:600;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:9px;padding:8px 10px;min-width:0;width:100%}
@@ -775,7 +776,8 @@ body.focus .ex.focused{margin-top:0}
 .wp.today{border:2px solid var(--ember)}
 .wp.missed span{color:var(--muted);text-decoration:line-through}
 .wp.free span{color:var(--muted);font-weight:500}
-.wp.now:not(.today){outline:2px solid var(--teal);outline-offset:-2px}
+/* Today has its own frame: blue would read as a run day. */
+.wp.now{outline:3px solid var(--ink);outline-offset:-3px}
 .cardio-form{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .cardio-form label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:600;color:var(--muted);min-width:0}
 .cardio-form input,.cardio-form select,.goal-form input,.goal-form select{font:inherit;font-size:1rem;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:9px 10px;min-width:0;width:100%}
@@ -1560,7 +1562,7 @@ button.wp{font:inherit;color:inherit;cursor:pointer;position:relative}
 .wp:is(.planned,.today).three{border-color:var(--c1) var(--c2) var(--c3) var(--c1)}
 .wp.missed{background:var(--paper);border:2px dotted var(--c1,var(--muted));opacity:.65}
 .wp.missed span{color:var(--muted);text-decoration:line-through}
-.wp.sel{box-shadow:0 0 0 2px var(--ink)}
+.wp.sel:not(.now){box-shadow:0 0 0 2px color-mix(in srgb,var(--ink) 45%,transparent)}
 .wp.goal::after,.cal-d.goal::after{content:"🎯";position:absolute;top:-7px;right:-5px;font-size:.72rem;text-decoration:none}
 button.cal-d{font:inherit;font-size:.85rem;padding:5px 0;background:none;cursor:pointer;position:relative;border:2px solid transparent;color:var(--muted)}
 .cal-d.plan{box-shadow:none;border:2px dashed var(--c1);background:color-mix(in srgb,var(--c1) 14%,transparent)}
@@ -1568,7 +1570,7 @@ button.cal-d{font:inherit;font-size:.85rem;padding:5px 0;background:none;cursor:
 .cal-d.plan.three{border-color:var(--c1) var(--c2) var(--c3) var(--c1);background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 18%,transparent) 33.3%,color-mix(in srgb,var(--c2) 18%,transparent) 33.3% 66.7%,color-mix(in srgb,var(--c3) 18%,transparent) 66.7%) border-box}
 .cal-d.missed{border:2px dotted var(--c1);opacity:.55;text-decoration:line-through}
 .cal-d.inwk:not(.on):not(.plan){background:color-mix(in srgb,var(--ink) 6%,transparent)}
-.cal-d.sel{box-shadow:0 0 0 2px var(--ink)}
+.cal-d.sel:not(.now){box-shadow:0 0 0 2px color-mix(in srgb,var(--ink) 45%,transparent)}
 .cal-legend i.dash{background:transparent;box-shadow:none;border:2px dashed var(--muted);box-sizing:border-box}
 .cal-legend i.lg-miss{background:transparent;border:2px dotted var(--muted);box-sizing:border-box}
 .cal-legend b{font-weight:400}
@@ -2538,6 +2540,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=60ee72e266"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=30d71dc57f"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

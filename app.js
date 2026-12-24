@@ -4043,18 +4043,20 @@ function isRunSlot(v){
   const i = v.lastIndexOf(":"), s = findScheme(i < 0 ? v : v.slice(0, i)), d = i < 0 ? "n" : v.slice(i + 1);
   return !!s && (d === "n" ? s.days : [s.days[+d]]).every(x => x && x.ex.some(e => RUN_TYPES.includes(e[0])));
 }
-// The weekdays of your week schedule with a run, and those with something else (without a schedule: your training days).
-function scheduleDays(){
+// The weekdays with a run in your week schedule, and those with something else (without a schedule: your training
+// days). w = one week of the cycle; without it: every week together.
+const weekSlots = (i, w) => (w == null ? Array.from({ length: prefs.weekMap.n }, (_, k) => k) : [w]).flatMap(k => [wmGet(k, i), wmGet(k, i + "+")]).filter(Boolean);
+function scheduleDays(w){
   if (!wmOn()) return { run: [], other: prefs.planDays || [] };
-  const slots = i => Array.from({ length: prefs.weekMap.n }, (_, w) => [wmGet(w, i), wmGet(w, i + "+")]).flat().filter(Boolean);
   const all = [0, 1, 2, 3, 4, 5, 6];
-  return { run: all.filter(i => slots(i).some(isRunSlot)), other: all.filter(i => slots(i).some(v => !isRunSlot(v))) };
+  return { run: all.filter(i => weekSlots(i, w).some(isRunSlot)), other: all.filter(i => weekSlots(i, w).some(v => !isRunSlot(v))) };
 }
-// A new running goal puts its run days in your week schedule, once; after that the schedule leads.
+// A running goal always has its run days in your week schedule: a new goal fills them in once, and they come back
+// when no run is left. In between the schedule leads and nothing is added.
 function placeRunDays(){
-  const g = raceGoals()[0]; if (!wmOn() || !g || g.placed) return;
+  const g = raceGoals()[0]; if (!wmOn() || !g || (g.placed && scheduleDays().run.length)) return;
   if (!g.from) g.from = today();
-  const sl = racePlan(g).slots, m = prefs.weekMap, s = Object.assign({}, m.s);
+  const sl = runDays(wantedRuns(g), trainDays(), null, true), m = prefs.weekMap, s = Object.assign({}, m.s);
   const runs = [[sl.long, 2], [sl.quality, 1]].concat(sl.easy.map(d => [d, 0])).filter(x => x[0] != null);
   for (let w = 0; w < m.n; w++) runs.forEach(([wd, day]) => {
     const k = w + "." + wd;
@@ -4063,26 +4065,32 @@ function placeRunDays(){
   });
   prefs.weekMap = Object.assign({}, m, { s }); g.placed = true; wmSync(); savePrefs();
 }
-// Run days: the days you set in your week schedule come first. Else the long run at the weekend, the others spread
-// out. Runs take free days as long as the week stays within your training days (and keeps one rest day); the other
-// runs go after a strength session.
-function runDays(runs, days){
-  const { run: mine, other: strength } = scheduleDays(), free = [0, 1, 2, 3, 4, 5, 6].filter(d => !strength.includes(d));
+const trainDays = () => prefs.daysPerWeek || (prefs.planDays || []).length || 3;
+const wantedRuns = g => Math.min(RUNS_FOR_DAYS[trainDays()] || 3, RACES[g.name].short ? 4 : 5);
+// Run days. With a week schedule they are exactly the days with a run in it (w = the week of the cycle; fill = add
+// days up to `runs`, to put them in). Without one: the long run at the weekend, the others spread out; runs take free
+// days as long as the week stays within your training days (and keeps one rest day), the rest go after strength.
+function runDays(runs, days, w, fill){
+  const { run: mine, other: strength } = scheduleDays(w), free = [0, 1, 2, 3, 4, 5, 6].filter(d => !strength.includes(d));
+  const own = !fill && wmOn() && scheduleDays().run.length;
+  if (own && !mine.length) return { long: null, quality: null, easy: [], strength };
   const maxFree = Math.max(0, Math.min(free.length - 1, Math.max(1, days - strength.length)));
   const gap = (a, b) => Math.min(Math.abs(a - b), 7 - Math.abs(a - b));
-  const long = mine.length ? [6, 5].find(d => mine.includes(d)) ?? [6, 5].find(d => free.includes(d)) ?? mine[mine.length - 1]
-    : maxFree ? [6, 5].find(d => free.includes(d)) ?? free[free.length - 1] : [6, 5].find(d => strength.includes(d)) ?? strength[strength.length - 1];
+  // A day you set to "Lange duurloop" (run:2) or "Intervallen" (run:1) keeps that run.
+  const set = k => wmOn() ? mine.find(d => weekSlots(d, w).includes("run:" + k)) : undefined;
+  const long = set(2) ?? (mine.length ? [6, 5].find(d => mine.includes(d)) ?? (own ? null : [6, 5].find(d => free.includes(d))) ?? mine[mine.length - 1]
+    : maxFree ? [6, 5].find(d => free.includes(d)) ?? free[free.length - 1] : [6, 5].find(d => strength.includes(d)) ?? strength[strength.length - 1]);
   const picked = [...new Set([long].concat(mine))];
-  // With run days of your own their number counts (at least 2 a week).
-  while (picked.length < (mine.length ? 2 : Math.min(runs, 7))){
+  while (!own && picked.length < Math.min(runs, 7)){
     const usedFree = picked.filter(d => free.includes(d)).length, left = [0, 1, 2, 3, 4, 5, 6].filter(d => !picked.includes(d));
     const pool = usedFree < maxFree ? left.filter(d => free.includes(d)) : left.filter(d => strength.includes(d)), from = pool.length ? pool : left;
     from.sort((a, b) => Math.min(...picked.map(p => gap(b, p))) - Math.min(...picked.map(p => gap(a, p))) || (a === (long + 6) % 7) - (b === (long + 6) % 7));
     picked.push(from[0]);
   }
   // The hard session: the run day furthest from the long run, on a day without strength if there is one.
-  const rest = picked.slice(1).sort((a, b) => strength.includes(a) - strength.includes(b) || gap(b, long) - gap(a, long));
-  return { long, quality: rest[0], easy: rest.slice(1), strength };
+  const rest = picked.filter(d => d !== long).sort((a, b) => strength.includes(a) - strength.includes(b) || gap(b, long) - gap(a, long));
+  const hard = set(1), quality = hard != null && hard !== long ? hard : rest[0];
+  return { long, quality, easy: rest.filter(d => d !== quality), strength };
 }
 // Which session of a week each logged run belongs to: the same day first, otherwise the nearest one within 2 days
 // (a run moved a day). Sessions get `did` (the date) and `kmDone`; the week gets its totals.
@@ -4112,12 +4120,14 @@ function runQualityShift(list, trend){
 // what you did. It follows the log: a long run you made lets the next week go up, a near miss repeats it, and
 // (almost) nothing is a step back. Weeks you changed yourself are in g.adj, per Monday.
 function racePlan(g){
-  const R = RACES[g.name], days = prefs.daysPerWeek || (prefs.planDays || []).length || 3, wanted = Math.min(RUNS_FOR_DAYS[days] || 3, R.short ? 4 : 5);
+  const R = RACES[g.name], days = trainDays(), wanted = wantedRuns(g);
   const from = g.from || today(), recent = recentLongRun(from), thisW = weekOf(today());
   const key = JSON.stringify([g, days, prefs.planDays, prefs.weekMap, today(), recent, hrMaxNow(), Object.keys(log).filter(d => d > addDays(from, -84) && runsOf(d).length).sort().map(d => [d, runsOf(d)])]);
   const memo = racePlanMemo.get(g.name);
   if (memo && memo.key === key) return memo.plan;
-  const slots = runDays(wanted, days), runs = scheduleDays().run.length ? 1 + slots.easy.length + (slots.quality != null) : wanted, first = weekOf(from), raceWk = weekOf(g.date);
+  // A schedule of more weeks can have other run days each week.
+  const slotsOf = monday => runDays(wanted, days, wmOn() ? wmWeek(monday) : null);
+  const slots = slotsOf(thisW), runs = [slots.long, slots.quality].concat(slots.easy).filter(d => d != null).length, first = weekOf(from), raceWk = weekOf(g.date);
   const weeks = Math.round((new Date(raceWk) - new Date(first)) / 6048e5) + 1;
   const taper = Math.min(R.taper, Math.max(0, weeks - 1)) , build = weeks - taper;
   const start = recent ? Math.min(Math.max(recent, 2), R.peak * .85) : R.start;
@@ -4127,7 +4137,7 @@ function racePlan(g){
   const trend = runTrend(from);
   let level = start, ideal = start;   // ideal = the long run if you had done every week as planned
   for (let i = 0; i < weeks; i++){
-    const monday = addDays(first, i * 7), q = build > 1 ? i / (build - 1) : 1, race = i === weeks - 1;
+    const monday = addDays(first, i * 7), slots = slotsOf(monday), q = build > 1 ? i / (build - 1) : 1, race = i === weeks - 1;
     let phase, long, change = null;
     if (race){ phase = "race"; long = 0; }
     else if (i >= build){ phase = "taper"; long = level * taperFactor[i - build]; }
@@ -4153,7 +4163,7 @@ function racePlan(g){
       before.forEach((wd, j) => add(wd, j === 0 && before.length > 1 ? "Kort en vlot" : "Rustige duurloop", Math.min(6, Math.max(3, R.km * .25)), j === 0 && before.length > 1 ? "3× 1 km op wedstrijdtempo" : "met 4× 20 s versnellen"));
       sessions.push({ wd: raceWd, date: g.date, name: "Wedstrijd", km: R.km, detail: R.label, race: true });
     } else {
-      add(slots.long, "Lange duurloop", long, "in praattempo");
+      if (slots.long != null) add(slots.long, "Lange duurloop", long, "in praattempo");
       if (slots.quality != null){
         if (phase === "taper") add(slots.quality, "Kort en vlot", long * R.quality, "4× 1 km op wedstrijdtempo, 2 min dribbelen", true);
         else if (phase === "base" || phase === "easy") add(slots.quality, "Rustig met versnellingen", long * R.quality, "laatste km: 6× 20 s vlot", true);
@@ -4360,9 +4370,9 @@ function renderRacePlan(){
     <p class="note">${p.left === 1 ? "Deze week is het zover." : `Nog ${p.left} weken, inclusief de wedstrijdweek.`}</p>
     ${runCoachHtml(p)}
     ${runProgressHtml(p)}
-    <p class="note">${p.days === 1 ? `${p.runs} loopdagen per week, op basis van 1 trainingsdag per week.` : `${p.runs} loopdagen per week, op basis van ${p.days} trainingsdagen per week.`}</p>
+    <p class="note">${wmOn() ? (p.runs === 1 ? "1 loopdag per week in je vast schema." : `${p.runs} loopdagen per week in je vast schema.`) : p.days === 1 ? `${p.runs} loopdagen per week, op basis van 1 trainingsdag per week.` : `${p.runs} loopdagen per week, op basis van ${p.days} trainingsdagen per week.`}</p>
     <p class="rp-k"><b>Ideale loopdagen</b> ${runDaysNow.map(d => `<span>${esc(wdShort(addDays(thisW, d)))}</span>`).join("")}</p>
-    ${wmOn() ? `<p class="note">Je loopdagen staan in je vast schema bij Weekplanning. Zet je Lopen daar op een andere dag, dan volgt je loopschema.</p>` : ""}
+    ${wmOn() ? `<p class="note">Je loopdagen staan in je vast schema bij Weekplanning. Zet je Lopen daar op een andere dag, dan volgt je loopschema.</p>${p.runs === 1 ? `<p class="note rp-warn">Voor dit doel zijn 2 of meer loopdagen per week beter.</p>` : ""}` : ""}
     ${p.cur.i ? "" : `<p class="note">${p.recent ? `Je schema start bij een lange duurloop van ${fmt(p.start)} km, op basis van je loopjes de laatste 4 weken.` : `Je schema start bij een lange duurloop van ${fmt(p.start)} km. Log je loopjes als Lopen of Loopband, dan past het schema zich aan.`}</p>`}
     ${p.short ? `<p class="note rp-warn">Weinig tijd voor deze afstand: het schema bouwt sneller op en de lange duurloop blijft korter. Een latere wedstrijd is veiliger.</p>` : ""}
     ${p.days < 3 && p.R.km > 20 ? `<p class="note rp-warn">Voor deze afstand zijn 3 of meer loopdagen per week beter. Pas je trainingsdagen aan in Weekplanning.</p>` : ""}

@@ -43,7 +43,7 @@
 .cal-h{font-size:.7rem;font-weight:600;color:var(--muted);text-transform:uppercase}
 .cal-d{font-size:.85rem;padding:7px 0;border-radius:8px;color:var(--muted)}
 .cal-d.on{background:var(--ember);color:var(--on-accent);font-weight:700}
-.cal-d.now{outline:2px solid var(--teal);outline-offset:-2px}
+.cal-d.now{outline:3px solid var(--ink);outline-offset:-3px}
 .cal-d.on{background:var(--c1);color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.25)}
 
 .cal-d.plan{color:var(--ink);font-weight:700;background:color-mix(in srgb,var(--c1) 16%,transparent);box-shadow:inset 0 0 0 2px var(--c1)}

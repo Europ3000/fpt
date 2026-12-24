@@ -117,11 +117,12 @@
 .wm-when{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
 .wm-rows{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center}
 .wm-row{display:contents}
-.wm-sel{display:grid;gap:6px;min-width:0}
-.wm-line{display:flex;align-items:center;gap:6px;min-width:0}
+/* Two trainings on a day sit next to each other; on a narrow phone the second one wraps. */
+.wm-sel{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.wm-line{display:flex;align-items:center;gap:6px;min-width:0;flex:1 1 150px}
 .wm-line select{flex:1}
 .wm-plus{flex:none;width:36px;height:36px;border:1.5px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);font:inherit;font-size:1.1rem;font-weight:700;cursor:pointer}
-.wm-and{flex:none;width:36px;text-align:center;font-weight:700;color:var(--muted)}
+.wm-and{flex:none;width:14px;text-align:center;font-weight:700;color:var(--muted)}
 .wm-row>span{font-weight:700;color:var(--muted);text-transform:capitalize}
 .wm-row.on>span{color:var(--ink)}
 .wm-row select{font:inherit;font-size:.9rem;font-weight:600;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:9px;padding:8px 10px;min-width:0;width:100%}
@@ -135,7 +136,8 @@
 .wp.today{border:2px solid var(--ember)}
 .wp.missed span{color:var(--muted);text-decoration:line-through}
 .wp.free span{color:var(--muted);font-weight:500}
-.wp.now:not(.today){outline:2px solid var(--teal);outline-offset:-2px}
+/* Today has its own frame: blue would read as a run day. */
+.wp.now{outline:3px solid var(--ink);outline-offset:-3px}
 .cardio-form{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .cardio-form label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:600;color:var(--muted);min-width:0}
 .cardio-form input,.cardio-form select,.goal-form input,.goal-form select{font:inherit;font-size:1rem;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:9px 10px;min-width:0;width:100%}

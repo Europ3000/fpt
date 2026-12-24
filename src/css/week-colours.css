@@ -19,7 +19,7 @@ button.wp{font:inherit;color:inherit;cursor:pointer;position:relative}
 .wp:is(.planned,.today).three{border-color:var(--c1) var(--c2) var(--c3) var(--c1)}
 .wp.missed{background:var(--paper);border:2px dotted var(--c1,var(--muted));opacity:.65}
 .wp.missed span{color:var(--muted);text-decoration:line-through}
-.wp.sel{box-shadow:0 0 0 2px var(--ink)}
+.wp.sel:not(.now){box-shadow:0 0 0 2px color-mix(in srgb,var(--ink) 45%,transparent)}
 .wp.goal::after,.cal-d.goal::after{content:"🎯";position:absolute;top:-7px;right:-5px;font-size:.72rem;text-decoration:none}
 button.cal-d{font:inherit;font-size:.85rem;padding:5px 0;background:none;cursor:pointer;position:relative;border:2px solid transparent;color:var(--muted)}
 .cal-d.plan{box-shadow:none;border:2px dashed var(--c1);background:color-mix(in srgb,var(--c1) 14%,transparent)}
@@ -27,7 +27,7 @@ button.cal-d{font:inherit;font-size:.85rem;padding:5px 0;background:none;cursor:
 .cal-d.plan.three{border-color:var(--c1) var(--c2) var(--c3) var(--c1);background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 18%,transparent) 33.3%,color-mix(in srgb,var(--c2) 18%,transparent) 33.3% 66.7%,color-mix(in srgb,var(--c3) 18%,transparent) 66.7%) border-box}
 .cal-d.missed{border:2px dotted var(--c1);opacity:.55;text-decoration:line-through}
 .cal-d.inwk:not(.on):not(.plan){background:color-mix(in srgb,var(--ink) 6%,transparent)}
-.cal-d.sel{box-shadow:0 0 0 2px var(--ink)}
+.cal-d.sel:not(.now){box-shadow:0 0 0 2px color-mix(in srgb,var(--ink) 45%,transparent)}
 .cal-legend i.dash{background:transparent;box-shadow:none;border:2px dashed var(--muted);box-sizing:border-box}
 .cal-legend i.lg-miss{background:transparent;border:2px dotted var(--muted);box-sizing:border-box}
 .cal-legend b{font-weight:400}
