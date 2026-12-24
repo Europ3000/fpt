@@ -351,12 +351,11 @@
         </div>
         <div class="mod-body">
           <div class="panel-head"><b id="calTitle">Kalender</b>
-            <div class="cal-nav"><button type="button" id="calPrev" aria-label="Vorige maand">‹</button><button type="button" id="calNext" aria-label="Volgende maand">›</button></div></div>
+            <div class="cal-nav"><button class="cal-export" type="button" id="calIcsMonth" title="Download de planning als agendabestand en open het op je telefoon: trainingen, loopdagen en doelen komen in je agenda, met een herinnering 1 uur vooraf.">Exporteer naar je agenda</button><button type="button" id="calPrev" aria-label="Vorige maand">‹</button><button type="button" id="calNext" aria-label="Volgende maand">›</button></div></div>
           <p class="streak" id="streak"></p>
           <div class="cal" id="cal"></div>
           <div class="cal-legend" id="calLegend"></div>
           <div id="calGoals"></div>
-          <div class="cal-add"><button class="save" type="button" id="calIcsMonth" title="Download de planning als agendabestand en open het op je telefoon: trainingen, loopdagen en doelen komen in je agenda, met een herinnering 1 uur vooraf.">Exporteer naar je agenda</button></div>
           <div id="calDetail"></div>
           <button type="button" class="plan-h plan-toggle" id="planToggle" aria-expanded="false" aria-controls="planList"><span class="chev" aria-hidden="true">▸</span> <span>Gepland</span> <small id="planCount"></small></button>
           <div class="plan-list" id="planList" hidden></div>
