@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-eBb/QFivjgI+vhTwSFRxm/zHUX56lXmAmNQHqHeThxM=' 'sha256-B+eebMZWJhZPQIcC+c2ikA62BBxqanhI+a8vZ9L2S5g='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-orDcUt+RN3s9B1OT9KVeOaBdB/VjFKX+YVWJDXX/Rqc=' 'sha256-VhqHsMs9kQs/9y9Hs6LFQ0Xu+cHgpV0TaelG1wkbVM0='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=74e18b01ba">
+<link rel="preload" as="script" href="app.js?v=d05c7856ff">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=8055d5edea", "fr": "i18n/fr.js?v=346c790021", "es": "i18n/es.js?v=21e214bf54", "de": "i18n/de.js?v=db08ed5d18", "it": "i18n/it.js?v=2bbff7887e", "pt": "i18n/pt.js?v=ea6aa2dbde", "ru": "i18n/ru.js?v=af9489b284", "zh": "i18n/zh.js?v=9369d350b0", "ar": "i18n/ar.js?v=8f82cf3e3d", "hi": "i18n/hi.js?v=ef4499056b"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=6ce7fe130a", "fr": "i18n/fr.js?v=9cbd478967", "es": "i18n/es.js?v=59d538671f", "de": "i18n/de.js?v=5946b34877", "it": "i18n/it.js?v=1f99d3e3bd", "pt": "i18n/pt.js?v=bcfde8ab98", "ru": "i18n/ru.js?v=37c4d274db", "zh": "i18n/zh.js?v=33b99df1dd", "ar": "i18n/ar.js?v=13923780d6", "hi": "i18n/hi.js?v=c82dd55307"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -510,14 +510,21 @@ body.focus .ex.focused{margin-top:0}
 .heat i.x{background:none}
 .heat-title{margin:6px 0 0;font-size:.78rem;color:var(--muted)}
 .heat-title b{color:var(--ink)}
-.heat i,.heat-key i{display:block;border-radius:2px;background:var(--line)}
-.heat i.l1,.heat-key i.l1{background:color-mix(in srgb,var(--ember) 30%,var(--line))}
-.heat i.l2,.heat-key i.l2{background:color-mix(in srgb,var(--ember) 55%,var(--line))}
-.heat i.l3,.heat-key i.l3{background:color-mix(in srgb,var(--ember) 80%,var(--line))}
-.heat i.l4,.heat-key i.l4{background:var(--ember)}
+.heat i{display:block;border-radius:2px;background:var(--line)}
+/* shades: two light tints of the kind of training, the full colour, and the colour pushed towards the text colour */
+.heat-cap i{display:block;width:10px;height:10px;flex:none;border-radius:2px;background:var(--c1)}
+.heat i.l1,.heat-cap i.l1{--p:30%;--w:var(--card)}
+.heat i.l2,.heat-cap i.l2{--p:60%;--w:var(--card)}
+.heat i.l3,.heat-cap i.l3{--p:100%;--w:var(--card)}
+.heat i.l4,.heat-cap i.l4{--p:55%;--w:var(--ink)}
+.heat i:is(.l1,.l2,.l3,.l4),.heat-cap i:is(.l1,.l2,.l3,.l4){--h1:color-mix(in srgb,var(--c1,#f97316) var(--p),var(--w));--h2:color-mix(in srgb,var(--c2,#f97316) var(--p),var(--w));--h3:color-mix(in srgb,var(--c3,#f97316) var(--p),var(--w));background:var(--h1)}
+.heat i.two{background:linear-gradient(135deg,var(--h1) 50%,var(--h2) 50%)}
+.heat i.three{background:linear-gradient(135deg,var(--h1) 33.3%,var(--h2) 33.3% 66.7%,var(--h3) 66.7%)}
+.heat-levels{flex:1 0 100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:3px 12px}
+.heat-kinds{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:3px 12px}
+.heat-levels>span,.heat-kinds>span{display:flex;align-items:center;gap:6px}
 .heat-cap{display:flex;justify-content:space-between;align-items:center;gap:4px 10px;flex-wrap:wrap;margin:0 0 10px;font-size:.78rem;color:var(--muted)}
 .heat-key{display:inline-flex;align-items:center;gap:3px}
-.heat-key i{width:10px;height:10px}
 .heat[hidden],.heat-cap[hidden]{display:none}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-variant-numeric:tabular-nums}
 .cal-h{font-size:.7rem;font-weight:600;color:var(--muted);text-transform:uppercase}
@@ -1544,7 +1551,6 @@ button.cal-d{font:inherit;font-size:.85rem;padding:5px 0;background:none;cursor:
 .cal-d.missed{border:2px dotted var(--c1);opacity:.55;text-decoration:line-through}
 .cal-d.inwk:not(.on):not(.plan){background:color-mix(in srgb,var(--ink) 6%,transparent)}
 .cal-d.sel{box-shadow:0 0 0 2px var(--ink)}
-.cal-legend i.lg-done{background:var(--muted)}
 .cal-legend i.dash{background:transparent;box-shadow:none;border:2px dashed var(--muted);box-sizing:border-box}
 .cal-legend i.lg-miss{background:transparent;border:2px dotted var(--muted);box-sizing:border-box}
 .cal-legend b{font-weight:400}
@@ -1614,12 +1620,8 @@ button.cal-d{font:inherit;font-size:.85rem;padding:5px 0;background:none;cursor:
 .le-btns > *{flex:1}
 .le-delday{font:inherit;font-weight:600;font-size:.88rem;background:none;border:0;color:var(--ember);text-decoration:underline;cursor:pointer;justify-self:start;padding:4px 0}
 .h-share{gap:8px}
-/* Blue and green next to the main colour: export buttons blue, the year overview green */
+/* Blue next to the main colour: the export buttons */
 :root[data-style] :is(#calIcsMonth,#calIcsGo){background:var(--teal);box-shadow:none}
-.heat i.l1,.heat-key i.l1{background:color-mix(in srgb,#16a34a 30%,var(--line))}
-.heat i.l2,.heat-key i.l2{background:color-mix(in srgb,#16a34a 55%,var(--line))}
-.heat i.l3,.heat-key i.l3{background:color-mix(in srgb,#16a34a 80%,var(--line))}
-.heat i.l4,.heat-key i.l4{background:#16a34a}
 /* Sets per muscle group: the colours the note under it describes, in every style */
 :root[data-style] #musBars .mb .mb-fill{background:color-mix(in srgb,var(--muted) 65%,transparent);box-shadow:none}
 :root[data-style] #musBars .mb.ok .mb-fill{background:#22a55a}
@@ -2070,7 +2072,7 @@ h1,h2,h3{overflow-wrap:anywhere}
           <div class="plan-list" id="planList" hidden></div>
           <button type="button" class="plan-h plan-toggle" id="heatToggle" aria-expanded="false" aria-controls="heatBody"><span class="chev" aria-hidden="true">▸</span> <span>Jaaroverzicht</span> <small id="heatYear"></small></button>
           <div id="heatBody" hidden>
-          <p class="heat-title" id="heatTitle" hidden><span>elk vakje is een dag, elke kolom een week (maandag boven); bovenaan het weeknummer, onderaan de maand</span></p>
+          <p class="heat-title" id="heatTitle" hidden><span>Elk vakje is een dag, elke kolom een week (maandag boven); bovenaan het weeknummer, onderaan de maand. De kleur is die van je training in de planning; hoe sterker de kleur, hoe meer je deed (3 minuten cardio telt als 1 set).</span></p>
           <div class="heat" id="heat" role="img" aria-label="Je trainingsdagen van het afgelopen jaar" hidden></div>
           <p class="heat-cap" id="heatCap" hidden></p>
           </div>
@@ -2518,6 +2520,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=74e18b01ba"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=d05c7856ff"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

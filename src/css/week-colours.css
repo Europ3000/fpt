@@ -26,7 +26,6 @@ button.cal-d{font:inherit;font-size:.85rem;padding:5px 0;background:none;cursor:
 .cal-d.missed{border:2px dotted var(--c1);opacity:.55;text-decoration:line-through}
 .cal-d.inwk:not(.on):not(.plan){background:color-mix(in srgb,var(--ink) 6%,transparent)}
 .cal-d.sel{box-shadow:0 0 0 2px var(--ink)}
-.cal-legend i.lg-done{background:var(--muted)}
 .cal-legend i.dash{background:transparent;box-shadow:none;border:2px dashed var(--muted);box-sizing:border-box}
 .cal-legend i.lg-miss{background:transparent;border:2px dotted var(--muted);box-sizing:border-box}
 .cal-legend b{font-weight:400}
@@ -96,12 +95,8 @@ button.cal-d{font:inherit;font-size:.85rem;padding:5px 0;background:none;cursor:
 .le-btns > *{flex:1}
 .le-delday{font:inherit;font-weight:600;font-size:.88rem;background:none;border:0;color:var(--ember);text-decoration:underline;cursor:pointer;justify-self:start;padding:4px 0}
 .h-share{gap:8px}
-/* Blue and green next to the main colour: export buttons blue, the year overview green */
+/* Blue next to the main colour: the export buttons */
 :root[data-style] :is(#calIcsMonth,#calIcsGo){background:var(--teal);box-shadow:none}
-.heat i.l1,.heat-key i.l1{background:color-mix(in srgb,#16a34a 30%,var(--line))}
-.heat i.l2,.heat-key i.l2{background:color-mix(in srgb,#16a34a 55%,var(--line))}
-.heat i.l3,.heat-key i.l3{background:color-mix(in srgb,#16a34a 80%,var(--line))}
-.heat i.l4,.heat-key i.l4{background:#16a34a}
 /* Sets per muscle group: the colours the note under it describes, in every style */
 :root[data-style] #musBars .mb .mb-fill{background:color-mix(in srgb,var(--muted) 65%,transparent);box-shadow:none}
 :root[data-style] #musBars .mb.ok .mb-fill{background:#22a55a}

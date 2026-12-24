@@ -2491,8 +2491,10 @@ function plannedSessions(untilIso, max = 400){
   }
   return out;
 }
-// One square per day of the past year (a column is a week, Monday on top): darker = more sets or more minutes.
-// A phone shows the most recent weeks, a wide screen the whole year.
+// One square per day of the past year (a column is a week, Monday on top). The colour is the kind of training, as in
+// the planning; a stronger shade = more sets or more minutes (3 minutes of cardio count as one set, see HEAT_KEY).
+const HEAT_KEY = ["Tot 7 sets of 23 min cardio", "8–15 sets of 24–47 min cardio", "16–23 sets of 48–71 min cardio", "24 sets of 72 min cardio of meer"];
+const heatLevel = load => load < 8 ? 1 : load < 16 ? 2 : load < 24 ? 3 : 4;
 // ISO week number (week 1 holds the first Thursday of the year)
 function isoWeek(iso){
   const d = new Date(iso + "T12:00"); d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7);
@@ -2504,6 +2506,7 @@ function isoWeek(iso){
 function renderHeat(){
   const t = today(), yr = t.slice(0, 4), jan = yr + "-01-01", dec = yr + "-12-31";
   const first = weekOf(jan), nowW = weekOf(t); let html = "", n = 0, idx = 0, nowIdx = 0;
+  const used = {};   // days per kind of training
   for (let w = first; w <= dec; w = addDays(w, 7)) if (w === nowW) nowIdx = idx++; else idx++;
   const cols = idx; idx = 0;
   for (let w = first; w <= dec; w = addDays(w, 7), idx++){
@@ -2514,15 +2517,23 @@ function renderHeat(){
       const d = addDays(w, i);
       if (d < jan || d > dec){ html += `<i class="x"></i>`; continue; }
       if (d.slice(8) === "01") mon = d;
-      const s = log[d]; let load = 0;
-      if (s){ n++; load = 1 + Object.values(s.ex || {}).reduce((a, e) => a + e.sets.length, 0) + (s.cardio || []).reduce((a, c) => a + (c.min || 0) / 3, 0); }
-      html += load ? `<i class="l${load < 9 ? 1 : load < 17 ? 2 : load < 25 ? 3 : 4}"></i>` : "<i></i>";
+      const s = log[d];
+      if (!s){ html += "<i></i>"; continue; }
+      n++;
+      const load = Object.values(s.ex || {}).reduce((a, e) => a + e.sets.length, 0) + (s.cardio || []).reduce((a, c) => a + (c.min || 0) / 3, 0);
+      let kinds = dayKinds(d); if (!kinds.length) kinds = ["strength"];
+      kinds.forEach(k => used[k] = (used[k] || 0) + 1);
+      html += `<i class="l${heatLevel(load)}${kindSplit(kinds)}"${kindVars(kinds)}></i>`;
     }
     html += mon ? `<b class="hm${tail}" aria-hidden="true">${esc(new Date(mon + "T12:00").toLocaleDateString(LOC(), { month: "short" }).replace(".", ""))}</b>` : "<b></b>";
   }
   $("heatYear").textContent = yr;
   $("heat").innerHTML = html; $("heat").hidden = $("heatCap").hidden = $("heatTitle").hidden = !n;
-  $("heatCap").innerHTML = `<span>${n === 1 ? "1 trainingsdag dit jaar" : `${n} trainingsdagen dit jaar`}</span><span class="heat-key"><span>minder</span><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>meer</span></span>`;
+  // The shade key is drawn in the colour you trained most.
+  const kinds = Object.keys(used).sort((a, b) => used[b] - used[a]), vars = kindVars(kinds.slice(0, 1));
+  $("heatCap").innerHTML = `<span>${n === 1 ? "1 trainingsdag dit jaar" : `${n} trainingsdagen dit jaar`}</span><span class="heat-key"><span>minder</span>${HEAT_KEY.map((_, i) => `<i class="l${i + 1}"${vars}></i>`).join("")}<span>meer</span></span>`
+    + `<span class="heat-levels">${HEAT_KEY.map((txt, i) => `<span><i class="l${i + 1}"${vars}></i><span>${txt}</span></span>`).join("")}</span>`
+    + `<span class="heat-kinds">${kinds.map(k => `<span><i style="--c1:${TRAIN_KINDS[k][1]}"></i><span>${esc(TRAIN_KINDS[k][0])}</span></span>`).join("")}</span>`;
 }
 function renderCalendar(){
   const dates = new Set(Object.keys(log));
@@ -2550,7 +2561,7 @@ function renderCalendar(){
   }
   $("cal").innerHTML = html;
   $("calLegend").innerHTML = [...used].map(k => `<span><i style="--c1:${TRAIN_KINDS[k][1]}"></i>${esc(TRAIN_KINDS[k][0])}</span>`).join("")
-    + (states.has("done") ? `<span><i class="lg-done"></i>Gedaan</span>` : "") + (states.has("planned") ? `<span><i class="dash"></i>Gepland</span>` : "")
+    + (states.has("planned") ? `<span><i class="dash"></i>Gepland</span>` : "")
     + (states.has("missed") ? `<span><i class="lg-miss"></i>Gemist</span>` : "") + (states.has("run") ? `<span><b aria-hidden="true">🏃</b>Loopdag</span>` : "") + (states.has("goal") ? `<span><b aria-hidden="true">🎯</b>Doel</span>` : "");
   const mGoals = (prefs.goals || []).filter(g => g.date && g.date.slice(0, 7) === calMonth).sort((a, b) => a.date < b.date ? -1 : 1);
   $("calGoals").innerHTML = mGoals.map(g => { const ev = goalEval(g); return `<div class="pl-row goal-row"><b>${esc(new Date(g.date + "T12:00").toLocaleDateString(LOC(), { weekday: "short", day: "numeric", month: "short" }))}</b><span><span aria-hidden="true">🎯</span> ${esc(goalLabel(g.name))} · ${esc(ev.targetText)}${ev.done ? " ✓" : ""}</span></div>`; }).join("");

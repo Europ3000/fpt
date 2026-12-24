@@ -14,14 +14,21 @@
 .heat i.x{background:none}
 .heat-title{margin:6px 0 0;font-size:.78rem;color:var(--muted)}
 .heat-title b{color:var(--ink)}
-.heat i,.heat-key i{display:block;border-radius:2px;background:var(--line)}
-.heat i.l1,.heat-key i.l1{background:color-mix(in srgb,var(--ember) 30%,var(--line))}
-.heat i.l2,.heat-key i.l2{background:color-mix(in srgb,var(--ember) 55%,var(--line))}
-.heat i.l3,.heat-key i.l3{background:color-mix(in srgb,var(--ember) 80%,var(--line))}
-.heat i.l4,.heat-key i.l4{background:var(--ember)}
+.heat i{display:block;border-radius:2px;background:var(--line)}
+/* shades: two light tints of the kind of training, the full colour, and the colour pushed towards the text colour */
+.heat-cap i{display:block;width:10px;height:10px;flex:none;border-radius:2px;background:var(--c1)}
+.heat i.l1,.heat-cap i.l1{--p:30%;--w:var(--card)}
+.heat i.l2,.heat-cap i.l2{--p:60%;--w:var(--card)}
+.heat i.l3,.heat-cap i.l3{--p:100%;--w:var(--card)}
+.heat i.l4,.heat-cap i.l4{--p:55%;--w:var(--ink)}
+.heat i:is(.l1,.l2,.l3,.l4),.heat-cap i:is(.l1,.l2,.l3,.l4){--h1:color-mix(in srgb,var(--c1,#f97316) var(--p),var(--w));--h2:color-mix(in srgb,var(--c2,#f97316) var(--p),var(--w));--h3:color-mix(in srgb,var(--c3,#f97316) var(--p),var(--w));background:var(--h1)}
+.heat i.two{background:linear-gradient(135deg,var(--h1) 50%,var(--h2) 50%)}
+.heat i.three{background:linear-gradient(135deg,var(--h1) 33.3%,var(--h2) 33.3% 66.7%,var(--h3) 66.7%)}
+.heat-levels{flex:1 0 100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:3px 12px}
+.heat-kinds{flex:1 0 100%;display:flex;flex-wrap:wrap;gap:3px 12px}
+.heat-levels>span,.heat-kinds>span{display:flex;align-items:center;gap:6px}
 .heat-cap{display:flex;justify-content:space-between;align-items:center;gap:4px 10px;flex-wrap:wrap;margin:0 0 10px;font-size:.78rem;color:var(--muted)}
 .heat-key{display:inline-flex;align-items:center;gap:3px}
-.heat-key i{width:10px;height:10px}
 .heat[hidden],.heat-cap[hidden]{display:none}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-variant-numeric:tabular-nums}
 .cal-h{font-size:.7rem;font-weight:600;color:var(--muted);text-transform:uppercase}
