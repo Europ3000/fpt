@@ -224,6 +224,12 @@ button.mb.open span{font-weight:700;text-decoration:none}
 .c-sum b{font-size:1.05rem}
 .up{color:var(--teal)} .down{color:var(--ember)}
 @media (max-width:420px){.c-sum{grid-template-columns:1fr 1fr}}
+.c-nav{display:grid;gap:6px;margin-top:6px}
+.c-nav[hidden]{display:none}
+.c-nav div{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.c-nav input{flex:1;min-width:0;accent-color:var(--ember);min-height:32px}
+.c-nav b{font-size:.85rem;font-variant-numeric:tabular-nums}
+.c-nav button:disabled{opacity:.4;cursor:default}
 .chart{position:relative;overflow:hidden}
 .chart svg{display:block;width:100%;height:auto;touch-action:pan-y}
 .c-grid{stroke:var(--line);stroke-width:1}

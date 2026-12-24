@@ -206,6 +206,10 @@
           <div id="chartSingle">
             <div class="c-sum" id="chartSummary"></div>
             <div class="chart" id="chart"></div>
+            <div class="c-nav" id="chartNav" dir="ltr" hidden>
+              <div><button class="chip" type="button" id="chartPrev" aria-label="Vorige periode" title="Vorige periode">‹</button><input type="range" id="chartRange" aria-label="Periode" min="0" step="1"><button class="chip" type="button" id="chartNext" aria-label="Volgende periode" title="Volgende periode">›</button></div>
+              <div><b id="chartPeriod"></b><button class="chip" type="button" id="chartNow">Vandaag</button></div>
+            </div>
             <p class="note" id="chartNote"></p>
           </div>
           <p class="note" id="trendsNote" hidden>Gewicht van je zwaarste set, laatste training tegenover je eerste. Tik op een oefening om de grafiek te zien.</p>

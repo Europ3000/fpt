@@ -659,7 +659,7 @@ function niceStep(range){
 }
 
 function drawChart(box, pts, unit = "kg", opts = {}){
-  const W = Math.max(280, box.clientWidth || 600), H = 230, m = { l: 44, r: 18, t: 18, b: 30 };
+  const W = Math.max(280, box.clientWidth || 600), H = 240, m = { l: 44, r: 18, t: 28, b: 30 };
   const iw = W - m.l - m.r, ih = H - m.t - m.b;
   const tgts = opts.targets || (opts.target != null ? [opts.target] : []);
   const ws = pts.map(p => p.w).concat(tgts);
@@ -677,7 +677,7 @@ function drawChart(box, pts, unit = "kg", opts = {}){
   const xl = pts.length === 1 ? [pts[0]] : pts.length === 2 ? pts : [pts[0], pts[Math.floor((pts.length - 1) / 2)], pts[pts.length - 1]];
   [...new Set(xl)].forEach((p, i, a) => {
     const anchor = a.length > 1 && i === 0 ? "start" : a.length > 1 && i === a.length - 1 ? "end" : "middle";
-    g += `<text class="c-axis" x="${x(p)}" y="${H - 8}" text-anchor="${anchor}">${esc(shortDate(p.date))}</text>`;
+    g += `<text class="c-axis" x="${x(p)}" y="${H - 8}" text-anchor="${anchor}">${esc(opts.years ? yearDate(p.date) : shortDate(p.date))}</text>`;
   });
   tgts.forEach(tv => {
     const ty = y(tv).toFixed(1);
@@ -715,6 +715,71 @@ function sparkline(pts){
   return `<svg class="spark" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><path class="c-line thin" d="${xy.map((q, i) => (i ? "L" : "M") + q[0].toFixed(1) + "," + q[1].toFixed(1)).join("")}"/><circle class="c-dot end" cx="${xy[xy.length - 1][0]}" cy="${xy[xy.length - 1][1]}" r="3"/></svg>`;
 }
 
+// ---------- Sliding through a long history ----------
+// The chart shows half a year at a time, or 3 months when it gets crowded. Windows count back from the last training.
+let chartPos = { key: null, back: 0 };   // back = how many windows before the current one
+const yearDate = date => new Date(date + "T12:00").toLocaleDateString(LOC(), { day: "numeric", month: "short", year: "2-digit" });
+function monthsBefore(date, n){
+  const [y, m, d] = date.split("-").map(Number), t = new Date(y, m - 1 - n, 1);
+  const day = Math.min(d, new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate());
+  return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+// Oldest first; periods without a training are left out.
+function chartWindows(pts, months){
+  const out = [], last = pts[pts.length - 1].date;
+  for (let k = 1, i = pts.length; i > 0; k++){
+    const from = monthsBefore(last, k * months);
+    let j = i;
+    while (j > 0 && pts[j - 1].date > from) j--;
+    if (j < i) out.unshift(pts.slice(j, i));
+    i = j;
+  }
+  return out;
+}
+// Crowded: more than 40 trainings in half a year, or more than 15 turns up or down.
+function chartBusy(pts){
+  let turns = 0, dir = 0;
+  for (let i = 1; i < pts.length; i++){
+    const d = Math.sign(pts[i].w - pts[i - 1].w);
+    if (d && dir && d !== dir) turns++;
+    if (d) dir = d;
+  }
+  return pts.length > 40 || turns > 15;
+}
+
+function renderProgress(p){
+  if (chartPos.key !== statsEx) chartPos = { key: statsEx, back: 0 };
+  const wins = chartWindows(p.pts, chartWindows(p.pts, 6).some(chartBusy) ? 3 : 6), max = wins.length - 1;
+  const back = chartPos.back = Math.max(0, Math.min(chartPos.back, max));
+  const pts = wins[max - back];
+  const first = pts[0], best = Math.max(...pts.map(q => q.w)), last = pts[pts.length - 1];
+  const conv = q => p.unit === "kg" ? toU(q) : q;
+  const diff = conv(last.w) - conv(first.w), u = p.unit === "kg" ? U() : p.unit;
+  $("chartSummary").innerHTML = `
+    <span><small>Start</small><b>${fmt(conv(first.w))} ${u}</b></span>
+    <span><small>${back ? "Eind" : "Nu"}</small><b>${fmt(conv(last.w))} ${u}</b></span>
+    <span><small>Beste</small><b>${fmt(conv(best))} ${u}</b></span>
+    <span><small>Verschil</small><b class="${diff > 0 ? "up" : diff < 0 ? "down" : ""}">${diff > 0 ? "▲ +" : diff < 0 ? "▼ " : ""}${fmt(diff)} ${u}</b></span>`;
+  drawChart($("chart"), pts.map(q => Object.assign({}, q, { w: conv(q.w) })), u, { years: back > 0 });
+  $("chartNav").hidden = !max;
+  $("chartRange").max = max; $("chartRange").value = max - back;
+  $("chartPeriod").textContent = `${yearDate(first.date)} – ${yearDate(last.date)}`;
+  $("chartPrev").disabled = back === max;
+  $("chartNext").disabled = $("chartNow").disabled = !back;
+  $("chartNote").textContent = p.pts.length === 1
+    ? "Eén training gelogd. Na je volgende training zie je hier een lijn."
+    : `${p.unit === "kg" ? "Zwaarste set" : p.unit === "sec" ? "Langste set" : p.unit === "reps" ? "Meeste reps in één set" : p.unit === "min" ? "Langste duur" : "Verste afstand"} per training, ${p.pts.length} trainingen. Tik op de grafiek voor details.`;
+}
+function slideChart(back){
+  chartPos.back = back;
+  const p = progressByExercise()[statsEx];
+  if (p) renderProgress(p);
+}
+$("chartPrev").onclick = () => slideChart(chartPos.back + 1);
+$("chartNext").onclick = () => slideChart(chartPos.back - 1);
+$("chartNow").onclick = () => slideChart(0);
+$("chartRange").oninput = e => slideChart(e.target.max - e.target.value);
+
 function renderStats(){
   const dates = Object.keys(log).sort().reverse();
   $("statsEmpty").hidden = dates.length > 0;
@@ -742,18 +807,7 @@ function renderStats(){
   $("chartAllToggle").setAttribute("aria-pressed", statsAll);
   $("chartAllToggle").textContent = statsAll ? "Eén oefening" : "Alle oefeningen";
   if (!statsAll){
-    const p = prog[statsEx], first = p.pts[0], best = Math.max(...p.pts.map(q => q.w)), last = p.pts[p.pts.length - 1];
-    const conv = q => p.unit === "kg" ? toU(q) : q;
-    const diff = conv(last.w) - conv(first.w), u = p.unit === "kg" ? U() : p.unit;
-    $("chartSummary").innerHTML = `
-      <span><small>Start</small><b>${fmt(conv(first.w))} ${u}</b></span>
-      <span><small>Nu</small><b>${fmt(conv(last.w))} ${u}</b></span>
-      <span><small>Beste</small><b>${fmt(conv(best))} ${u}</b></span>
-      <span><small>Verschil</small><b class="${diff > 0 ? "up" : diff < 0 ? "down" : ""}">${diff > 0 ? "▲ +" : diff < 0 ? "▼ " : ""}${fmt(diff)} ${u}</b></span>`;
-    drawChart($("chart"), p.pts.map(q => Object.assign({}, q, { w: conv(q.w) })), u);
-    $("chartNote").textContent = p.pts.length === 1
-      ? "Eén training gelogd. Na je volgende training zie je hier een lijn."
-      : `${p.unit === "kg" ? "Zwaarste set" : p.unit === "sec" ? "Langste set" : p.unit === "reps" ? "Meeste reps in één set" : p.unit === "min" ? "Langste duur" : "Verste afstand"} per training, ${p.pts.length} trainingen. Tik op de grafiek voor details.`;
+    renderProgress(prog[statsEx]);
   } else {
     // All exercises with a sparkline
     $("trends").innerHTML = "";

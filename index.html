@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-/fBfG+cZ+FrM/t7gquPCYQTRRsH9pXRIyJdUke8rA/c=' 'sha256-cT9xfLVs32L1I+sWau1b/41O1ahmzRuma39vbWh285w='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-3qSuWlr3PzYOY2waFXe6eV1VZgkLERZq+aMvWktstwk=' 'sha256-am6KdMLSCrHai8cXAabwTucAEBH9hbP9SVrxZkzS9w4='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=e02c04fd50">
+<link rel="preload" as="script" href="app.js?v=9255204e07">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=1978fd211f", "fr": "i18n/fr.js?v=5e078930cf", "es": "i18n/es.js?v=75a1938c16", "de": "i18n/de.js?v=695924a7a1", "it": "i18n/it.js?v=ccd4c59a27", "pt": "i18n/pt.js?v=4740499e63", "ru": "i18n/ru.js?v=3b19c176db", "zh": "i18n/zh.js?v=8aa9d0d156", "ar": "i18n/ar.js?v=0f99cdda2d", "hi": "i18n/hi.js?v=af32f41166"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=05b050d6ab", "fr": "i18n/fr.js?v=58d8346627", "es": "i18n/es.js?v=34a9bf4347", "de": "i18n/de.js?v=721473ab6d", "it": "i18n/it.js?v=c10b2f5a9a", "pt": "i18n/pt.js?v=c219f73a0e", "ru": "i18n/ru.js?v=d3887abee3", "zh": "i18n/zh.js?v=6f2ad2fb62", "ar": "i18n/ar.js?v=f51955b58f", "hi": "i18n/hi.js?v=5442ca6e1c"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -271,6 +271,12 @@ button.mb.open span{font-weight:700;text-decoration:none}
 .c-sum b{font-size:1.05rem}
 .up{color:var(--teal)} .down{color:var(--ember)}
 @media (max-width:420px){.c-sum{grid-template-columns:1fr 1fr}}
+.c-nav{display:grid;gap:6px;margin-top:6px}
+.c-nav[hidden]{display:none}
+.c-nav div{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.c-nav input{flex:1;min-width:0;accent-color:var(--ember);min-height:32px}
+.c-nav b{font-size:.85rem;font-variant-numeric:tabular-nums}
+.c-nav button:disabled{opacity:.4;cursor:default}
 .chart{position:relative;overflow:hidden}
 .chart svg{display:block;width:100%;height:auto;touch-action:pan-y}
 .c-grid{stroke:var(--line);stroke-width:1}
@@ -1948,6 +1954,10 @@ h1,h2,h3{overflow-wrap:anywhere}
           <div id="chartSingle">
             <div class="c-sum" id="chartSummary"></div>
             <div class="chart" id="chart"></div>
+            <div class="c-nav" id="chartNav" dir="ltr" hidden>
+              <div><button class="chip" type="button" id="chartPrev" aria-label="Vorige periode" title="Vorige periode">‹</button><input type="range" id="chartRange" aria-label="Periode" min="0" step="1"><button class="chip" type="button" id="chartNext" aria-label="Volgende periode" title="Volgende periode">›</button></div>
+              <div><b id="chartPeriod"></b><button class="chip" type="button" id="chartNow">Vandaag</button></div>
+            </div>
             <p class="note" id="chartNote"></p>
           </div>
           <p class="note" id="trendsNote" hidden>Gewicht van je zwaarste set, laatste training tegenover je eerste. Tik op een oefening om de grafiek te zien.</p>
@@ -2579,6 +2589,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=e02c04fd50"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=9255204e07"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>
