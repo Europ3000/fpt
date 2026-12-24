@@ -2536,11 +2536,17 @@ function renderHeat(){
     + `<span class="heat-levels">${HEAT_KEY.map((txt, i) => `<span><i class="l${i + 1}"${vars}></i><span>${txt}</span></span>`).join("")}</span>`;
   $("heatKinds").innerHTML = kinds.map(k => `<span><i style="--c1:${TRAIN_KINDS[k][1]}"></i><span>${esc(TRAIN_KINDS[k][0])}</span></span>`).join("");
 }
-// A tap on the year overview enlarges it (it then scrolls sideways, starting at this week); another tap shrinks it.
-function toggleHeatZoom(){
-  const wrap = $("heatWrap"), on = wrap.classList.toggle("zoom");
+// A tap on the year overview enlarges it around the spot you tapped (it then scrolls sideways); another tap shrinks
+// it. With the keyboard it starts at this week.
+function toggleHeatZoom(e){
+  const wrap = $("heatWrap"), heat = $("heat"), tap = e && e.detail ? e.clientX : null, old = heat.getBoundingClientRect();
+  const at = tap == null ? null : (tap - old.left) / old.width;
+  const on = wrap.classList.toggle("zoom");
   wrap.setAttribute("aria-pressed", on);
-  if (on) $("heat").querySelector(".hw.now").scrollIntoView({ block: "nearest", inline: "center" });
+  if (!on) return;
+  if (at == null) return heat.querySelector(".hw.now").scrollIntoView({ block: "nearest", inline: "center" });
+  const big = heat.getBoundingClientRect(), view = wrap.getBoundingClientRect();
+  wrap.scrollBy(big.left + at * big.width - (view.left + view.width / 2), 0);
 }
 function renderCalendar(){
   const dates = new Set(Object.keys(log));
