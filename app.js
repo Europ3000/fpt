@@ -1441,7 +1441,9 @@ function scrollToKey(k){
 }
 
 // "Opties" next to the start button: the tools for this day.
-function setDayMore(open){ $("dayMore").hidden = !open; $("moreBtn").setAttribute("aria-expanded", open); }
+function setDayMore(open){ $("dayMore").hidden = !open; $("moreBtn").setAttribute("aria-expanded", open); if (!open) setDayExtras(false); }
+// "Extra bij je sets" in that menu: folded until you tap it.
+function setDayExtras(open){ $("dayExtras").hidden = !open; $("extraToggle").setAttribute("aria-expanded", open); }
 // What the empty fields of a set suggest, as shown: { sg, w: "62,5", r: "8" }. A program week can set the reps.
 const itemReps = (item, i, pw) => pw && pw.reps && (!pw.mainOnly || i === 0) && !item[5] ? pw.reps : item[2];
 function setHints(item, i, pw){
@@ -11375,6 +11377,7 @@ $("editToggle").onclick =() => { editing = !editing; renderDayTools(); renderExe
 // Shuffle: a new random order for the exercises you have not done yet; what you already did stays on top.
 $("durBtn").onclick = () => { durOpen = !durOpen; renderDayTools(); };
 $("moreBtn").onclick = () => setDayMore($("dayMore").hidden);
+$("extraToggle").onclick = () => setDayExtras($("dayExtras").hidden);
 $("varyBtn").onclick = () => { setDayMore(false); toggleRotation(); };
 $("restEachBtn").setAttribute("aria-pressed", restEach);
 $("restEachBtn").onclick = () => {

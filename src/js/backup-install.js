@@ -100,6 +100,7 @@ $("editToggle").onclick =() => { editing = !editing; renderDayTools(); renderExe
 // Shuffle: a new random order for the exercises you have not done yet; what you already did stays on top.
 $("durBtn").onclick = () => { durOpen = !durOpen; renderDayTools(); };
 $("moreBtn").onclick = () => setDayMore($("dayMore").hidden);
+$("extraToggle").onclick = () => setDayExtras($("dayExtras").hidden);
 $("varyBtn").onclick = () => { setDayMore(false); toggleRotation(); };
 $("restEachBtn").setAttribute("aria-pressed", restEach);
 $("restEachBtn").onclick = () => {

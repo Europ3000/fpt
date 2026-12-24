@@ -460,12 +460,14 @@
       <button class="edit-toggle more-btn" id="moreBtn" type="button" aria-expanded="false" aria-controls="dayMore">Opties</button>
     </div>
     <div class="day-more" id="dayMore" hidden>
-      <p class="dm-label">Extra bij je sets</p>
-      <button type="button" data-extra="warm" aria-pressed="false"><span aria-hidden="true">~</span> <span>Opwarmsets</span></button>
-      <button type="button" data-extra="drop" aria-pressed="false"><span aria-hidden="true">↓</span> <span>Dropsets</span></button>
-      <button type="button" data-extra="ss" aria-pressed="false"><span aria-hidden="true">⇅</span> <span>Supersets</span></button>
-      <button type="button" data-extra="rpe" aria-pressed="false"><span aria-hidden="true">◐</span> <span>RPE (hoe zwaar, tot 10)</span></button>
-      <button type="button" data-extra="rir" aria-pressed="false"><span aria-hidden="true">◑</span> <span>RIR (reps over)</span></button>
+      <button class="dm-fold" id="extraToggle" type="button" aria-expanded="false" aria-controls="dayExtras"><span aria-hidden="true">＋</span> <span>Extra bij je sets</span></button>
+      <div class="dm-sub" id="dayExtras" hidden>
+        <button type="button" data-extra="warm" aria-pressed="false"><span aria-hidden="true">~</span> <span>Opwarmsets</span></button>
+        <button type="button" data-extra="drop" aria-pressed="false"><span aria-hidden="true">↓</span> <span>Dropsets</span></button>
+        <button type="button" data-extra="ss" aria-pressed="false"><span aria-hidden="true">⇅</span> <span>Supersets</span></button>
+        <button type="button" data-extra="rpe" aria-pressed="false"><span aria-hidden="true">◐</span> <span>RPE (hoe zwaar, tot 10)</span></button>
+        <button type="button" data-extra="rir" aria-pressed="false"><span aria-hidden="true">◑</span> <span>RIR (reps over)</span></button>
+      </div>
       <p class="dm-label">Deze dag</p>
       <button id="focusToggle" type="button"><span aria-hidden="true">▤</span> <span id="focusLabel">Alles tonen</span></button>
       <button id="shuffleBtn" type="button"><span aria-hidden="true">⤮</span> <span>Volgorde husselen</span></button>

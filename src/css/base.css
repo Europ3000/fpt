@@ -142,6 +142,11 @@ button.mb.open span{font-weight:700;text-decoration:none}
 .day-more{display:flex;flex-direction:column;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
 .day-more button{display:flex;gap:10px;align-items:center;font:inherit;font-weight:600;font-size:.92rem;padding:12px 14px;border:0;background:none;color:var(--ink);text-align:start;cursor:pointer}
 .day-more button + button{border-top:1px solid var(--line)}
+.dm-fold::after{content:"▾";margin-inline-start:auto;color:var(--muted)}
+.dm-fold[aria-expanded="true"]::after{content:"▴"}
+.dm-sub{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.dm-sub[hidden]{display:none}
+.day-more .dm-sub button{padding-inline-start:30px}
 .day-more button[aria-pressed="true"]{color:var(--ember)}
 .day-more button[aria-pressed="true"]::after{content:"✓";margin-inline-start:auto}
 .edit-bar{display:flex;gap:6px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px dashed var(--line)}
