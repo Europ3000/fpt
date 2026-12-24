@@ -97,15 +97,27 @@ function repStats(k){
 }
 
 // ---------- Einde training ----------
+// The session is over: no rest timer, the screen may sleep, Start training is back.
+function stopSession(){
+  stopRest();
+  try { if (wakeLock) wakeLock.release(); } catch {}
+  wakeLock = null; training = false; sessionOn = false;
+}
+// Today's skipped and finished marks go when a training ends.
+function clearMarks(){
+  skips = Object.fromEntries(Object.entries(skips).filter(([sk]) => !sk.startsWith(today() + "|"))); lsSet(LS_SKIPS, skips);
+  expanded.clear();
+}
 function finishWorkout(){
   const s = scheme(), items = dayItems();
   const exs = items.map(e => [keyOf(e[0]), { name: e[0], sets: sessionSets(keyOf(e[0])) }]).filter(([, e]) => e.sets.length);
   const sessCardio = (((log[today()] || {}).cardio) || []).filter(c => !endedAt || c.t > endedAt);
-  if (!exs.length && !sessCardio.length){ toast("Nog niets opgeslagen in deze training."); return; }
+  if (!exs.length && !sessCardio.length){   // nothing filled in: just stop, without a summary
+    stopSession(); clearMarks(); editing = false;
+    render(); toast("Training gestopt"); window.scrollTo(0, 0); return;
+  }
   const undoSnap = takeSnapshot();
-  stopRest();
-  try { if (wakeLock) wakeLock.release(); } catch {}
-  wakeLock = null; training = false; sessionOn = false;
+  stopSession();
   const all = exs.flatMap(([, e]) => e.sets);
   const times = all.map(x => new Date(x.t).getTime());
   const cardioMin = sessCardio.reduce((a, c) => a + (c.min || 0), 0);
@@ -125,8 +137,7 @@ function finishWorkout(){
 
   // Back to the start: this workout is closed, marks cleared, next day of the scheme selected.
   endedAt = new Date().toISOString(); lsSet(LS_ENDED, endedAt);
-  skips = Object.fromEntries(Object.entries(skips).filter(([sk]) => !sk.startsWith(today() + "|"))); lsSet(LS_SKIPS, skips);
-  expanded.clear(); editing = false;
+  clearMarks(); editing = false;
   const nx = nextDayIndex(s); if (nx) view.day = nx.idx;
   const home = comboHome(), addon = !home && afterOf(s, doneIdx);
   let combo = "";
