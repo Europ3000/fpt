@@ -3836,9 +3836,6 @@ function renderWeek(){
     <div class="wd-pick">${WD.map((w, i) => { const on = plan.includes(i), k = wk[i].kinds.length ? wk[i].kinds : [kindOf(mainPlanScheme())];   // the colour of that day's training
       return `<button type="button" class="wd${on ? " on" + kindSplit(k) : ""}"${on ? kindVars(k) : ""} data-i="${i}" aria-pressed="${on}">${w}</button>`; }).join("")}</div>`}
     ${wmHtml()}`;
-  if ($("calGo")) $("calGo").onclick = addToCalendar;
-  $("calIcsWeek").onclick = () => { calOpen = !calOpen; $("calPanel").hidden = !calOpen; $("calIcsWeek").setAttribute("aria-expanded", calOpen); };
-  $("calIcsGo").onclick = () => exportIcs(wkMonday < today() ? today() : wkMonday, addDays(wkMonday, 6), `fpt-week-${wkMonday}.ics`, $("calMsg"));
   const go = days => { const iso = addDays(selDate >= wkMonday && selDate <= sun ? selDate : wkMonday, days); selDate = iso; wkMonday = weekOf(iso); calMonth = iso.slice(0, 7); selFrom = "wk"; renderWeek(); renderCalendar(); };
   $("wkPrev").onclick = () => go(-7);
   $("wkNext").onclick = () => go(7);
@@ -3872,7 +3869,7 @@ function wmOptions(v){
   return o("", "Rust") + o("*", "Volgende training") + (known ? "" : o(v, "Schema bestaat niet meer")) + groups;
 }
 function wmHtml(){
-  if (!wmOn()) return `<div class="wm">${calendarControls(`<button class="wm-go" type="button" id="wmOn" title="Koppel een schema aan een vaste dag, bijvoorbeeld Push op maandag en Pull op woensdag. Wil je om de paar weken iets anders, zoals core op zondag om de twee weken? Kies dan een cyclus van 2 tot 4 weken.">Vast schema instellen</button>`)}</div>`;
+  if (!wmOn()) return `<div class="wm"><div class="wm-actions"><button class="wm-go" type="button" id="wmOn" title="Koppel een schema aan een vaste dag, bijvoorbeeld Push op maandag en Pull op woensdag. Wil je om de paar weken iets anders, zoals core op zondag om de twee weken? Kies dan een cyclus van 2 tot 4 weken.">Vast schema instellen</button></div></div>`;
   const m = prefs.weekMap, now = wmWeek(today()), tab = wmTab != null && wmTab < m.n ? wmTab : now;
   return `<div class="wm"><p class="label">Vast schema per dag</p>
     <div class="wm-cycle"><span class="note">Herhaal elke</span><div class="seg" id="wmN">${[1, 2, 3, 4].map(n => `<button type="button" data-n="${n}" aria-pressed="${m.n === n}">${n === 1 ? "week" : `${n} weken`}</button>`).join("")}</div></div>
@@ -3881,7 +3878,7 @@ function wmHtml(){
     <div class="wm-rows">${WD.map((_, i) => { const v = wmGet(tab, i), x = wmGet(tab, i + "+"), open = x || wmPlus === tab + "." + i;
       return `<div class="wm-row${v ? " on" : ""}"><span>${esc(WD_LONG(i))}</span><div class="wm-sel"><div class="wm-line"><select data-wd="${i}" aria-label="${esc(WD_LONG(i))}">${wmOptions(v)}</select>${v && !open ? `<button type="button" class="wm-plus" data-plus="${i}" aria-label="Nog een schema toevoegen" title="Nog een schema toevoegen">+</button>` : ""}</div>${v && open ? `<div class="wm-line"><span class="wm-and" aria-hidden="true">+</span><select data-wd="${i}+" aria-label="${esc(WD_LONG(i) + " +")}">${wmExtraOptions(x)}</select></div>` : ""}</div></div>`; }).join("")}</div>
     <p class="note">Volgende training volgt je huidige schema in volgorde; een gekozen dag staat altijd vast.</p>
-    ${calendarControls(`<button class="wm-go off" type="button" id="wmOff">Vast schema uitzetten</button>`)}</div>`;
+    <div class="wm-actions"><button class="wm-go off" type="button" id="wmOff">Vast schema uitzetten</button></div></div>`;
 }
 function wmSave(msg){ wmSync(); savePrefs(); renderPlanning(); if (page === "today") renderToday(); if (msg) toast(msg); }
 function wireWm(){
@@ -10456,23 +10453,26 @@ function renderAdvice(){
   box.querySelectorAll("[data-adv]").forEach(btn => { btn.onclick = tips[+btn.dataset.adv].act; });
 }
 
-// ---------- Google Calendar: put planned trainings in the viewer's own calendar ----------
-let mcpNs = null;
+// ---------- Put planned trainings in your own calendar ----------
 const localIso = (date, hm, plusMin = 0) => {
   const [h, m] = hm.split(":").map(Number), d = new Date(date + "T00:00");
   d.setHours(h, m + plusMin, 0, 0);
   const p = n => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`;
 };
-let calOpen = false;   // hour and duration only show after a tap on Exporteer
-function calendarControls(main){
-  const g = mcpNs ? `<button class="save" type="button" id="calGo">Zet in Google Agenda</button>` : "";
-  return `<div class="wm-actions">${main}<button class="cal-toggle" type="button" id="calIcsWeek" aria-expanded="${calOpen}" aria-controls="calPanel">Exporteer naar je agenda</button></div>
-  <div class="cal-add" id="calPanel"${calOpen ? "" : " hidden"}>
-    <label>Uur<input type="time" id="calTime" value="${esc(prefs.calTime || "18:00")}"></label>
-    <label>Duur<select id="calDur">${[45, 60, 75, 90].map(m => `<option value="${m}"${(prefs.calDur || 60) === m ? " selected" : ""}>${m} min</option>`).join("")}</select></label>
-    <button class="save" type="button" id="calIcsGo" title="Download de planning als agendabestand en open het op je telefoon: trainingen, loopdagen en doelen komen in je agenda, met een herinnering 1 uur vooraf.">Download agendabestand</button>${g}
-  </div><p class="note" id="calMsg"></p>`;
+// Exporteer naar je agenda opens a panel: hour, duration and which period.
+function toggleCalPanel(){
+  const open = $("calPanel").hidden;
+  if (open){ $("calTime").value = prefs.calTime || "18:00"; $("calDur").value = prefs.calDur || 60; }
+  $("calPanel").hidden = !open; $("calIcsMonth").setAttribute("aria-expanded", open); $("calMsg").textContent = "";
+}
+// The current week, month or year, from today on.
+function exportRange(range){
+  const now = today(), monday = weekOf(now), [y, m] = now.split("-").map(Number);
+  const [last, name] = range === "week" ? [addDays(monday, 6), `week-${monday}`]
+    : range === "month" ? [`${now.slice(0, 7)}-${String(new Date(y, m, 0).getDate()).padStart(2, "0")}`, now.slice(0, 7)]
+    : [`${y}-12-31`, String(y)];
+  return exportIcs(now, last, `fpt-${name}.ics`, $("calMsg"));
 }
 // Calendar file (.ics) for any phone calendar: planned trainings, run days and goal dates from..to.
 function icsBuild(from, to){
@@ -10512,40 +10512,6 @@ async function exportIcs(from, to, name, msg){
   if (msg) msg.textContent = "Agendabestand klaar. Open het bestand om alles in je agenda te zetten.";
   toast("Agendabestand klaar");
 }
-async function addToCalendar(){
-  const btn = $("calGo"), msg = $("calMsg");
-  prefs.calTime = $("calTime").value || "18:00"; prefs.calDur = +$("calDur").value || 60; savePrefs();
-  const s = scheme(), sent = prefs.calSent || {};
-  const todo = weekPlan().filter(d => (d.state === "planned" || d.state === "today") && !sent[d.date]);
-  if (!todo.length){ msg.textContent = (prefs.planDays || []).length ? "Alle geplande trainingen van deze week staan al in je agenda." : "Kies eerst op welke dagen je traint."; return; }
-  btn.disabled = true; msg.textContent = "Bezig…";
-  let ok = 0;
-  for (const d of todo){
-    const day = s.days.find(x => x.name === d.label);
-    const ex = day ? exercisesFor(s, s.days.indexOf(day)).map(x => x[0]).join(", ") : "";
-    try {
-      await mcpNs.callTool("Google Calendar", "create_event", {
-        summary: `Training: ${d.label}`,
-        startTime: localIso(d.date, prefs.calTime), endTime: localIso(d.date, prefs.calTime, prefs.calDur),
-        description: `${s.name}${ex ? "\nOefeningen: " + ex : ""}\nGepland met Fitness Progress Tracker.`,
-        overrideReminders: [{ method: "popup", minutes: 60 }]
-      });
-      sent[d.date] = true; ok++;
-    } catch (e) {
-      const c = e && e.code;
-      msg.textContent = c === "server_not_connected" ? "Google Agenda is niet verbonden. Voeg het toe in claude.ai → Instellingen → Connectors."
-        : c === "needs_reauth" ? "Je Google Agenda-koppeling is verlopen. Verbind opnieuw in claude.ai → Instellingen → Connectors."
-        : c === "approval_required" || c === "not_in_manifest" || c === "consent_required" ? "Er is geen toestemming gegeven voor Google Agenda. Tik opnieuw en kies Toestaan."
-        : c === "not_granted" || c === "capability_disabled" ? "Google Agenda werkt niet in deze weergave. Open de app op claude.ai."
-        : `Niet gelukt${ok ? " na " + ok + " training(en)" : ""}. Kijk in je agenda wat er al staat voor je opnieuw probeert.`;
-      break;
-    }
-  }
-  prefs.calSent = sent; savePrefs();
-  btn.disabled = false;
-  if (ok) { msg.textContent = `${ok} ${ok === 1 ? "training staat" : "trainingen staan"} in je Google Agenda.`; toast("Toegevoegd aan Google Agenda"); }
-}
-
 // ---------- Redraw everything, toast, mini chart, auto-close ----------
 // Redrawing empties and refills the lists, which could drop the page to the top: stay where you were.
 function keepScroll(fn){ const y = window.scrollY; fn(); if (Math.abs(window.scrollY - y) > 1) window.scrollTo({ top: y, behavior: "instant" }); }
@@ -10667,7 +10633,8 @@ $("orderScheme").onclick = () => { orderEditing = !orderEditing; orderCat = pick
 $("addProg").addEventListener("change", () => { addProgOpen = null; renderAddProg(); });
 setupModules();
 document.querySelectorAll(".mod-today").forEach(b => b.onclick = () => selectDay(today(), b.dataset.from));
-$("calIcsMonth").onclick = () => { const [y, m] = calMonth.split("-").map(Number), last = `${calMonth}-${String(new Date(y, m, 0).getDate()).padStart(2, "0")}`; exportIcs(`${calMonth}-01` < today() ? today() : `${calMonth}-01`, last, `fpt-${calMonth}.ics`); };
+$("calIcsMonth").onclick = toggleCalPanel;
+document.querySelectorAll("#calPanel [data-range]").forEach(b => b.onclick = () => exportRange(b.dataset.range));
 $("calPrev").onclick = () => { const [y, m] = calMonth.split("-").map(Number); const d = new Date(y, m - 2, 1); calMonth = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); renderCalendar(); };
 $("calNext").onclick = () => { const [y, m] = calMonth.split("-").map(Number); const d = new Date(y, m, 1); calMonth = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); renderCalendar(); };
 // Today's weight (kg) and waist (cm), from the Lichaam block or from a body weight goal. False = not a valid number.
@@ -10904,7 +10871,6 @@ $("installBtn").onclick = async () => {
   renderInstall();
 };
 renderInstall();
-try { claude.use("mcp").then(m => { mcpNs = m; if (m) renderWeek(); }).catch(() => {}); } catch {}
 applyTheme();
 $("chartEx").addEventListener("change", e => { statsEx = e.target.value; renderStats(); });
 $("chartAllToggle").addEventListener("click", () => { statsAll = !statsAll; renderStats(); });

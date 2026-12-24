@@ -104,8 +104,6 @@
 .wm-actions{display:flex;gap:8px;align-items:stretch}
 .wm-go{flex:1 1 0;min-width:0;font:inherit;font-weight:700;border:0;border-radius:10px;min-height:46px;padding:8px 14px;background:var(--teal);color:var(--on-accent);cursor:pointer}
 .wm-go.off{background:var(--card);color:var(--teal);border:1.5px solid var(--teal)}
-.cal-toggle{flex:1 1 0;min-width:0;line-height:1.2;font:inherit;font-weight:700;border:0;border-radius:10px;min-height:46px;padding:8px 14px;background:var(--teal);color:var(--on-accent);cursor:pointer}
-.cal-toggle[aria-expanded="true"]{box-shadow:0 0 0 2px var(--ink)}
 .cal-add[hidden]{display:none}
 .wm-cycle{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .wm-cycle .seg button,.wm-tabs button{padding:7px 10px}
@@ -197,7 +195,9 @@ body.rest-each #restBar{display:none}
 .cal-add{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
 .cal-add label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:600;color:var(--muted)}
 .cal-add input,.cal-add select{font:inherit;font-size:1rem;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px}
-.cal-add .save{grid-column:1/-1;min-height:46px}
+.cal-add .save{min-height:46px}
+.cal-ranges{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#calMsg:empty{display:none}
 #calMsg:empty{display:none}
 
 /* Profile and metrics */

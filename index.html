@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-orDcUt+RN3s9B1OT9KVeOaBdB/VjFKX+YVWJDXX/Rqc=' 'sha256-VhqHsMs9kQs/9y9Hs6LFQ0Xu+cHgpV0TaelG1wkbVM0='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-6U+itRdPsIS5OBDvyq0Z159iqmyDvrN/ZuyFZ+Fm44g=' 'sha256-pwu60iA/xUR2hc+cZXYLVmzEJ+Ngokg2IliJMDjINsc='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=d05c7856ff">
+<link rel="preload" as="script" href="app.js?v=80fe5aac7b">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=6ce7fe130a", "fr": "i18n/fr.js?v=9cbd478967", "es": "i18n/es.js?v=59d538671f", "de": "i18n/de.js?v=5946b34877", "it": "i18n/it.js?v=1f99d3e3bd", "pt": "i18n/pt.js?v=bcfde8ab98", "ru": "i18n/ru.js?v=37c4d274db", "zh": "i18n/zh.js?v=33b99df1dd", "ar": "i18n/ar.js?v=13923780d6", "hi": "i18n/hi.js?v=c82dd55307"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=d984788434", "fr": "i18n/fr.js?v=9c38697aa2", "es": "i18n/es.js?v=16f6b841b5", "de": "i18n/de.js?v=1394a6b11a", "it": "i18n/it.js?v=25002ade75", "pt": "i18n/pt.js?v=cfeeaa6c9f", "ru": "i18n/ru.js?v=3c399459a2", "zh": "i18n/zh.js?v=9fd2820d9b", "ar": "i18n/ar.js?v=bebc395ec9", "hi": "i18n/hi.js?v=9f42654812"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -500,6 +500,7 @@ body.focus .ex.focused{margin-top:0}
 .cal-nav button{font:inherit;font-size:1.2rem;font-weight:700;width:38px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
 .panel-head:has(.cal-export){flex-wrap:nowrap}
 .cal-nav .cal-export{flex:0 1 auto;width:auto;height:auto;min-width:0;min-height:34px;padding:4px 10px;font-size:.78rem;line-height:1.15;border:0;background:var(--teal);color:var(--on-accent)}
+.cal-nav .cal-export[aria-expanded="true"]{box-shadow:0 0 0 2px var(--ink)}
 .streak{margin:0;font-size:.88rem;color:var(--muted)}
 .streak b{color:var(--ember);font-size:1.1rem}
 .heat{display:grid;grid-auto-flow:column;grid-template-rows:11px repeat(7,auto) 13px;grid-auto-columns:minmax(0,1fr);gap:1px;overflow:visible;margin:4px 0 2px;max-width:100%}
@@ -736,8 +737,6 @@ body.focus .ex.focused{margin-top:0}
 .wm-actions{display:flex;gap:8px;align-items:stretch}
 .wm-go{flex:1 1 0;min-width:0;font:inherit;font-weight:700;border:0;border-radius:10px;min-height:46px;padding:8px 14px;background:var(--teal);color:var(--on-accent);cursor:pointer}
 .wm-go.off{background:var(--card);color:var(--teal);border:1.5px solid var(--teal)}
-.cal-toggle{flex:1 1 0;min-width:0;line-height:1.2;font:inherit;font-weight:700;border:0;border-radius:10px;min-height:46px;padding:8px 14px;background:var(--teal);color:var(--on-accent);cursor:pointer}
-.cal-toggle[aria-expanded="true"]{box-shadow:0 0 0 2px var(--ink)}
 .cal-add[hidden]{display:none}
 .wm-cycle{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .wm-cycle .seg button,.wm-tabs button{padding:7px 10px}
@@ -829,7 +828,9 @@ body.rest-each #restBar{display:none}
 .cal-add{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
 .cal-add label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:600;color:var(--muted)}
 .cal-add input,.cal-add select{font:inherit;font-size:1rem;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px}
-.cal-add .save{grid-column:1/-1;min-height:46px}
+.cal-add .save{min-height:46px}
+.cal-ranges{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#calMsg:empty{display:none}
 #calMsg:empty{display:none}
 
 /* Profile and metrics */
@@ -1623,7 +1624,7 @@ button.cal-d{font:inherit;font-size:.85rem;padding:5px 0;background:none;cursor:
 .le-delday{font:inherit;font-weight:600;font-size:.88rem;background:none;border:0;color:var(--ember);text-decoration:underline;cursor:pointer;justify-self:start;padding:4px 0}
 .h-share{gap:8px}
 /* Blue next to the main colour: the export buttons */
-:root[data-style] :is(#calIcsMonth,#calIcsGo){background:var(--teal);box-shadow:none}
+:root[data-style] :is(#calIcsMonth,.cal-ranges .save){background:var(--teal);box-shadow:none}
 /* Sets per muscle group: the colours the note under it describes, in every style */
 :root[data-style] #musBars .mb .mb-fill{background:color-mix(in srgb,var(--muted) 65%,transparent);box-shadow:none}
 :root[data-style] #musBars .mb.ok .mb-fill{background:#22a55a}
@@ -2063,7 +2064,13 @@ h1,h2,h3{overflow-wrap:anywhere}
         </div>
         <div class="mod-body">
           <div class="panel-head"><b id="calTitle">Kalender</b>
-            <div class="cal-nav"><button class="cal-export" type="button" id="calIcsMonth" title="Download de planning als agendabestand en open het op je telefoon: trainingen, loopdagen en doelen komen in je agenda, met een herinnering 1 uur vooraf.">Exporteer naar je agenda</button><button type="button" id="calPrev" aria-label="Vorige maand">‹</button><button type="button" id="calNext" aria-label="Volgende maand">›</button></div></div>
+            <div class="cal-nav"><button class="cal-export" type="button" id="calIcsMonth" aria-expanded="false" aria-controls="calPanel" title="Download de planning als agendabestand en open het op je telefoon: trainingen, loopdagen en doelen komen in je agenda, met een herinnering 1 uur vooraf.">Exporteer naar je agenda</button><button type="button" id="calPrev" aria-label="Vorige maand">‹</button><button type="button" id="calNext" aria-label="Volgende maand">›</button></div></div>
+          <div class="cal-add" id="calPanel" hidden>
+            <label>Uur<input type="time" id="calTime"></label>
+            <label>Duur<select id="calDur"><option value="45">45 min</option><option value="60">60 min</option><option value="75">75 min</option><option value="90">90 min</option></select></label>
+            <div class="cal-ranges"><button class="save" type="button" data-range="week">Deze week</button><button class="save" type="button" data-range="month">Deze maand</button><button class="save" type="button" data-range="year">Dit jaar</button></div>
+          </div>
+          <p class="note" id="calMsg"></p>
           <p class="streak" id="streak"></p>
           <div class="cal" id="cal"></div>
           <div class="cal-legend" id="calLegend"></div>
@@ -2521,6 +2528,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=d05c7856ff"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=80fe5aac7b"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

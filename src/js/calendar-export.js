@@ -1,20 +1,23 @@
-// ---------- Google Calendar: put planned trainings in the viewer's own calendar ----------
-let mcpNs = null;
+// ---------- Put planned trainings in your own calendar ----------
 const localIso = (date, hm, plusMin = 0) => {
   const [h, m] = hm.split(":").map(Number), d = new Date(date + "T00:00");
   d.setHours(h, m + plusMin, 0, 0);
   const p = n => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`;
 };
-let calOpen = false;   // hour and duration only show after a tap on Exporteer
-function calendarControls(main){
-  const g = mcpNs ? `<button class="save" type="button" id="calGo">Zet in Google Agenda</button>` : "";
-  return `<div class="wm-actions">${main}<button class="cal-toggle" type="button" id="calIcsWeek" aria-expanded="${calOpen}" aria-controls="calPanel">Exporteer naar je agenda</button></div>
-  <div class="cal-add" id="calPanel"${calOpen ? "" : " hidden"}>
-    <label>Uur<input type="time" id="calTime" value="${esc(prefs.calTime || "18:00")}"></label>
-    <label>Duur<select id="calDur">${[45, 60, 75, 90].map(m => `<option value="${m}"${(prefs.calDur || 60) === m ? " selected" : ""}>${m} min</option>`).join("")}</select></label>
-    <button class="save" type="button" id="calIcsGo" title="Download de planning als agendabestand en open het op je telefoon: trainingen, loopdagen en doelen komen in je agenda, met een herinnering 1 uur vooraf.">Download agendabestand</button>${g}
-  </div><p class="note" id="calMsg"></p>`;
+// Exporteer naar je agenda opens a panel: hour, duration and which period.
+function toggleCalPanel(){
+  const open = $("calPanel").hidden;
+  if (open){ $("calTime").value = prefs.calTime || "18:00"; $("calDur").value = prefs.calDur || 60; }
+  $("calPanel").hidden = !open; $("calIcsMonth").setAttribute("aria-expanded", open); $("calMsg").textContent = "";
+}
+// The current week, month or year, from today on.
+function exportRange(range){
+  const now = today(), monday = weekOf(now), [y, m] = now.split("-").map(Number);
+  const [last, name] = range === "week" ? [addDays(monday, 6), `week-${monday}`]
+    : range === "month" ? [`${now.slice(0, 7)}-${String(new Date(y, m, 0).getDate()).padStart(2, "0")}`, now.slice(0, 7)]
+    : [`${y}-12-31`, String(y)];
+  return exportIcs(now, last, `fpt-${name}.ics`, $("calMsg"));
 }
 // Calendar file (.ics) for any phone calendar: planned trainings, run days and goal dates from..to.
 function icsBuild(from, to){
@@ -54,37 +57,3 @@ async function exportIcs(from, to, name, msg){
   if (msg) msg.textContent = "Agendabestand klaar. Open het bestand om alles in je agenda te zetten.";
   toast("Agendabestand klaar");
 }
-async function addToCalendar(){
-  const btn = $("calGo"), msg = $("calMsg");
-  prefs.calTime = $("calTime").value || "18:00"; prefs.calDur = +$("calDur").value || 60; savePrefs();
-  const s = scheme(), sent = prefs.calSent || {};
-  const todo = weekPlan().filter(d => (d.state === "planned" || d.state === "today") && !sent[d.date]);
-  if (!todo.length){ msg.textContent = (prefs.planDays || []).length ? "Alle geplande trainingen van deze week staan al in je agenda." : "Kies eerst op welke dagen je traint."; return; }
-  btn.disabled = true; msg.textContent = "Bezig…";
-  let ok = 0;
-  for (const d of todo){
-    const day = s.days.find(x => x.name === d.label);
-    const ex = day ? exercisesFor(s, s.days.indexOf(day)).map(x => x[0]).join(", ") : "";
-    try {
-      await mcpNs.callTool("Google Calendar", "create_event", {
-        summary: `Training: ${d.label}`,
-        startTime: localIso(d.date, prefs.calTime), endTime: localIso(d.date, prefs.calTime, prefs.calDur),
-        description: `${s.name}${ex ? "\nOefeningen: " + ex : ""}\nGepland met Fitness Progress Tracker.`,
-        overrideReminders: [{ method: "popup", minutes: 60 }]
-      });
-      sent[d.date] = true; ok++;
-    } catch (e) {
-      const c = e && e.code;
-      msg.textContent = c === "server_not_connected" ? "Google Agenda is niet verbonden. Voeg het toe in claude.ai → Instellingen → Connectors."
-        : c === "needs_reauth" ? "Je Google Agenda-koppeling is verlopen. Verbind opnieuw in claude.ai → Instellingen → Connectors."
-        : c === "approval_required" || c === "not_in_manifest" || c === "consent_required" ? "Er is geen toestemming gegeven voor Google Agenda. Tik opnieuw en kies Toestaan."
-        : c === "not_granted" || c === "capability_disabled" ? "Google Agenda werkt niet in deze weergave. Open de app op claude.ai."
-        : `Niet gelukt${ok ? " na " + ok + " training(en)" : ""}. Kijk in je agenda wat er al staat voor je opnieuw probeert.`;
-      break;
-    }
-  }
-  prefs.calSent = sent; savePrefs();
-  btn.disabled = false;
-  if (ok) { msg.textContent = `${ok} ${ok === 1 ? "training staat" : "trainingen staan"} in je Google Agenda.`; toast("Toegevoegd aan Google Agenda"); }
-}
-

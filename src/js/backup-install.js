@@ -83,7 +83,6 @@ $("installBtn").onclick = async () => {
   renderInstall();
 };
 renderInstall();
-try { claude.use("mcp").then(m => { mcpNs = m; if (m) renderWeek(); }).catch(() => {}); } catch {}
 applyTheme();
 $("chartEx").addEventListener("change", e => { statsEx = e.target.value; renderStats(); });
 $("chartAllToggle").addEventListener("click", () => { statsAll = !statsAll; renderStats(); });
