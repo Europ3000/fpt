@@ -1209,6 +1209,7 @@ function setPicker(open){
   renderSchemes();
 }
 function pickScheme(s){
+  wmFreeze();
   const nx = nextDayIndex(s); view = { scheme: s.id, day: nx ? nx.idx : 0, home: homeFor(s) }; lsSet(LS_VIEW, view);
   noteForce = null; if (noteState[s.id] === undefined){ noteState[s.id] = false; noteForce = s.id; lsSet("ppl.noteState", noteState); }
   $("newScheme").hidden = true; pickOpen = false; orderEditing = false; wmPickFor = s.id; render();
@@ -3883,7 +3884,7 @@ function wmOptions(v){
     if (opts.some(x => x[0] === v)) known = true;
     return `<optgroup label="${esc(s.name.replace(/^Programma: /, ""))}">${opts.map(x => o(x[0], x[1])).join("")}</optgroup>`;
   }).join("");
-  return o("", "Rust") + o("*", "Volgende training") + (known ? "" : o(v, "Schema bestaat niet meer")) + groups;
+  return o("", "Rust") + (v === "*" ? o("*", `Volgende training (${mainPlanScheme().name.replace(/^Programma: /, "")})`) : "") + (known ? "" : o(v, "Schema bestaat niet meer")) + groups;
 }
 function wmHtml(){
   if (!wmOn()) return `<div class="wm">${calendarControls(`<button class="wm-go" type="button" id="wmOn" title="Koppel een schema aan een vaste dag, bijvoorbeeld Push op maandag en Pull op woensdag. Wil je om de paar weken iets anders, zoals core op zondag om de twee weken? Kies dan een cyclus van 2 tot 4 weken.">Vast schema instellen</button>`)}</div>`;
@@ -3894,7 +3895,7 @@ function wmHtml(){
     <p class="note wm-when">${tab === now ? `<span>Deze week is week ${now + 1} van je cyclus.</span>` : `<span>${esc(`Week ${tab + 1} begint op ${shortDate(addDays(weekOf(today()), ((tab - now + m.n) % m.n) * 7))}.`)}</span> <button type="button" class="link" id="wmNow">Maak dit de huidige week</button>`}</p>` : ""}
     <div class="wm-rows">${WD.map((_, i) => { const v = wmGet(tab, i), x = wmGet(tab, i + "+"), open = x || wmPlus === tab + "." + i;
       return `<div class="wm-row${v ? " on" : ""}"><span>${esc(WD_LONG(i))}</span><div class="wm-sel"><div class="wm-line"><select data-wd="${i}" aria-label="${esc(WD_LONG(i))}">${wmOptions(v)}</select>${v && !open ? `<button type="button" class="wm-plus" data-plus="${i}" aria-label="Nog een schema toevoegen" title="Nog een schema toevoegen">+</button>` : ""}</div>${v && open ? `<div class="wm-line"><span class="wm-and" aria-hidden="true">+</span><select data-wd="${i}+" aria-label="${esc(WD_LONG(i) + " +")}">${wmExtraOptions(x)}</select></div>` : ""}</div></div>`; }).join("")}</div>
-    <p class="note">Volgende training volgt je huidige schema in volgorde; een gekozen dag staat altijd vast.</p>
+    <p class="note">"Volgende dag" loopt de dagen van een schema in volgorde af; een gekozen dag staat altijd vast.</p>
     ${calendarControls(`<button class="wm-go off" type="button" id="wmOff">Vast schema uitzetten</button>`)}</div>`;
 }
 function wmSave(msg){ wmSync(); savePrefs(); renderPlanning(); if (page === "today") renderToday(); if (msg) toast(msg); }
@@ -3904,7 +3905,7 @@ function wireWm(){
     // Start from your training days; when your scheme fits them exactly, each day gets its own scheme day (Push, Pull, Legs).
     const plan = prefs.planDays || [], main = mainPlanScheme(), s = {};
     const fit = !main.stay && main.days.length > 1 && plan.length && plan.length % main.days.length === 0;
-    plan.forEach((wd, k) => { s["0." + wd] = fit ? main.id + ":" + (k % main.days.length) : "*"; });
+    plan.forEach((wd, k) => { s["0." + wd] = fit ? main.id + ":" + (k % main.days.length) : slotOf(main); });
     prefs.weekMap = { n: 1, start: weekOf(today()), s }; wmTab = null;
     wmSave("Vast schema ingesteld. Kies per dag wat je traint.");
   };
@@ -3965,6 +3966,31 @@ function wmToggleDay(sc, wd){
   prefs.weekMap = Object.assign({}, m, { s }); wmSync(); savePrefs();
   return result;
 }
+// Before you switch scheme in Training: days on "next training" keep the scheme they stood for.
+function wmFreeze(){
+  if (!wmOn()) return;
+  const m = prefs.weekMap, stars = Object.keys(m.s || {}).filter(k => m.s[k] === "*");
+  if (!stars.length) return;
+  const s = Object.assign({}, m.s), v = slotOf(mainPlanScheme());
+  stars.forEach(k => s[k] = v);
+  prefs.weekMap = Object.assign({}, m, { s }); savePrefs();
+}
+// Which day of the scheme on a weekday (every week of the cycle).
+function wmSetDay(sc, wd, v){
+  const m = prefs.weekMap, s = Object.assign({}, m.s);
+  for (let w = 0; w < m.n; w++){ const k = w + "." + wd; if (slotId(s[k] || "") === sc.id) s[k] = v; }
+  prefs.weekMap = Object.assign({}, m, { s }); wmSync(); savePrefs();
+}
+// A choice per weekday where the scheme is the first training of the day.
+function wmPickDays(sc){
+  if (sc.days.length < 2) return "";
+  return WD.map((_, i) => {
+    const v = (prefs.weekMap.s || {})["0." + i] || "";
+    if (slotId(v) !== sc.id) return "";
+    const opts = [[sc.id + ":n", "volgende dag"]].concat(sc.days.map((d, k) => [sc.id + ":" + k, d.name]));
+    return `<div class="wm-row on"><span>${esc(WD_LONG(i))}</span><div class="wm-sel"><select data-pick="${i}" aria-label="${esc(WD_LONG(i))}">${opts.map(([val, txt]) => `<option value="${esc(val)}"${val === v ? " selected" : ""}>${esc(txt)}</option>`).join("")}</select></div></div>`;
+  }).join("");
+}
 function renderWmPick(){
   const box = $("wmPick"), sc = scheme();
   const show = wmOn() && wmPickFor === sc.id;
@@ -3972,6 +3998,7 @@ function renderWmPick(){
   if (!show) return;
   box.innerHTML = `<p><b>${esc(`Op welke dagen komt ${sc.name.replace(/^Programma: /, "")} in je weekplanning?`)}</b></p>
     <div class="wd-pick">${WD.map((w, i) => { const on = wmDayOn(sc, i); return `<button type="button" class="wd${on ? " on" : ""}"${on ? kindVars([kindOf(sc)]) : ""} data-i="${i}" aria-pressed="${on}">${w}</button>`; }).join("")}</div>
+    <div class="wm-rows">${wmPickDays(sc)}</div>
     <p class="note"><span>Een training van dezelfde soort maakt plaats; een andere soort blijft staan.</span>${prefs.weekMap.n > 1 ? ` <span>Geldt voor elke week van je cyclus.</span>` : ""}</p>
     <button type="button" class="ghost-sm" id="wmPickDone">Klaar</button>`;
   box.querySelectorAll(".wd").forEach(b => b.onclick = () => {
@@ -3980,6 +4007,7 @@ function renderWmPick(){
     if (result === "swap") undoToast("Training op die dag vervangen.", sn);
     else if (result === "full") toast("Die dag heeft al twee trainingen.");
   });
+  box.querySelectorAll("[data-pick]").forEach(sel => sel.onchange = () => { wmSetDay(sc, +sel.dataset.pick, sel.value); render(); });
   $("wmPickDone").onclick = () => { wmPickFor = ""; renderWmPick(); };
 }
 // Goals in Planning: how many planned trainings you still have before the date.

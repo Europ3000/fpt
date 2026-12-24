@@ -290,6 +290,7 @@ function setPicker(open){
   renderSchemes();
 }
 function pickScheme(s){
+  wmFreeze();
   const nx = nextDayIndex(s); view = { scheme: s.id, day: nx ? nx.idx : 0, home: homeFor(s) }; lsSet(LS_VIEW, view);
   noteForce = null; if (noteState[s.id] === undefined){ noteState[s.id] = false; noteForce = s.id; lsSet("ppl.noteState", noteState); }
   $("newScheme").hidden = true; pickOpen = false; orderEditing = false; wmPickFor = s.id; render();

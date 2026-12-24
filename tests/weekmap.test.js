@@ -68,3 +68,12 @@ test("schema kiezen: op dagen zetten en weer weghalen", async () => {
   assert.equal(a.ev(`prefs.weekMap.s["0.0"]`), "bike:n");
   assert.equal(a.ev(`prefs.weekMap.s["0.0+"] || ""`), "");
 });
+
+test("wisselen van schema verandert de vaste dagen niet", async () => {
+  const a = await loadApp({});
+  a.ev(`prefs.weekMap = { n: 1, start: weekOf(today()), s: { "0.0": "*", "0.2": "ppl:1" } }; wmSync(); view = { scheme: "ppl", day: 0 };`);
+  a.ev(`wmFreeze(); view = { scheme: "run", day: 0 };`);   // what picking another scheme does
+  assert.equal(a.ev(`prefs.weekMap.s["0.0"]`), "ppl:n");
+  a.ev(`wmSetDay(findScheme("ppl"), 0, "ppl:1")`);
+  assert.equal(a.ev(`prefs.weekMap.s["0.0"]`), "ppl:1");
+});
