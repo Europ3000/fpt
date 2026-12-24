@@ -2996,22 +2996,20 @@ function corr(xs, ys){
   for (let i = 0; i < n; i++){ const a = xs[i] - mx, b = ys[i] - my; sxy += a * b; sxx += a * a; syy += b * b; }
   return sxx && syy ? sxy / Math.sqrt(sxx * syy) : null;
 }
-// Least squares polynomial of degree deg: coefficients c (c[0] + c[1]x + c[2]x²) and R²; null with too few points.
-function polyFit(xs, ys, deg){
-  const n = xs.length, m = deg + 1; if (n < m + 2) return null;
-  const A = Array.from({ length: m }, (_, i) => Array.from({ length: m + 1 }, (_, j) => j < m ? xs.reduce((s, x) => s + x ** (i + j), 0) : xs.reduce((s, x, t) => s + ys[t] * x ** i, 0)));
-  for (let i = 0; i < m; i++){
-    let p = i; for (let r = i + 1; r < m; r++) if (Math.abs(A[r][i]) > Math.abs(A[p][i])) p = r;
-    [A[i], A[p]] = [A[p], A[i]]; if (Math.abs(A[i][i]) < 1e-12) return null;
-    for (let r = 0; r < m; r++) if (r !== i){ const q = A[r][i] / A[i][i]; for (let j = i; j <= m; j++) A[r][j] -= q * A[i][j]; }
-  }
-  const c = A.map((row, i) => row[m] / row[i]), f = x => c.reduce((s, v, i) => s + v * x ** i, 0);
-  const my = ys.reduce((s, v) => s + v, 0) / n, tot = ys.reduce((s, v) => s + (v - my) ** 2, 0), res = ys.reduce((s, v, i) => s + (v - f(xs[i])) ** 2, 0);
+// Least squares line y = c[0] + c[1]x with R²; null with fewer than 4 points or all on one x.
+function lineFit(xs, ys){
+  const n = xs.length; if (n < 4) return null;
+  const mx = xs.reduce((s, v) => s + v, 0) / n, my = ys.reduce((s, v) => s + v, 0) / n;
+  let sxy = 0, sxx = 0;
+  for (let i = 0; i < n; i++){ sxy += (xs[i] - mx) * (ys[i] - my); sxx += (xs[i] - mx) ** 2; }
+  if (!sxx) return null;
+  const c = [my - sxy / sxx * mx, sxy / sxx];
+  const tot = ys.reduce((s, v) => s + (v - my) ** 2, 0), res = ys.reduce((s, v, i) => s + (v - c[0] - c[1] * xs[i]) ** 2, 0);
   return { c, r2: tot ? Math.max(0, 1 - res / tot) : 0 };
 }
 // A number with about 3 significant digits (or a fixed number of decimals), with the decimal sign of the language.
 const coefFmt = (v, dec) => { const d = dec != null ? dec : !v ? 0 : Math.min(6, Math.max(0, 2 - Math.floor(Math.log10(Math.abs(v))))); return String(Number(v.toFixed(d))).replace(".", DEC()); };
-const polyText = c => "y = " + coefFmt(c[0]) + c.slice(1).map((v, i) => ` ${v < 0 ? "−" : "+"} ${coefFmt(Math.abs(v))}x${i ? "²" : ""}`).join("");
+const lineText = c => `y = ${coefFmt(c[0])} ${c[1] < 0 ? "−" : "+"} ${coefFmt(Math.abs(c[1]))}x`;
 const STRESS4 = ["", "Laag", "Gemiddeld", "Hoog", "Zeer hoog"];   // the built-in stress field of intervals.icu: your own feeling, 1–4
 const dayIso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 const activeMinutes = d => Math.round(sessionMinutes(d) + (log[d].cardio || []).reduce((a, c) => a + (c.min || 0), 0));
@@ -3110,7 +3108,7 @@ function renderBodyChart(){
     : physGuess(k) ? (k === "im" ? "Geschat uit je trainingen: minuten kracht en cardio per dag." : "Geschat uit je VO2 max en je geslacht.")
     : bc.p === "y" ? (PHYS_BY[k][3] === "sum" ? "Totaal per week." : PHYS_BY[k][3] ? "Gemiddeld per dag, per week." : "Gemiddelde per week.") : "";
   $("bcNote").hidden = !$("bcNote").textContent;
-  renderBodyStats(k, a, b, daily, pts);
+  renderBodyStats(k, a, b, daily);
 }
 function drawBody(box, pts, o){
   const W = Math.max(280, box.clientWidth || 600), H = 230, m = { l: 44, r: 12, t: 16, b: 28 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
@@ -3200,7 +3198,7 @@ function drawBody(box, pts, o){
   return { ma: ma.length > 1, fc: showFc ? fc.n : 0 };
 }
 // Statistiek: average, low and high, change, moving average, trend and a forecast for every chart.
-function renderBodyStats(k, a, b, daily, pts = []){
+function renderBodyStats(k, a, b, daily){
   const ds = Object.keys(daily).filter(d => d >= a && d <= b).sort(), vals = ds.map(d => daily[d]);
   const rows = [];
   const row = (label, val, sub = "") => rows.push(`<div class="st-row"><span>${esc(label)}${sub ? ` <small class="note">${esc(sub)}</small>` : ""}</span><b>${val}</b></div>`);
@@ -3227,16 +3225,12 @@ function renderBodyStats(k, a, b, daily, pts = []){
     // trend of this period, per week (and per month in a year)
     const f = linFit(daily, a, b);
     if (f){ trend(f, "per week", "Trend per week", "deze periode"); if (bc.p === "y") trend(f, "per maand", "Trend per maand", "deze periode"); }
-    // the line and the parabola through the points the chart shows: x in days since the start (a year: the week of the year)
-    const year = bc.p === "y", w0 = weekOf(a), xs = pts.map(p => year ? Math.round((new Date(p.date + "T12:00") - new Date(w0 + "T12:00")) / 6048e5) + 1 : Math.round((new Date(p.date + "T12:00") - new Date(a + "T12:00")) / 864e5)), ys = pts.map(p => p.v);
-    const f1 = polyFit(xs, ys, 1), f2 = polyFit(xs, ys, 2);
+    // the line through your measurements: x is always the number of days since the start of the period
+    const xs = ds.map(d => Math.round((new Date(d + "T12:00") - new Date(a + "T12:00")) / 864e5)), f1 = lineFit(xs, vals);
     if (f1){
-      const r = corr(xs, ys), adj = (f, q) => 1 - (1 - f.r2) * (xs.length - 1) / Math.max(1, xs.length - q - 1);
-      const two = f2 && xs.length >= 6 && adj(f2, 2) > adj(f1, 1) + .02;
-      const frow = (label, f, stats, best) => rows.push(`<div class="st-row"><span>${esc(label)} <small class="note"><span>${esc(stats)}</span>${best ? ` · <span>${esc("beste fit")}</span>` : ""}</small></span><b>${esc(polyText(f.c))}</b></div>`);
-      frow("Functie eerste graad", f1, (r != null ? `r = ${r < 0 ? "−" : ""}${coefFmt(Math.abs(r), 2)} · ` : "") + `R² = ${coefFmt(f1.r2, 2)}`, !two);
-      if (f2) frow("Functie tweede graad", f2, `R² = ${coefFmt(f2.r2, 2)}`, two);
-      rows.push(`<p class="note st-why"><span>${esc(year ? "x = week van het jaar" : `x = dagen sinds ${shortDate(a)}`)}</span>. <span>${esc("r en R² gaan tot 1: hoe dichter bij 1 (r ook bij −1), hoe beter de functie je punten volgt. De beste fit is de tweede graad alleen als die duidelijk beter past.")}</span></p>`);
+      const r = corr(xs, vals), stats = (r != null ? `r = ${r < 0 ? "−" : ""}${coefFmt(Math.abs(r), 2)} · ` : "") + `R² = ${coefFmt(f1.r2, 2)}`;
+      rows.push(`<div class="st-row"><span>${esc("Functie eerste graad")} <small class="note">${esc(stats)}</small></span><b>${esc(lineText(f1.c))}</b></div>`);
+      rows.push(`<p class="note st-why"><span>${esc(`x = dagen sinds ${shortDate(a)}`)}</span>. <span>${esc("r en R² gaan tot 1: hoe dichter bij 1 (r ook bij −1), hoe beter de functie je punten volgt.")}</span></p>`);
     }
   } else rows.push(`<p class="note">Geen gegevens in deze periode.</p>`);
   // last 30 days and a week ahead: always from today, whatever period you look at
