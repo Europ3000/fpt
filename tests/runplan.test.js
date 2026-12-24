@@ -34,3 +34,16 @@ test("loopschema: snelle trainingen overslaan maakt de opbouw rustiger", async (
   const not = await setup(false);
   assert.equal(not.ev("racePlan(prefs.goals[0]).shift"), -.2);
 });
+
+test("loopschema en vast weekschema volgen elkaar", async () => {
+  const a = await setup(false);
+  a.ev(`prefs.weekMap = { n: 1, start: weekOf(today()), s: { "0.0": "ppl:0", "0.0+": "run", "0.2": "ppl:1" } }; wmSync(); placeRunDays();`);
+  // The plan's run days are now in the schedule, your own Monday run included.
+  const sl = J(a, "racePlan(prefs.goals[0]).slots"), days = [sl.long, sl.quality, ...sl.easy].filter(d => d != null).sort();
+  assert.ok(days.includes(0), days.join());
+  assert.deepEqual(J(a, "scheduleDays().run"), days);
+  // Moving the long run moves it in the plan too, and nothing is put back.
+  a.ev(`delete prefs.weekMap.s["0." + racePlan(prefs.goals[0]).slots.long]; prefs.weekMap.s["0.5"] = "run:2"; wmSync(); placeRunDays();`);
+  assert.equal(a.ev("racePlan(prefs.goals[0]).slots.long"), 5);
+  assert.deepEqual(J(a, "scheduleDays().run"), [0, 5]);
+});

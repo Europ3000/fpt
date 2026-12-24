@@ -933,7 +933,7 @@ function showPage(p){
 }
 
 // Planning: week plan, calendar and goals
-function renderPlanning(){ renderWeek(); renderCalendar(); renderGoals(); renderProfile(); }
+function renderPlanning(){ placeRunDays(); renderWeek(); renderCalendar(); renderGoals(); renderProfile(); }
 function scheme(){ const all = allSchemes(); return all.find(s => s.id === view.scheme) || all[0]; }
 
 // Exercises you added to an old scheme's days (e.g. pull-ups first) move onto the new days:
@@ -2564,8 +2564,8 @@ function renderCalendar(){
     const iso = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
     const info = dayInfo(iso, planned), st = info.state, run = st !== "done" && runOn(iso); if (st === "done") inMonth++;
     // A run day on a day without other training looks like a planned cardio day.
-    if (run && st === "free"){ info.kinds = ["cardio"]; states.add("planned"); }
-    if (run) states.add("run");
+    if (run && st === "free") states.add("planned");
+    if (run && !info.kinds.includes("cardio")) info.kinds = info.kinds.concat("cardio");
     info.kinds.forEach(k => used.add(k)); if (st !== "free") states.add(st === "today" ? "planned" : st);
     const goal = goalsOn(iso).length; if (goal) states.add("goal");
     const cls = `cal-d${st === "done" ? " on" : st === "planned" || st === "today" || run ? " plan" : st === "missed" ? " missed" : ""}${kindSplit(info.kinds)}${iso === today() ? " now" : ""}${iso === selDate ? " sel" : ""}${iso >= wkMonday && iso <= wkEnd ? " inwk" : ""}${goal ? " goal" : ""}${run ? " run" : ""}`;
@@ -2575,7 +2575,7 @@ function renderCalendar(){
   $("cal").innerHTML = html;
   $("calLegend").innerHTML = [...used].map(k => `<span><i style="--c1:${TRAIN_KINDS[k][1]}"></i>${esc(TRAIN_KINDS[k][0])}</span>`).join("")
     + (states.has("planned") ? `<span><i class="dash"></i>Gepland</span>` : "")
-    + (states.has("missed") ? `<span><i class="lg-miss"></i>Gemist</span>` : "") + (states.has("run") ? `<span><b aria-hidden="true">🏃</b>Loopdag</span>` : "") + (states.has("goal") ? `<span><b aria-hidden="true">🎯</b>Doel</span>` : "");
+    + (states.has("missed") ? `<span><i class="lg-miss"></i>Gemist</span>` : "") + (states.has("goal") ? `<span><b aria-hidden="true">🎯</b>Doel</span>` : "");
   const mGoals = (prefs.goals || []).filter(g => g.date && g.date.slice(0, 7) === calMonth).sort((a, b) => a.date < b.date ? -1 : 1);
   $("calGoals").innerHTML = mGoals.map(g => { const ev = goalEval(g); return `<div class="pl-row goal-row"><b>${esc(new Date(g.date + "T12:00").toLocaleDateString(LOC(), { weekday: "short", day: "numeric", month: "short" }))}</b><span><span aria-hidden="true">🎯</span> ${esc(goalLabel(g.name))} · ${esc(ev.targetText)}${ev.done ? " ✓" : ""}</span></div>`; }).join("");
   $("cal").querySelectorAll("[data-date]").forEach(b => b.onclick = () => selectDay(b.dataset.date, "cal"));
@@ -3774,6 +3774,8 @@ function weekPlan(monday = weekOf(today())){
 }
 const wpCell = d => {
   const run = d.state !== "done" && runOn(d.date);
+  // A run of your plan frames the day in the cardio colour, like any planned training.
+  if (run) d = Object.assign({}, d, { state: d.state === "free" ? (d.date === today() ? "today" : "planned") : d.state, kinds: d.kinds.includes("cardio") ? d.kinds : d.kinds.concat("cardio") });
   return `<button type="button" class="wp ${d.state}${kindSplit(d.kinds)}${d.date === today() ? " now" : ""}${d.date === selDate ? " sel" : ""}${goalsOn(d.date).length ? " goal" : ""}${run ? " run" : ""}" data-date="${d.date}"${kindVars(d.kinds)}><small>${d.w} ${Number(d.date.slice(8))}</small><span>${esc(d.label || (run ? "Lopen" : "Rust"))}</span>${run ? `<small class="wp-km">${fmt(run.km)} km</small>` : ""}</button>`;
 };
 // Details of one day, with what you can do from there.
@@ -3957,15 +3959,45 @@ const runDayKm = iso => runsOf(iso).reduce((s, c) => s + (c.km || (c.min ? c.min
 const recentLongRun = (at = today()) => Math.max(0, ...Object.keys(log).filter(d => d <= at && d > addDays(at, -28)).map(runKm));
 const raceGoals = () => (prefs.goals || []).filter(g => RACES[g.name] && g.date && g.date >= today()).sort((a, b) => a.date < b.date ? -1 : 1);
 const wdOf = iso => (new Date(iso + "T12:00").getDay() + 6) % 7;
-// Run days: the long run at the weekend, the others spread out. Runs take free days as long as the week stays
-// within your training days (and keeps one rest day); the other runs go after a strength session.
+// ---------- The plan and the week schedule follow each other ----------
+// Is this slot of the week schedule a run? "run:2", "run:n" or (as the second scheme of a day) "run".
+function isRunSlot(v){
+  if (!v || v === "*") return false;
+  const i = v.lastIndexOf(":"), s = findScheme(i < 0 ? v : v.slice(0, i)), d = i < 0 ? "n" : v.slice(i + 1);
+  return !!s && (d === "n" ? s.days : [s.days[+d]]).every(x => x && x.ex.some(e => RUN_TYPES.includes(e[0])));
+}
+// The weekdays of your week schedule with a run, and those with something else (without a schedule: your training days).
+function scheduleDays(){
+  if (!wmOn()) return { run: [], other: prefs.planDays || [] };
+  const slots = i => Array.from({ length: prefs.weekMap.n }, (_, w) => [wmGet(w, i), wmGet(w, i + "+")]).flat().filter(Boolean);
+  const all = [0, 1, 2, 3, 4, 5, 6];
+  return { run: all.filter(i => slots(i).some(isRunSlot)), other: all.filter(i => slots(i).some(v => !isRunSlot(v))) };
+}
+// A new running goal puts its run days in your week schedule, once; after that the schedule leads.
+function placeRunDays(){
+  const g = raceGoals()[0]; if (!wmOn() || !g || g.placed) return;
+  if (!g.from) g.from = today();
+  const sl = racePlan(g).slots, m = prefs.weekMap, s = Object.assign({}, m.s);
+  const runs = [[sl.long, 2], [sl.quality, 1]].concat(sl.easy.map(d => [d, 0])).filter(x => x[0] != null);
+  for (let w = 0; w < m.n; w++) runs.forEach(([wd, day]) => {
+    const k = w + "." + wd;
+    if (isRunSlot(s[k]) || isRunSlot(s[k + "+"])) return;
+    if (!s[k]) s[k] = "run:" + day; else if (!s[k + "+"]) s[k + "+"] = "run";
+  });
+  prefs.weekMap = Object.assign({}, m, { s }); g.placed = true; wmSync(); savePrefs();
+}
+// Run days: the days you set in your week schedule come first. Else the long run at the weekend, the others spread
+// out. Runs take free days as long as the week stays within your training days (and keeps one rest day); the other
+// runs go after a strength session.
 function runDays(runs, days){
-  const strength = prefs.planDays || [], free = [0, 1, 2, 3, 4, 5, 6].filter(d => !strength.includes(d));
+  const { run: mine, other: strength } = scheduleDays(), free = [0, 1, 2, 3, 4, 5, 6].filter(d => !strength.includes(d));
   const maxFree = Math.max(0, Math.min(free.length - 1, Math.max(1, days - strength.length)));
   const gap = (a, b) => Math.min(Math.abs(a - b), 7 - Math.abs(a - b));
-  const long = maxFree ? [6, 5].find(d => free.includes(d)) ?? free[free.length - 1] : [6, 5].find(d => strength.includes(d)) ?? strength[strength.length - 1];
-  const picked = [long];
-  while (picked.length < Math.min(runs, 7)){
+  const long = mine.length ? [6, 5].find(d => mine.includes(d)) ?? [6, 5].find(d => free.includes(d)) ?? mine[mine.length - 1]
+    : maxFree ? [6, 5].find(d => free.includes(d)) ?? free[free.length - 1] : [6, 5].find(d => strength.includes(d)) ?? strength[strength.length - 1];
+  const picked = [...new Set([long].concat(mine))];
+  // With run days of your own their number counts (at least 2 a week).
+  while (picked.length < (mine.length ? 2 : Math.min(runs, 7))){
     const usedFree = picked.filter(d => free.includes(d)).length, left = [0, 1, 2, 3, 4, 5, 6].filter(d => !picked.includes(d));
     const pool = usedFree < maxFree ? left.filter(d => free.includes(d)) : left.filter(d => strength.includes(d)), from = pool.length ? pool : left;
     from.sort((a, b) => Math.min(...picked.map(p => gap(b, p))) - Math.min(...picked.map(p => gap(a, p))) || (a === (long + 6) % 7) - (b === (long + 6) % 7));
@@ -4003,12 +4035,12 @@ function runQualityShift(list, trend){
 // what you did. It follows the log: a long run you made lets the next week go up, a near miss repeats it, and
 // (almost) nothing is a step back. Weeks you changed yourself are in g.adj, per Monday.
 function racePlan(g){
-  const R = RACES[g.name], days = prefs.daysPerWeek || (prefs.planDays || []).length || 3, runs = Math.min(RUNS_FOR_DAYS[days] || 3, R.short ? 4 : 5);
+  const R = RACES[g.name], days = prefs.daysPerWeek || (prefs.planDays || []).length || 3, wanted = Math.min(RUNS_FOR_DAYS[days] || 3, R.short ? 4 : 5);
   const from = g.from || today(), recent = recentLongRun(from), thisW = weekOf(today());
-  const key = JSON.stringify([g, days, prefs.planDays, today(), recent, hrMaxNow(), Object.keys(log).filter(d => d > addDays(from, -84) && runsOf(d).length).sort().map(d => [d, runsOf(d)])]);
+  const key = JSON.stringify([g, days, prefs.planDays, prefs.weekMap, today(), recent, hrMaxNow(), Object.keys(log).filter(d => d > addDays(from, -84) && runsOf(d).length).sort().map(d => [d, runsOf(d)])]);
   const memo = racePlanMemo.get(g.name);
   if (memo && memo.key === key) return memo.plan;
-  const slots = runDays(runs, days), first = weekOf(from), raceWk = weekOf(g.date);
+  const slots = runDays(wanted, days), runs = scheduleDays().run.length ? 1 + slots.easy.length + (slots.quality != null) : wanted, first = weekOf(from), raceWk = weekOf(g.date);
   const weeks = Math.round((new Date(raceWk) - new Date(first)) / 6048e5) + 1;
   const taper = Math.min(R.taper, Math.max(0, weeks - 1)) , build = weeks - taper;
   const start = recent ? Math.min(Math.max(recent, 2), R.peak * .85) : R.start;
@@ -4253,6 +4285,7 @@ function renderRacePlan(){
     ${runProgressHtml(p)}
     <p class="note">${p.days === 1 ? `${p.runs} loopdagen per week, op basis van 1 trainingsdag per week.` : `${p.runs} loopdagen per week, op basis van ${p.days} trainingsdagen per week.`}</p>
     <p class="rp-k"><b>Ideale loopdagen</b> ${runDaysNow.map(d => `<span>${esc(wdShort(addDays(thisW, d)))}</span>`).join("")}</p>
+    ${wmOn() ? `<p class="note">Je loopdagen staan in je vast schema bij Weekplanning. Zet je Lopen daar op een andere dag, dan volgt je loopschema.</p>` : ""}
     ${p.cur.i ? "" : `<p class="note">${p.recent ? `Je schema start bij een lange duurloop van ${fmt(p.start)} km, op basis van je loopjes de laatste 4 weken.` : `Je schema start bij een lange duurloop van ${fmt(p.start)} km. Log je loopjes als Lopen of Loopband, dan past het schema zich aan.`}</p>`}
     ${p.short ? `<p class="note rp-warn">Weinig tijd voor deze afstand: het schema bouwt sneller op en de lange duurloop blijft korter. Een latere wedstrijd is veiliger.</p>` : ""}
     ${p.days < 3 && p.R.km > 20 ? `<p class="note rp-warn">Voor deze afstand zijn 3 of meer loopdagen per week beter. Pas je trainingsdagen aan in Weekplanning.</p>` : ""}
@@ -10515,7 +10548,9 @@ function icsBuild(from, to){
   const planned = plannedMap(to); let n = 0;
   for (let iso = from; iso <= to; iso = addDays(iso, 1)){
     const info = dayInfo(iso, planned);
-    if ((info.state === "planned" || info.state === "today") && info.p){
+    // A run day of the plan that is also a run in your week schedule becomes one event (the one of the plan).
+    const twice = info.p && !info.p.addon && runOn(iso) && isRunSlot(info.p.scheme.id + ":" + info.p.day);
+    if ((info.state === "planned" || info.state === "today") && info.p && !twice){
       const ex = exercisesFor(info.p.scheme, info.p.day).map(x => x[0]).join(", ");
       ev(`t-${iso}`, `Training: ${info.label}`, `${info.p.scheme.name}${ex ? "\nOefeningen: " + ex : ""}\nGepland met Fitness Progress Tracker.`, iso, false); n++;
     }

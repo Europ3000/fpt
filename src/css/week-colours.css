@@ -15,6 +15,8 @@ button.wp{font:inherit;color:inherit;cursor:pointer;position:relative}
 .wp.planned,.wp.today{background:color-mix(in srgb,var(--c1,var(--ember)) 12%,var(--card));border:2px dashed var(--c1,var(--ember))}
 .wp.planned span,.wp.today span{color:var(--ink)}
 .wp.today{border-style:solid}
+.wp:is(.planned,.today).two{border-color:var(--c1) var(--c2) var(--c2) var(--c1)}
+.wp:is(.planned,.today).three{border-color:var(--c1) var(--c2) var(--c3) var(--c1)}
 .wp.missed{background:var(--paper);border:2px dotted var(--c1,var(--muted));opacity:.65}
 .wp.missed span{color:var(--muted);text-decoration:line-through}
 .wp.sel{box-shadow:0 0 0 2px var(--ink)}
@@ -37,8 +39,6 @@ button.cal-d{font:inherit;font-size:.85rem;padding:5px 0;background:none;cursor:
 .dd-btns [data-dd="open"]{border-color:var(--c1,var(--teal));color:var(--teal)}
 .goal-plan{margin:-4px 0 14px}
 .pl-row.goal-row{--c1:var(--ember)}
-.wp.run::before,.cal-d.run::before{content:"🏃";position:absolute;top:-7px;left:-5px;font-size:.72rem;text-decoration:none}
-.wp.free.run span{color:var(--teal);font-weight:700}
 .wp .wp-km{font-size:.62rem;font-weight:600;white-space:nowrap}
 #raceBody{display:grid;gap:8px}
 #raceBody p{margin:0}

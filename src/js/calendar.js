@@ -152,8 +152,8 @@ function renderCalendar(){
     const iso = `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
     const info = dayInfo(iso, planned), st = info.state, run = st !== "done" && runOn(iso); if (st === "done") inMonth++;
     // A run day on a day without other training looks like a planned cardio day.
-    if (run && st === "free"){ info.kinds = ["cardio"]; states.add("planned"); }
-    if (run) states.add("run");
+    if (run && st === "free") states.add("planned");
+    if (run && !info.kinds.includes("cardio")) info.kinds = info.kinds.concat("cardio");
     info.kinds.forEach(k => used.add(k)); if (st !== "free") states.add(st === "today" ? "planned" : st);
     const goal = goalsOn(iso).length; if (goal) states.add("goal");
     const cls = `cal-d${st === "done" ? " on" : st === "planned" || st === "today" || run ? " plan" : st === "missed" ? " missed" : ""}${kindSplit(info.kinds)}${iso === today() ? " now" : ""}${iso === selDate ? " sel" : ""}${iso >= wkMonday && iso <= wkEnd ? " inwk" : ""}${goal ? " goal" : ""}${run ? " run" : ""}`;
@@ -163,7 +163,7 @@ function renderCalendar(){
   $("cal").innerHTML = html;
   $("calLegend").innerHTML = [...used].map(k => `<span><i style="--c1:${TRAIN_KINDS[k][1]}"></i>${esc(TRAIN_KINDS[k][0])}</span>`).join("")
     + (states.has("planned") ? `<span><i class="dash"></i>Gepland</span>` : "")
-    + (states.has("missed") ? `<span><i class="lg-miss"></i>Gemist</span>` : "") + (states.has("run") ? `<span><b aria-hidden="true">🏃</b>Loopdag</span>` : "") + (states.has("goal") ? `<span><b aria-hidden="true">🎯</b>Doel</span>` : "");
+    + (states.has("missed") ? `<span><i class="lg-miss"></i>Gemist</span>` : "") + (states.has("goal") ? `<span><b aria-hidden="true">🎯</b>Doel</span>` : "");
   const mGoals = (prefs.goals || []).filter(g => g.date && g.date.slice(0, 7) === calMonth).sort((a, b) => a.date < b.date ? -1 : 1);
   $("calGoals").innerHTML = mGoals.map(g => { const ev = goalEval(g); return `<div class="pl-row goal-row"><b>${esc(new Date(g.date + "T12:00").toLocaleDateString(LOC(), { weekday: "short", day: "numeric", month: "short" }))}</b><span><span aria-hidden="true">🎯</span> ${esc(goalLabel(g.name))} · ${esc(ev.targetText)}${ev.done ? " ✓" : ""}</span></div>`; }).join("");
   $("cal").querySelectorAll("[data-date]").forEach(b => b.onclick = () => selectDay(b.dataset.date, "cal"));

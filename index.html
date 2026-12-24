@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-hZ6YydGms3pHu4OdGpx30jiFqqOGLN/fp+4PAKCb2YM=' 'sha256-3xfknmc6sLJY9Zn0uAY7+nADaGVvFDPIAqZI7XA2Yqg='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-xcqMJDcUHbrX8aeAAme19y68qy54lAZZ8YOJ2GaG2qo=' 'sha256-JEw25TyXnOC8uWQYwQA63ciSyBg9A++81PwM1NHSTeY='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=4d50a115da">
+<link rel="preload" as="script" href="app.js?v=5931f5d628">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=9f00a32b03", "fr": "i18n/fr.js?v=a8ccf79db0", "es": "i18n/es.js?v=5704ddde46", "de": "i18n/de.js?v=e1998db87f", "it": "i18n/it.js?v=f00f751b69", "pt": "i18n/pt.js?v=3a6285fbdc", "ru": "i18n/ru.js?v=f98aeff61d", "zh": "i18n/zh.js?v=aaf564eec9", "ar": "i18n/ar.js?v=a39ee15659", "hi": "i18n/hi.js?v=d78c8d7bfc"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=c5f8311705", "fr": "i18n/fr.js?v=505a54e3fa", "es": "i18n/es.js?v=a85a1e71e3", "de": "i18n/de.js?v=51a052a85d", "it": "i18n/it.js?v=3e572f6873", "pt": "i18n/pt.js?v=657885a18a", "ru": "i18n/ru.js?v=489b62bceb", "zh": "i18n/zh.js?v=9c44a59aba", "ar": "i18n/ar.js?v=4320c755c8", "hi": "i18n/hi.js?v=e5cb4a5bc3"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -1552,6 +1552,8 @@ button.wp{font:inherit;color:inherit;cursor:pointer;position:relative}
 .wp.planned,.wp.today{background:color-mix(in srgb,var(--c1,var(--ember)) 12%,var(--card));border:2px dashed var(--c1,var(--ember))}
 .wp.planned span,.wp.today span{color:var(--ink)}
 .wp.today{border-style:solid}
+.wp:is(.planned,.today).two{border-color:var(--c1) var(--c2) var(--c2) var(--c1)}
+.wp:is(.planned,.today).three{border-color:var(--c1) var(--c2) var(--c3) var(--c1)}
 .wp.missed{background:var(--paper);border:2px dotted var(--c1,var(--muted));opacity:.65}
 .wp.missed span{color:var(--muted);text-decoration:line-through}
 .wp.sel{box-shadow:0 0 0 2px var(--ink)}
@@ -1574,8 +1576,6 @@ button.cal-d{font:inherit;font-size:.85rem;padding:5px 0;background:none;cursor:
 .dd-btns [data-dd="open"]{border-color:var(--c1,var(--teal));color:var(--teal)}
 .goal-plan{margin:-4px 0 14px}
 .pl-row.goal-row{--c1:var(--ember)}
-.wp.run::before,.cal-d.run::before{content:"🏃";position:absolute;top:-7px;left:-5px;font-size:.72rem;text-decoration:none}
-.wp.free.run span{color:var(--teal);font-weight:700}
 .wp .wp-km{font-size:.62rem;font-weight:600;white-space:nowrap}
 #raceBody{display:grid;gap:8px}
 #raceBody p{margin:0}
@@ -2532,6 +2532,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=4d50a115da"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=5931f5d628"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

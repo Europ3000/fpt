@@ -26,6 +26,8 @@ function weekPlan(monday = weekOf(today())){
 }
 const wpCell = d => {
   const run = d.state !== "done" && runOn(d.date);
+  // A run of your plan frames the day in the cardio colour, like any planned training.
+  if (run) d = Object.assign({}, d, { state: d.state === "free" ? (d.date === today() ? "today" : "planned") : d.state, kinds: d.kinds.includes("cardio") ? d.kinds : d.kinds.concat("cardio") });
   return `<button type="button" class="wp ${d.state}${kindSplit(d.kinds)}${d.date === today() ? " now" : ""}${d.date === selDate ? " sel" : ""}${goalsOn(d.date).length ? " goal" : ""}${run ? " run" : ""}" data-date="${d.date}"${kindVars(d.kinds)}><small>${d.w} ${Number(d.date.slice(8))}</small><span>${esc(d.label || (run ? "Lopen" : "Rust"))}</span>${run ? `<small class="wp-km">${fmt(run.km)} km</small>` : ""}</button>`;
 };
 // Details of one day, with what you can do from there.
