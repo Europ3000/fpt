@@ -5,11 +5,19 @@ const localIso = (date, hm, plusMin = 0) => {
   const p = n => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`;
 };
-// Exporteer naar je agenda opens a panel: hour, duration and which period.
-function toggleCalPanel(){
-  const open = $("calPanel").hidden;
-  if (open){ $("calTime").value = prefs.calTime || "18:00"; $("calDur").value = prefs.calDur || 60; }
-  $("calPanel").hidden = !open; $("calIcsMonth").setAttribute("aria-expanded", open); $("calMsg").textContent = "";
+let calOpen = false;   // hour, duration and period only show after a tap on Exporteer
+// The button next to `main` in the week planning, and the panel it opens.
+function calendarControls(main){
+  return `<div class="wm-actions">${main}<button class="cal-toggle" type="button" id="calIcs" aria-expanded="${calOpen}" aria-controls="calPanel" title="Download de planning als agendabestand en open het op je telefoon: trainingen, loopdagen en doelen komen in je agenda, met een herinnering 1 uur vooraf.">Exporteer naar je agenda</button></div>
+  <div class="cal-add" id="calPanel"${calOpen ? "" : " hidden"}>
+    <label>Uur<input type="time" id="calTime" value="${esc(prefs.calTime || "18:00")}"></label>
+    <label>Duur<select id="calDur">${[45, 60, 75, 90].map(m => `<option value="${m}"${(prefs.calDur || 60) === m ? " selected" : ""}>${m} min</option>`).join("")}</select></label>
+    <div class="cal-ranges"><button class="save" type="button" data-range="week">Deze week</button><button class="save" type="button" data-range="month">Deze maand</button><button class="save" type="button" data-range="year">Dit jaar</button></div>
+  </div><p class="note" id="calMsg"></p>`;
+}
+function wireCalPanel(){
+  $("calIcs").onclick = () => { calOpen = !calOpen; $("calPanel").hidden = !calOpen; $("calIcs").setAttribute("aria-expanded", calOpen); $("calMsg").textContent = ""; };
+  document.querySelectorAll("#calPanel [data-range]").forEach(b => b.onclick = () => exportRange(b.dataset.range));
 }
 // The current week, month or year, from today on.
 function exportRange(range){

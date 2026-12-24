@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-Yc6JQV+J/czfUZ2aM7w6F3D4dNrgE1mrCme9iB6SnxE=' 'sha256-Th+rUIyI+TLzA81mXcg7Orsdftd6dZfBNuA3T01w+GE='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-Yc6JQV+J/czfUZ2aM7w6F3D4dNrgE1mrCme9iB6SnxE=' 'sha256-pptKbwKaHenYov/vi0m+drU5iRquvnkT+jskvJs4q7U='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=fb7e8adce5">
+<link rel="preload" as="script" href="app.js?v=8c3c123e51">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
@@ -496,11 +496,8 @@ body.focus .ex.focused{margin-top:0}
 .pick-region{grid-column:1/-1;margin:8px 0 0}
 /* ---------- Calendar, body map, records, analytics modules ---------- */
 /* Calendar */
-.cal-nav{display:flex;align-items:center;gap:6px;margin-left:auto}
+.cal-nav{display:flex;gap:6px}
 .cal-nav button{font:inherit;font-size:1.2rem;font-weight:700;width:38px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
-.panel-head:has(.cal-export){flex-wrap:nowrap}
-.cal-nav .cal-export{flex:0 1 auto;width:auto;height:auto;min-width:0;min-height:34px;padding:4px 10px;font-size:.78rem;line-height:1.15;border:0;background:var(--teal);color:var(--on-accent)}
-.cal-nav .cal-export[aria-expanded="true"]{box-shadow:0 0 0 2px var(--ink)}
 .streak{margin:0;font-size:.88rem;color:var(--muted)}
 .streak b{color:var(--ember);font-size:1.1rem}
 .heat{display:grid;grid-auto-flow:column;grid-template-rows:11px repeat(7,auto) 13px;grid-auto-columns:minmax(0,1fr);gap:1px;overflow:visible;margin:4px 0 2px;max-width:100%}
@@ -746,6 +743,8 @@ body.focus .ex.focused{margin-top:0}
 .wm-actions{display:flex;gap:8px;align-items:stretch}
 .wm-go{flex:1 1 0;min-width:0;font:inherit;font-weight:700;border:0;border-radius:10px;min-height:46px;padding:8px 14px;background:var(--teal);color:var(--on-accent);cursor:pointer}
 .wm-go.off{background:var(--card);color:var(--teal);border:1.5px solid var(--teal)}
+.cal-toggle{flex:1 1 0;min-width:0;line-height:1.2;font:inherit;font-weight:700;border:0;border-radius:10px;min-height:46px;padding:8px 14px;background:var(--teal);color:var(--on-accent);cursor:pointer}
+.cal-toggle[aria-expanded="true"]{box-shadow:0 0 0 2px var(--ink)}
 .cal-add[hidden]{display:none}
 .wm-cycle{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .wm-cycle .seg button,.wm-tabs button{padding:7px 10px}
@@ -1633,7 +1632,7 @@ button.cal-d{font:inherit;font-size:.85rem;padding:5px 0;background:none;cursor:
 .le-delday{font:inherit;font-weight:600;font-size:.88rem;background:none;border:0;color:var(--ember);text-decoration:underline;cursor:pointer;justify-self:start;padding:4px 0}
 .h-share{gap:8px}
 /* Blue next to the main colour: the export buttons */
-:root[data-style] :is(#calIcsMonth,.cal-ranges .save){background:var(--teal);box-shadow:none}
+:root[data-style] :is(#calIcs,.cal-ranges .save){background:var(--teal);box-shadow:none}
 /* Sets per muscle group: the colours the note under it describes, in every style */
 :root[data-style] #musBars .mb .mb-fill{background:color-mix(in srgb,var(--muted) 65%,transparent);box-shadow:none}
 :root[data-style] #musBars .mb.ok .mb-fill{background:#22a55a}
@@ -2073,13 +2072,7 @@ h1,h2,h3{overflow-wrap:anywhere}
         </div>
         <div class="mod-body">
           <div class="panel-head"><b id="calTitle">Kalender</b>
-            <div class="cal-nav"><button class="cal-export" type="button" id="calIcsMonth" aria-expanded="false" aria-controls="calPanel" title="Download de planning als agendabestand en open het op je telefoon: trainingen, loopdagen en doelen komen in je agenda, met een herinnering 1 uur vooraf.">Exporteer naar je agenda</button><button type="button" id="calPrev" aria-label="Vorige maand">‹</button><button type="button" id="calNext" aria-label="Volgende maand">›</button></div></div>
-          <div class="cal-add" id="calPanel" hidden>
-            <label>Uur<input type="time" id="calTime"></label>
-            <label>Duur<select id="calDur"><option value="45">45 min</option><option value="60">60 min</option><option value="75">75 min</option><option value="90">90 min</option></select></label>
-            <div class="cal-ranges"><button class="save" type="button" data-range="week">Deze week</button><button class="save" type="button" data-range="month">Deze maand</button><button class="save" type="button" data-range="year">Dit jaar</button></div>
-          </div>
-          <p class="note" id="calMsg"></p>
+            <div class="cal-nav"><button type="button" id="calPrev" aria-label="Vorige maand">‹</button><button type="button" id="calNext" aria-label="Volgende maand">›</button></div></div>
           <p class="streak" id="streak"></p>
           <div class="cal" id="cal"></div>
           <div class="cal-legend" id="calLegend"></div>
@@ -2538,6 +2531,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=fb7e8adce5"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=8c3c123e51"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

@@ -3843,6 +3843,7 @@ function renderWeek(){
     <div class="wd-pick">${WD.map((w, i) => { const on = plan.includes(i), k = wk[i].kinds.length ? wk[i].kinds : [kindOf(mainPlanScheme())];   // the colour of that day's training
       return `<button type="button" class="wd${on ? " on" + kindSplit(k) : ""}"${on ? kindVars(k) : ""} data-i="${i}" aria-pressed="${on}">${w}</button>`; }).join("")}</div>`}
     ${wmHtml()}`;
+  wireCalPanel();
   const go = days => { const iso = addDays(selDate >= wkMonday && selDate <= sun ? selDate : wkMonday, days); selDate = iso; wkMonday = weekOf(iso); calMonth = iso.slice(0, 7); selFrom = "wk"; renderWeek(); renderCalendar(); };
   $("wkPrev").onclick = () => go(-7);
   $("wkNext").onclick = () => go(7);
@@ -3876,7 +3877,7 @@ function wmOptions(v){
   return o("", "Rust") + o("*", "Volgende training") + (known ? "" : o(v, "Schema bestaat niet meer")) + groups;
 }
 function wmHtml(){
-  if (!wmOn()) return `<div class="wm"><div class="wm-actions"><button class="wm-go" type="button" id="wmOn" title="Koppel een schema aan een vaste dag, bijvoorbeeld Push op maandag en Pull op woensdag. Wil je om de paar weken iets anders, zoals core op zondag om de twee weken? Kies dan een cyclus van 2 tot 4 weken.">Vast schema instellen</button></div></div>`;
+  if (!wmOn()) return `<div class="wm">${calendarControls(`<button class="wm-go" type="button" id="wmOn" title="Koppel een schema aan een vaste dag, bijvoorbeeld Push op maandag en Pull op woensdag. Wil je om de paar weken iets anders, zoals core op zondag om de twee weken? Kies dan een cyclus van 2 tot 4 weken.">Vast schema instellen</button>`)}</div>`;
   const m = prefs.weekMap, now = wmWeek(today()), tab = wmTab != null && wmTab < m.n ? wmTab : now;
   return `<div class="wm"><p class="label">Vast schema per dag</p>
     <div class="wm-cycle"><span class="note">Herhaal elke</span><div class="seg" id="wmN">${[1, 2, 3, 4].map(n => `<button type="button" data-n="${n}" aria-pressed="${m.n === n}">${n === 1 ? "week" : `${n} weken`}</button>`).join("")}</div></div>
@@ -3885,7 +3886,7 @@ function wmHtml(){
     <div class="wm-rows">${WD.map((_, i) => { const v = wmGet(tab, i), x = wmGet(tab, i + "+"), open = x || wmPlus === tab + "." + i;
       return `<div class="wm-row${v ? " on" : ""}"><span>${esc(WD_LONG(i))}</span><div class="wm-sel"><div class="wm-line"><select data-wd="${i}" aria-label="${esc(WD_LONG(i))}">${wmOptions(v)}</select>${v && !open ? `<button type="button" class="wm-plus" data-plus="${i}" aria-label="Nog een schema toevoegen" title="Nog een schema toevoegen">+</button>` : ""}</div>${v && open ? `<div class="wm-line"><span class="wm-and" aria-hidden="true">+</span><select data-wd="${i}+" aria-label="${esc(WD_LONG(i) + " +")}">${wmExtraOptions(x)}</select></div>` : ""}</div></div>`; }).join("")}</div>
     <p class="note">Volgende training volgt je huidige schema in volgorde; een gekozen dag staat altijd vast.</p>
-    <div class="wm-actions"><button class="wm-go off" type="button" id="wmOff">Vast schema uitzetten</button></div></div>`;
+    ${calendarControls(`<button class="wm-go off" type="button" id="wmOff">Vast schema uitzetten</button>`)}</div>`;
 }
 function wmSave(msg){ wmSync(); savePrefs(); renderPlanning(); if (page === "today") renderToday(); if (msg) toast(msg); }
 function wireWm(){
@@ -10467,11 +10468,19 @@ const localIso = (date, hm, plusMin = 0) => {
   const p = n => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`;
 };
-// Exporteer naar je agenda opens a panel: hour, duration and which period.
-function toggleCalPanel(){
-  const open = $("calPanel").hidden;
-  if (open){ $("calTime").value = prefs.calTime || "18:00"; $("calDur").value = prefs.calDur || 60; }
-  $("calPanel").hidden = !open; $("calIcsMonth").setAttribute("aria-expanded", open); $("calMsg").textContent = "";
+let calOpen = false;   // hour, duration and period only show after a tap on Exporteer
+// The button next to `main` in the week planning, and the panel it opens.
+function calendarControls(main){
+  return `<div class="wm-actions">${main}<button class="cal-toggle" type="button" id="calIcs" aria-expanded="${calOpen}" aria-controls="calPanel" title="Download de planning als agendabestand en open het op je telefoon: trainingen, loopdagen en doelen komen in je agenda, met een herinnering 1 uur vooraf.">Exporteer naar je agenda</button></div>
+  <div class="cal-add" id="calPanel"${calOpen ? "" : " hidden"}>
+    <label>Uur<input type="time" id="calTime" value="${esc(prefs.calTime || "18:00")}"></label>
+    <label>Duur<select id="calDur">${[45, 60, 75, 90].map(m => `<option value="${m}"${(prefs.calDur || 60) === m ? " selected" : ""}>${m} min</option>`).join("")}</select></label>
+    <div class="cal-ranges"><button class="save" type="button" data-range="week">Deze week</button><button class="save" type="button" data-range="month">Deze maand</button><button class="save" type="button" data-range="year">Dit jaar</button></div>
+  </div><p class="note" id="calMsg"></p>`;
+}
+function wireCalPanel(){
+  $("calIcs").onclick = () => { calOpen = !calOpen; $("calPanel").hidden = !calOpen; $("calIcs").setAttribute("aria-expanded", calOpen); $("calMsg").textContent = ""; };
+  document.querySelectorAll("#calPanel [data-range]").forEach(b => b.onclick = () => exportRange(b.dataset.range));
 }
 // The current week, month or year, from today on.
 function exportRange(range){
@@ -10640,10 +10649,8 @@ $("orderScheme").onclick = () => { orderEditing = !orderEditing; orderCat = pick
 $("addProg").addEventListener("change", () => { addProgOpen = null; renderAddProg(); });
 setupModules();
 document.querySelectorAll(".mod-today").forEach(b => b.onclick = () => selectDay(today(), b.dataset.from));
-$("calIcsMonth").onclick = toggleCalPanel;
 $("heatWrap").onclick = toggleHeatZoom;
 $("heatWrap").onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); toggleHeatZoom(); } };
-document.querySelectorAll("#calPanel [data-range]").forEach(b => b.onclick = () => exportRange(b.dataset.range));
 $("calPrev").onclick = () => { const [y, m] = calMonth.split("-").map(Number); const d = new Date(y, m - 2, 1); calMonth = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); renderCalendar(); };
 $("calNext").onclick = () => { const [y, m] = calMonth.split("-").map(Number); const d = new Date(y, m, 1); calMonth = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); renderCalendar(); };
 // Today's weight (kg) and waist (cm), from the Lichaam block or from a body weight goal. False = not a valid number.
