@@ -2415,8 +2415,8 @@ let calMonth = today().slice(0, 7);   // "2026-10"
 
 // ---------- Calendar colours: one colour per kind of training, done (filled) and planned (outlined) ----------
 const TRAIN_KINDS = {
-  strength: ["Kracht", "#f97316"], cardio: ["Cardio", "#ef4444"], core: ["Core", "#eab308"], flex: ["Mobiliteit en yoga", "#22c55e"],
-  class: ["Groepslessen", "#ec4899"], kine: ["Kinetherapie", "#3b82f6"], mind: ["Meditatie", "#8b5cf6"]
+  strength: ["Kracht", "#f97316"], cardio: ["Cardio", "#2563eb"], core: ["Core", "#16a34a"], flex: ["Mobiliteit en yoga", "#eab308"],
+  class: ["Groepslessen", "#ec4899"], kine: ["Kinetherapie", "#dc2626"], mind: ["Meditatie", "#8b5cf6"]
 };
 function kindOf(sc){
   if (!sc) return "strength";
@@ -2544,7 +2544,7 @@ function renderCalendar(){
     if (run) states.add("run");
     info.kinds.forEach(k => used.add(k)); if (st !== "free") states.add(st === "today" ? "planned" : st);
     const goal = goalsOn(iso).length; if (goal) states.add("goal");
-    const cls = `cal-d${st === "done" ? " on" : st === "planned" || st === "today" || run ? " plan" : st === "missed" ? " missed" : ""}${info.kinds.length > 1 ? " two" : ""}${iso === today() ? " now" : ""}${iso === selDate ? " sel" : ""}${iso >= wkMonday && iso <= wkEnd ? " inwk" : ""}${goal ? " goal" : ""}${run ? " run" : ""}`;
+    const cls = `cal-d${st === "done" ? " on" : st === "planned" || st === "today" || run ? " plan" : st === "missed" ? " missed" : ""}${kindSplit(info.kinds)}${iso === today() ? " now" : ""}${iso === selDate ? " sel" : ""}${iso >= wkMonday && iso <= wkEnd ? " inwk" : ""}${goal ? " goal" : ""}${run ? " run" : ""}`;
     const label = [info.label, run ? `${run.name} · ${fmt(run.km)} km` : ""].filter(Boolean).join(" + ");
     html += `<button type="button" class="${cls}" data-date="${iso}"${kindVars(info.kinds)} title="${esc(label ? shortDate(iso) + ": " + label : shortDate(iso))}">${d}</button>`;
   }
@@ -2739,6 +2739,10 @@ function setupModulesIn(boxId, orderKey, closedKey){
   // Trainingsdoel became a block of its own, right above Doelen; also in a Planning you arranged before.
   if (boxId === "planBody" && prefs[orderKey] && !prefs[orderKey].includes("traingoal")){
     const o = prefs[orderKey].slice(), i = o.indexOf("goals"); o.splice(i < 0 ? o.length : i, 0, "traingoal"); prefs[orderKey] = o; savePrefs();
+  }
+  // The running plan sits right under Weekplanning, where its runs show; once also for an arranged Planning.
+  if (boxId === "planBody" && prefs[orderKey] && !prefs.raceUnderWeek){
+    const o = prefs[orderKey].filter(x => x !== "race"); o.splice(o.indexOf("week") + 1, 0, "race"); prefs[orderKey] = o; prefs.raceUnderWeek = true; savePrefs();
   }
   const order = (prefs[orderKey] || (boxId === "statsBody" && !statsClassic() ? STATS_CORE.concat(statsIds().filter(id => !STATS_CORE.includes(id))) : [])).filter(id => box.querySelector(`.mod[data-mod="${id}"]`));
   order.forEach(id => box.appendChild(box.querySelector(`.mod[data-mod="${id}"]`)));
@@ -3725,7 +3729,9 @@ let wkMonday = weekOf(today()), selDate = today(), selFrom = "wk";
 const mainPlanScheme = () => { const cur = scheme(); return (isAddon(cur) || cur.cls) && comboHome() ? comboHome() : cur; };
 const goalsOn = iso => (prefs.goals || []).filter(g => g.date === iso && !goalEval(g).done);
 const plannedMap = untilIso => { const m = {}; plannedSessions(untilIso).forEach(x => { m[x.date] = x; }); return m; };
-const kindVars = kinds => { const c1 = kinds[0] && TRAIN_KINDS[kinds[0]][1], c2 = kinds[1] && TRAIN_KINDS[kinds[1]][1]; return c1 ? ` style="--c1:${c1};--c2:${c2 || c1}"` : ""; };
+const kindVars = kinds => { const c = kinds.slice(0, 3).map(k => TRAIN_KINDS[k][1]); return c.length ? ` style="--c1:${c[0]};--c2:${c[1] || c[0]};--c3:${c[2] || c[0]}"` : ""; };
+// A day with two or three kinds is cut in slanted blocks, one per kind.
+const kindSplit = kinds => kinds.length > 2 ? " three" : kinds.length > 1 ? " two" : "";
 // What a day is: done (what you logged), today or planned (the next days of your scheme),
 // missed (a training weekday you skipped since you use the app) or free. The colour comes from the kind of training.
 function dayInfo(iso, planned){
@@ -3744,7 +3750,7 @@ function weekPlan(monday = weekOf(today())){
 }
 const wpCell = d => {
   const run = d.state !== "done" && runOn(d.date);
-  return `<button type="button" class="wp ${d.state}${d.kinds.length > 1 ? " two" : ""}${d.date === today() ? " now" : ""}${d.date === selDate ? " sel" : ""}${goalsOn(d.date).length ? " goal" : ""}${run ? " run" : ""}" data-date="${d.date}"${kindVars(d.kinds)}><small>${d.w} ${Number(d.date.slice(8))}</small><span>${esc(d.label || (run ? "Lopen" : "Rust"))}</span>${run ? `<small class="wp-km">${fmt(run.km)} km</small>` : ""}</button>`;
+  return `<button type="button" class="wp ${d.state}${kindSplit(d.kinds)}${d.date === today() ? " now" : ""}${d.date === selDate ? " sel" : ""}${goalsOn(d.date).length ? " goal" : ""}${run ? " run" : ""}" data-date="${d.date}"${kindVars(d.kinds)}><small>${d.w} ${Number(d.date.slice(8))}</small><span>${esc(d.label || (run ? "Lopen" : "Rust"))}</span>${run ? `<small class="wp-km">${fmt(run.km)} km</small>` : ""}</button>`;
 };
 // Details of one day, with what you can do from there.
 function dayDetail(iso, noShare){
@@ -3817,10 +3823,10 @@ function renderWeek(){
     <div id="wkDetail">${selFrom === "wk" && selDate >= wkMonday && selDate <= sun ? dayDetail(selDate, true) : ""}</div>
     ${wmOn() ? "" : `<p class="note wk-days-note">Op welke dagen train je? Tik om aan of uit te zetten.</p>
     <div class="wd-pick">${WD.map((w, i) => `<button type="button" class="wd${plan.includes(i) ? " on" : ""}" data-i="${i}" aria-pressed="${plan.includes(i)}">${w}</button>`).join("")}</div>`}
-    ${wmHtml()}
-    ${calendarControls()}`;
+    ${wmHtml()}`;
   if ($("calGo")) $("calGo").onclick = addToCalendar;
-  $("calIcsWeek").onclick = () => exportIcs(wkMonday < today() ? today() : wkMonday, addDays(wkMonday, 6), `fpt-week-${wkMonday}.ics`, $("calMsg"));
+  $("calIcsWeek").onclick = () => { calOpen = !calOpen; $("calPanel").hidden = !calOpen; $("calIcsWeek").setAttribute("aria-expanded", calOpen); };
+  $("calIcsGo").onclick = () => exportIcs(wkMonday < today() ? today() : wkMonday, addDays(wkMonday, 6), `fpt-week-${wkMonday}.ics`, $("calMsg"));
   const go = days => { const iso = addDays(selDate >= wkMonday && selDate <= sun ? selDate : wkMonday, days); selDate = iso; wkMonday = weekOf(iso); calMonth = iso.slice(0, 7); selFrom = "wk"; renderWeek(); renderCalendar(); };
   $("wkPrev").onclick = () => go(-7);
   $("wkNext").onclick = () => go(7);
@@ -3854,9 +3860,7 @@ function wmOptions(v){
   return o("", "Rust") + o("*", "Volgende training") + (known ? "" : o(v, "Schema bestaat niet meer")) + groups;
 }
 function wmHtml(){
-  if (!wmOn()) return `<div class="wm"><p class="label">Vast schema per dag</p>
-    <p class="note">Koppel een schema aan een vaste dag, bijvoorbeeld Push op maandag en Pull op woensdag. Wil je om de paar weken iets anders, zoals core op zondag om de twee weken? Kies dan een cyclus van 2 tot 4 weken.</p>
-    <div class="dd-btns"><button class="ghost-sm" type="button" id="wmOn">Vast schema instellen</button></div></div>`;
+  if (!wmOn()) return `<div class="wm">${calendarControls(`<button class="wm-go" type="button" id="wmOn" title="Koppel een schema aan een vaste dag, bijvoorbeeld Push op maandag en Pull op woensdag. Wil je om de paar weken iets anders, zoals core op zondag om de twee weken? Kies dan een cyclus van 2 tot 4 weken.">Vast schema instellen</button>`)}</div>`;
   const m = prefs.weekMap, now = wmWeek(today()), tab = wmTab != null && wmTab < m.n ? wmTab : now;
   return `<div class="wm"><p class="label">Vast schema per dag</p>
     <div class="wm-cycle"><span class="note">Herhaal elke</span><div class="seg" id="wmN">${[1, 2, 3, 4].map(n => `<button type="button" data-n="${n}" aria-pressed="${m.n === n}">${n === 1 ? "week" : `${n} weken`}</button>`).join("")}</div></div>
@@ -3865,7 +3869,7 @@ function wmHtml(){
     <div class="wm-rows">${WD.map((_, i) => { const v = wmGet(tab, i), x = wmGet(tab, i + "+"), open = x || wmPlus === tab + "." + i;
       return `<div class="wm-row${v ? " on" : ""}"><span>${esc(WD_LONG(i))}</span><div class="wm-sel"><div class="wm-line"><select data-wd="${i}" aria-label="${esc(WD_LONG(i))}">${wmOptions(v)}</select>${v && !open ? `<button type="button" class="wm-plus" data-plus="${i}" aria-label="Nog een schema toevoegen" title="Nog een schema toevoegen">+</button>` : ""}</div>${v && open ? `<div class="wm-line"><span class="wm-and" aria-hidden="true">+</span><select data-wd="${i}+" aria-label="${esc(WD_LONG(i) + " +")}">${wmExtraOptions(x)}</select></div>` : ""}</div></div>`; }).join("")}</div>
     <p class="note">Volgende training volgt je huidige schema in volgorde; een gekozen dag staat altijd vast.</p>
-    <div class="dd-btns"><button class="ghost-sm" type="button" id="wmOff">Vast schema uitzetten</button></div></div>`;
+    ${calendarControls(`<button class="wm-go off" type="button" id="wmOff">Vast schema uitzetten</button>`)}</div>`;
 }
 function wmSave(msg){ wmSync(); savePrefs(); renderPlanning(); if (page === "today") renderToday(); if (msg) toast(msg); }
 function wireWm(){
@@ -3961,13 +3965,24 @@ function runWeekDone(sessions, monday, from){
   return { km, long, runs };
 }
 const racePlanMemo = new Map();
+// Your 5 km pace when the plan started (or in its first two weeks) and now; faster = seconds per km gained.
+function runTrend(from){
+  const hm = hrMaxNow(), was = runFitness(hm, from) || runFitness(hm, addDays(from, 13)), now = runFitness(hm);
+  return { was: was && was.p5, now: now && now.p5, faster: was && now ? Math.round((was.p5 - now.p5) * 60) : 0 };
+}
+// The hard session follows you too: skipped ones make it build up slower, getting faster moves it a step on.
+function runQualityShift(list, trend){
+  const q = list.filter(w => w.past).flatMap(w => w.sessions.filter(s => s.quality)).slice(-3);
+  if (q.length >= 2 && q.filter(s => !s.did).length >= 2) return -.2;
+  return trend.faster >= 5 && q.length && q.every(s => s.did) ? .15 : 0;
+}
 // The plan runs from the week you set the goal (g.from), so weeks keep their number and you can compare them with
 // what you did. It follows the log: a long run you made lets the next week go up, a near miss repeats it, and
 // (almost) nothing is a step back. Weeks you changed yourself are in g.adj, per Monday.
 function racePlan(g){
   const R = RACES[g.name], days = prefs.daysPerWeek || (prefs.planDays || []).length || 3, runs = Math.min(RUNS_FOR_DAYS[days] || 3, R.short ? 4 : 5);
   const from = g.from || today(), recent = recentLongRun(from), thisW = weekOf(today());
-  const key = JSON.stringify([g, days, prefs.planDays, today(), recent, Object.keys(log).filter(d => d >= from && runsOf(d).length).sort().map(d => [d, runDayKm(d)])]);
+  const key = JSON.stringify([g, days, prefs.planDays, today(), recent, hrMaxNow(), Object.keys(log).filter(d => d > addDays(from, -84) && runsOf(d).length).sort().map(d => [d, runsOf(d)])]);
   const memo = racePlanMemo.get(g.name);
   if (memo && memo.key === key) return memo.plan;
   const slots = runDays(runs, days), first = weekOf(from), raceWk = weekOf(g.date);
@@ -3977,23 +3992,30 @@ function racePlan(g){
   const half = x => Math.round(x * 2) / 2, minRun = R.short ? 2 : 3;
   const taperFactor = { 1: [], 2: [.65], 3: [.75, .55] }[R.taper].slice(R.taper - taper);
   const list = [];
-  let level = start;
+  const trend = runTrend(from);
+  let level = start, ideal = start;   // ideal = the long run if you had done every week as planned
   for (let i = 0; i < weeks; i++){
     const monday = addDays(first, i * 7), q = build > 1 ? i / (build - 1) : 1, race = i === weeks - 1;
-    let phase, long, kind;
+    let phase, long, change = null;
     if (race){ phase = "race"; long = 0; }
     else if (i >= build){ phase = "taper"; long = level * taperFactor[i - build]; }
     else if (build >= 5 && (i + 1) % 4 === 0 && i < build - 1){ phase = "easy"; long = level * .75; }
     else {
       if (i > 0){
         const step = Math.min(R.peak, level + Math.min((R.peak - level) / Math.max(1, build - i), Math.max(1, level * .12)));
+        ideal = Math.min(R.peak, ideal + Math.min((R.peak - ideal) / Math.max(1, build - i), Math.max(1, ideal * .12)));
         const prev = list[i - 1], ls = prev.past && prev.sessions.find(s => s.name === "Lange duurloop"), made = ls ? prev.done.long / ls.km : 1;
-        if (!(prev.adj && prev.adj.f < 1)) level = made >= .9 ? Math.max(step, Math.min(ls ? prev.done.long : 0, R.peak * .85)) : made >= .6 ? level : Math.max(Math.min(start, R.start), level * .9);
+        const share = prev.past && prev.km ? prev.done.km / prev.km : 1, was = level;
+        if (prev.adj && prev.adj.f < 1) change = "lighter";
+        else if (made >= .9 && share >= .6){ level = Math.max(step, Math.min(ls ? prev.done.long : 0, R.peak * .85)); change = level > was ? "up" : "top"; }
+        else if (made >= .6) change = made >= .9 ? "short" : "repeat";
+        else { level = Math.max(Math.min(start, R.start), level * .9); change = "down"; }
+        if (!prev.past) change = null;
       }
       long = level; phase = i === build - 1 ? "peak" : q < .3 ? "base" : "build";
     }
-    const sessions = [];
-    const add = (wd, name, km, detail) => sessions.push({ wd, date: addDays(monday, wd), name, km: km ? Math.max(minRun, half(km)) : 0, detail, both: slots.strength.includes(wd) });
+    const sessions = [], qq = monday < thisW ? q : Math.max(0, Math.min(1, q + runQualityShift(list, trend)));
+    const add = (wd, name, km, detail, quality) => sessions.push({ quality, wd, date: addDays(monday, wd), name, km: km ? Math.max(minRun, half(km)) : 0, detail, both: slots.strength.includes(wd) });
     if (race){
       const raceWd = wdOf(g.date), before = [slots.quality].concat(slots.easy, [slots.long]).filter(d => d < raceWd - 1).sort((a, b) => a - b).slice(-Math.max(1, runs - 1));
       before.forEach((wd, j) => add(wd, j === 0 && before.length > 1 ? "Kort en vlot" : "Rustige duurloop", Math.min(6, Math.max(3, R.km * .25)), j === 0 && before.length > 1 ? "3× 1 km op wedstrijdtempo" : "met 4× 20 s versnellen"));
@@ -4001,12 +4023,12 @@ function racePlan(g){
     } else {
       add(slots.long, "Lange duurloop", long, "in praattempo");
       if (slots.quality != null){
-        if (phase === "taper") add(slots.quality, "Kort en vlot", long * R.quality, "4× 1 km op wedstrijdtempo, 2 min dribbelen");
-        else if (phase === "base" || phase === "easy") add(slots.quality, "Rustig met versnellingen", long * R.quality, "laatste km: 6× 20 s vlot");
-        else if (R.short) add(slots.quality, q < .8 && phase !== "peak" ? "Intervallen" : "Wedstrijdtempo", long * R.quality,
-          q < .55 ? "8× 400 m vlot, 200 m dribbelen" : q < .8 && phase !== "peak" ? "5× 1 km op wedstrijdtempo, 2 min dribbelen" : R.km <= 5 ? "3× 1,5 km op wedstrijdtempo" : "2× 3 km op wedstrijdtempo");
-        else add(slots.quality, q < .8 && phase !== "peak" ? "Tempoloop" : "Wedstrijdtempo", long * R.quality,
-          q < .55 ? "2× 10 min comfortabel snel, 3 min rustig" : q < .8 && phase !== "peak" ? "25 min comfortabel snel" : R.km > 40 ? "middenstuk van 10–16 km op marathontempo" : "middenstuk van 6–10 km op wedstrijdtempo");
+        if (phase === "taper") add(slots.quality, "Kort en vlot", long * R.quality, "4× 1 km op wedstrijdtempo, 2 min dribbelen", true);
+        else if (phase === "base" || phase === "easy") add(slots.quality, "Rustig met versnellingen", long * R.quality, "laatste km: 6× 20 s vlot", true);
+        else if (R.short) add(slots.quality, qq < .8 && phase !== "peak" ? "Intervallen" : "Wedstrijdtempo", long * R.quality,
+          qq < .55 ? "8× 400 m vlot, 200 m dribbelen" : qq < .8 && phase !== "peak" ? "5× 1 km op wedstrijdtempo, 2 min dribbelen" : R.km <= 5 ? "3× 1,5 km op wedstrijdtempo" : "2× 3 km op wedstrijdtempo", true);
+        else add(slots.quality, qq < .8 && phase !== "peak" ? "Tempoloop" : "Wedstrijdtempo", long * R.quality,
+          qq < .55 ? "2× 10 min comfortabel snel, 3 min rustig" : qq < .8 && phase !== "peak" ? "25 min comfortabel snel" : R.km > 40 ? "middenstuk van 10–16 km op marathontempo" : "middenstuk van 6–10 km op wedstrijdtempo", true);
       }
       slots.easy.forEach(wd => add(wd, "Rustige duurloop", long * R.easy, "in praattempo"));
       sessions.sort((a, b) => a.wd - b.wd);
@@ -4018,10 +4040,10 @@ function racePlan(g){
       if (adj.f < 1 && s.name !== "Lange duurloop"){ s.name = "Rustige duurloop"; s.detail = "in praattempo"; }
     });
     const planned = sessions.filter(s => s.date >= from);   // a goal set on Friday has no sessions before that day
-    list.push({ i, monday, phase, long: half(long), km: half(planned.reduce((s, x) => s + x.km, 0)), sessions: planned, adj, past: monday < thisW, done: runWeekDone(planned, monday, from) });
+    list.push({ i, monday, phase, change, ideal: level ? half(long / level * ideal) : 0, long: half(long), km: half(planned.reduce((s, x) => s + x.km, 0)), sessions: planned, adj, past: monday < thisW, done: runWeekDone(planned, monday, from) });
   }
   const cur = list.find(w => w.monday === thisW) || list[0];
-  const plan = { g, R, days, runs, weeks, slots, recent, start: half(start), list, cur, left: weeks - cur.i, short: weeks < R.min || level < R.peak * .9 };
+  const plan = { from, trend, shift: runQualityShift(list, trend), g, R, days, runs, weeks, slots, recent, start: half(start), list, cur, left: weeks - cur.i, short: weeks < R.min || level < R.peak * .9 };
   racePlanMemo.set(g.name, { key, plan });
   return plan;
 }
@@ -4040,9 +4062,9 @@ function hrMaxNow(){
 }
 // Your 5 km pace now (min/km): your best run of the last 12 weeks, scaled to 5 km (Riegel). A run with a low heart rate
 // was not flat out, so it counts for more; without a heart rate we take it as 10% below your best.
-function runFitness(hm){
+function runFitness(hm, at = today()){
   let best = null;
-  Object.keys(log).filter(d => daysAgo(d) < 84).forEach(d => runsOf(d).filter(c => c.type !== "Intervallopen" && c.km >= 2 && c.min > 0).forEach(c => {
+  Object.keys(log).filter(d => d <= at && d > addDays(at, -84)).forEach(d => runsOf(d).filter(c => c.type !== "Intervallopen" && c.km >= 2 && c.min > 0).forEach(c => {
     const pace = c.min / c.km; if (pace < 2.5 || pace > 12) return;
     const easy = hm && c.hr ? Math.max(.78, Math.min(1, 1 - (.93 - c.hr / hm.v) * 1.15)) : .9, p5 = pace * Math.pow(5 / c.km, .06) * easy;
     if (!best || p5 < best.p5) best = { p5, date: d, km: c.km, min: c.min };
@@ -4145,6 +4167,43 @@ function runCoachHtml(p){
     ${adj ? `<p class="note">${adj.f < 1 ? "Deze week is lichter gemaakt." : "Deze week is 10% langer gemaakt."}</p><button class="ghost-sm" type="button" data-coach="undo">Terugzetten</button>`
       : c.act ? `<button class="ghost-sm" type="button" data-coach="${c.act.f}">${esc(c.act.label)}</button>` : ""}</div>`;
 }
+// Feedback that follows your progress: what you did since the start, how you got faster and why this week looks like it does.
+const RUN_CHANGE = {
+  up: "Je haalde vorige week je lange duurloop: deze week ga je iets verder.",
+  top: "Je haalde je lange duurloop en zit op de hoogste afstand van je schema.",
+  short: "Je haalde de lange duurloop, maar liep in totaal veel minder dan gepland: deze week dezelfde afstand.",
+  repeat: "Je haalde vorige week je lange duurloop niet helemaal: deze week herhaal je hem.",
+  down: "Je lange duurloop bleef vorige week ver onder het plan: deze week een stapje terug.",
+  lighter: "Vorige week was lichter gemaakt: deze week dezelfde afstand."
+};
+function runProgress(p){
+  const now = today(), w = p.cur, r = x => fmt(Math.round(x * 10) / 10);
+  const due = p.list.flatMap(x => x.sessions).filter(s => !s.race && (s.did || s.date < now)), done = due.filter(s => s.did).length;
+  if (!due.length) return { state: "ok", title: "Je vooruitgang", lines: ["Na je eerste loopjes zie je hier hoe je vooruitgaat."] };
+  const pct = Math.round(done / due.length * 100), lines = [`${done} van ${due.length} geplande loopjes gedaan (${pct}%).`];
+  const best = Math.max(0, ...Object.keys(log).filter(d => d >= p.from && d <= now).map(runKm));
+  if (best) lines.push(p.recent ? `Langste loopje: ${r(p.recent)} km bij de start, sindsdien ${r(best)} km.` : `Langste loopje sinds de start: ${r(best)} km.`);
+  const t = p.trend;
+  if (t.was && t.now) lines.push(t.faster >= 3 ? `Je 5 km-tempo ging van ${paceText(t.was)} naar ${paceText(t.now)} per km.`
+    : t.faster <= -8 ? `Je 5 km-tempo zakte van ${paceText(t.was)} naar ${paceText(t.now)} per km. Loop rustiger en slaap genoeg.` : `Je 5 km-tempo blijft rond ${paceText(t.now)} per km.`);
+  if ((p.slots.strength || []).length){
+    const n = Object.keys(log).filter(d => daysAgo(d) >= 0 && daysAgo(d) < 28 && Object.keys(log[d].ex || {}).length).length;
+    lines.push(n === 1 ? "1 krachttraining in de laatste 4 weken." : `${n} krachttrainingen in de laatste 4 weken.`);
+  }
+  if (["base", "build", "peak"].includes(w.phase)){
+    const diff = w.long - w.ideal;
+    lines.push(diff <= -.5 ? `Je lange duurloop ligt ${r(-diff)} km onder het oorspronkelijke plan.` : diff >= .5 ? `Je lange duurloop ligt ${r(diff)} km boven het oorspronkelijke plan.` : "Je zit op het oorspronkelijke plan.");
+    if (w.change) lines.push(RUN_CHANGE[w.change]);
+    if (p.shift > 0) lines.push("Je wordt sneller: de snelle training wordt een stap zwaarder.");
+    else if (p.shift < 0) lines.push("Je sloeg snelle trainingen over: die bouwen nu rustiger op.");
+  }
+  if (w.phase === "easy") lines.push("Dit is een rustigere week: even wat minder om te herstellen.");
+  return { state: pct >= 70 ? "ok" : "behind", title: pct >= 90 ? "Sterk bezig" : pct >= 70 ? "Goed op weg" : "Pak je ritme weer op", lines };
+}
+function runProgressHtml(p){
+  const c = runProgress(p);
+  return `<div class="rp-coach rp-prog ${c.state}"><p class="rp-c-h"><span aria-hidden="true">📈</span> <b>${esc(c.title)}</b></p><ul>${c.lines.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
+}
 const RACE_PHASE = { base: "Basis", build: "Opbouw", easy: "Rustigere week", peak: "Piekweek", taper: "Afbouwen", race: "Wedstrijdweek" };
 let raceSel = "";
 const wdShort = iso => new Date(iso + "T12:00").toLocaleDateString(LOC(), { weekday: "short" }).replace(/\.$/, "");
@@ -4168,6 +4227,7 @@ function renderRacePlan(){
     <p class="rp-head"><b>${esc(RACES[g.name].label)}</b> <span>${esc(longDate(g.date))}</span></p>
     <p class="note">${p.left === 1 ? "Deze week is het zover." : `Nog ${p.left} weken, inclusief de wedstrijdweek.`}</p>
     ${runCoachHtml(p)}
+    ${runProgressHtml(p)}
     <p class="note">${p.days === 1 ? `${p.runs} loopdagen per week, op basis van 1 trainingsdag per week.` : `${p.runs} loopdagen per week, op basis van ${p.days} trainingsdagen per week.`}</p>
     <p class="rp-k"><b>Ideale loopdagen</b> ${runDaysNow.map(d => `<span>${esc(wdShort(addDays(thisW, d)))}</span>`).join("")}</p>
     ${p.cur.i ? "" : `<p class="note">${p.recent ? `Je schema start bij een lange duurloop van ${fmt(p.start)} km, op basis van je loopjes de laatste 4 weken.` : `Je schema start bij een lange duurloop van ${fmt(p.start)} km. Log je loopjes als Lopen of Loopband, dan past het schema zich aan.`}</p>`}
@@ -10372,12 +10432,14 @@ const localIso = (date, hm, plusMin = 0) => {
   const p = n => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`;
 };
-function calendarControls(){
+let calOpen = false;   // hour and duration only show after a tap on Exporteer
+function calendarControls(main){
   const g = mcpNs ? `<button class="save" type="button" id="calGo">Zet in Google Agenda</button>` : "";
-  return `<div class="cal-add">
+  return `<div class="wm-actions">${main}<button class="ghost-sm cal-toggle" type="button" id="calIcsWeek" aria-expanded="${calOpen}" aria-controls="calPanel">Exporteer naar je agenda</button></div>
+  <div class="cal-add" id="calPanel"${calOpen ? "" : " hidden"}>
     <label>Uur<input type="time" id="calTime" value="${esc(prefs.calTime || "18:00")}"></label>
     <label>Duur<select id="calDur">${[45, 60, 75, 90].map(m => `<option value="${m}"${(prefs.calDur || 60) === m ? " selected" : ""}>${m} min</option>`).join("")}</select></label>
-    <button class="save" type="button" id="calIcsWeek" title="Download de planning als agendabestand en open het op je telefoon: trainingen, loopdagen en doelen komen in je agenda, met een herinnering 1 uur vooraf.">Exporteer naar je agenda</button>${g}
+    <button class="save" type="button" id="calIcsGo" title="Download de planning als agendabestand en open het op je telefoon: trainingen, loopdagen en doelen komen in je agenda, met een herinnering 1 uur vooraf.">Download agendabestand</button>${g}
   </div><p class="note" id="calMsg"></p>`;
 }
 // Calendar file (.ics) for any phone calendar: planned trainings, run days and goal dates from..to.

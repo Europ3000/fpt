@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-65++gjTdhYZmDJGYs1HbjBWdU3c7bCnBmS26swWB4sg=' 'sha256-JfBebv5TBuym2gQElvehkqSPSY/ca5Ss7e8ePNAEc8Y='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-/UPampX81K2NMR0thtYLpQUsbCiA9M8MBMo2D9yNz6c=' 'sha256-uvmH++mcO35DcptojdhgVp9SJSHj5H/qZADeTghajPc='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=7234374092">
+<link rel="preload" as="script" href="app.js?v=49270634df">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=faafb4e97d", "fr": "i18n/fr.js?v=9983290419", "es": "i18n/es.js?v=722670e057", "de": "i18n/de.js?v=2552422283", "it": "i18n/it.js?v=65e27a2cd9", "pt": "i18n/pt.js?v=ed421302d0", "ru": "i18n/ru.js?v=b26d89436b", "zh": "i18n/zh.js?v=eeb494b921", "ar": "i18n/ar.js?v=9f38432029", "hi": "i18n/hi.js?v=834f7aee28"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=712422dbba", "fr": "i18n/fr.js?v=f7fdb03308", "es": "i18n/es.js?v=0e95e8110f", "de": "i18n/de.js?v=ba8f53c25b", "it": "i18n/it.js?v=8df5972202", "pt": "i18n/pt.js?v=00592271ea", "ru": "i18n/ru.js?v=4667382194", "zh": "i18n/zh.js?v=1b89aa542a", "ar": "i18n/ar.js?v=db3e084076", "hi": "i18n/hi.js?v=e61d2d815c"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -525,9 +525,9 @@ body.focus .ex.focused{margin-top:0}
 .cal-d.on{background:var(--ember);color:var(--on-accent);font-weight:700}
 .cal-d.now{outline:2px solid var(--teal);outline-offset:-2px}
 .cal-d.on{background:var(--c1);color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.25)}
-.cal-d.on.two{background:linear-gradient(135deg,var(--c1) 50%,var(--c2) 50%)}
+
 .cal-d.plan{color:var(--ink);font-weight:700;background:color-mix(in srgb,var(--c1) 16%,transparent);box-shadow:inset 0 0 0 2px var(--c1)}
-.cal-d.plan.two{box-shadow:inset 0 0 0 2px var(--c1),inset 0 0 0 4px var(--c2)}
+
 .cal-legend{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:.78rem;color:var(--muted)}
 .cal-legend span{display:inline-flex;align-items:center;gap:5px}
 .cal-legend i{width:11px;height:11px;border-radius:3px;background:var(--c1)}
@@ -722,7 +722,12 @@ body.focus .ex.focused{margin-top:0}
 .wd{font:inherit;font-weight:700;padding:9px 0;border-radius:9px;border:1.5px solid var(--line);background:var(--paper);color:var(--muted);cursor:pointer}
 .wd.on{background:var(--ember);border-color:var(--ember);color:var(--on-accent)}
 .wm{display:grid;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
-.wm .dd-btns{margin-top:0}
+.wm-actions{display:flex;gap:8px;align-items:stretch}
+.wm-go{flex:1 1 0;min-width:0;font:inherit;font-weight:700;border:0;border-radius:10px;min-height:46px;padding:8px 14px;background:var(--teal);color:var(--on-accent);cursor:pointer}
+.wm-go.off{background:var(--card);color:var(--teal);border:1.5px solid var(--teal)}
+.cal-toggle{flex:0 1 36%;line-height:1.2;font:inherit;font-size:.8rem;font-weight:700;border:1.5px solid var(--line);background:var(--card);color:var(--muted);border-radius:10px;padding:6px 10px;cursor:pointer}
+.cal-toggle[aria-expanded="true"]{color:var(--ink);border-color:var(--ink)}
+.cal-add[hidden]{display:none}
 .wm-cycle{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .wm-cycle .seg button,.wm-tabs button{padding:7px 10px}
 .wm-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
@@ -1513,7 +1518,9 @@ body::before{background:var(--paper)}
 .wk-days-note{margin-top:14px}
 button.wp{font:inherit;color:inherit;cursor:pointer;position:relative}
 .wp.done{background:var(--c1,var(--teal));border:1px solid transparent;text-shadow:0 1px 1px rgba(0,0,0,.25)}
-.wp.done.two{background:linear-gradient(135deg,var(--c1) 50%,var(--c2) 50%)}
+/* border-box: else the gradient repeats under the see-through border and the slant turns into a Z */
+.wp.done.two,.cal-d.on.two{background:linear-gradient(135deg,var(--c1) 50%,var(--c2) 50%) border-box}
+.wp.done.three,.cal-d.on.three{background:linear-gradient(135deg,var(--c1) 33.3%,var(--c2) 33.3% 66.7%,var(--c3) 66.7%) border-box}
 .wp.done span,.wp.done small{color:#fff}
 .wp.planned,.wp.today{background:color-mix(in srgb,var(--c1,var(--ember)) 12%,var(--card));border:2px dashed var(--c1,var(--ember))}
 .wp.planned span,.wp.today span{color:var(--ink)}
@@ -1524,7 +1531,8 @@ button.wp{font:inherit;color:inherit;cursor:pointer;position:relative}
 .wp.goal::after,.cal-d.goal::after{content:"🎯";position:absolute;top:-7px;right:-5px;font-size:.72rem;text-decoration:none}
 button.cal-d{font:inherit;font-size:.85rem;padding:5px 0;background:none;cursor:pointer;position:relative;border:2px solid transparent;color:var(--muted)}
 .cal-d.plan{box-shadow:none;border:2px dashed var(--c1);background:color-mix(in srgb,var(--c1) 14%,transparent)}
-.cal-d.plan.two{box-shadow:none;border-color:var(--c1) var(--c2) var(--c2) var(--c1)}
+.cal-d.plan.two{border-color:var(--c1) var(--c2) var(--c2) var(--c1);background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 18%,transparent) 50%,color-mix(in srgb,var(--c2) 18%,transparent) 50%) border-box}
+.cal-d.plan.three{border-color:var(--c1) var(--c2) var(--c3) var(--c1);background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 18%,transparent) 33.3%,color-mix(in srgb,var(--c2) 18%,transparent) 33.3% 66.7%,color-mix(in srgb,var(--c3) 18%,transparent) 66.7%) border-box}
 .cal-d.missed{border:2px dotted var(--c1);opacity:.55;text-decoration:line-through}
 .cal-d.inwk:not(.on):not(.plan){background:color-mix(in srgb,var(--ink) 6%,transparent)}
 .cal-d.sel{box-shadow:0 0 0 2px var(--ink)}
@@ -2369,7 +2377,7 @@ h1,h2,h3{overflow-wrap:anywhere}
           <li><b>Kalender</b><small>Tik op een dag om te zien wat je deed of wat gepland staat.</small></li>
           <li><b>Gepland</b><small>Je komende trainingen onder elkaar, onder de kalender.</small></li>
           <li><b>Jaaroverzicht</b><small>Elk vakje is een dag. Zo zie je hoe vaak je traint.</small></li>
-          <li><b>Loopschema</b><small>Verschijnt als je bij Doelen een loopwedstrijd instelt: een plan per week.</small></li>
+          <li><b>Loopschema</b><small>Verschijnt als je bij Doelen een loopwedstrijd instelt: een plan per week dat meegroeit met je loopjes, met feedback op je vooruitgang.</small></li>
           <li><b>Deloadweek</b><small>Tijd voor een lichtere week? Dan stelt FPT dat zelf voor in Training.</small></li>
         </ul>
       </section>
@@ -2496,6 +2504,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=7234374092"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=49270634df"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

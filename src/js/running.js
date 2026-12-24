@@ -48,13 +48,24 @@ function runWeekDone(sessions, monday, from){
   return { km, long, runs };
 }
 const racePlanMemo = new Map();
+// Your 5 km pace when the plan started (or in its first two weeks) and now; faster = seconds per km gained.
+function runTrend(from){
+  const hm = hrMaxNow(), was = runFitness(hm, from) || runFitness(hm, addDays(from, 13)), now = runFitness(hm);
+  return { was: was && was.p5, now: now && now.p5, faster: was && now ? Math.round((was.p5 - now.p5) * 60) : 0 };
+}
+// The hard session follows you too: skipped ones make it build up slower, getting faster moves it a step on.
+function runQualityShift(list, trend){
+  const q = list.filter(w => w.past).flatMap(w => w.sessions.filter(s => s.quality)).slice(-3);
+  if (q.length >= 2 && q.filter(s => !s.did).length >= 2) return -.2;
+  return trend.faster >= 5 && q.length && q.every(s => s.did) ? .15 : 0;
+}
 // The plan runs from the week you set the goal (g.from), so weeks keep their number and you can compare them with
 // what you did. It follows the log: a long run you made lets the next week go up, a near miss repeats it, and
 // (almost) nothing is a step back. Weeks you changed yourself are in g.adj, per Monday.
 function racePlan(g){
   const R = RACES[g.name], days = prefs.daysPerWeek || (prefs.planDays || []).length || 3, runs = Math.min(RUNS_FOR_DAYS[days] || 3, R.short ? 4 : 5);
   const from = g.from || today(), recent = recentLongRun(from), thisW = weekOf(today());
-  const key = JSON.stringify([g, days, prefs.planDays, today(), recent, Object.keys(log).filter(d => d >= from && runsOf(d).length).sort().map(d => [d, runDayKm(d)])]);
+  const key = JSON.stringify([g, days, prefs.planDays, today(), recent, hrMaxNow(), Object.keys(log).filter(d => d > addDays(from, -84) && runsOf(d).length).sort().map(d => [d, runsOf(d)])]);
   const memo = racePlanMemo.get(g.name);
   if (memo && memo.key === key) return memo.plan;
   const slots = runDays(runs, days), first = weekOf(from), raceWk = weekOf(g.date);
@@ -64,23 +75,30 @@ function racePlan(g){
   const half = x => Math.round(x * 2) / 2, minRun = R.short ? 2 : 3;
   const taperFactor = { 1: [], 2: [.65], 3: [.75, .55] }[R.taper].slice(R.taper - taper);
   const list = [];
-  let level = start;
+  const trend = runTrend(from);
+  let level = start, ideal = start;   // ideal = the long run if you had done every week as planned
   for (let i = 0; i < weeks; i++){
     const monday = addDays(first, i * 7), q = build > 1 ? i / (build - 1) : 1, race = i === weeks - 1;
-    let phase, long, kind;
+    let phase, long, change = null;
     if (race){ phase = "race"; long = 0; }
     else if (i >= build){ phase = "taper"; long = level * taperFactor[i - build]; }
     else if (build >= 5 && (i + 1) % 4 === 0 && i < build - 1){ phase = "easy"; long = level * .75; }
     else {
       if (i > 0){
         const step = Math.min(R.peak, level + Math.min((R.peak - level) / Math.max(1, build - i), Math.max(1, level * .12)));
+        ideal = Math.min(R.peak, ideal + Math.min((R.peak - ideal) / Math.max(1, build - i), Math.max(1, ideal * .12)));
         const prev = list[i - 1], ls = prev.past && prev.sessions.find(s => s.name === "Lange duurloop"), made = ls ? prev.done.long / ls.km : 1;
-        if (!(prev.adj && prev.adj.f < 1)) level = made >= .9 ? Math.max(step, Math.min(ls ? prev.done.long : 0, R.peak * .85)) : made >= .6 ? level : Math.max(Math.min(start, R.start), level * .9);
+        const share = prev.past && prev.km ? prev.done.km / prev.km : 1, was = level;
+        if (prev.adj && prev.adj.f < 1) change = "lighter";
+        else if (made >= .9 && share >= .6){ level = Math.max(step, Math.min(ls ? prev.done.long : 0, R.peak * .85)); change = level > was ? "up" : "top"; }
+        else if (made >= .6) change = made >= .9 ? "short" : "repeat";
+        else { level = Math.max(Math.min(start, R.start), level * .9); change = "down"; }
+        if (!prev.past) change = null;
       }
       long = level; phase = i === build - 1 ? "peak" : q < .3 ? "base" : "build";
     }
-    const sessions = [];
-    const add = (wd, name, km, detail) => sessions.push({ wd, date: addDays(monday, wd), name, km: km ? Math.max(minRun, half(km)) : 0, detail, both: slots.strength.includes(wd) });
+    const sessions = [], qq = monday < thisW ? q : Math.max(0, Math.min(1, q + runQualityShift(list, trend)));
+    const add = (wd, name, km, detail, quality) => sessions.push({ quality, wd, date: addDays(monday, wd), name, km: km ? Math.max(minRun, half(km)) : 0, detail, both: slots.strength.includes(wd) });
     if (race){
       const raceWd = wdOf(g.date), before = [slots.quality].concat(slots.easy, [slots.long]).filter(d => d < raceWd - 1).sort((a, b) => a - b).slice(-Math.max(1, runs - 1));
       before.forEach((wd, j) => add(wd, j === 0 && before.length > 1 ? "Kort en vlot" : "Rustige duurloop", Math.min(6, Math.max(3, R.km * .25)), j === 0 && before.length > 1 ? "3× 1 km op wedstrijdtempo" : "met 4× 20 s versnellen"));
@@ -88,12 +106,12 @@ function racePlan(g){
     } else {
       add(slots.long, "Lange duurloop", long, "in praattempo");
       if (slots.quality != null){
-        if (phase === "taper") add(slots.quality, "Kort en vlot", long * R.quality, "4× 1 km op wedstrijdtempo, 2 min dribbelen");
-        else if (phase === "base" || phase === "easy") add(slots.quality, "Rustig met versnellingen", long * R.quality, "laatste km: 6× 20 s vlot");
-        else if (R.short) add(slots.quality, q < .8 && phase !== "peak" ? "Intervallen" : "Wedstrijdtempo", long * R.quality,
-          q < .55 ? "8× 400 m vlot, 200 m dribbelen" : q < .8 && phase !== "peak" ? "5× 1 km op wedstrijdtempo, 2 min dribbelen" : R.km <= 5 ? "3× 1,5 km op wedstrijdtempo" : "2× 3 km op wedstrijdtempo");
-        else add(slots.quality, q < .8 && phase !== "peak" ? "Tempoloop" : "Wedstrijdtempo", long * R.quality,
-          q < .55 ? "2× 10 min comfortabel snel, 3 min rustig" : q < .8 && phase !== "peak" ? "25 min comfortabel snel" : R.km > 40 ? "middenstuk van 10–16 km op marathontempo" : "middenstuk van 6–10 km op wedstrijdtempo");
+        if (phase === "taper") add(slots.quality, "Kort en vlot", long * R.quality, "4× 1 km op wedstrijdtempo, 2 min dribbelen", true);
+        else if (phase === "base" || phase === "easy") add(slots.quality, "Rustig met versnellingen", long * R.quality, "laatste km: 6× 20 s vlot", true);
+        else if (R.short) add(slots.quality, qq < .8 && phase !== "peak" ? "Intervallen" : "Wedstrijdtempo", long * R.quality,
+          qq < .55 ? "8× 400 m vlot, 200 m dribbelen" : qq < .8 && phase !== "peak" ? "5× 1 km op wedstrijdtempo, 2 min dribbelen" : R.km <= 5 ? "3× 1,5 km op wedstrijdtempo" : "2× 3 km op wedstrijdtempo", true);
+        else add(slots.quality, qq < .8 && phase !== "peak" ? "Tempoloop" : "Wedstrijdtempo", long * R.quality,
+          qq < .55 ? "2× 10 min comfortabel snel, 3 min rustig" : qq < .8 && phase !== "peak" ? "25 min comfortabel snel" : R.km > 40 ? "middenstuk van 10–16 km op marathontempo" : "middenstuk van 6–10 km op wedstrijdtempo", true);
       }
       slots.easy.forEach(wd => add(wd, "Rustige duurloop", long * R.easy, "in praattempo"));
       sessions.sort((a, b) => a.wd - b.wd);
@@ -105,10 +123,10 @@ function racePlan(g){
       if (adj.f < 1 && s.name !== "Lange duurloop"){ s.name = "Rustige duurloop"; s.detail = "in praattempo"; }
     });
     const planned = sessions.filter(s => s.date >= from);   // a goal set on Friday has no sessions before that day
-    list.push({ i, monday, phase, long: half(long), km: half(planned.reduce((s, x) => s + x.km, 0)), sessions: planned, adj, past: monday < thisW, done: runWeekDone(planned, monday, from) });
+    list.push({ i, monday, phase, change, ideal: level ? half(long / level * ideal) : 0, long: half(long), km: half(planned.reduce((s, x) => s + x.km, 0)), sessions: planned, adj, past: monday < thisW, done: runWeekDone(planned, monday, from) });
   }
   const cur = list.find(w => w.monday === thisW) || list[0];
-  const plan = { g, R, days, runs, weeks, slots, recent, start: half(start), list, cur, left: weeks - cur.i, short: weeks < R.min || level < R.peak * .9 };
+  const plan = { from, trend, shift: runQualityShift(list, trend), g, R, days, runs, weeks, slots, recent, start: half(start), list, cur, left: weeks - cur.i, short: weeks < R.min || level < R.peak * .9 };
   racePlanMemo.set(g.name, { key, plan });
   return plan;
 }
@@ -127,9 +145,9 @@ function hrMaxNow(){
 }
 // Your 5 km pace now (min/km): your best run of the last 12 weeks, scaled to 5 km (Riegel). A run with a low heart rate
 // was not flat out, so it counts for more; without a heart rate we take it as 10% below your best.
-function runFitness(hm){
+function runFitness(hm, at = today()){
   let best = null;
-  Object.keys(log).filter(d => daysAgo(d) < 84).forEach(d => runsOf(d).filter(c => c.type !== "Intervallopen" && c.km >= 2 && c.min > 0).forEach(c => {
+  Object.keys(log).filter(d => d <= at && d > addDays(at, -84)).forEach(d => runsOf(d).filter(c => c.type !== "Intervallopen" && c.km >= 2 && c.min > 0).forEach(c => {
     const pace = c.min / c.km; if (pace < 2.5 || pace > 12) return;
     const easy = hm && c.hr ? Math.max(.78, Math.min(1, 1 - (.93 - c.hr / hm.v) * 1.15)) : .9, p5 = pace * Math.pow(5 / c.km, .06) * easy;
     if (!best || p5 < best.p5) best = { p5, date: d, km: c.km, min: c.min };
@@ -232,6 +250,43 @@ function runCoachHtml(p){
     ${adj ? `<p class="note">${adj.f < 1 ? "Deze week is lichter gemaakt." : "Deze week is 10% langer gemaakt."}</p><button class="ghost-sm" type="button" data-coach="undo">Terugzetten</button>`
       : c.act ? `<button class="ghost-sm" type="button" data-coach="${c.act.f}">${esc(c.act.label)}</button>` : ""}</div>`;
 }
+// Feedback that follows your progress: what you did since the start, how you got faster and why this week looks like it does.
+const RUN_CHANGE = {
+  up: "Je haalde vorige week je lange duurloop: deze week ga je iets verder.",
+  top: "Je haalde je lange duurloop en zit op de hoogste afstand van je schema.",
+  short: "Je haalde de lange duurloop, maar liep in totaal veel minder dan gepland: deze week dezelfde afstand.",
+  repeat: "Je haalde vorige week je lange duurloop niet helemaal: deze week herhaal je hem.",
+  down: "Je lange duurloop bleef vorige week ver onder het plan: deze week een stapje terug.",
+  lighter: "Vorige week was lichter gemaakt: deze week dezelfde afstand."
+};
+function runProgress(p){
+  const now = today(), w = p.cur, r = x => fmt(Math.round(x * 10) / 10);
+  const due = p.list.flatMap(x => x.sessions).filter(s => !s.race && (s.did || s.date < now)), done = due.filter(s => s.did).length;
+  if (!due.length) return { state: "ok", title: "Je vooruitgang", lines: ["Na je eerste loopjes zie je hier hoe je vooruitgaat."] };
+  const pct = Math.round(done / due.length * 100), lines = [`${done} van ${due.length} geplande loopjes gedaan (${pct}%).`];
+  const best = Math.max(0, ...Object.keys(log).filter(d => d >= p.from && d <= now).map(runKm));
+  if (best) lines.push(p.recent ? `Langste loopje: ${r(p.recent)} km bij de start, sindsdien ${r(best)} km.` : `Langste loopje sinds de start: ${r(best)} km.`);
+  const t = p.trend;
+  if (t.was && t.now) lines.push(t.faster >= 3 ? `Je 5 km-tempo ging van ${paceText(t.was)} naar ${paceText(t.now)} per km.`
+    : t.faster <= -8 ? `Je 5 km-tempo zakte van ${paceText(t.was)} naar ${paceText(t.now)} per km. Loop rustiger en slaap genoeg.` : `Je 5 km-tempo blijft rond ${paceText(t.now)} per km.`);
+  if ((p.slots.strength || []).length){
+    const n = Object.keys(log).filter(d => daysAgo(d) >= 0 && daysAgo(d) < 28 && Object.keys(log[d].ex || {}).length).length;
+    lines.push(n === 1 ? "1 krachttraining in de laatste 4 weken." : `${n} krachttrainingen in de laatste 4 weken.`);
+  }
+  if (["base", "build", "peak"].includes(w.phase)){
+    const diff = w.long - w.ideal;
+    lines.push(diff <= -.5 ? `Je lange duurloop ligt ${r(-diff)} km onder het oorspronkelijke plan.` : diff >= .5 ? `Je lange duurloop ligt ${r(diff)} km boven het oorspronkelijke plan.` : "Je zit op het oorspronkelijke plan.");
+    if (w.change) lines.push(RUN_CHANGE[w.change]);
+    if (p.shift > 0) lines.push("Je wordt sneller: de snelle training wordt een stap zwaarder.");
+    else if (p.shift < 0) lines.push("Je sloeg snelle trainingen over: die bouwen nu rustiger op.");
+  }
+  if (w.phase === "easy") lines.push("Dit is een rustigere week: even wat minder om te herstellen.");
+  return { state: pct >= 70 ? "ok" : "behind", title: pct >= 90 ? "Sterk bezig" : pct >= 70 ? "Goed op weg" : "Pak je ritme weer op", lines };
+}
+function runProgressHtml(p){
+  const c = runProgress(p);
+  return `<div class="rp-coach rp-prog ${c.state}"><p class="rp-c-h"><span aria-hidden="true">📈</span> <b>${esc(c.title)}</b></p><ul>${c.lines.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
+}
 const RACE_PHASE = { base: "Basis", build: "Opbouw", easy: "Rustigere week", peak: "Piekweek", taper: "Afbouwen", race: "Wedstrijdweek" };
 let raceSel = "";
 const wdShort = iso => new Date(iso + "T12:00").toLocaleDateString(LOC(), { weekday: "short" }).replace(/\.$/, "");
@@ -255,6 +310,7 @@ function renderRacePlan(){
     <p class="rp-head"><b>${esc(RACES[g.name].label)}</b> <span>${esc(longDate(g.date))}</span></p>
     <p class="note">${p.left === 1 ? "Deze week is het zover." : `Nog ${p.left} weken, inclusief de wedstrijdweek.`}</p>
     ${runCoachHtml(p)}
+    ${runProgressHtml(p)}
     <p class="note">${p.days === 1 ? `${p.runs} loopdagen per week, op basis van 1 trainingsdag per week.` : `${p.runs} loopdagen per week, op basis van ${p.days} trainingsdagen per week.`}</p>
     <p class="rp-k"><b>Ideale loopdagen</b> ${runDaysNow.map(d => `<span>${esc(wdShort(addDays(thisW, d)))}</span>`).join("")}</p>
     ${p.cur.i ? "" : `<p class="note">${p.recent ? `Je schema start bij een lange duurloop van ${fmt(p.start)} km, op basis van je loopjes de laatste 4 weken.` : `Je schema start bij een lange duurloop van ${fmt(p.start)} km. Log je loopjes als Lopen of Loopband, dan past het schema zich aan.`}</p>`}

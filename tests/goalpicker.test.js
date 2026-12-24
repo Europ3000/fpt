@@ -21,7 +21,7 @@ test("doelen kiezen: elke oefening één keer, in een bestaande categorie", asyn
 
 test("Trainingsdoel komt boven Doelen, ook in een Planning die je zelf ordende", async () => {
   const a = await loadApp({ storage: { "ppl.prefs": JSON.stringify({ planOrder: ["cal", "goals", "week"] }) } });
-  assert.deepEqual(J(a, "prefs.planOrder"), ["cal", "traingoal", "goals", "week"]);
+  assert.deepEqual(J(a, "prefs.planOrder"), ["cal", "traingoal", "goals", "week", "race"]);   // het loopschema komt onder Weekplanning
 });
 
 test("doel kiezen: Wissen maakt de keuze leeg en laat je doelen staan", async () => {

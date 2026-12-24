@@ -8,7 +8,9 @@
 .wk-days-note{margin-top:14px}
 button.wp{font:inherit;color:inherit;cursor:pointer;position:relative}
 .wp.done{background:var(--c1,var(--teal));border:1px solid transparent;text-shadow:0 1px 1px rgba(0,0,0,.25)}
-.wp.done.two{background:linear-gradient(135deg,var(--c1) 50%,var(--c2) 50%)}
+/* border-box: else the gradient repeats under the see-through border and the slant turns into a Z */
+.wp.done.two,.cal-d.on.two{background:linear-gradient(135deg,var(--c1) 50%,var(--c2) 50%) border-box}
+.wp.done.three,.cal-d.on.three{background:linear-gradient(135deg,var(--c1) 33.3%,var(--c2) 33.3% 66.7%,var(--c3) 66.7%) border-box}
 .wp.done span,.wp.done small{color:#fff}
 .wp.planned,.wp.today{background:color-mix(in srgb,var(--c1,var(--ember)) 12%,var(--card));border:2px dashed var(--c1,var(--ember))}
 .wp.planned span,.wp.today span{color:var(--ink)}
@@ -19,7 +21,8 @@ button.wp{font:inherit;color:inherit;cursor:pointer;position:relative}
 .wp.goal::after,.cal-d.goal::after{content:"🎯";position:absolute;top:-7px;right:-5px;font-size:.72rem;text-decoration:none}
 button.cal-d{font:inherit;font-size:.85rem;padding:5px 0;background:none;cursor:pointer;position:relative;border:2px solid transparent;color:var(--muted)}
 .cal-d.plan{box-shadow:none;border:2px dashed var(--c1);background:color-mix(in srgb,var(--c1) 14%,transparent)}
-.cal-d.plan.two{box-shadow:none;border-color:var(--c1) var(--c2) var(--c2) var(--c1)}
+.cal-d.plan.two{border-color:var(--c1) var(--c2) var(--c2) var(--c1);background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 18%,transparent) 50%,color-mix(in srgb,var(--c2) 18%,transparent) 50%) border-box}
+.cal-d.plan.three{border-color:var(--c1) var(--c2) var(--c3) var(--c1);background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 18%,transparent) 33.3%,color-mix(in srgb,var(--c2) 18%,transparent) 33.3% 66.7%,color-mix(in srgb,var(--c3) 18%,transparent) 66.7%) border-box}
 .cal-d.missed{border:2px dotted var(--c1);opacity:.55;text-decoration:line-through}
 .cal-d.inwk:not(.on):not(.plan){background:color-mix(in srgb,var(--ink) 6%,transparent)}
 .cal-d.sel{box-shadow:0 0 0 2px var(--ink)}

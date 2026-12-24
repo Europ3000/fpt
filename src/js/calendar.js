@@ -3,8 +3,8 @@ let calMonth = today().slice(0, 7);   // "2026-10"
 
 // ---------- Calendar colours: one colour per kind of training, done (filled) and planned (outlined) ----------
 const TRAIN_KINDS = {
-  strength: ["Kracht", "#f97316"], cardio: ["Cardio", "#ef4444"], core: ["Core", "#eab308"], flex: ["Mobiliteit en yoga", "#22c55e"],
-  class: ["Groepslessen", "#ec4899"], kine: ["Kinetherapie", "#3b82f6"], mind: ["Meditatie", "#8b5cf6"]
+  strength: ["Kracht", "#f97316"], cardio: ["Cardio", "#2563eb"], core: ["Core", "#16a34a"], flex: ["Mobiliteit en yoga", "#eab308"],
+  class: ["Groepslessen", "#ec4899"], kine: ["Kinetherapie", "#dc2626"], mind: ["Meditatie", "#8b5cf6"]
 };
 function kindOf(sc){
   if (!sc) return "strength";
@@ -132,7 +132,7 @@ function renderCalendar(){
     if (run) states.add("run");
     info.kinds.forEach(k => used.add(k)); if (st !== "free") states.add(st === "today" ? "planned" : st);
     const goal = goalsOn(iso).length; if (goal) states.add("goal");
-    const cls = `cal-d${st === "done" ? " on" : st === "planned" || st === "today" || run ? " plan" : st === "missed" ? " missed" : ""}${info.kinds.length > 1 ? " two" : ""}${iso === today() ? " now" : ""}${iso === selDate ? " sel" : ""}${iso >= wkMonday && iso <= wkEnd ? " inwk" : ""}${goal ? " goal" : ""}${run ? " run" : ""}`;
+    const cls = `cal-d${st === "done" ? " on" : st === "planned" || st === "today" || run ? " plan" : st === "missed" ? " missed" : ""}${kindSplit(info.kinds)}${iso === today() ? " now" : ""}${iso === selDate ? " sel" : ""}${iso >= wkMonday && iso <= wkEnd ? " inwk" : ""}${goal ? " goal" : ""}${run ? " run" : ""}`;
     const label = [info.label, run ? `${run.name} · ${fmt(run.km)} km` : ""].filter(Boolean).join(" + ");
     html += `<button type="button" class="${cls}" data-date="${iso}"${kindVars(info.kinds)} title="${esc(label ? shortDate(iso) + ": " + label : shortDate(iso))}">${d}</button>`;
   }

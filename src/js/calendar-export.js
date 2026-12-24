@@ -6,12 +6,14 @@ const localIso = (date, hm, plusMin = 0) => {
   const p = n => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00`;
 };
-function calendarControls(){
+let calOpen = false;   // hour and duration only show after a tap on Exporteer
+function calendarControls(main){
   const g = mcpNs ? `<button class="save" type="button" id="calGo">Zet in Google Agenda</button>` : "";
-  return `<div class="cal-add">
+  return `<div class="wm-actions">${main}<button class="ghost-sm cal-toggle" type="button" id="calIcsWeek" aria-expanded="${calOpen}" aria-controls="calPanel">Exporteer naar je agenda</button></div>
+  <div class="cal-add" id="calPanel"${calOpen ? "" : " hidden"}>
     <label>Uur<input type="time" id="calTime" value="${esc(prefs.calTime || "18:00")}"></label>
     <label>Duur<select id="calDur">${[45, 60, 75, 90].map(m => `<option value="${m}"${(prefs.calDur || 60) === m ? " selected" : ""}>${m} min</option>`).join("")}</select></label>
-    <button class="save" type="button" id="calIcsWeek" title="Download de planning als agendabestand en open het op je telefoon: trainingen, loopdagen en doelen komen in je agenda, met een herinnering 1 uur vooraf.">Exporteer naar je agenda</button>${g}
+    <button class="save" type="button" id="calIcsGo" title="Download de planning als agendabestand en open het op je telefoon: trainingen, loopdagen en doelen komen in je agenda, met een herinnering 1 uur vooraf.">Download agendabestand</button>${g}
   </div><p class="note" id="calMsg"></p>`;
 }
 // Calendar file (.ics) for any phone calendar: planned trainings, run days and goal dates from..to.

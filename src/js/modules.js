@@ -38,6 +38,10 @@ function setupModulesIn(boxId, orderKey, closedKey){
   if (boxId === "planBody" && prefs[orderKey] && !prefs[orderKey].includes("traingoal")){
     const o = prefs[orderKey].slice(), i = o.indexOf("goals"); o.splice(i < 0 ? o.length : i, 0, "traingoal"); prefs[orderKey] = o; savePrefs();
   }
+  // The running plan sits right under Weekplanning, where its runs show; once also for an arranged Planning.
+  if (boxId === "planBody" && prefs[orderKey] && !prefs.raceUnderWeek){
+    const o = prefs[orderKey].filter(x => x !== "race"); o.splice(o.indexOf("week") + 1, 0, "race"); prefs[orderKey] = o; prefs.raceUnderWeek = true; savePrefs();
+  }
   const order = (prefs[orderKey] || (boxId === "statsBody" && !statsClassic() ? STATS_CORE.concat(statsIds().filter(id => !STATS_CORE.includes(id))) : [])).filter(id => box.querySelector(`.mod[data-mod="${id}"]`));
   order.forEach(id => box.appendChild(box.querySelector(`.mod[data-mod="${id}"]`)));
   const more = box.querySelector(".mod-more"); if (more) box.appendChild(more);
