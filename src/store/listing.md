@@ -20,29 +20,37 @@ FPT: Gym- en workoutlogboek
 
 **Korte beschrijving (≤ 80 tekens)**
 ```
-Gym-tracker: schema's, gewicht en reps, rusttimer en je vooruitgang.
+Schema's, uitleg, planning en je data: kracht, lopen, yoga en herstel.
 ```
 
 **Volledige beschrijving**
 ```
-FPT is je gym-tracker en workoutlogboek voor krachttraining, cardio en conditie. Kies een schema, log je sets in een paar tikken en zie waar je beter in wordt. Geen account nodig, geen advertenties, geen abonnement.
+Eén app voor je hele training. FPT is je gym-logboek én brengt schema's, uitleg, planning en analyse samen, voor krachttraining, hardlopen, yoga en herstel. Geen account nodig, geen advertenties, geen abonnement.
 
-WAT FPT VOOR JE DOET
-• Schema's: Push / Pull / Legs, Upper / Lower, full body en meer, of stel je eigen programma samen.
-• Voorstel voor gewicht en reps: FPT kijkt naar je vorige training en stelt voor wat je nu kunt doen (progressieve overload).
-• Snel loggen: eigen cijfertoetsenbord voor kg en reps, makkelijk met één hand in de gym.
-• Rusttimer, met een melding als je rust voorbij is, ook met het scherm uit.
-• Records en geschat 1RM: zie je beste sets per oefening.
+PLAN, DOE, MEET EN STUUR BIJ
+• Plan: kies een schema of maak er zelf een, en zet je trainingen op vaste dagen.
+• Doe: zie hoe elke oefening gaat en log je sets in een paar tikken.
+• Meet: records, grafieken, je kalender en je lichaamsgegevens.
+• Stuur bij: FPT stelt je volgende gewicht en herhalingen voor op basis van je vorige training.
+
+VOOR WIE
+• Fitness en kracht: Push / Pull / Legs, Upper / Lower, full body en meer. Voorstel voor gewicht en reps, rusttimer met melding, records en geschat 1RM.
+• Hardlopen: loopschema's en een opbouwplan naar je wedstrijd, van 5 km tot marathon.
+• Herstellen van een blessure: kinesitherapie-oefeningen in fasen.
+• Yoga: van Vinyasa en Hatha tot Yin, met uitleg per houding.
+• Je gezondheid volgen: gewicht en tailleomtrek, en via Health Connect of intervals.icu ook je activiteiten en metingen.
+• Verder: groepslessen, Hyrox, sportschema's en ademhaling.
+
+UITLEG EN PLANNING
+• Oefeningen met uitleg en animaties, en de spiergroepen die je traint.
+• Kalender en een heatmap van je trainingsjaar.
 • Voortgang: sets per spiergroep en hoe je evolueert over weken en maanden.
-• Planning: kalender en een heatmap van je trainingsjaar.
-• Oefeningen met uitleg en animaties, plus cardio, groepslessen, kinesitherapie-oefeningen en ademhaling.
-• Lichaamsmetingen: gewicht en tailleomtrek bijhouden.
 
 KOPPELINGEN EN SYNC
+• Health Connect: leest op jouw verzoek gewicht en activiteiten (bv. van Samsung Health).
 • intervals.icu: haal Garmin-activiteiten, slaap, hartslag en gewicht op.
 • Importeer je geschiedenis uit Hevy, Strong, FitNotes of JEFIT (csv).
 • Back-up als bestand: bewaar of deel een back-up van al je gegevens, en zet hem later terug.
-• Health Connect: leest op jouw verzoek gewicht en activiteiten (bv. van Samsung Health).
 • Log in en je gegevens staan op al je toestellen, ook op https://fptfit.app.
 
 JOUW GEGEVENS
@@ -51,6 +59,7 @@ JOUW GEGEVENS
 • Je account verwijderen kan in de app of via https://fptfit.app/delete-account.html.
 
 HANDIG
+• Snel loggen met een eigen cijfertoetsenbord, makkelijk met één hand.
 • Werkt ook zonder internet.
 • In 11 talen: Nederlands, Engels, Frans, Spaans, Duits, Italiaans, Portugees, Russisch, Chinees, Arabisch en Hindi.
 • Licht en donker thema.
@@ -69,29 +78,37 @@ FPT: Gym & Workout Tracker
 
 **Short description (≤ 80 characters)**
 ```
-Gym tracker: workout plans, weight and rep tips, rest timer, your progress.
+Plans, how-to, calendar and your data: strength, running, yoga and recovery.
 ```
 
 **Full description**
 ```
-FPT is your gym tracker and workout log for strength training, cardio and fitness. Pick a program, log your sets in a few taps and see what you are getting better at. No account needed, no ads, no subscription.
+One app for all your training. FPT is your gym log and brings workout plans, instructions, planning and analysis together, for strength training, running, yoga and recovery. No account needed, no ads, no subscription.
 
-WHAT FPT DOES FOR YOU
-• Programs: Push / Pull / Legs, Upper / Lower, full body and more, or build your own.
-• Weight and rep suggestions: FPT looks at your last workout and suggests what to do now (progressive overload).
-• Fast logging: a custom number pad for kg and reps, easy with one hand in the gym.
-• Rest timer, with a notification when your rest is over, even with the screen off.
-• Records and estimated 1RM: see your best sets per exercise.
+PLAN, DO, MEASURE AND ADJUST
+• Plan: pick a program or build your own, and put your workouts on fixed days.
+• Do: see how each exercise works and log your sets in a few taps.
+• Measure: records, charts, your calendar and your body data.
+• Adjust: FPT suggests your next weight and reps based on your last workout.
+
+WHO IT IS FOR
+• Fitness and strength: Push / Pull / Legs, Upper / Lower, full body and more. Weight and rep suggestions, rest timer with notification, records and estimated 1RM.
+• Running: running programs and a build-up plan for your race, from 5 km to the marathon.
+• Recovering from an injury: physio exercises in phases.
+• Yoga: from Vinyasa and Hatha to Yin, with instructions per pose.
+• Following your health: weight and waist, plus your activities and measurements through Health Connect or intervals.icu.
+• Also: group classes, Hyrox, sport programs and breathing.
+
+INSTRUCTIONS AND PLANNING
+• Exercises with instructions and animations, and the muscle groups you train.
+• Calendar and a heatmap of your training year.
 • Progress: sets per muscle group and how you improve over weeks and months.
-• Planning: a calendar and a heatmap of your training year.
-• Exercises with instructions and animations, plus cardio, group classes, physio exercises and breathing.
-• Body measurements: keep track of weight and waist.
 
 LINKS AND SYNC
+• Health Connect: reads your weight and activities when you ask (e.g. from Samsung Health).
 • intervals.icu: fetch Garmin activities, sleep, heart rate and weight.
 • Import your history from Hevy, Strong, FitNotes or JEFIT (csv).
 • Backup as a file: save or share a backup of all your data and restore it later.
-• Health Connect: reads your weight and activities when you ask (e.g. from Samsung Health).
 • Log in and your data is on all your devices, also at https://fptfit.app.
 
 YOUR DATA
@@ -100,6 +117,7 @@ YOUR DATA
 • You can delete your account in the app or at https://fptfit.app/delete-account.html.
 
 HANDY
+• Fast logging with a custom number pad, easy with one hand.
 • Works without internet.
 • In 11 languages: Dutch, English, French, Spanish, German, Italian, Portuguese, Russian, Chinese, Arabic and Hindi.
 • Light and dark theme.
