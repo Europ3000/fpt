@@ -105,6 +105,27 @@ async function bodySync(manual){
     else await run();
   } catch { wellBusy = false; bodySyncBtn(); }
 }
+// The running numbers intervals.icu has itself. Lengths come in mm from Garmin; cm and m are taken as they are.
+const icuRun = a => ({ tt: a.icu_recording_time, down: a.total_elevation_loss, gap: a.gap > 0 ? 1000 / a.gap : undefined, temp: a.average_temp == null ? undefined : a.average_temp, vr: a.average_vertical_ratio || undefined, gct: a.average_stance_time || undefined,
+  step: a.average_step_length > 10 ? a.average_step_length / 1000 : a.average_step_length || undefined, vo: a.average_vertical_oscillation > 25 ? a.average_vertical_oscillation / 10 : a.average_vertical_oscillation || undefined });
+// The original Garmin file of your runs of the last two weeks, once per run: the graphs, power, performance condition and
+// training load are only in there. Also for runs that were in the log before the app read those.
+async function icuFiles(L, list){
+  let n = 0;
+  const runs = list.filter(a => isRunSport(a.type) && !a._note && a.source !== "STRAVA" && a.start_date_local).sort((a, b) => a.start_date_local < b.start_date_local ? 1 : -1);
+  for (const a of runs){
+    const date = a.start_date_local.slice(0, 10), min = (a.moving_time || a.elapsed_time) / 60;
+    const c = findActivity({ id: "icu" + a.id }, a.trainer && a.type === "Run" ? "Loopband" : IN_SPORT[a.type], date, min);
+    if (!c || (c.dyn && c.dyn.f)) continue;
+    let r; try { r = await fetch(`https://intervals.icu/api/v1/activity/${encodeURIComponent(a.id)}/file`, { headers: { Authorization: "Basic " + btoa("API_KEY:" + L.key) } }); } catch { break; }   // no connection: next time
+    if (r.status === 429 || r.status >= 500) break;
+    let f = null; if (r.ok) try { f = await readActivity(new Uint8Array(await r.arrayBuffer())); } catch {}
+    // no file, or one FPT cannot read: do not ask for it again
+    if (updateRun(date, c.t, x => f && isRunSport(f.sport_type) ? withRunData(x, f) : Object.assign({}, x, { dyn: Object.assign({}, x.dyn, { f: 1 }) }))) n++;
+    if (n >= 10) break;
+  }
+  return n;
+}
 let icuAt = 0, icuBusy = false;
 async function icuPull(manual){
   const L = links().intervals;
@@ -122,13 +143,14 @@ async function icuPull(manual){
         got.push(String(a.id));
         const e = importActivity({ id: "icu" + a.id, name: a.name, sport_type: a.type, trainer: !!a.trainer, start_date: a.start_date || a.start_date_local, start_date_local: a.start_date_local,
           moving_time: a.moving_time, elapsed_time: a.elapsed_time, distance: a.distance || a.icu_distance, elevation: a.total_elevation_gain, average_speed: a.average_speed,
-          average_heartrate: a.average_heartrate, max_heartrate: a.max_heartrate, average_cadence: a.average_cadence, average_watts: a.icu_average_watts, calories: a.calories,
+          max_speed: a.max_speed, run: icuRun(a), average_heartrate: a.average_heartrate, max_heartrate: a.max_heartrate, average_cadence: a.average_cadence, average_watts: a.icu_average_watts, calories: a.calories,
           device_name: a.device_name }, "intervals");
         if (e) added.push(e);
       });
     if (got.length){ L.got = (L.got || []).concat(got).slice(-80); savePrefs(); }
     if (L.bad){ delete L.bad; savePrefs(); renderLinks(); }
     imported(added);
+    if (await icuFiles(L, Array.isArray(list) ? list : [])) syncRender();
     if (manual && !added.length) toast(nw ? "Gewicht en fysiologie bijgewerkt. Geen nieuwe activiteiten." : "Geen nieuwe activiteiten op intervals.icu.");
   } catch (e) {
     if (e.code === "key"){ L.bad = true; savePrefs(); renderLinks(); if (manual) toast("intervals.icu weigert je API-sleutel. Koppel opnieuw met een nieuwe sleutel."); }

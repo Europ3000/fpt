@@ -341,7 +341,7 @@ function renderStats(){
     (s.cardio || []).forEach(c => {
       const li = document.createElement("li");
       const from = [c.name, c.dev].filter(Boolean).join(" · ");
-      li.innerHTML = `<span class="sx-name">${esc(c.type)}${from ? `<small translate="no">${esc(from)}</small>` : ""}</span><span class="sx-sets"><span class="set-pill">${esc(cardioParts(c)[1])}</span></span>`;
+      li.innerHTML = `<span class="sx-name">${esc(c.type)}${from ? `<small translate="no">${esc(from)}</small>` : ""}</span><span class="sx-sets"><span class="set-pill">${esc(cardioParts(c)[1])}</span></span>${runDetail(c)}`;
       ul.appendChild(li);
     });
     monthBody.appendChild(det);

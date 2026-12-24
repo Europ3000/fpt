@@ -142,6 +142,18 @@ Phone-first training app (Dutch source text, translated in the page to 13 more l
 - `py native/scripts/icons.py` redraws the app icons and splash screens from `src/icons/`. `_config.yml` keeps
   `native/` off GitHub Pages.
 
+## Loopgegevens (`src/js/run-data.js`)
+
+- A run gets `c.dyn` (times, grade-adjusted pace, power, cadence, running dynamics, training load, performance condition…) and `c.g` (graphs of
+  at most 90 points, as strings) in its cardio entry; the fields are listed at the top of the file. Objects and strings, no arrays (sync). No positions.
+- Every source fills `a.run` (its own values) and `a.rec` (samples); `withRunData` turns those into `dyn`/`g` and only fills what is missing, so a run
+  that was already in the log is completed. intervals.icu: `icuRun` takes the fields of the list, `icuFiles` then reads the original Garmin file once
+  per run (`dyn.f`), also for runs of the last two weeks that were already in the log. Strava: the function sends `streams` (redeploy needed).
+- FIT: record field 90 (performance condition, 100 = 0) is not in Garmin's documentation. Garmin's "impact load" (Belasting in km) has no known field
+  and is not read. Health Connect / Apple Health give none of this.
+- Used in: the log and Training (`runDetail`), Data → Overzicht → Cardio (`runFormHtml`), `runFitness` (grade-adjusted pace) and `runCoach`
+  (performance condition of −5 or lower: no "Je mag meer doen"). Tests: `tests/rundata.test.js` (made-up .fit file, not a real export).
+
 ## Import, rest notification, heatmap
 
 - Instellingen → Back-up en gegevens → Importeren (`importCsv`): the csv export of Hevy, Strong, FitNotes or JEFIT.

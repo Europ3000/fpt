@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="css/kine.css">
 <link rel="stylesheet" href="css/analytics.css">
 <link rel="stylesheet" href="css/pages.css">
+<link rel="stylesheet" href="css/run-data.css">
 <link rel="stylesheet" href="css/welcome.css">
 <link rel="stylesheet" href="css/demo.css">
 <link rel="stylesheet" href="css/keypad.css">
@@ -180,6 +181,7 @@
           <p class="note" id="volNote"></p>
           <p class="note" id="cardioSum"></p>
           <div class="records-list" id="cardioTypes"></div>
+          <div class="run-form" id="runForm"></div>
         </div>
       </section>
       <section class="panel mod" data-mod="progress" id="chartPanel" data-need>
@@ -472,6 +474,9 @@
       <button id="focusToggle" type="button"><span aria-hidden="true">▤</span> <span id="focusLabel">Alles tonen</span></button>
       <button id="shuffleBtn" type="button"><span aria-hidden="true">⤮</span> <span>Volgorde husselen</span></button>
       <button id="restEachBtn" type="button" aria-pressed="false"><span aria-hidden="true">⏱</span> <span>Rusttimer bij elke oefening</span></button>
+      <button type="button" data-show="rec" aria-pressed="true"><span aria-hidden="true">★</span> <span>Records</span></button>
+      <button type="button" data-show="rstep" aria-pressed="true"><span aria-hidden="true">±</span> <span>Knoppen voor reps (±1)</span></button>
+      <button type="button" data-show="step" aria-pressed="true"><span aria-hidden="true">±</span> <span id="stepLabel">Knoppen voor kg (±2,5)</span></button>
       <button id="durBtn" type="button" aria-pressed="false" aria-expanded="false"><span aria-hidden="true">◔</span> <span>Duur van de training</span></button>
       <button id="varyBtn" type="button" aria-pressed="false"><span aria-hidden="true">⇄</span> <span>Oefening vervangen</span></button>
     </div>
@@ -928,6 +933,7 @@
 <script src="js/move.js"></script>
 <script src="js/account.js"></script>
 <script src="js/strava.js"></script>
+<script src="js/run-data.js"></script>
 <script src="js/activity-import.js"></script>
 <script src="js/csv-import.js"></script>
 <script src="js/intervals.js"></script>

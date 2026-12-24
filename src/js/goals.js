@@ -426,7 +426,7 @@ function renderVolume(){
   }
   const g = sel.value || "w", dates = Object.keys(log);
   const cardio = g === "Cardio", reports = g === "w" || g === "m" || g === "y";
-  $("cardioSum").hidden = $("cardioTypes").hidden = !cardio;
+  $("cardioSum").hidden = $("cardioTypes").hidden = $("runForm").hidden = !cardio;
   $("repBox").hidden = !reports;
   $("tiles").hidden = reports;
   if (reports){ repPeriod = g; renderReport(); return; }
@@ -475,6 +475,7 @@ function renderCardioStats(){
     if (v && (!o.best || v < o.best.v)) o.best = { v, lab: c.km ? paceText(v) + "/km" : paceText(v) + "/500 m" }; }));
   $("cardioTypes").innerHTML = Object.entries(perType).sort((a, b) => b[1].min - a[1].min).map(([t, o]) =>
     `<div class="rec-row"><span class="rec-name">${esc(t)}</span><span class="rec-vals"><b>${Math.round(o.min)} min</b> in ${o.n} ${o.n === 1 ? "keer" : "keer"}${o.best ? ` · snelste tempo <b>${esc(o.best.lab)}</b>` : ""}</span></div>`).join("");
+  $("runForm").innerHTML = runFormHtml();
   $("cardioSum").textContent = total ? `Deze maand: ${Math.round(monthMin)} minuten${monthKm ? ", " + fmt(Math.round(monthKm * 10) / 10) + " km" : ""}. Richtlijn: 150 minuten matige beweging per week.` : "Nog geen cardio gelogd. Kies in Training het schema Cardio.";
 }
 

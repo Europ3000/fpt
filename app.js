@@ -957,7 +957,7 @@ function renderStats(){
     (s.cardio || []).forEach(c => {
       const li = document.createElement("li");
       const from = [c.name, c.dev].filter(Boolean).join(" · ");
-      li.innerHTML = `<span class="sx-name">${esc(c.type)}${from ? `<small translate="no">${esc(from)}</small>` : ""}</span><span class="sx-sets"><span class="set-pill">${esc(cardioParts(c)[1])}</span></span>`;
+      li.innerHTML = `<span class="sx-name">${esc(c.type)}${from ? `<small translate="no">${esc(from)}</small>` : ""}</span><span class="sx-sets"><span class="set-pill">${esc(cardioParts(c)[1])}</span></span>${runDetail(c)}`;
       ul.appendChild(li);
     });
     monthBody.appendChild(det);
@@ -1517,6 +1517,11 @@ function setHints(item, i, pw){
   return { sg, w: sg.w == null ? "" : fmt(toU(Math.round(sg.w * 100) / 100)), r: String(sg.r || "") };
 }
 let recsOpen = lsGet("ppl.recsOpen", false);   // records under each exercise: closed by default, remembers the last choice
+// "Deze dag" in Opties: what every card shows besides the sets. All on until you switch one off (per device).
+const cardShow = Object.assign({ rec: true, rstep: true, step: true }, lsGet("ppl.cardShow", {}));
+document.querySelectorAll("[data-show]").forEach(b => b.onclick = () => {
+  cardShow[b.dataset.show] = !cardShow[b.dataset.show]; lsSet("ppl.cardShow", cardShow); renderExercises();
+});
 function renderExercises(){ keepScroll(renderExercisesNow); }
 function renderExercisesNow(){
   const list = $("exercises"); list.innerHTML = "";
@@ -1533,6 +1538,8 @@ function renderExercisesNow(){
   $("restEachBtn").hidden = editing || !items.length;
   $("varyBtn").hidden = editing || !items.length || !!s.youth;
   $("varyBtn").setAttribute("aria-pressed", !!activeRotation(exercisesFor(s, view.day).map(goalAdjust)));
+  document.querySelectorAll("[data-show]").forEach(b => { b.hidden = editing || !items.length; b.setAttribute("aria-pressed", cardShow[b.dataset.show]); });
+  $("stepLabel").textContent = isLb() ? "Knoppen voor lb (±5)" : "Knoppen voor kg (±2,5)";
   $("moreBtn").hidden = editing || ["shuffleBtn", "restEachBtn", "varyBtn"].every(id => $(id).hidden) && !items.length;
   if ($("moreBtn").hidden) setDayMore(false);
   $("schemeDelete").hidden = !(editing && isCustom(s));
@@ -1609,7 +1616,7 @@ function renderExercisesNow(){
     for (let j = pending ? mainN : mainN + 1; !done && j < planned; j++)
       rows += `<div class="sr todo${cls}"><span class="sr-n">${j + 1}</span><span class="sr-prev">${esc(shortSet(prev[j], mode))}</span>${mode ? "" : `<span class="sr-v">${esc(hints.w)}</span>`}<span class="sr-v">${esc(hints.r)}</span><span class="sr-ck"></span></div>`;
 
-    const recHtml = `
+    const recHtml = !cardShow.rec ? "" : `
         <button type="button" class="sub-toggle rec-toggle" data-recs aria-expanded="${recsOpen}"><span aria-hidden="true">${recsOpen ? "▾" : "▸"}</span> Records</button>
         <div class="records"${recsOpen ? "" : " hidden"}>${mode ? `
           <div class="rec best"><small>Beste</small><strong>${bw ? bw.best + " " + unit : "—"}</strong></div>
@@ -1644,13 +1651,13 @@ function renderExercisesNow(){
         ${skipped ? `${recHtml}<div class="entry-row"><button class="ghost wide" type="button" data-unskip>Toch doen</button></div>` : `
         ${extraOn("ss") && !editing && !finished && plain && i < items.length - 1 && items[i + 1][5] !== "cardio" ? `<button type="button" class="chip ss-btn" data-act="ss" aria-pressed="${ss}">${ss ? "Superset ✓" : "Superset met ↓"}</button>` : ""}
         <div class="sets">${rows}</div>
-        <div class="tools">${mode ? "" : `
+        <div class="tools">${mode || !cardShow.step ? "" : `
           <span class="tool-group"><small>${U()}</small>
           <button class="pill" type="button" data-step="${isLb() ? -5 : -2.5}" aria-label="${isLb() ? "5 lb" : "2,5 kg"} minder">${isLb() ? "−5" : "−2,5"}</button>
           <button class="pill" type="button" data-step="${isLb() ? 5 : 2.5}" aria-label="${isLb() ? "5 lb" : "2,5 kg"} meer">${isLb() ? "+5" : "+2,5"}</button></span>`}
-          <span class="tool-group"><small>${unit}</small>
+          ${!cardShow.rstep ? "" : `<span class="tool-group"><small>${unit}</small>
           <button class="pill rp" type="button" data-rstep="${mode === "time" ? -5 : -1}" aria-label="${mode === "time" ? "5 seconden" : "1 rep"} minder">${mode === "time" ? "−5" : "−1"}</button>
-          <button class="pill rp" type="button" data-rstep="${mode === "time" ? 5 : 1}" aria-label="${mode === "time" ? "5 seconden" : "1 rep"} meer">${mode === "time" ? "+5" : "+1"}</button></span>
+          <button class="pill rp" type="button" data-rstep="${mode === "time" ? 5 : 1}" aria-label="${mode === "time" ? "5 seconden" : "1 rep"} meer">${mode === "time" ? "+5" : "+1"}</button></span>`}
           ${mode ? "" : `<span class="plates" aria-live="polite"></span>`}
         </div>
         ${recHtml}
@@ -1681,7 +1688,8 @@ function renderExercisesNow(){
 
     const headBtn = li.querySelector("button.ex-head");
     if (headBtn) headBtn.onclick = () => { expanded.has(k) ? expanded.delete(k) : expanded.add(k); renderExercises(); };
-    li.querySelector("[data-recs]").onclick = () => { recsOpen = !recsOpen; lsSet("ppl.recsOpen", recsOpen); renderExercises(); };
+    const recBtn = li.querySelector("[data-recs]");
+    if (recBtn) recBtn.onclick = () => { recsOpen = !recsOpen; lsSet("ppl.recsOpen", recsOpen); renderExercises(); };
     const rc = li.querySelector("[data-rest]");
     if (rc) rc.onclick = () => { if (restName === name && !$("restBar").hidden) stopRest(); else { warmUpSound(); startRest(+rc.dataset.sec, name); } };
     const undo = li.querySelector("[data-undo]");
@@ -4463,7 +4471,8 @@ function hrMaxNow(){
 function runFitness(hm, at = today()){
   let best = null;
   Object.keys(log).filter(d => d <= at && d > addDays(at, -84)).forEach(d => runsOf(d).filter(c => c.type !== "Intervallopen" && c.km >= 2 && c.min > 0).forEach(c => {
-    const pace = c.min / c.km; if (pace < 2.5 || pace > 12) return;
+    // hills cost time: with the pace corrected for the slope (from the watch) a hilly run counts for what it was worth
+    const own = c.min / c.km, flat = c.dyn && c.dyn.gap ? c.dyn.gap / 60 : own, pace = Math.abs(flat / own - 1) < .2 ? flat : own; if (pace < 2.5 || pace > 12) return;
     const easy = hm && c.hr ? Math.max(.78, Math.min(1, 1 - (.93 - c.hr / hm.v) * 1.15)) : .9, p5 = pace * Math.pow(5 / c.km, .06) * easy;
     if (!best || p5 < best.p5) best = { p5, date: d, km: c.km, min: c.min };
   }));
@@ -4532,11 +4541,14 @@ function runCoach(p){
   // Easy runs should stay easy: with a heart rate, compare them with the top of zone 2.
   const z = runZones(p.R), hot = z.hm ? p.list.slice(Math.max(0, w.i - 2), w.i + 1).flatMap(x => x.sessions).filter(s => s.did && ["Lange duurloop", "Rustige duurloop"].includes(s.name)).map(s => Math.max(0, ...runsOf(s.did).map(c => c.hr || 0))).filter(Boolean) : [];
   const hotAvg = hot.length >= 2 ? Math.round(hot.reduce((a, b) => a + b, 0) / hot.length) : 0, tooHard = !!hotAvg && hotAvg > z.easy.hr[1];
+  // Garmin's performance condition at the end of your last run (at most 2 days ago): −5 or lower = tired, or a hot day
+  const lastRun = [0, 1, 2].flatMap(i => runsOf(addDays(now, -i)).slice().reverse())[0], pc = lastRun && lastRun.dyn ? lastRun.dyn.pc : null, flat = pc != null && pc <= -5;
   const next = w.sessions.find(s => s.date >= now && !s.did), nextText = next ? `Je volgende loopje: ${next.name}, ${next.date === now ? "vandaag" : wdShort(next.date)}, ${fmt(next.km)} km.` : "";
   const why = [`Deze week: ${km(w.done.km)} van ${fmt(w.km)} km, ${w.done.runs} van ${w.sessions.length} loopjes.`];
   if (last) why.push(`Vorige week: ${km(last.done.km)} van ${fmt(last.km)} km.`);
   if (rec != null) why.push(`Herstelscore: ${rec}%.`);
   if (tooHard) why.push(`Je rustige loopjes gingen gemiddeld op ${hotAvg} bpm, boven de ${z.easy.hr[1]} bpm van zone 2.`);
+  if (flat) why.push(`Je prestatieconditie zakte in je laatste loopje tot −${-pc}.`);
   const c = { why, tip: "", act: null };
   const wind = ["taper", "race"].includes(w.phase);
   if (tired || jump || streak >= 5){
@@ -4550,14 +4562,14 @@ function runCoach(p){
     c.tip = "Haal gemiste kilometers niet in, dat geeft sneller blessures. Ga gewoon verder met het volgende loopje.";
     c.note = nextText;
     c.after = "Je lange duurloop gaat pas omhoog als je hem haalt; dat past het schema zelf aan.";
-  } else if (past.length === 2 && past.every(x => pct(x) >= .95) && !missed.length && !w.adj && ["base", "build"].includes(w.phase) && !tooHard && (rec == null || rec >= 55) && (!usual || acute <= usual * 1.3)){
+  } else if (past.length === 2 && past.every(x => pct(x) >= .95) && !missed.length && !w.adj && !flat && ["base", "build"].includes(w.phase) && !tooHard && (rec == null || rec >= 55) && (!usual || acute <= usual * 1.3)){
     c.state = "more"; c.title = "Je mag meer doen";
     const extra = w.sessions.filter(s => s.date >= now && ["Lange duurloop", "Rustige duurloop"].includes(s.name)).reduce((s, x) => s + x.km, 0) * .1;
     c.tip = extra >= .5 ? `Je haalt je schema vlot. Maak je rustige loopjes deze week 10% langer: samen ± ${km(extra)} km extra.` : "Je haalt je schema vlot. Houd deze week dit tempo aan; volgende week mag je er 10% bij doen.";
     if (extra >= .5) c.act = { f: 1.1, label: "Maak deze week 10% langer" };
   } else {
     c.state = "ok"; c.title = "Je zit op schema";
-    c.tip = wind ? "Je bouwt af: minder kilometers zijn nu de bedoeling. Doe niets extra." : tooHard ? "Loop je rustige loopjes trager, dan herstel je beter." : !w.done.runs && !last ? "Log je loopjes als Lopen of Loopband, dan vergelijkt de app ze met je schema." : "Ga zo door.";
+    c.tip = wind ? "Je bouwt af: minder kilometers zijn nu de bedoeling. Doe niets extra." : tooHard ? "Loop je rustige loopjes trager, dan herstel je beter." : flat ? "Loop je volgende loopje rustig en slaap genoeg. Bij warm weer is zo'n lage waarde normaal." : !w.done.runs && !last ? "Log je loopjes als Lopen of Loopband, dan vergelijkt de app ze met je schema." : "Ga zo door.";
     c.note = nextText;
   }
   return c;
@@ -6763,7 +6775,7 @@ function renderVolume(){
   }
   const g = sel.value || "w", dates = Object.keys(log);
   const cardio = g === "Cardio", reports = g === "w" || g === "m" || g === "y";
-  $("cardioSum").hidden = $("cardioTypes").hidden = !cardio;
+  $("cardioSum").hidden = $("cardioTypes").hidden = $("runForm").hidden = !cardio;
   $("repBox").hidden = !reports;
   $("tiles").hidden = reports;
   if (reports){ repPeriod = g; renderReport(); return; }
@@ -6812,6 +6824,7 @@ function renderCardioStats(){
     if (v && (!o.best || v < o.best.v)) o.best = { v, lab: c.km ? paceText(v) + "/km" : paceText(v) + "/500 m" }; }));
   $("cardioTypes").innerHTML = Object.entries(perType).sort((a, b) => b[1].min - a[1].min).map(([t, o]) =>
     `<div class="rec-row"><span class="rec-name">${esc(t)}</span><span class="rec-vals"><b>${Math.round(o.min)} min</b> in ${o.n} ${o.n === 1 ? "keer" : "keer"}${o.best ? ` · snelste tempo <b>${esc(o.best.lab)}</b>` : ""}</span></div>`).join("");
+  $("runForm").innerHTML = runFormHtml();
   $("cardioSum").textContent = total ? `Deze maand: ${Math.round(monthMin)} minuten${monthKm ? ", " + fmt(Math.round(monthKm * 10) / 10) + " km" : ""}. Richtlijn: 150 minuten matige beweging per week.` : "Nog geen cardio gelogd. Kies in Training het schema Cardio.";
 }
 
@@ -7080,7 +7093,7 @@ function cardioCard(item, i, items){
     <div class="ex-body">
       <div class="prescription"><span><b>${esc(target)} min</b> · ${esc(t[3].filter(m => !["hr", "kcal"].includes(m)).map(metricName).join(", "))}</span><span class="tag cardio">cardio</span></div>
       ${sg.prevText ? `<p class="today prev-c">Vorige keer (${esc(relDate(sg.prevDate).toLowerCase())}): ${esc(sg.prevText.replace(/^[^:]+: /, ""))}</p>` : ""}
-      ${today_.length ? `<div class="bw-list">${today_.map(c => `<span class="set-pill">${esc(cardioText(c).replace(/^[^:]+: /, ""))}<button type="button" data-ct="${c.t}" aria-label="Verwijder deze cardio">×</button></span>`).join("")}</div>` : ""}
+      ${today_.length ? `<div class="bw-list">${today_.map(c => `<span class="set-pill">${esc(cardioText(c).replace(/^[^:]+: /, ""))}<button type="button" data-ct="${c.t}" aria-label="Verwijder deze cardio">×</button></span>`).join("")}</div>${today_.map(runDetail).join("")}` : ""}
       ${skipped ? `<div class="entry-row"><button class="ghost wide" type="button" data-unskip>Toch doen</button></div>` : `
       ${done ? "" : `<div class="suggest"><details class="sg-why" data-sg="${esc(name)}"${sgOpen.has(name) ? " open" : ""}><summary><b>Voorstel: ${esc(Object.entries(sg.vals).map(([m, v]) => metricText(m, v)).join(" · "))}</b></summary><span>${esc(sg.why)}</span></details>${goalCoachHtml(name)}</div>`}
       <form class="cardio-grid" id="f-${k}">${fields}</form>
@@ -12064,6 +12077,152 @@ function autoSync(sm){
   setTimeout(() => { if (endedAt === at) stravaSend(sm); }, 8000);
 }
 
+// ---------- Run details: what a running watch measures on top of time, distance and heart rate ----------
+// A run from Garmin (through intervals.icu or a .fit file), Strava, .tcx or .gpx gets two extra objects in its cardio entry:
+//   c.dyn = { tt, tm, el (s: timer, moving, elapsed), run, walk, idle (s), gap, best (s per km), vmax (km/u), w, wmax, cmax, step (m), vr (%), vo (cm),
+//             gct (ms), down (m), load, te, ta, pc (performance condition at the end), temp, resp, f: 1 = the original file was read }
+//   c.g   = { d (s per point), e (s at the end), p (s per km), h, c, w, pc }: the graphs, each at most RUN_PTS values as "a,b,,c" (empty = nothing measured)
+// Objects and strings, no arrays: the sync merges them field by field. No positions: where you ran is not kept.
+const RUN_PTS = 90;
+const isRunSport = s => /^(Run|TrailRun|VirtualRun)$/.test(s || "");
+const rd1 = v => Math.round(v * 10) / 10;
+// Energy cost of running on a slope against flat ground (Minetti 2002): the distance as if it was flat.
+function flatMetres(rec){
+  const cost = g => { g = Math.max(-.3, Math.min(.3, g)); return (((((155.4 * g - 30.4) * g - 43.3) * g + 46.3) * g + 19.5) * g + 3.6) / 3.6; };
+  const pts = rec.filter(r => r.d >= 0 && isFinite(r.alt));
+  if (pts.length < 10) return 0;
+  let from = pts[0], sum = 0;
+  pts.forEach((r, i) => { const m = r.d - from.d; if (m >= 60 || i === pts.length - 1){ if (m > 0) sum += m * cost(m >= 20 ? (r.alt - from.alt) / m : 0); from = r; } });
+  return sum;
+}
+// a = an activity as importActivity takes it, with a.run = the values above that the source gave and
+// a.rec = its samples [{ t (s), d (m), v (m/s), h, c (steps per min), w, alt (m), pc }].
+function runExtras(a){
+  const o = {}, rec = (a.rec || []).filter(r => r.t >= 0), R = a.run || {};
+  const put = (k, v, lo, hi, dec = 0) => { if (o[k] === undefined && typeof v === "number" && isFinite(v) && v >= lo && v <= hi) o[k] = Math.round(v * 10 ** dec) / 10 ** dec; };
+  const vals = k => rec.map(r => r[k]).filter(v => typeof v === "number" && isFinite(v));
+  const top = k => vals(k).reduce((m, v) => Math.max(m, v), 0), mean = k => { const l = vals(k).filter(v => v > 0); return l.length ? l.reduce((s, v) => s + v, 0) / l.length : 0; };
+  ["tt", "tm", "el", "run", "walk", "idle"].forEach(k => put(k, R[k], k === "walk" || k === "idle" ? 0 : 1, 2e5));
+  put("tm", a.moving_time, 1, 2e5); put("el", a.elapsed_time, 1, 2e5);
+  if (!a.trainer) put("gap", R.gap, 120, 1200);
+  const flat = a.trainer ? 0 : flatMetres(rec), secs = a.moving_time || a.elapsed_time;
+  if (flat > 500) put("gap", secs / flat * 1000, 120, 1200);
+  const vmax = a.max_speed || top("v");
+  if (vmax > .5 && vmax < 12){ put("vmax", vmax * 3.6, 1, 45, 1); put("best", 1000 / vmax, 80, 2000); }
+  put("w", a.average_watts || mean("w"), 1, 2000); put("wmax", a.max_watts || top("w"), 1, 3000);
+  put("cmax", R.cmax || top("c"), 60, 300);
+  put("step", R.step, .3, 3, 2); put("vr", R.vr, 1, 30, 1); put("vo", R.vo, 1, 30, 1); put("gct", R.gct, 100, 600);
+  if (!a.trainer) put("down", R.down, 0, 2e4);
+  put("load", R.load, 1, 2000); put("te", R.te, .1, 5, 1); put("ta", R.ta, .1, 5, 1); put("temp", R.temp, -40, 55); put("resp", R.resp, 5, 90);
+  const pc = vals("pc"); if (pc.length) put("pc", pc[pc.length - 1], -20, 20);
+  if (a.file) o.f = 1;
+  return { dyn: o, g: runGraphs(rec) };
+}
+function runGraphs(rec){
+  if (rec.length < 10) return null;
+  const end = rec[rec.length - 1].t, d = Math.max(1, Math.ceil(end / RUN_PTS)), n = Math.ceil((end + 1) / d), g = { d, e: Math.round(end) };
+  [["p", "v", v => v > .7 ? Math.round(1000 / v) : ""], ["h", "h", Math.round], ["c", "c", Math.round], ["w", "w", Math.round], ["pc", "pc", Math.round]].forEach(([k, f, out]) => {
+    const sum = Array(n).fill(0), cnt = Array(n).fill(0);
+    rec.forEach(r => { const v = r[f]; if (typeof v !== "number" || !isFinite(v) || (f !== "pc" && v <= 0)) return; const i = Math.floor(r.t / d); if (i < n){ sum[i] += v; cnt[i]++; } });
+    if (cnt.filter(Boolean).length >= 5) g[k] = sum.map((s, i) => cnt[i] ? out(s / cnt[i]) : "").join(",");
+  });
+  return Object.keys(g).length > 2 ? g : null;
+}
+// The entry with the new details in it, or null when there is nothing new. What the original file said stays.
+function withRunData(c, a){
+  if (!isRunSport(a.sport_type)) return null;
+  const x = runExtras(a), old = c.dyn || {}, out = Object.assign({}, c, { dyn: old.f && !a.file ? Object.assign({}, x.dyn, old) : Object.assign({}, old, x.dyn) });
+  if (x.g && !(c.g && old.f && !a.file)) out.g = x.g;
+  const hs = (a.rec || []).map(r => r.h).filter(v => v > 0), cs = (a.rec || []).map(r => r.c).filter(v => v > 60), avg = l => l.length ? l.reduce((s, v) => s + v, 0) / l.length : 0;
+  const cad = a.average_cadence > 0 ? a.average_cadence * (a.average_cadence < 120 ? 2 : 1) : avg(cs);
+  Object.entries({ km: a.distance / 1000, hr: a.average_heartrate || avg(hs), hrmax: a.max_heartrate || hs.reduce((m, v) => Math.max(m, v), 0), cad, kcal: a.calories, elev: a.trainer ? 0 : a.elevation })
+    .forEach(([k, v]) => { if (c[k] == null && v > 0) out[k] = k === "km" ? Math.round(v * 100) / 100 : Math.round(v); });
+  if (!Object.keys(out.dyn).length) delete out.dyn;
+  return deepEq(out, c) ? null : out;
+}
+// Put a changed entry back in the log. Read at that moment: the log may have changed during a download.
+function updateRun(date, t, fn){
+  const s = log[date], c = s && (s.cardio || []).find(x => x.t === t), nw = c && fn(c);
+  if (!nw) return false;
+  log = Object.assign({}, log, { [date]: Object.assign({}, s, { cardio: s.cardio.map(x => x === c ? nw : x) }) });
+  saveSession(date);
+  return true;
+}
+
+// ---------- Showing it: under the run in the log and in Training ----------
+const clockText = s => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), p = n => String(n).padStart(2, "0"); return h ? `${h}:${p(m)}:${p(s % 60)}` : `${m}:${p(s % 60)}`; };
+const kmPace = s => paceText(s / 60) + "/km";
+// key: [value of an entry, text, text of a difference]
+const RUN_FORM = {
+  w: [c => c.dyn && c.dyn.w, v => `${Math.round(v)} W`], cad: [c => c.cad, v => `${Math.round(v)} spm`], step: [c => c.dyn && c.dyn.step, v => `${fmt(Math.round(v * 100) / 100)} m`],
+  vr: [c => c.dyn && c.dyn.vr, v => `${fmt(rd1(v))}%`], vo: [c => c.dyn && c.dyn.vo, v => `${fmt(rd1(v))} cm`], gct: [c => c.dyn && c.dyn.gct, v => `${Math.round(v)} ms`]
+};
+const RUN_FORM_NAMES = { w: "Gem. vermogen", cad: "Gem. cadans", step: "Staplengte", vr: "Verticale ratio", vo: "Verticale oscillatie", gct: "Grondcontacttijd" };
+const runDiff = (k, d) => { const t = RUN_FORM[k][1](Math.abs(d)); return !/[1-9]/.test(t) ? "=" : (d > 0 ? "+" : "−") + t; };
+// Average of your (at most) 8 runs before this one; from 2 runs on.
+function runUsual(c, k){
+  const l = Object.keys(log).flatMap(d => runsOf(d)).filter(x => x.t < c.t && RUN_FORM[k][0](x) > 0).sort((a, b) => a.t < b.t ? 1 : -1).slice(0, 8).map(RUN_FORM[k][0]);
+  return l.length >= 2 ? l.reduce((s, v) => s + v, 0) / l.length : null;
+}
+const runOpen = new Set();   // open details stay open when the page is drawn again
+document.addEventListener("toggle", e => { const k = e.target.dataset && e.target.dataset.rund; if (k) runOpen[e.target.open ? "add" : "delete"](k); }, true);
+function runDetail(c){
+  const y = c.dyn || {}; if (!c.dyn && !c.g) return "";
+  let cmp = false;
+  const row = (n, v, d) => v ? `<div class="why-lv"><span>${esc(n)}</span><b>${esc(v)}${d ? ` <small>${esc(d)}</small>` : ""}</b></div>` : "";
+  const form = k => { const v = RUN_FORM[k][0](c); if (!(v > 0)) return ""; const u = runUsual(c, k); if (u) cmp = true; return row(RUN_FORM_NAMES[k], RUN_FORM[k][1](v), u ? runDiff(k, v - u) : ""); };
+  const has = (v, f) => v == null ? "" : f(v), spd = c.km && c.min ? c.km / (c.min / 60) : null, sign = v => v > 0 ? "+" + v : v < 0 ? "−" + -v : "0";
+  const parts = [
+    ["Tempo en snelheid", row("Gemiddeld tempo", spd && kmPace(3600 / spd)) + row("Hellinggecorrigeerd tempo", has(y.gap, kmPace)) + row("Beste tempo", has(y.best, kmPace)) + row("Gemiddelde snelheid", spd && `${fmt(rd1(spd))} km/u`) + row("Hoogste snelheid", has(y.vmax, v => `${fmt(v)} km/u`))],
+    ["Tijd", row("Totale tijd", has(y.tt, clockText)) + row("Tijd in beweging", has(y.tm, clockText)) + row("Verstreken tijd", has(y.el, clockText)) + row("Rentijd", has(y.run, clockText)) + row("Wandeltijd", y.walk ? clockText(y.walk) : "") + row("Inactieve tijd", has(y.idle, clockText))],
+    ["Hartslag", row("Gem. hartslag", has(c.hr, v => `${v} bpm`)) + row("Hoogste hartslag", has(c.hrmax, v => `${v} bpm`))],
+    ["Vermogen", form("w") + row("Hoogste vermogen", has(y.wmax, v => `${v} W`))],
+    ["Loopdynamiek", form("cad") + row("Hoogste cadans", has(y.cmax, v => `${v} spm`)) + ["step", "vr", "vo", "gct"].map(form).join("")],
+    ["Belasting", row("Trainingsbelasting", has(y.load, String)) + row("Aeroob trainingseffect", has(y.te, fmt)) + row("Anaeroob trainingseffect", has(y.ta, fmt)) + row("Prestatieconditie", has(y.pc, sign)) + row("Ademhaling", has(y.resp, v => `${v}/min`))],
+    ["Hoogte en weer", row("Totale stijging", has(c.elev, v => `${v} m`)) + row("Totale daling", has(y.down, v => `${v} m`)) + row("Temperatuur", has(y.temp, v => `${v} °C`))]
+  ].filter(x => x[1]).map(([h, b]) => `<div class="rd-part"><h4>${esc(h)}</h4>${b}</div>`).join("");
+  return `<details class="why rd" data-rund="${esc(c.t)}"${runOpen.has(c.t) ? " open" : ""}><summary>Loopgegevens</summary><div class="why-body"><div class="rd-parts">${parts}</div>
+    ${cmp ? `<p class="note">Het kleine getal is het verschil met het gemiddelde van je vorige loopjes.</p>` : ""}${runCharts(c)}</div></details>`;
+}
+const RUN_GRAPHS = { p: ["Tempo", v => kmPace(v)], h: ["Hartslag", v => `${v} bpm`], c: ["Cadans", v => `${v} spm`], w: ["Vermogen", v => `${v} W`], pc: ["Prestatieconditie", v => v > 0 ? "+" + v : String(v).replace("-", "−")] };
+const runSeries = s => String(s || "").split(",").map(x => x === "" ? null : +x);
+function runCharts(c){
+  const g = c.g; if (!g) return "";
+  return Object.entries(RUN_GRAPHS).filter(([k]) => g[k]).map(([k, [name, text]]) => {
+    const v = runSeries(g[k]), ok = v.filter(x => x != null), sorted = ok.slice().sort((a, b) => a - b), W = 320, H = 96, top = 6, bot = 80, L = 44;
+    if (ok.length < 2) return "";
+    // a stop or a few steps of walking must not flatten the rest of the line
+    let lo = k === "pc" ? Math.min(-5, sorted[0]) : k === "p" ? sorted[0] : sorted[Math.floor(ok.length * .03)], hi = k === "pc" ? Math.max(5, sorted[ok.length - 1]) : k === "p" ? sorted[Math.ceil((ok.length - 1) * .97)] : sorted[ok.length - 1];
+    if (hi - lo < 4){ lo -= 2; hi += 2; }
+    const x = i => L + i / Math.max(1, v.length - 1) * (W - L - 4), y = n => { const f = (Math.max(lo, Math.min(hi, n)) - lo) / (hi - lo); return k === "p" ? top + f * (bot - top) : bot - f * (bot - top); };
+    let d = "", pen = false; v.forEach((n, i) => { if (n == null){ pen = false; return; } d += (pen ? "L" : "M") + x(i).toFixed(1) + "," + y(n).toFixed(1); pen = true; });
+    const avg = { p: c.km && c.min ? c.min * 60 / c.km : null, h: c.hr, c: c.cad, w: (c.dyn || {}).w, pc: 0 }[k], short = n => k === "p" ? paceText(n / 60) : String(n);
+    const end = clockText(g.e), base = avg == null || avg < lo || avg > hi ? "" : `<line class="rd-avg" x1="${L}" x2="${W - 4}" y1="${y(avg).toFixed(1)}" y2="${y(avg).toFixed(1)}"/>`;
+    return `<figure class="rd-fig"><figcaption><b>${esc(name)}</b><span class="rd-at" aria-hidden="true"></span></figcaption>
+      <svg class="rd-svg" viewBox="0 0 ${W} ${H}" data-k="${k}" data-v="${g[k]}" data-d="${+g.d}" role="img" aria-label="${esc(tr(name))}: ${esc(text(k === "p" ? hi : lo))} – ${esc(text(k === "p" ? lo : hi))}">
+      <line class="c-grid" x1="${L}" x2="${W - 4}" y1="${top}" y2="${top}"/><line class="c-grid" x1="${L}" x2="${W - 4}" y1="${bot}" y2="${bot}"/>
+      <text class="c-axis" x="${L - 6}" y="${top + 6}" text-anchor="end">${short(k === "p" ? lo : hi)}</text><text class="c-axis" x="${L - 6}" y="${bot + 2}" text-anchor="end">${short(k === "p" ? hi : lo)}</text>
+      ${base}<path class="c-line thin" d="${d}"/><line class="c-cross" x1="0" x2="0" y1="${top}" y2="${bot}" visibility="hidden"/>
+      <text class="c-axis" x="${L}" y="${H - 2}">0:00</text><text class="c-axis" x="${W - 4}" y="${H - 2}" text-anchor="end">${end}</text></svg></figure>`;
+  }).join("");
+}
+// Point at a graph (or drag a finger over it) to read the value at that moment.
+function runPoint(e){
+  const s = e.target.closest && e.target.closest(".rd-svg"); if (!s) return;
+  const v = runSeries(s.dataset.v), r = s.getBoundingClientRect(), px = (e.clientX - r.left) * 320 / r.width, i = Math.max(0, Math.min(v.length - 1, Math.round((px - 44) / 272 * (v.length - 1))));
+  const cross = s.querySelector(".c-cross"), x = 44 + i / Math.max(1, v.length - 1) * 272;
+  cross.setAttribute("x1", x); cross.setAttribute("x2", x); cross.setAttribute("visibility", "visible");
+  s.closest("figure").querySelector(".rd-at").textContent = `${clockText(i * s.dataset.d)} · ${v[i] == null ? "–" : RUN_GRAPHS[s.dataset.k][1](v[i])}`;
+}
+document.addEventListener("pointermove", runPoint); document.addEventListener("pointerdown", runPoint);
+
+// ---------- Analytics → Cardio: your running form over the last 4 weeks ----------
+function runFormHtml(){
+  const span = (a, b) => Object.keys(log).filter(d => daysAgo(d) >= a && daysAgo(d) < b).flatMap(d => runsOf(d)), now = span(0, 28), was = span(28, 56);
+  const avg = (l, k) => { const v = l.map(RUN_FORM[k][0]).filter(x => x > 0); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
+  const rows = Object.keys(RUN_FORM).map(k => { const a = avg(now, k), b = avg(was, k); return a ? `<div class="why-lv"><span>${esc(RUN_FORM_NAMES[k])}</span><b>${esc(RUN_FORM[k][1](a))}${b ? ` <small>${esc(runDiff(k, a - b))}</small>` : ""}</b></div>` : ""; }).join("");
+  return rows ? `<h4>Je looptechniek</h4>${rows}<p class="note">Gemiddelde van je loopjes in de laatste 4 weken. Het kleine getal is het verschil met de 4 weken ervoor.</p>` : "";
+}
 // ---------- Activities from other apps into the log: Garmin Connect → Strava → FPT, or a .fit/.tcx/.gpx file ----------
 // Garmin only opens its own API to approved partners, but Garmin Connect passes every activity on to Strava.
 // Each activity becomes a cardio entry, as if you logged it here: under its scheme (a run under Lopen), so records,
@@ -12080,8 +12239,11 @@ function importLabel(type, min){
   })));
   return best || "Cardio · " + type;
 }
+const findActivity = (a, type, date, min) => { const l = (log[date] || {}).cardio || [];
+  return l.find(c => c.sid === a.id) || l.find(c => c.type === type && Math.abs((c.min || 0) - min) <= Math.max(3, min * 0.15)); };
 // a = { id, name, sport_type, trainer, start_date (UTC), start_date_local, moving_time, elapsed_time (s), distance (m), elevation, average_speed (m/s),
-//       average_heartrate, max_heartrate, average_cadence, average_watts, calories, device_name }. Returns the new entry, or null.
+//       average_heartrate, max_heartrate, average_cadence, average_watts, calories, device_name,
+//       max_speed, max_watts, run and rec (a run's details, see run-data.js) }. Returns the new entry, or null.
 function importActivity(a, src){
   const type = a.trainer && a.sport_type === "Run" ? "Loopband" : IN_SPORT[a.sport_type], t = type && cardioType(type);
   if (!t || !a.start_date) return null;
@@ -12090,10 +12252,11 @@ function importActivity(a, src){
   const date = (a.start_date_local || "").slice(0, 10) || today();
   const end = new Date(Date.parse(a.start_date) + (a.elapsed_time || secs) * 1000).toISOString();
   const prev = log[date] || { date, days: [], ex: {} };
-  // already in the log: the same activity, or the same thing you logged by hand
-  if ((prev.cardio || []).some(c => c.sid === a.id || (c.type === type && Math.abs((c.min || 0) - min) <= Math.max(3, min * 0.15)))) return null;
+  // already in the log: the same activity, or the same thing you logged by hand. Only what was missing is added (run-data.js).
+  const same = findActivity(a, type, date, min);
+  if (same){ updateRun(date, same.t, c => withRunData(c, a)); return null; }
   const keys = t[3], r1 = v => Math.round(v * 10) / 10;
-  const e = { type, t: end, min, src, sid: a.id };
+  let e = { type, t: end, min, src, sid: a.id };
   if (a.distance > 0) keys.includes("m") ? e.m = Math.round(a.distance) : e.km = Math.round(a.distance / 10) / 100;
   if (a.average_speed > 0 && keys.includes("speed")) e.speed = r1(a.average_speed * 3.6);
   if (a.average_heartrate > 0) e.hr = Math.round(a.average_heartrate);
@@ -12104,6 +12267,7 @@ function importActivity(a, src){
   if (a.elevation > 0 && !a.trainer) e.elev = Math.round(a.elevation);
   if (a.name) e.name = String(a.name).slice(0, 80);
   if (a.device_name) e.dev = String(a.device_name).slice(0, 60);
+  e = withRunData(e, a) || e;
   const label = importLabel(type, min);
   log = Object.assign({}, log, { [date]: Object.assign({}, prev, { days: prev.days.includes(label) ? prev.days : prev.days.concat([label]),
     cardio: (prev.cardio || []).concat([e]).sort((x, y) => x.t < y.t ? -1 : 1) }) });
@@ -12116,6 +12280,9 @@ function imported(list){
   const e = list[list.length - 1], what = `${e.type}: ${cardioText(e).replace(/^[^:]+: /, "").split(" · ").slice(0, 2).join(" · ")}`;
   toast(list.length === 1 ? `In je logboek gezet: ${what}` : `${list.length} activiteiten in je logboek gezet.`);
 }
+// Strava's streams ({ time: [...], heartrate: [...], … }) as samples of a run.
+const stravaRec = s => (s.time || []).map((t, i) => { const at = k => s[k] && s[k][i] != null ? s[k][i] : undefined, c = at("cadence");
+  return { t, d: at("distance"), v: at("velocity_smooth"), h: at("heartrate"), c: c === undefined ? undefined : c * 2, w: at("watts"), alt: at("altitude") }; });
 // Fetch new Strava activities: on start, when the app comes back to the front (every few minutes at most) and with "Nu ophalen".
 let pulledAt = 0, pulling = false;
 async function stravaPull(manual){
@@ -12130,6 +12297,7 @@ async function stravaPull(manual){
     (j.activities || []).sort((a, b) => a.start_date < b.start_date ? -1 : 1).forEach(a => {
       got.push(a.id);
       if (sent.has((a.start_date_local || "").slice(0, 19))) return;   // sent from here
+      if (a.streams) a.rec = stravaRec(a.streams);
       const e = importActivity(a, "strava"); if (e) added.push(e);
     });
     if (got.length){ L.got = (L.got || []).concat(got).slice(-80); savePrefs(); }
@@ -12143,18 +12311,26 @@ async function stravaPull(manual){
   pulling = false;
 }
 
+// The bytes of an activity file as an activity, or null when it is another kind of file.
+async function readActivity(buf, name = ""){
+  if (buf[0] === 0x1f && buf[1] === 0x8b) buf = new Uint8Array(await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
+  if (buf[0] === 0x50 && buf[1] === 0x4b){ [name, buf] = await unzipFirst(buf); }
+  const text = () => new TextDecoder().decode(buf);
+  const a = /\.fit$/.test(name) || String.fromCharCode(...buf.slice(8, 12)) === ".FIT" ? fitActivity(buf) : /<TrainingCenterDatabase/.test(text()) ? tcxActivity(text()) : /<gpx/.test(text()) ? gpxActivity(text()) : null;
+  if (a) a.file = true;
+  return a;
+}
 // A file from Garmin Connect (Exporteren: origineel .fit in een .zip, .tcx or .gpx) or another sport app.
 async function importFile(file){
   try {
-    let buf = new Uint8Array(await file.arrayBuffer()), name = file.name.toLowerCase();
-    if (buf[0] === 0x50 && buf[1] === 0x4b){ [name, buf] = await unzipFirst(buf); }
-    const text = () => new TextDecoder().decode(buf);
-    const a = /\.fit$/.test(name) || String.fromCharCode(...buf.slice(8, 12)) === ".FIT" ? fitActivity(buf) : /<TrainingCenterDatabase/.test(text()) ? tcxActivity(text()) : /<gpx/.test(text()) ? gpxActivity(text()) : null;
+    const a = await readActivity(new Uint8Array(await file.arrayBuffer()), file.name.toLowerCase());
     if (!a){ toast("Dit bestand kan FPT niet lezen. Gebruik een .fit-, .tcx- of .gpx-bestand."); return; }
     if (!IN_SPORT[a.sport_type] && !(a.trainer && a.sport_type === "Run")){ toast("Deze sport kan FPT nog niet in het logboek zetten."); return; }
     a.id = "f" + Date.parse(a.start_date);
-    const e = importActivity(a, "file");
-    e ? imported([e]) : toast("Deze activiteit staat al in je logboek.");
+    const before = log, e = importActivity(a, "file");
+    if (e) imported([e]);
+    else if (log !== before){ render(); if (page === "stats") renderStats(); toast("De extra loopgegevens staan nu bij dit loopje in je logboek."); }
+    else toast("Deze activiteit staat al in je logboek.");
   } catch { toast("Dit bestand kan FPT niet lezen. Gebruik een .fit-, .tcx- of .gpx-bestand."); }
 }
 // The first .fit/.tcx/.gpx in a .zip (Garmin's "Origineel exporteren").
@@ -12175,19 +12351,22 @@ async function unzipFirst(b){
   throw new Error("zip");
 }
 const isoAt = ms => { const d = new Date(ms), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; };
-// FIT: read the session message (global 18); the totals are in there.
+// FIT: the session message (global 18) has the totals, the records (20) the samples, the splits (312) running, walking and standing.
 function fitActivity(b){
   const v = new DataView(b.buffer, b.byteOffset, b.byteLength), defs = {}, hs = b[0], end = hs + v.getUint32(4, true);
-  let p = hs, ses = null, dev = "";
-  const val = (o, size, le) => size === 1 ? b[o] : size === 2 ? v.getUint16(o, le) : size === 4 ? v.getUint32(o, le) : null;
-  const BAD = { 1: 0xff, 2: 0xffff, 4: 0xffffffff };
+  let p = hs, ses = null, dev = "", clock = 0;
+  const recs = [], split = {};
+  // per base type: size, reader and the value that means "not measured"; text and lists are skipped
+  const TYPES = { 0: [1, o => b[o], 0xff], 1: [1, o => v.getInt8(o), 0x7f], 2: [1, o => b[o], 0xff], 3: [2, (o, le) => v.getInt16(o, le), 0x7fff], 4: [2, (o, le) => v.getUint16(o, le), 0xffff],
+    5: [4, (o, le) => v.getInt32(o, le), 0x7fffffff], 6: [4, (o, le) => v.getUint32(o, le), 0xffffffff], 8: [4, (o, le) => v.getFloat32(o, le), NaN], 10: [1, o => b[o], 0], 11: [2, (o, le) => v.getUint16(o, le), 0], 12: [4, (o, le) => v.getUint32(o, le), 0] };
+  const val = (o, size, le, base) => { const t = TYPES[base & 31]; if (!t || t[0] !== size) return null; const x = t[1](o, le); return x === t[2] || x !== x ? null : x; };
   while (p < end){
     const h = b[p++];
-    if (h & 0x80){ readMsg(defs[(h >> 5) & 3]); continue; }
+    if (h & 0x80){ const s = h & 31; clock += (s - (clock & 31) + 32) & 31; readMsg(defs[(h >> 5) & 3]); continue; }   // short header: seconds since the last time
     const local = h & 15;
     if (h & 0x40){
       const le = b[p + 1] === 0, gnum = v.getUint16(p + 2, le), nf = b[p + 4]; p += 5;
-      const fields = []; for (let i = 0; i < nf; i++, p += 3) fields.push([b[p], b[p + 1]]);
+      const fields = []; for (let i = 0; i < nf; i++, p += 3) fields.push([b[p], b[p + 1], b[p + 2]]);
       let devSize = 0; if (h & 0x20){ const nd = b[p++]; for (let i = 0; i < nd; i++, p += 3) devSize += b[p + 1]; }
       defs[local] = { le, gnum, fields, devSize };
     } else readMsg(defs[local]);
@@ -12195,8 +12374,11 @@ function fitActivity(b){
   function readMsg(d){
     if (!d) throw new Error("fit");
     const m = {};
-    d.fields.forEach(([num, size]) => { const x = val(p, size, d.le); if (x !== null && x !== BAD[size]) m[num] = x; p += size; });
+    d.fields.forEach(([num, size, base]) => { const x = val(p, size, d.le, base); if (x !== null) m[num] = x; p += size; });
     p += d.devSize;
+    if (m[253]) clock = m[253];
+    if (d.gnum === 20) recs.push([clock, m]);
+    if (d.gnum === 312 && m[2]) split[m[0]] = (split[m[0]] || 0) + m[2] / 1000;   // 17 running, 18 walking, 22 standing
     if (d.gnum === 18 && !ses) ses = m;
     if (d.gnum === 0 && m[2] && !dev) dev = m[1] === 1 ? "Garmin" : "";   // file_id: manufacturer 1 = Garmin
   }
@@ -12204,12 +12386,24 @@ function fitActivity(b){
   const sport = ses[5], sub = ses[6];
   const SP = { 1: sub === 1 ? "VirtualRun" : sub === 3 ? "TrailRun" : "Run", 2: sub === 6 || sub === 58 ? "VirtualRide" : "Ride", 5: "Swim", 11: "Walk", 17: "Hike", 15: "Rowing",
     4: { 1: "VirtualRun", 6: "VirtualRide", 14: "Rowing", 15: "Elliptical", 16: "StairStepper" }[sub] };
-  const start = (ses[2] + 631065600) * 1000;
+  const start = (ses[2] + 631065600) * 1000, x = (k, f) => ses[k] === undefined ? undefined : ses[k] / f, speed = (big, small) => (ses[big] || ses[small] || 0) / 1000;
+  const foot = sport === 1, cad = (whole, part) => ses[whole] ? (ses[whole] + (ses[part] || 0) / 128) * (foot ? 2 : 1) : 0;
+  const rec = !foot ? [] : recs.map(([t, m]) => ({ t: t - ses[2], d: m[5] === undefined ? undefined : m[5] / 100, v: m[73] !== undefined ? m[73] / 1000 : m[6] !== undefined ? m[6] / 1000 : undefined, h: m[3], c: m[4] === undefined ? undefined : (m[4] + (m[53] || 0) / 128) * 2, w: m[7],
+    alt: m[78] !== undefined ? m[78] / 5 - 500 : m[2] !== undefined ? m[2] / 5 - 500 : undefined,
+    pc: m[90] === undefined ? undefined : m[90] >= 60 ? m[90] - 100 : m[90] })).filter(r => r.t >= 0 && r.t <= (ses[7] || ses[8]) / 1000 + 1);   // 90: performance condition, not in Garmin's documentation (100 = 0)
+  // time in motion, when the watch does not say it: the seconds with speed
+  const moving = x(59, 1000) || rec.reduce((s, r, i) => { const dt = i ? r.t - rec[i - 1].t : 0; return s + (dt > 0 && dt <= 10 && r.v > .5 ? dt : 0); }, 0);
+  const run = foot ? { tt: x(8, 1000), tm: moving || undefined, el: x(7, 1000), run: split[17], walk: split[18], idle: split[22], gap: ses[211] ? 1e6 / ses[211] : undefined, cmax: cad(19, 93), step: x(134, 1e4), vr: x(132, 100), vo: x(89, 100), gct: x(91, 10), down: ses[23],
+    load: x(168, 65536), te: x(24, 10), ta: x(137, 10), temp: ses[57], resp: x(169, 100) || ses[147] } : null;
   return { name: "", sport_type: SP[sport] || "", trainer: sub === 1 || sub === 6 || sport === 4, start_date: new Date(start).toISOString(), start_date_local: isoAt(start),
     moving_time: (ses[8] || ses[7] || 0) / 1000, elapsed_time: (ses[7] || ses[8] || 0) / 1000, distance: (ses[9] || 0) / 100, elevation: ses[22] || 0,
-    average_speed: (ses[14] || 0) / 1000, average_heartrate: ses[16] || 0, max_heartrate: ses[17] || 0, average_cadence: ses[18] || 0, average_watts: ses[20] || 0,
+    average_speed: speed(124, 14), max_speed: speed(125, 15), max_watts: ses[21] || 0, run, rec, average_heartrate: ses[16] || 0, max_heartrate: ses[17] || 0, average_cadence: foot ? cad(18, 92) : ses[18] || 0, average_watts: ses[20] || 0,
     calories: ses[11] || 0, device_name: dev };
 }
+// the number in an element whatever its namespace prefix ("ns3:RunCadence")
+const xany = (el, re) => { const x = [...el.getElementsByTagName("*")].find(e => re.test(e.tagName)); return x ? parseFloat(x.textContent) : undefined; };
+// speed from distance over about 10 seconds, when the file has none
+function addSpeed(rec){ rec.forEach((r, i) => { if (r.v !== undefined) return; let j = i; while (j > 0 && r.t - rec[j].t < 10) j--; const dt = r.t - rec[j].t; if (dt > 0 && dt < 60 && r.d >= 0 && rec[j].d >= 0) r.v = (r.d - rec[j].d) / dt; }); return rec; }
 const xmlDoc = s => new DOMParser().parseFromString(s, "application/xml");
 const xnum = (el, tag) => { const x = el && el.getElementsByTagName(tag)[0]; return x ? parseFloat(x.textContent) || 0 : 0; };
 function tcxActivity(s){
@@ -12219,7 +12413,9 @@ function tcxActivity(s){
   const hr = laps.reduce((a, l) => a + xnum(l.getElementsByTagName("AverageHeartRateBpm")[0], "Value") * xnum(l, "TotalTimeSeconds"), 0) / (secs || 1);
   const alts = [...act.getElementsByTagName("AltitudeMeters")].map(x => parseFloat(x.textContent));
   const sport = (act.getAttribute("Sport") || "").toLowerCase(), notes = act.getElementsByTagName("Notes")[0], creator = act.getElementsByTagName("Creator")[0];
-  return { name: notes ? notes.textContent.trim().split("\n")[0] : "", sport_type: sport === "running" ? "Run" : sport === "biking" ? "Ride" : "", start_date: new Date(start).toISOString(), start_date_local: isoAt(start),
+  const rec = sport !== "running" ? [] : addSpeed([...act.getElementsByTagName("Trackpoint")].map(q => { const n = re => xany(q, re), c = n(/(^|:)RunCadence$/), hb = q.getElementsByTagName("HeartRateBpm")[0];
+    return { t: (Date.parse((q.getElementsByTagName("Time")[0] || {}).textContent) - start) / 1000, d: n(/^DistanceMeters$/), alt: n(/^AltitudeMeters$/), v: n(/(^|:)Speed$/), h: hb ? xnum(hb, "Value") : undefined, c: c === undefined ? undefined : c * 2, w: n(/(^|:)Watts$/) }; }));
+  return { rec, name: notes ? notes.textContent.trim().split("\n")[0] : "", sport_type: sport === "running" ? "Run" : sport === "biking" ? "Ride" : "", start_date: new Date(start).toISOString(), start_date_local: isoAt(start),
     moving_time: secs, elapsed_time: secs, distance: laps.reduce((a, l) => a + xnum(l, "DistanceMeters"), 0), elevation: climb(alts),
     average_heartrate: hr, max_heartrate: Math.max(0, ...laps.map(l => xnum(l.getElementsByTagName("MaximumHeartRateBpm")[0], "Value"))),
     calories: laps.reduce((a, l) => a + xnum(l, "Calories"), 0), device_name: creator ? (creator.getElementsByTagName("Name")[0] || {}).textContent || "" : "" };
@@ -12228,16 +12424,17 @@ function tcxActivity(s){
 function climb(alts){ let up = 0, ref = alts.find(isFinite); alts.filter(isFinite).forEach(a => { if (a > ref + 2){ up += a - ref; ref = a; } else if (a < ref - 2) ref = a; }); return up; }
 function gpxActivity(s){
   const doc = xmlDoc(s), pts = [...doc.getElementsByTagName("trkpt")].map(p => ({ lat: +p.getAttribute("lat"), lon: +p.getAttribute("lon"), t: Date.parse((p.getElementsByTagName("time")[0] || {}).textContent),
-    ele: xnum(p, "ele"), hr: [...p.getElementsByTagName("*")].filter(x => /(^|:)hr$/.test(x.tagName)).map(x => +x.textContent)[0] || 0 })).filter(p => isFinite(p.t));
+    ele: xnum(p, "ele"), alt: xany(p, /^ele$/), cad: xany(p, /(^|:)cad$/), w: xany(p, /(^|:)(power|PowerInWatts)$/), hr: [...p.getElementsByTagName("*")].filter(x => /(^|:)hr$/.test(x.tagName)).map(x => +x.textContent)[0] || 0 })).filter(p => isFinite(p.t));
   if (pts.length < 2) return null;
   const R = 6371000, rad = x => x * Math.PI / 180;
   let dist = 0; for (let i = 1; i < pts.length; i++){
     const a = pts[i - 1], b = pts[i], h = Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lon - a.lon) / 2) ** 2;
-    dist += 2 * R * Math.asin(Math.sqrt(h));
+    dist += 2 * R * Math.asin(Math.sqrt(h)); b.d = dist;
   }
   const hrs = pts.map(p => p.hr).filter(Boolean), type = ((doc.getElementsByTagName("type")[0] || {}).textContent || "").toLowerCase(), nm = doc.getElementsByTagName("name")[0];
   const secs = (pts[pts.length - 1].t - pts[0].t) / 1000;
-  return { name: nm ? nm.textContent.trim() : "", sport_type: /run/.test(type) ? "Run" : /cycl|bik|rid/.test(type) ? "Ride" : /hik/.test(type) ? "Hike" : /walk/.test(type) ? "Walk" : /swim/.test(type) ? "Swim" : "Run",
+  const rec = addSpeed(pts.map(p => ({ t: (p.t - pts[0].t) / 1000, d: p.d || 0, alt: p.alt, h: p.hr || undefined, c: p.cad === undefined ? undefined : p.cad * (p.cad < 120 ? 2 : 1), w: p.w })));
+  return { rec, name: nm ? nm.textContent.trim() : "", sport_type: /run/.test(type) ? "Run" : /cycl|bik|rid/.test(type) ? "Ride" : /hik/.test(type) ? "Hike" : /walk/.test(type) ? "Walk" : /swim/.test(type) ? "Swim" : "Run",
     start_date: new Date(pts[0].t).toISOString(), start_date_local: isoAt(pts[0].t), moving_time: secs, elapsed_time: secs, distance: dist, elevation: climb(pts.map(p => p.ele)),
     average_heartrate: hrs.length ? hrs.reduce((a, b) => a + b, 0) / hrs.length : 0, max_heartrate: hrs.length ? Math.max(...hrs) : 0, calories: 0,
     device_name: (doc.documentElement.getAttribute("creator") || "").slice(0, 60) };
@@ -12507,6 +12704,27 @@ async function bodySync(manual){
     else await run();
   } catch { wellBusy = false; bodySyncBtn(); }
 }
+// The running numbers intervals.icu has itself. Lengths come in mm from Garmin; cm and m are taken as they are.
+const icuRun = a => ({ tt: a.icu_recording_time, down: a.total_elevation_loss, gap: a.gap > 0 ? 1000 / a.gap : undefined, temp: a.average_temp == null ? undefined : a.average_temp, vr: a.average_vertical_ratio || undefined, gct: a.average_stance_time || undefined,
+  step: a.average_step_length > 10 ? a.average_step_length / 1000 : a.average_step_length || undefined, vo: a.average_vertical_oscillation > 25 ? a.average_vertical_oscillation / 10 : a.average_vertical_oscillation || undefined });
+// The original Garmin file of your runs of the last two weeks, once per run: the graphs, power, performance condition and
+// training load are only in there. Also for runs that were in the log before the app read those.
+async function icuFiles(L, list){
+  let n = 0;
+  const runs = list.filter(a => isRunSport(a.type) && !a._note && a.source !== "STRAVA" && a.start_date_local).sort((a, b) => a.start_date_local < b.start_date_local ? 1 : -1);
+  for (const a of runs){
+    const date = a.start_date_local.slice(0, 10), min = (a.moving_time || a.elapsed_time) / 60;
+    const c = findActivity({ id: "icu" + a.id }, a.trainer && a.type === "Run" ? "Loopband" : IN_SPORT[a.type], date, min);
+    if (!c || (c.dyn && c.dyn.f)) continue;
+    let r; try { r = await fetch(`https://intervals.icu/api/v1/activity/${encodeURIComponent(a.id)}/file`, { headers: { Authorization: "Basic " + btoa("API_KEY:" + L.key) } }); } catch { break; }   // no connection: next time
+    if (r.status === 429 || r.status >= 500) break;
+    let f = null; if (r.ok) try { f = await readActivity(new Uint8Array(await r.arrayBuffer())); } catch {}
+    // no file, or one FPT cannot read: do not ask for it again
+    if (updateRun(date, c.t, x => f && isRunSport(f.sport_type) ? withRunData(x, f) : Object.assign({}, x, { dyn: Object.assign({}, x.dyn, { f: 1 }) }))) n++;
+    if (n >= 10) break;
+  }
+  return n;
+}
 let icuAt = 0, icuBusy = false;
 async function icuPull(manual){
   const L = links().intervals;
@@ -12524,13 +12742,14 @@ async function icuPull(manual){
         got.push(String(a.id));
         const e = importActivity({ id: "icu" + a.id, name: a.name, sport_type: a.type, trainer: !!a.trainer, start_date: a.start_date || a.start_date_local, start_date_local: a.start_date_local,
           moving_time: a.moving_time, elapsed_time: a.elapsed_time, distance: a.distance || a.icu_distance, elevation: a.total_elevation_gain, average_speed: a.average_speed,
-          average_heartrate: a.average_heartrate, max_heartrate: a.max_heartrate, average_cadence: a.average_cadence, average_watts: a.icu_average_watts, calories: a.calories,
+          max_speed: a.max_speed, run: icuRun(a), average_heartrate: a.average_heartrate, max_heartrate: a.max_heartrate, average_cadence: a.average_cadence, average_watts: a.icu_average_watts, calories: a.calories,
           device_name: a.device_name }, "intervals");
         if (e) added.push(e);
       });
     if (got.length){ L.got = (L.got || []).concat(got).slice(-80); savePrefs(); }
     if (L.bad){ delete L.bad; savePrefs(); renderLinks(); }
     imported(added);
+    if (await icuFiles(L, Array.isArray(list) ? list : [])) syncRender();
     if (manual && !added.length) toast(nw ? "Gewicht en fysiologie bijgewerkt. Geen nieuwe activiteiten." : "Geen nieuwe activiteiten op intervals.icu.");
   } catch (e) {
     if (e.code === "key"){ L.bad = true; savePrefs(); renderLinks(); if (manual) toast("intervals.icu weigert je API-sleutel. Koppel opnieuw met een nieuwe sleutel."); }

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-l9xjwUgu1OkdHeNLkorZ/aP2Bgu1XrfKtk37KKlnPJg=' 'sha256-o5j+tnyJ146Nb7tnUrd5ZYLIi7+bSOV8xI7IEitcV4Q='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-+dmBOmpj1oMN2H+uIK8q+CODaWeWCPIeNQ9SI8KdHPc=' 'sha256-aESjasMrxhU+XrHOR6WFhThDaM2uSGmhuAC9RHjKjmM='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=1d6d9a7071">
+<link rel="preload" as="script" href="app.js?v=afa3ca7d16">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi", "tr", "id", "ja"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=264d0c2b47", "fr": "i18n/fr.js?v=9a4774e4d2", "es": "i18n/es.js?v=844d6fd7d7", "de": "i18n/de.js?v=da70a44c24", "it": "i18n/it.js?v=d8bf6ebe82", "pt": "i18n/pt.js?v=c60b22182f", "ru": "i18n/ru.js?v=2152248801", "zh": "i18n/zh.js?v=6d85641c32", "ar": "i18n/ar.js?v=6ae1c1ad95", "hi": "i18n/hi.js?v=c288da8426", "tr": "i18n/tr.js?v=9c8b62ce9e", "id": "i18n/id.js?v=9946e18138", "ja": "i18n/ja.js?v=e4c4901a21"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=5ab29732cf", "fr": "i18n/fr.js?v=f551d92315", "es": "i18n/es.js?v=2ad0246e5e", "de": "i18n/de.js?v=568f1fdfbf", "it": "i18n/it.js?v=a920b8c82d", "pt": "i18n/pt.js?v=d74cf425e4", "ru": "i18n/ru.js?v=dcd9838949", "zh": "i18n/zh.js?v=8a68a8047e", "ar": "i18n/ar.js?v=83b4b7f404", "hi": "i18n/hi.js?v=c504ca72b2", "tr": "i18n/tr.js?v=c7d7cdd19d", "id": "i18n/id.js?v=6fbb09145d", "ja": "i18n/ja.js?v=d9d109abc1"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -1107,6 +1107,21 @@ body.rest-each #restBar{display:none}
 #volGroup{font:inherit;font-weight:600;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;align-self:flex-start}
 
 .records-list[hidden]{display:none}
+/* ---------- Run details (run-data.js): numbers and graphs of a run, and your running form in Analytics ---------- */
+.session-ex li > .rd,.ex .rd{flex:1 1 100%;min-width:0}
+.rd-parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px 18px}
+.rd-part h4,.run-form h4{margin:0 0 2px;font-size:.82rem;font-weight:700;color:var(--ink)}
+.rd .why-lv,.run-form .why-lv{padding:4px 0;border-bottom:1px solid var(--line);border-radius:0}
+.rd .why-lv b,.run-form .why-lv b{white-space:nowrap}
+.rd .why-lv small,.run-form .why-lv small{font-weight:500;color:var(--muted);margin-inline-start:6px}
+.rd-fig{margin:8px 0 0}
+.rd-fig figcaption{display:flex;justify-content:space-between;gap:10px;font-size:.82rem}
+.rd-at{color:var(--muted);font-variant-numeric:tabular-nums}
+.rd-svg{display:block;width:100%;height:auto;direction:ltr;touch-action:pan-y;cursor:crosshair}
+.rd-svg .c-axis{font-size:10px}
+.rd-avg{stroke:var(--muted);stroke-width:1;stroke-dasharray:2 3}
+.run-form{margin-top:14px;font-size:.88rem}
+.run-form:empty{display:none}
 /* ---------- Welcome, onboarding ---------- */
 /* Welcome */
 .welcome{position:fixed;inset:0;z-index:30;background:color-mix(in srgb,var(--ink) 55%,transparent);display:grid;place-items:center;
@@ -1966,6 +1981,7 @@ h1,h2,h3{overflow-wrap:anywhere}
           <p class="note" id="volNote"></p>
           <p class="note" id="cardioSum"></p>
           <div class="records-list" id="cardioTypes"></div>
+          <div class="run-form" id="runForm"></div>
         </div>
       </section>
       <section class="panel mod" data-mod="progress" id="chartPanel" data-need>
@@ -2258,6 +2274,9 @@ h1,h2,h3{overflow-wrap:anywhere}
       <button id="focusToggle" type="button"><span aria-hidden="true">▤</span> <span id="focusLabel">Alles tonen</span></button>
       <button id="shuffleBtn" type="button"><span aria-hidden="true">⤮</span> <span>Volgorde husselen</span></button>
       <button id="restEachBtn" type="button" aria-pressed="false"><span aria-hidden="true">⏱</span> <span>Rusttimer bij elke oefening</span></button>
+      <button type="button" data-show="rec" aria-pressed="true"><span aria-hidden="true">★</span> <span>Records</span></button>
+      <button type="button" data-show="rstep" aria-pressed="true"><span aria-hidden="true">±</span> <span>Knoppen voor reps (±1)</span></button>
+      <button type="button" data-show="step" aria-pressed="true"><span aria-hidden="true">±</span> <span id="stepLabel">Knoppen voor kg (±2,5)</span></button>
       <button id="durBtn" type="button" aria-pressed="false" aria-expanded="false"><span aria-hidden="true">◔</span> <span>Duur van de training</span></button>
       <button id="varyBtn" type="button" aria-pressed="false"><span aria-hidden="true">⇄</span> <span>Oefening vervangen</span></button>
     </div>
@@ -2656,6 +2675,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=1d6d9a7071"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=afa3ca7d16"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

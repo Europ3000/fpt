@@ -116,7 +116,14 @@ Deno.serve(async (req) => {
       for (const a of list.filter((x) => !skip.has(String(x.id))).slice(0, 15)) {
         // The list leaves out calories and the device: those come with the activity itself.
         const d = await fetch(`https://www.strava.com/api/v3/activities/${a.id}`, { headers: H }).then((x) => x.ok ? x.json() : a).catch(() => a);
+        // A run also brings its samples, for the graphs in the log (no positions).
+        const streams: Record<string, unknown> = {};
+        if (/^(Run|TrailRun|VirtualRun)$/.test(d.sport_type || d.type || "")) {
+          const s = await fetch(`https://www.strava.com/api/v3/activities/${a.id}/streams?keys=time,distance,velocity_smooth,heartrate,cadence,watts,altitude&key_by_type=true`, { headers: H }).then((x) => x.ok ? x.json() : {}).catch(() => ({}));
+          for (const k in s) if (Array.isArray(s[k]?.data)) streams[k] = s[k].data;
+        }
         acts.push({
+          max_watts: d.max_watts || 0, run: { temp: d.average_temp ?? undefined }, streams: streams.time ? streams : undefined,
           id: String(a.id), name: d.name || "", sport_type: d.sport_type || d.type || "", trainer: !!d.trainer,
           start_date: d.start_date, start_date_local: d.start_date_local,
           moving_time: d.moving_time || 0, elapsed_time: d.elapsed_time || 0, distance: d.distance || 0,

@@ -190,7 +190,8 @@ function hrMaxNow(){
 function runFitness(hm, at = today()){
   let best = null;
   Object.keys(log).filter(d => d <= at && d > addDays(at, -84)).forEach(d => runsOf(d).filter(c => c.type !== "Intervallopen" && c.km >= 2 && c.min > 0).forEach(c => {
-    const pace = c.min / c.km; if (pace < 2.5 || pace > 12) return;
+    // hills cost time: with the pace corrected for the slope (from the watch) a hilly run counts for what it was worth
+    const own = c.min / c.km, flat = c.dyn && c.dyn.gap ? c.dyn.gap / 60 : own, pace = Math.abs(flat / own - 1) < .2 ? flat : own; if (pace < 2.5 || pace > 12) return;
     const easy = hm && c.hr ? Math.max(.78, Math.min(1, 1 - (.93 - c.hr / hm.v) * 1.15)) : .9, p5 = pace * Math.pow(5 / c.km, .06) * easy;
     if (!best || p5 < best.p5) best = { p5, date: d, km: c.km, min: c.min };
   }));
@@ -259,11 +260,14 @@ function runCoach(p){
   // Easy runs should stay easy: with a heart rate, compare them with the top of zone 2.
   const z = runZones(p.R), hot = z.hm ? p.list.slice(Math.max(0, w.i - 2), w.i + 1).flatMap(x => x.sessions).filter(s => s.did && ["Lange duurloop", "Rustige duurloop"].includes(s.name)).map(s => Math.max(0, ...runsOf(s.did).map(c => c.hr || 0))).filter(Boolean) : [];
   const hotAvg = hot.length >= 2 ? Math.round(hot.reduce((a, b) => a + b, 0) / hot.length) : 0, tooHard = !!hotAvg && hotAvg > z.easy.hr[1];
+  // Garmin's performance condition at the end of your last run (at most 2 days ago): −5 or lower = tired, or a hot day
+  const lastRun = [0, 1, 2].flatMap(i => runsOf(addDays(now, -i)).slice().reverse())[0], pc = lastRun && lastRun.dyn ? lastRun.dyn.pc : null, flat = pc != null && pc <= -5;
   const next = w.sessions.find(s => s.date >= now && !s.did), nextText = next ? `Je volgende loopje: ${next.name}, ${next.date === now ? "vandaag" : wdShort(next.date)}, ${fmt(next.km)} km.` : "";
   const why = [`Deze week: ${km(w.done.km)} van ${fmt(w.km)} km, ${w.done.runs} van ${w.sessions.length} loopjes.`];
   if (last) why.push(`Vorige week: ${km(last.done.km)} van ${fmt(last.km)} km.`);
   if (rec != null) why.push(`Herstelscore: ${rec}%.`);
   if (tooHard) why.push(`Je rustige loopjes gingen gemiddeld op ${hotAvg} bpm, boven de ${z.easy.hr[1]} bpm van zone 2.`);
+  if (flat) why.push(`Je prestatieconditie zakte in je laatste loopje tot −${-pc}.`);
   const c = { why, tip: "", act: null };
   const wind = ["taper", "race"].includes(w.phase);
   if (tired || jump || streak >= 5){
@@ -277,14 +281,14 @@ function runCoach(p){
     c.tip = "Haal gemiste kilometers niet in, dat geeft sneller blessures. Ga gewoon verder met het volgende loopje.";
     c.note = nextText;
     c.after = "Je lange duurloop gaat pas omhoog als je hem haalt; dat past het schema zelf aan.";
-  } else if (past.length === 2 && past.every(x => pct(x) >= .95) && !missed.length && !w.adj && ["base", "build"].includes(w.phase) && !tooHard && (rec == null || rec >= 55) && (!usual || acute <= usual * 1.3)){
+  } else if (past.length === 2 && past.every(x => pct(x) >= .95) && !missed.length && !w.adj && !flat && ["base", "build"].includes(w.phase) && !tooHard && (rec == null || rec >= 55) && (!usual || acute <= usual * 1.3)){
     c.state = "more"; c.title = "Je mag meer doen";
     const extra = w.sessions.filter(s => s.date >= now && ["Lange duurloop", "Rustige duurloop"].includes(s.name)).reduce((s, x) => s + x.km, 0) * .1;
     c.tip = extra >= .5 ? `Je haalt je schema vlot. Maak je rustige loopjes deze week 10% langer: samen ± ${km(extra)} km extra.` : "Je haalt je schema vlot. Houd deze week dit tempo aan; volgende week mag je er 10% bij doen.";
     if (extra >= .5) c.act = { f: 1.1, label: "Maak deze week 10% langer" };
   } else {
     c.state = "ok"; c.title = "Je zit op schema";
-    c.tip = wind ? "Je bouwt af: minder kilometers zijn nu de bedoeling. Doe niets extra." : tooHard ? "Loop je rustige loopjes trager, dan herstel je beter." : !w.done.runs && !last ? "Log je loopjes als Lopen of Loopband, dan vergelijkt de app ze met je schema." : "Ga zo door.";
+    c.tip = wind ? "Je bouwt af: minder kilometers zijn nu de bedoeling. Doe niets extra." : tooHard ? "Loop je rustige loopjes trager, dan herstel je beter." : flat ? "Loop je volgende loopje rustig en slaap genoeg. Bij warm weer is zo'n lage waarde normaal." : !w.done.runs && !last ? "Log je loopjes als Lopen of Loopband, dan vergelijkt de app ze met je schema." : "Ga zo door.";
     c.note = nextText;
   }
   return c;

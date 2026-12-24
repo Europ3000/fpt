@@ -27,6 +27,11 @@ function setHints(item, i, pw){
   return { sg, w: sg.w == null ? "" : fmt(toU(Math.round(sg.w * 100) / 100)), r: String(sg.r || "") };
 }
 let recsOpen = lsGet("ppl.recsOpen", false);   // records under each exercise: closed by default, remembers the last choice
+// "Deze dag" in Opties: what every card shows besides the sets. All on until you switch one off (per device).
+const cardShow = Object.assign({ rec: true, rstep: true, step: true }, lsGet("ppl.cardShow", {}));
+document.querySelectorAll("[data-show]").forEach(b => b.onclick = () => {
+  cardShow[b.dataset.show] = !cardShow[b.dataset.show]; lsSet("ppl.cardShow", cardShow); renderExercises();
+});
 function renderExercises(){ keepScroll(renderExercisesNow); }
 function renderExercisesNow(){
   const list = $("exercises"); list.innerHTML = "";
@@ -43,6 +48,8 @@ function renderExercisesNow(){
   $("restEachBtn").hidden = editing || !items.length;
   $("varyBtn").hidden = editing || !items.length || !!s.youth;
   $("varyBtn").setAttribute("aria-pressed", !!activeRotation(exercisesFor(s, view.day).map(goalAdjust)));
+  document.querySelectorAll("[data-show]").forEach(b => { b.hidden = editing || !items.length; b.setAttribute("aria-pressed", cardShow[b.dataset.show]); });
+  $("stepLabel").textContent = isLb() ? "Knoppen voor lb (±5)" : "Knoppen voor kg (±2,5)";
   $("moreBtn").hidden = editing || ["shuffleBtn", "restEachBtn", "varyBtn"].every(id => $(id).hidden) && !items.length;
   if ($("moreBtn").hidden) setDayMore(false);
   $("schemeDelete").hidden = !(editing && isCustom(s));
@@ -119,7 +126,7 @@ function renderExercisesNow(){
     for (let j = pending ? mainN : mainN + 1; !done && j < planned; j++)
       rows += `<div class="sr todo${cls}"><span class="sr-n">${j + 1}</span><span class="sr-prev">${esc(shortSet(prev[j], mode))}</span>${mode ? "" : `<span class="sr-v">${esc(hints.w)}</span>`}<span class="sr-v">${esc(hints.r)}</span><span class="sr-ck"></span></div>`;
 
-    const recHtml = `
+    const recHtml = !cardShow.rec ? "" : `
         <button type="button" class="sub-toggle rec-toggle" data-recs aria-expanded="${recsOpen}"><span aria-hidden="true">${recsOpen ? "▾" : "▸"}</span> Records</button>
         <div class="records"${recsOpen ? "" : " hidden"}>${mode ? `
           <div class="rec best"><small>Beste</small><strong>${bw ? bw.best + " " + unit : "—"}</strong></div>
@@ -154,13 +161,13 @@ function renderExercisesNow(){
         ${skipped ? `${recHtml}<div class="entry-row"><button class="ghost wide" type="button" data-unskip>Toch doen</button></div>` : `
         ${extraOn("ss") && !editing && !finished && plain && i < items.length - 1 && items[i + 1][5] !== "cardio" ? `<button type="button" class="chip ss-btn" data-act="ss" aria-pressed="${ss}">${ss ? "Superset ✓" : "Superset met ↓"}</button>` : ""}
         <div class="sets">${rows}</div>
-        <div class="tools">${mode ? "" : `
+        <div class="tools">${mode || !cardShow.step ? "" : `
           <span class="tool-group"><small>${U()}</small>
           <button class="pill" type="button" data-step="${isLb() ? -5 : -2.5}" aria-label="${isLb() ? "5 lb" : "2,5 kg"} minder">${isLb() ? "−5" : "−2,5"}</button>
           <button class="pill" type="button" data-step="${isLb() ? 5 : 2.5}" aria-label="${isLb() ? "5 lb" : "2,5 kg"} meer">${isLb() ? "+5" : "+2,5"}</button></span>`}
-          <span class="tool-group"><small>${unit}</small>
+          ${!cardShow.rstep ? "" : `<span class="tool-group"><small>${unit}</small>
           <button class="pill rp" type="button" data-rstep="${mode === "time" ? -5 : -1}" aria-label="${mode === "time" ? "5 seconden" : "1 rep"} minder">${mode === "time" ? "−5" : "−1"}</button>
-          <button class="pill rp" type="button" data-rstep="${mode === "time" ? 5 : 1}" aria-label="${mode === "time" ? "5 seconden" : "1 rep"} meer">${mode === "time" ? "+5" : "+1"}</button></span>
+          <button class="pill rp" type="button" data-rstep="${mode === "time" ? 5 : 1}" aria-label="${mode === "time" ? "5 seconden" : "1 rep"} meer">${mode === "time" ? "+5" : "+1"}</button></span>`}
           ${mode ? "" : `<span class="plates" aria-live="polite"></span>`}
         </div>
         ${recHtml}
@@ -191,7 +198,8 @@ function renderExercisesNow(){
 
     const headBtn = li.querySelector("button.ex-head");
     if (headBtn) headBtn.onclick = () => { expanded.has(k) ? expanded.delete(k) : expanded.add(k); renderExercises(); };
-    li.querySelector("[data-recs]").onclick = () => { recsOpen = !recsOpen; lsSet("ppl.recsOpen", recsOpen); renderExercises(); };
+    const recBtn = li.querySelector("[data-recs]");
+    if (recBtn) recBtn.onclick = () => { recsOpen = !recsOpen; lsSet("ppl.recsOpen", recsOpen); renderExercises(); };
     const rc = li.querySelector("[data-rest]");
     if (rc) rc.onclick = () => { if (restName === name && !$("restBar").hidden) stopRest(); else { warmUpSound(); startRest(+rc.dataset.sec, name); } };
     const undo = li.querySelector("[data-undo]");
