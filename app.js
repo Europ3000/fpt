@@ -3308,13 +3308,10 @@ function renderPhys(){
     prefs.bodyMetric = t.dataset.ph; savePrefs(); renderBodyChart(); renderPhys();
     $("bcMetric").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
   });
-  const I = (prefs.links || {}).intervals, none = ["mm", "wat", "bb", "acc"].filter(k => !Object.values(W).some(o => o[k] != null));
-  $("physNote").textContent = !I ? "De cijfers bij Gezondheid komen van je Garmin via intervals.icu. Koppel het bij Delen → Gekoppelde apps."
-    : none.length ? "Skeletspiermassa, botmassa, lichaamswater, Body Battery en acclimatisatie stuurt intervals.icu niet door van Garmin. Staan ze bij intervals.icu in een eigen wellness-veld (bv. BodyBattery, ingevuld met een hulpmiddel zoals garmin-intervals-bridge), dan komen ze hier ook." : "";
-  $("physNote").hidden = !$("physNote").textContent;
-  // when it was fetched last, and a button to fetch everything again
-  const at = I && I.wellAt ? new Date(I.wellAt) : null;
-  $("physGet").innerHTML = !I || !STANDALONE ? "" : `<span class="note">${esc(at ? `Laatst opgehaald ${relDate(dayIso(at)).toLowerCase()} om ${at.toLocaleTimeString(LOC(), { hour: "2-digit", minute: "2-digit" })}: ${I.wellDays || 0} dagen met gegevens.` : "Nog niet opgehaald.")}</span><span class="note">${esc(wellBusy ? "Bezig met ophalen …" : "Wordt vanzelf een paar keer per dag bijgewerkt. Met ↻ bovenaan haal je alles meteen opnieuw op.")}</span>`;
+  const I = (prefs.links || {}).intervals;
+  $("physNote").textContent = I ? "" : "De cijfers bij Gezondheid komen van je Garmin via intervals.icu. Koppel het bij Delen → Gekoppelde apps.";
+  $("physNote").hidden = !!I;
+  $("physGet").innerHTML = I && STANDALONE && wellBusy ? `<span class="note">${esc("Bezig met ophalen …")}</span>` : "";
   bodySyncBtn();
 }
 $("bcMetric").onchange = () => { prefs.bodyMetric = $("bcMetric").value; savePrefs(); renderBodyChart(); renderPhys(); };
