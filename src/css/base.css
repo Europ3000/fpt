@@ -139,7 +139,6 @@ button.mb.open span{font-weight:700;text-decoration:none}
 .day-btns .start-btn[hidden] + .edit-toggle{flex:1}
 .start-btn{flex:1;padding-block:11px;background:var(--ember);color:var(--on-accent)}
 .start-btn::before{content:"▶ ";font-size:.75em}
-.more-btn{min-width:46px}
 .day-more{display:flex;flex-direction:column;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
 .day-more button{display:flex;gap:10px;align-items:center;font:inherit;font-weight:600;font-size:.92rem;padding:12px 14px;border:0;background:none;color:var(--ink);text-align:start;cursor:pointer}
 .day-more button + button{border-top:1px solid var(--line)}

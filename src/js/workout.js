@@ -41,7 +41,7 @@ const todayAll = k => ((log[today()] || { ex: {} }).ex[k] || { sets: [] }).sets;
 const sessionSets = k => todayAll(k).filter(x => !endedAt || x.t > endedAt);
 // Sets that count towards the plan, records and suggestions: no warm-up sets and no dropsets.
 const workSets = list => list.filter(x => !x.warm && !x.drop);
-// What you chose to add to your sets (⋯ menu): { warm, drop, ss, rpe, rir }.
+// What you chose to add to your sets (Opties menu): { warm, drop, ss, rpe, rir }.
 const extraOn = x => !!(prefs.extras && prefs.extras[x]);
 const dropNext = new Set();             // exercises whose next set is a dropset
 function renderExtras(){ document.querySelectorAll("[data-extra]").forEach(b => b.setAttribute("aria-pressed", extraOn(b.dataset.extra))); }

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-B2Y2GMKE+wpZ/MohbzbIE7MeU+fp/YFIZKKXWHnwmM0=' 'sha256-rz7mwmvBAIXSAtjwo8b1vAdJHUODZleVasrmaianSfI='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-g9vmrlwhACsBDCG4ZG+6ynX2fPoZOn1lJnAT06YIJMo=' 'sha256-4lDAx4a6Jxb88xY7QjT3gjIp4YdMLKsNqHTdutcXvWs='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=bf406acaa0">
+<link rel="preload" as="script" href="app.js?v=41047c2207">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=0f782f8043", "fr": "i18n/fr.js?v=6c68991bd5", "es": "i18n/es.js?v=3946779f67", "de": "i18n/de.js?v=8a408dc027", "it": "i18n/it.js?v=7f29b30481", "pt": "i18n/pt.js?v=bacb6301d0", "ru": "i18n/ru.js?v=942194a91c", "zh": "i18n/zh.js?v=0ad5779341", "ar": "i18n/ar.js?v=2683f2b203", "hi": "i18n/hi.js?v=37c2fc163d"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=19461ea24d", "fr": "i18n/fr.js?v=4c69e7eb94", "es": "i18n/es.js?v=d9b1ec8e88", "de": "i18n/de.js?v=c7cd258f7a", "it": "i18n/it.js?v=37dcce4535", "pt": "i18n/pt.js?v=5f7c801778", "ru": "i18n/ru.js?v=8d406c71c8", "zh": "i18n/zh.js?v=2653d43bbf", "ar": "i18n/ar.js?v=88c83c98fc", "hi": "i18n/hi.js?v=81bc30f374"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -186,7 +186,6 @@ button.mb.open span{font-weight:700;text-decoration:none}
 .day-btns .start-btn[hidden] + .edit-toggle{flex:1}
 .start-btn{flex:1;padding-block:11px;background:var(--ember);color:var(--on-accent)}
 .start-btn::before{content:"▶ ";font-size:.75em}
-.more-btn{min-width:46px}
 .day-more{display:flex;flex-direction:column;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
 .day-more button{display:flex;gap:10px;align-items:center;font:inherit;font-weight:600;font-size:.92rem;padding:12px 14px;border:0;background:none;color:var(--ink);text-align:start;cursor:pointer}
 .day-more button + button{border-top:1px solid var(--line)}
@@ -406,7 +405,10 @@ body.resting .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .deload-btns button{font:inherit;font-weight:700;border:0;border-radius:9px;padding:9px 14px;background:var(--ember);color:var(--on-accent);cursor:pointer}
 .deload.on .deload-btns button{background:var(--teal)}
 .deload-btns .ghost-sm{background:none;color:var(--muted);border:1.5px solid var(--line)}
-.day-btns{display:flex;gap:8px}
+.day-btns{display:flex;gap:6px}
+.day-btns .edit-toggle{padding-inline:10px;line-height:1.2;white-space:normal}
+.day-btns .start-btn{flex:1 0 auto;white-space:nowrap}
+@media (max-width:400px){ .day-btns .edit-toggle{font-size:.84rem} }
 .focusbar{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px}
 .focusbar button{font:inherit;font-size:1.5rem;font-weight:700;width:52px;height:44px;border-radius:10px;border:0;background:var(--paper);color:var(--ink);cursor:pointer}
 .focusbar button:disabled{opacity:.3}
@@ -1860,7 +1862,7 @@ h1,h2,h3{overflow-wrap:anywhere}
       <div class="set-row"><span>Eigen cijfertoetsenbord</span><div class="seg" id="segKb"><button type="button" data-v="off">Uit</button><button type="button" data-v="on">Aan</button></div></div>
       <h3>Oefeningen</h3>
       <div class="set-row"><span>Oefeningen vanzelf afwisselen</span><div class="seg" id="segVary"><button type="button" data-v="off">Uit</button><button type="button" data-v="on">Aan</button></div></div>
-      <p class="note">Met ⋯ → Oefening vervangen vervang je zelf één oefening een maand lang door een gelijkaardige, tegen stagnatie. Staat dit aan, dan doet de app dat om de paar weken vanzelf. Nooit meer dan één per training.</p>
+      <p class="note">Met Opties → Oefening vervangen vervang je zelf één oefening een maand lang door een gelijkaardige, tegen stagnatie. Staat dit aan, dan doet de app dat om de paar weken vanzelf. Nooit meer dan één per training.</p>
       <h3>Back-up en gegevens</h3>
       <div class="set-row" id="backupRow" hidden><span>Back-up</span><div class="bk-btns"><button class="ghost" type="button" id="backupDl">Downloaden</button><label class="ghost file-btn">Terugzetten<input type="file" id="backupFile" accept="application/json,.json" hidden></label></div></div>
       <div class="set-row"><span>Importeren</span><div class="bk-btns"><label class="ghost file-btn">Csv-bestand kiezen<input type="file" id="csvFile" accept=".csv,text/csv,text/comma-separated-values,text/plain" hidden></label></div></div>
@@ -2221,8 +2223,8 @@ h1,h2,h3{overflow-wrap:anywhere}
     <div class="day-tools" id="dayTools" hidden></div>
     <div class="day-btns">
       <button class="edit-toggle start-btn" id="trainStart" type="button">Start training</button>
-      <button class="edit-toggle" id="editToggle" type="button" aria-pressed="false">Aanpassen</button>
-      <button class="edit-toggle more-btn" id="moreBtn" type="button" aria-expanded="false" aria-controls="dayMore" aria-label="Meer opties" title="Meer opties">⋯</button>
+      <button class="edit-toggle" id="editToggle" type="button" aria-pressed="false">Oefeningen aanpassen</button>
+      <button class="edit-toggle more-btn" id="moreBtn" type="button" aria-expanded="false" aria-controls="dayMore">Opties</button>
     </div>
     <div class="day-more" id="dayMore" hidden>
       <p class="dm-label">Extra bij je sets</p>
@@ -2409,9 +2411,9 @@ h1,h2,h3{overflow-wrap:anywhere}
         <h2>De knoppen boven je oefeningen</h2>
         <ul class="wl-tabs wl-btns">
           <li><b>Wissel</b><small>Kies een ander schema, zoek er een of maak er zelf een.</small></li>
-          <li><b>Start training</b><small>Begin je training. Je ziet één oefening per keer; met ⋯ → Alles tonen zie je alles.</small></li>
-          <li><b>Aanpassen</b><small>Oefeningen toevoegen, verplaatsen of verwijderen.</small></li>
-          <li><b>⋯</b><small>Alles tonen of één per keer, volgorde husselen, rusttimer bij elke oefening, duur van de training en een oefening vervangen.</small></li>
+          <li><b>Start training</b><small>Begin je training. Je ziet één oefening per keer; met Opties → Alles tonen zie je alles.</small></li>
+          <li><b>Oefeningen aanpassen</b><small>Oefeningen toevoegen, verplaatsen of verwijderen.</small></li>
+          <li><b>Opties</b><small>Alles tonen of één per keer, volgorde husselen, rusttimer bij elke oefening, duur van de training en een oefening vervangen.</small></li>
         </ul>
       </section>
       <section class="wl-slide" data-wl="rust">
@@ -2435,13 +2437,13 @@ h1,h2,h3{overflow-wrap:anywhere}
           <li><span>Geef het een naam en begin leeg, met een sjabloon of met een kopie van een schema dat je al hebt.</span></li>
           <li><span>Voeg dagen toe en tik per dag de oefeningen aan die je wil doen.</span></li>
         </ul>
-        <p class="note">Je eigen schema staat daarna gewoon tussen de andere. Wijzigen kan altijd met Aanpassen.</p>
+        <p class="note">Je eigen schema staat daarna gewoon tussen de andere. Wijzigen kan altijd met Oefeningen aanpassen.</p>
       </section>
       <section class="wl-slide" data-wl="oefening">
         <p class="wl-kicker">Oefeningen</p>
         <h2>Zo voeg je oefeningen toe of maak je er zelf een</h2>
         <ul class="wl-list">
-          <li><span>Kies je dag en tik boven je oefeningen op Aanpassen.</span></li>
+          <li><span>Kies je dag en tik boven je oefeningen op Oefeningen aanpassen.</span></li>
           <li><span>Onder je schema zoek je een oefening, bv. op borst of curl, of kies je een categorie. Tik erop en ze staat meteen op je dag.</span></li>
           <li><span>Staat ze er niet bij? Typ zelf een naam en voeg ze toe als eigen oefening.</span></li>
           <li><span>Bij Meer opties kies je sets, herhalingen, rust, hoe je meet (kg, reps, seconden) en op welke dagen ze komt.</span></li>
@@ -2619,6 +2621,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=bf406acaa0"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=41047c2207"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

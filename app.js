@@ -1440,7 +1440,7 @@ function scrollToKey(k){
   setTimeout(() => c.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }), 50);
 }
 
-// "⋯" under the start button: the tools for this day.
+// "Opties" next to the start button: the tools for this day.
 function setDayMore(open){ $("dayMore").hidden = !open; $("moreBtn").setAttribute("aria-expanded", open); }
 // What the empty fields of a set suggest, as shown: { sg, w: "62,5", r: "8" }. A program week can set the reps.
 const itemReps = (item, i, pw) => pw && pw.reps && (!pw.mainOnly || i === 0) && !item[5] ? pw.reps : item[2];
@@ -1455,7 +1455,7 @@ function renderExercisesNow(){
   const s = scheme(), items = dayItems(), pw = programWeek(s);
   renderExtras();
   $("editToggle").setAttribute("aria-pressed", editing);
-  $("editToggle").textContent = editing ? "Klaar" : "Aanpassen";
+  $("editToggle").textContent = editing ? "Klaar" : "Oefeningen aanpassen";
   $("addPanel").hidden = !editing;
   $("editFoot").hidden = !editing;
   if (editing){ renderAddNameList(); renderAddProg(); }
@@ -1795,7 +1795,7 @@ const todayAll = k => ((log[today()] || { ex: {} }).ex[k] || { sets: [] }).sets;
 const sessionSets = k => todayAll(k).filter(x => !endedAt || x.t > endedAt);
 // Sets that count towards the plan, records and suggestions: no warm-up sets and no dropsets.
 const workSets = list => list.filter(x => !x.warm && !x.drop);
-// What you chose to add to your sets (⋯ menu): { warm, drop, ss, rpe, rir }.
+// What you chose to add to your sets (Opties menu): { warm, drop, ss, rpe, rir }.
 const extraOn = x => !!(prefs.extras && prefs.extras[x]);
 const dropNext = new Set();             // exercises whose next set is a dropset
 function renderExtras(){ document.querySelectorAll("[data-extra]").forEach(b => b.setAttribute("aria-pressed", extraOn(b.dataset.extra))); }
@@ -3396,12 +3396,12 @@ document.querySelectorAll("[data-bm]").forEach(b => b.onclick = () => showMeasur
 
 // [form title, name example, (unused), default day name, note on the new scheme]
 const NS_KINDS = {
-  "": ["Eigen schema maken", "Bv. Mijn split", "", "Dag A", "Eigen schema. Voeg via Aanpassen oefeningen toe."],
-  crd: ["Eigen cardioprogramma maken", "Bv. Mijn loopschema", "", "Training A", "Eigen cardioprogramma. Voeg via Aanpassen oefeningen toe."],
-  cls: ["Eigen groepsles maken", "Bv. Mijn bootcamp", "", "Les A", "Eigen groepsles. Voeg via Aanpassen oefeningen toe."],
-  spt: ["Eigen sportschema maken", "Bv. Kracht voor klimmen", "", "Dag A", "Eigen sportschema. Voeg via Aanpassen oefeningen toe."],
-  kine: ["Eigen kinetherapieprogramma maken", "Bv. Knie na operatie", "", "Fase 1", "Eigen kinetherapieprogramma. Voeg via Aanpassen de oefeningen toe, bv. die van je kinesitherapeut."],
-  mind: ["Eigen meditatie maken", "Bv. Avondroutine", "", "Sessie A", "Eigen meditatie of ademhaling. Voeg via Aanpassen oefeningen toe."]
+  "": ["Eigen schema maken", "Bv. Mijn split", "", "Dag A", "Eigen schema. Voeg via Oefeningen aanpassen oefeningen toe."],
+  crd: ["Eigen cardioprogramma maken", "Bv. Mijn loopschema", "", "Training A", "Eigen cardioprogramma. Voeg via Oefeningen aanpassen oefeningen toe."],
+  cls: ["Eigen groepsles maken", "Bv. Mijn bootcamp", "", "Les A", "Eigen groepsles. Voeg via Oefeningen aanpassen oefeningen toe."],
+  spt: ["Eigen sportschema maken", "Bv. Kracht voor klimmen", "", "Dag A", "Eigen sportschema. Voeg via Oefeningen aanpassen oefeningen toe."],
+  kine: ["Eigen kinetherapieprogramma maken", "Bv. Knie na operatie", "", "Fase 1", "Eigen kinetherapieprogramma. Voeg via Oefeningen aanpassen de oefeningen toe, bv. die van je kinesitherapeut."],
+  mind: ["Eigen meditatie maken", "Bv. Avondroutine", "", "Sessie A", "Eigen meditatie of ademhaling. Voeg via Oefeningen aanpassen oefeningen toe."]
 };
 // Starting points for an own strength scheme: [id, label, [[day name, [exercise names]]]]. Sets, reps and rest come
 // from the same exercise in the built-in schemes or the library (libItem); a name the app does not know is skipped.
@@ -9978,7 +9978,7 @@ const GENERAL_TIPS = [
   ["train", "Trek met je ellebogen, niet met je handen. Je rug doet dan het werk bij roeien en pulldowns.", "gym"],
   ["train", "Leg na een zware week niet meteen gewicht bij. Dezelfde gewichten met betere techniek is ook vooruitgang.", "gym"],
   ["train", "Elke sterke atleet was ooit een beginner die bleef komen."],
-  ["train", "Probeer vandaag ⋯ → Volgorde husselen: een andere volgorde voelt als een nieuwe training."],
+  ["train", "Probeer vandaag Opties → Volgorde husselen: een andere volgorde voelt als een nieuwe training."],
   ["train", "Superset: wissel twee oefeningen voor verschillende spieren af en win tijd zonder kwaliteit te verliezen.", "gym"],
   ["train", "Je grip geeft het als eerste op? Hang na je training 30 seconden aan een stang.", "gym"],
   ["train", "Rug pijn bij deadlifts? Vaak helpt het om de halter dichter bij je benen te houden.", "gym"],
@@ -10023,7 +10023,7 @@ const GENERAL_TIPS = [
   ["mind", "Zweet is gewoon je vet dat huilt. Grapje, het is water. Maar je deed het wel goed!"],
   ["mind", "Het moeilijkste deel van de training is de voordeur. Eenmaal binnen, gaat het vanzelf."],
   ["mind", "Je bent al verder dan de persoon die nog op de bank zit te twijfelen. Trots!"],
-  ["train", "Fris je schema op met een nieuwe oefening uit de bibliotheek. Tik op Aanpassen."],
+  ["train", "Fris je schema op met een nieuwe oefening uit de bibliotheek. Tik op Oefeningen aanpassen."],
   ["train", "Cardio na krachttraining in plaats van ervoor: zo hou je je kracht voor de gewichten.", "gym"],
   ["train", "Een goede warming-up hoeft niet saai te zijn: 5 minuten roeien of fietsen en je bent klaar."],
   ["rest", "Een deloadweek voelt als niets doen, maar daarna voel je je als een superheld."],

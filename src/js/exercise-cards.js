@@ -16,7 +16,7 @@ function scrollToKey(k){
   setTimeout(() => c.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }), 50);
 }
 
-// "⋯" under the start button: the tools for this day.
+// "Opties" next to the start button: the tools for this day.
 function setDayMore(open){ $("dayMore").hidden = !open; $("moreBtn").setAttribute("aria-expanded", open); }
 // What the empty fields of a set suggest, as shown: { sg, w: "62,5", r: "8" }. A program week can set the reps.
 const itemReps = (item, i, pw) => pw && pw.reps && (!pw.mainOnly || i === 0) && !item[5] ? pw.reps : item[2];
@@ -31,7 +31,7 @@ function renderExercisesNow(){
   const s = scheme(), items = dayItems(), pw = programWeek(s);
   renderExtras();
   $("editToggle").setAttribute("aria-pressed", editing);
-  $("editToggle").textContent = editing ? "Klaar" : "Aanpassen";
+  $("editToggle").textContent = editing ? "Klaar" : "Oefeningen aanpassen";
   $("addPanel").hidden = !editing;
   $("editFoot").hidden = !editing;
   if (editing){ renderAddNameList(); renderAddProg(); }

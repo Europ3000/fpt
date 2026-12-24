@@ -95,7 +95,7 @@
       <div class="set-row"><span>Eigen cijfertoetsenbord</span><div class="seg" id="segKb"><button type="button" data-v="off">Uit</button><button type="button" data-v="on">Aan</button></div></div>
       <h3>Oefeningen</h3>
       <div class="set-row"><span>Oefeningen vanzelf afwisselen</span><div class="seg" id="segVary"><button type="button" data-v="off">Uit</button><button type="button" data-v="on">Aan</button></div></div>
-      <p class="note">Met ⋯ → Oefening vervangen vervang je zelf één oefening een maand lang door een gelijkaardige, tegen stagnatie. Staat dit aan, dan doet de app dat om de paar weken vanzelf. Nooit meer dan één per training.</p>
+      <p class="note">Met Opties → Oefening vervangen vervang je zelf één oefening een maand lang door een gelijkaardige, tegen stagnatie. Staat dit aan, dan doet de app dat om de paar weken vanzelf. Nooit meer dan één per training.</p>
       <h3>Back-up en gegevens</h3>
       <div class="set-row" id="backupRow" hidden><span>Back-up</span><div class="bk-btns"><button class="ghost" type="button" id="backupDl">Downloaden</button><label class="ghost file-btn">Terugzetten<input type="file" id="backupFile" accept="application/json,.json" hidden></label></div></div>
       <div class="set-row"><span>Importeren</span><div class="bk-btns"><label class="ghost file-btn">Csv-bestand kiezen<input type="file" id="csvFile" accept=".csv,text/csv,text/comma-separated-values,text/plain" hidden></label></div></div>
@@ -456,8 +456,8 @@
     <div class="day-tools" id="dayTools" hidden></div>
     <div class="day-btns">
       <button class="edit-toggle start-btn" id="trainStart" type="button">Start training</button>
-      <button class="edit-toggle" id="editToggle" type="button" aria-pressed="false">Aanpassen</button>
-      <button class="edit-toggle more-btn" id="moreBtn" type="button" aria-expanded="false" aria-controls="dayMore" aria-label="Meer opties" title="Meer opties">⋯</button>
+      <button class="edit-toggle" id="editToggle" type="button" aria-pressed="false">Oefeningen aanpassen</button>
+      <button class="edit-toggle more-btn" id="moreBtn" type="button" aria-expanded="false" aria-controls="dayMore">Opties</button>
     </div>
     <div class="day-more" id="dayMore" hidden>
       <p class="dm-label">Extra bij je sets</p>
@@ -644,9 +644,9 @@
         <h2>De knoppen boven je oefeningen</h2>
         <ul class="wl-tabs wl-btns">
           <li><b>Wissel</b><small>Kies een ander schema, zoek er een of maak er zelf een.</small></li>
-          <li><b>Start training</b><small>Begin je training. Je ziet één oefening per keer; met ⋯ → Alles tonen zie je alles.</small></li>
-          <li><b>Aanpassen</b><small>Oefeningen toevoegen, verplaatsen of verwijderen.</small></li>
-          <li><b>⋯</b><small>Alles tonen of één per keer, volgorde husselen, rusttimer bij elke oefening, duur van de training en een oefening vervangen.</small></li>
+          <li><b>Start training</b><small>Begin je training. Je ziet één oefening per keer; met Opties → Alles tonen zie je alles.</small></li>
+          <li><b>Oefeningen aanpassen</b><small>Oefeningen toevoegen, verplaatsen of verwijderen.</small></li>
+          <li><b>Opties</b><small>Alles tonen of één per keer, volgorde husselen, rusttimer bij elke oefening, duur van de training en een oefening vervangen.</small></li>
         </ul>
       </section>
       <section class="wl-slide" data-wl="rust">
@@ -670,13 +670,13 @@
           <li><span>Geef het een naam en begin leeg, met een sjabloon of met een kopie van een schema dat je al hebt.</span></li>
           <li><span>Voeg dagen toe en tik per dag de oefeningen aan die je wil doen.</span></li>
         </ul>
-        <p class="note">Je eigen schema staat daarna gewoon tussen de andere. Wijzigen kan altijd met Aanpassen.</p>
+        <p class="note">Je eigen schema staat daarna gewoon tussen de andere. Wijzigen kan altijd met Oefeningen aanpassen.</p>
       </section>
       <section class="wl-slide" data-wl="oefening">
         <p class="wl-kicker">Oefeningen</p>
         <h2>Zo voeg je oefeningen toe of maak je er zelf een</h2>
         <ul class="wl-list">
-          <li><span>Kies je dag en tik boven je oefeningen op Aanpassen.</span></li>
+          <li><span>Kies je dag en tik boven je oefeningen op Oefeningen aanpassen.</span></li>
           <li><span>Onder je schema zoek je een oefening, bv. op borst of curl, of kies je een categorie. Tik erop en ze staat meteen op je dag.</span></li>
           <li><span>Staat ze er niet bij? Typ zelf een naam en voeg ze toe als eigen oefening.</span></li>
           <li><span>Bij Meer opties kies je sets, herhalingen, rust, hoe je meet (kg, reps, seconden) en op welke dagen ze komt.</span></li>
