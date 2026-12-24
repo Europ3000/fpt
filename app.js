@@ -1518,7 +1518,7 @@ function setHints(item, i, pw){
 }
 let recsOpen = lsGet("ppl.recsOpen", false);   // records under each exercise: closed by default, remembers the last choice
 // "Deze dag" in Opties: what every card shows besides the sets. All on until you switch one off (per device).
-const cardShow = Object.assign({ rec: true, rstep: true, step: true }, lsGet("ppl.cardShow", {}));
+const cardShow = Object.assign({ sg: true, rec: true, rstep: true, step: true }, lsGet("ppl.cardShow", {}));
 document.querySelectorAll("[data-show]").forEach(b => b.onclick = () => {
   cardShow[b.dataset.show] = !cardShow[b.dataset.show]; lsSet("ppl.cardShow", cardShow); renderExercises();
 });
@@ -1644,7 +1644,7 @@ function renderExercisesNow(){
         ${vary === "rot" ? `<p class="ex-swapped">Ter afwisseling in plaats van <b>${esc(orig)}</b>, tot ${esc(shortDate(item[9]))} · <button type="button" class="link" data-endrot>Niet afwisselen</button></p>`
           : vary === "back" ? `<p class="ex-swapped">Vandaag de vorige oefening, in plaats van <b>${esc(item[9])}</b> · <button type="button" class="link" data-unswap>Terugzetten</button></p>`
           : orig ? `<p class="ex-swapped">Vervangt vandaag <b>${esc(orig)}</b> · <button type="button" class="link" data-unswap>Terugzetten</button></p>` : ""}
-        ${skipped || done ? "" : `<div class="suggest${sg.up ? " up" : ""}">
+        ${skipped || done || !cardShow.sg ? "" : `<div class="suggest${sg.up ? " up" : ""}">
           <details class="sg-why" data-sg="${esc(name)}"${sgOpen.has(name) ? " open" : ""}><summary><b>${sg.up ? "▲ " : ""}Voorstel: ${wHint && !mode ? wHint + " " + U() + " × " : ""}${esc(rHint)} ${unit}</b></summary>
           <span>${esc(sg.why)}</span>${sg.note ? `<span class="trend-note">${esc(sg.note)}</span>` : ""}</details>${goalCoachHtml(name)}
         </div>`}
@@ -7095,7 +7095,7 @@ function cardioCard(item, i, items){
       ${sg.prevText ? `<p class="today prev-c">Vorige keer (${esc(relDate(sg.prevDate).toLowerCase())}): ${esc(sg.prevText.replace(/^[^:]+: /, ""))}</p>` : ""}
       ${today_.length ? `<div class="bw-list">${today_.map(c => `<span class="set-pill">${esc(cardioText(c).replace(/^[^:]+: /, ""))}<button type="button" data-ct="${c.t}" aria-label="Verwijder deze cardio">×</button></span>`).join("")}</div>${today_.map(runDetail).join("")}` : ""}
       ${skipped ? `<div class="entry-row"><button class="ghost wide" type="button" data-unskip>Toch doen</button></div>` : `
-      ${done ? "" : `<div class="suggest"><details class="sg-why" data-sg="${esc(name)}"${sgOpen.has(name) ? " open" : ""}><summary><b>Voorstel: ${esc(Object.entries(sg.vals).map(([m, v]) => metricText(m, v)).join(" · "))}</b></summary><span>${esc(sg.why)}</span></details>${goalCoachHtml(name)}</div>`}
+      ${done || !cardShow.sg ? "" : `<div class="suggest"><details class="sg-why" data-sg="${esc(name)}"${sgOpen.has(name) ? " open" : ""}><summary><b>Voorstel: ${esc(Object.entries(sg.vals).map(([m, v]) => metricText(m, v)).join(" · "))}</b></summary><span>${esc(sg.why)}</span></details>${goalCoachHtml(name)}</div>`}
       <form class="cardio-grid" id="f-${k}">${fields}</form>
       <p class="note">Leeg = het grijze voorstel. Hartslag en calorieën zijn optioneel; neem ze over van het toestel of je horloge.</p>
       <div class="entry-row">

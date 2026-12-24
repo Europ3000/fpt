@@ -28,7 +28,7 @@ function setHints(item, i, pw){
 }
 let recsOpen = lsGet("ppl.recsOpen", false);   // records under each exercise: closed by default, remembers the last choice
 // "Deze dag" in Opties: what every card shows besides the sets. All on until you switch one off (per device).
-const cardShow = Object.assign({ rec: true, rstep: true, step: true }, lsGet("ppl.cardShow", {}));
+const cardShow = Object.assign({ sg: true, rec: true, rstep: true, step: true }, lsGet("ppl.cardShow", {}));
 document.querySelectorAll("[data-show]").forEach(b => b.onclick = () => {
   cardShow[b.dataset.show] = !cardShow[b.dataset.show]; lsSet("ppl.cardShow", cardShow); renderExercises();
 });
@@ -154,7 +154,7 @@ function renderExercisesNow(){
         ${vary === "rot" ? `<p class="ex-swapped">Ter afwisseling in plaats van <b>${esc(orig)}</b>, tot ${esc(shortDate(item[9]))} · <button type="button" class="link" data-endrot>Niet afwisselen</button></p>`
           : vary === "back" ? `<p class="ex-swapped">Vandaag de vorige oefening, in plaats van <b>${esc(item[9])}</b> · <button type="button" class="link" data-unswap>Terugzetten</button></p>`
           : orig ? `<p class="ex-swapped">Vervangt vandaag <b>${esc(orig)}</b> · <button type="button" class="link" data-unswap>Terugzetten</button></p>` : ""}
-        ${skipped || done ? "" : `<div class="suggest${sg.up ? " up" : ""}">
+        ${skipped || done || !cardShow.sg ? "" : `<div class="suggest${sg.up ? " up" : ""}">
           <details class="sg-why" data-sg="${esc(name)}"${sgOpen.has(name) ? " open" : ""}><summary><b>${sg.up ? "▲ " : ""}Voorstel: ${wHint && !mode ? wHint + " " + U() + " × " : ""}${esc(rHint)} ${unit}</b></summary>
           <span>${esc(sg.why)}</span>${sg.note ? `<span class="trend-note">${esc(sg.note)}</span>` : ""}</details>${goalCoachHtml(name)}
         </div>`}
