@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-3qSuWlr3PzYOY2waFXe6eV1VZgkLERZq+aMvWktstwk=' 'sha256-am6KdMLSCrHai8cXAabwTucAEBH9hbP9SVrxZkzS9w4='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-3qSuWlr3PzYOY2waFXe6eV1VZgkLERZq+aMvWktstwk=' 'sha256-DNPw2mIMEnICjF9mm/11p/w14swPJ6azDNonL6mFQ8g='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=9255204e07">
+<link rel="preload" as="script" href="app.js?v=2d3d2d8317">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
@@ -1066,7 +1066,6 @@ body.rest-each #restBar{display:none}
 .ov-report{display:flex;flex-direction:column;gap:10px}
 .tiles[hidden]{display:none}
 .ov-report[hidden]{display:none}
-.ov-report .seg{align-self:flex-start}
 .tile small.up,.tile small.down{font-size:.75rem;letter-spacing:0;text-transform:none}
 .tiles.rep .tile small:not(.up):not(.down):last-child{letter-spacing:0;text-transform:none}
 .weeks.vol .wk b{font-size:.68rem}
@@ -1929,7 +1928,6 @@ h1,h2,h3{overflow-wrap:anywhere}
         <div class="mod-body">
           <select id="volGroup" aria-label="Weergave per week"></select>
           <div class="ov-report" id="repBox">
-            <div class="seg seg-sm" id="repPeriod"><button type="button" data-v="w" aria-pressed="true">Weekrapport</button><button type="button" data-v="m" aria-pressed="false">Maandrapport</button><button type="button" data-v="y" aria-pressed="false">Jaarrapport</button></div>
             <div class="panel-head"><b id="repTitle">Week</b>
               <div class="cal-nav"><button type="button" id="repPrev" aria-label="Vorige periode">‹</button><button type="button" id="repNext" aria-label="Volgende periode">›</button></div></div>
             <div id="report"></div>
@@ -2589,6 +2587,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=9255204e07"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=2d3d2d8317"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

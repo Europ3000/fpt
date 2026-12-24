@@ -24,7 +24,6 @@ function renderReport(){
     const [y, mm] = repMonth.split("-").map(Number);
     $("repTitle").textContent = new Date(y, mm - 1, 1).toLocaleDateString(LOC(), { month: "long", year: "numeric" }).replace(/^./, c => c.toUpperCase());
   }
-  $("repPeriod").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === repPeriod));
   const same = { w: "= vorige week", m: "= vorige maand", y: "= vorig jaar" }[per];
   const delta = (x, y2, f = v => v) => { const d = x - y2; return d ? `<small class="${d > 0 ? "up" : "down"}">${d > 0 ? "▲ +" : "▼ "}${f(Math.abs(d) * Math.sign(d))}</small>` : `<small>${same}</small>`; };
   // Records broken and biggest risers in this period (by estimated 1RM)
@@ -419,14 +418,18 @@ function reportBars(){
 }
 // The view picked above the overview (trainings, cardio, all volume or one muscle group) drives everything below it.
 function renderVolume(){
-  const sel = $("volGroup"), groups = ["Rapporten", "Cardio", "Alles"].concat(RECOVERY_SHOWN);
-  if (!sel.options.length) sel.innerHTML = groups.map(g => `<option>${esc(g)}</option>`).join("");
-  const g = sel.value || "Rapporten", dates = Object.keys(log);
-  const cardio = g === "Cardio", reports = g === "Rapporten";
+  const sel = $("volGroup");
+  if (!sel.options.length){
+    const opt = (v, t) => `<option value="${esc(v)}">${esc(t)}</option>`;
+    sel.innerHTML = `<optgroup label="Algemeen">${opt("w", "Weekrapport")}${opt("m", "Maandrapport")}${opt("y", "Jaarrapport")}${opt("Cardio", "Cardio")}${opt("Alles", "Alles")}</optgroup>`
+      + `<optgroup label="Trainingen">${RECOVERY_SHOWN.map(x => opt(x, x)).join("")}</optgroup>`;
+  }
+  const g = sel.value || "w", dates = Object.keys(log);
+  const cardio = g === "Cardio", reports = g === "w" || g === "m" || g === "y";
   $("cardioSum").hidden = $("cardioTypes").hidden = !cardio;
   $("repBox").hidden = !reports;
   $("tiles").hidden = reports;
-  if (reports){ renderReport(); return; }
+  if (reports){ repPeriod = g; renderReport(); return; }
   // Per day what this view counts; only days that count appear
   const day = {};
   dates.forEach(d => {

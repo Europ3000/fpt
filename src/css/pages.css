@@ -420,7 +420,6 @@ body.rest-each #restBar{display:none}
 .ov-report{display:flex;flex-direction:column;gap:10px}
 .tiles[hidden]{display:none}
 .ov-report[hidden]{display:none}
-.ov-report .seg{align-self:flex-start}
 .tile small.up,.tile small.down{font-size:.75rem;letter-spacing:0;text-transform:none}
 .tiles.rep .tile small:not(.up):not(.down):last-child{letter-spacing:0;text-transform:none}
 .weeks.vol .wk b{font-size:.68rem}
