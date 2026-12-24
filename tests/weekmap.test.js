@@ -85,7 +85,9 @@ test("uitleg: de keuze met twee weekdagen komt in het vaste schema", async () =>
     const out = JSON.parse(JSON.stringify(a.ev(`(() => { wlPlan = { s: "${id}", days: [3, 0] }; wlApply();
       return { view: view.scheme, s: prefs.weekMap.s, days: prefs.planDays, n: prefs.daysPerWeek, yin: "yoga:" + wlYin(), name: findScheme("yoga").days[wlYin()].name }; })()`)));
     assert.equal(out.view, id);
-    assert.deepEqual([out.s["0.0"], out.s["0.3"]], want || [out.yin, out.yin]);
+    // the first of the two days from today on gets the first slot
+    const t = a.ev("wdOf(today())"), first = t === 0 || t > 3 ? [0, 3] : [3, 0];
+    assert.deepEqual(first.map(wd => out.s["0." + wd]), want || [out.yin, out.yin]);
     assert.deepEqual(out.days, [0, 3]);
     assert.equal(out.n, 2);
     assert.match(out.name, /^Yin/);

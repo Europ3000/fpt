@@ -36,7 +36,7 @@ function renderToday(){
       <section class="panel mod next-card" data-mod="next">
         ${modHead(inWorkout() ? "Huidige training" : "Volgende training")}
         <div class="mod-body">
-          ${!inWorkout() && todayPlan && todayPlan.state === "free" && planCount() ? `<small class="label">Rustdag volgens je planning</small>` : ""}
+          ${!inWorkout() && todayPlan && todayPlan.state === "free" && planCount() && dates.length ? `<small class="label">Rustdag volgens je planning</small>` : ""}
           <h2 class="nc-day">${esc(s.days[idx].name)}</h2>
           <p class="note">${esc(s.name)}${pw ? ` · week ${pw.week}: ${esc(pw.name)}` : ""}${deloadActive() ? " · deloadweek" : ""}</p>
           ${comboNote ? `<p class="note nc-combo">${esc(comboNote)}</p>` : ""}
@@ -64,7 +64,7 @@ function renderToday(){
 
   setupModulesIn("todayMods", "todayOrder", "todayClosed");
   wireTip(s, idx);
-  $("startBtn").onclick = () => { if (fx && fx.scheme.id !== view.scheme) view = { scheme: s.id, day: idx, home: homeFor(s) }; else view.day = idx; lsSet(LS_VIEW, view); showPage("train"); render(); scrollToExercise(); };
+  $("startBtn").onclick = () => { if (fx && fx.scheme.id !== view.scheme) view = { scheme: s.id, day: idx, home: homeFor(s) }; else view.day = idx; lsSet(LS_VIEW, view); showPage("train"); render(); if (inWorkout()) scrollToExercise(); else showExercise(true); };
   $("toWeek").onclick = () => { showPage("plan"); openTrainMod("week"); };
   $("todayView").querySelectorAll(".wk-plan [data-date]").forEach(b => b.onclick = () => { showPage("plan"); selectDay(b.dataset.date, "wk"); openTrainMod("week"); });
   $("toSummary").onclick = openSummary;

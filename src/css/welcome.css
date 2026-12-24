@@ -96,6 +96,8 @@
 .wl-goal .goal-pick{overflow-y:auto;max-height:calc(100vh - 300px);max-height:calc(100dvh - 300px);min-height:190px;padding:2px 3px 4px;margin:0 -3px}
 .wl-goal .goal-opt{padding:9px 12px}
 .wl-goal .goal-opt small{font-size:.74rem;line-height:1.3}
+.wl-need{color:var(--ember);font-weight:600}
+#wlNext:disabled{opacity:.4;cursor:default}
 .wl-schemes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow-y:auto;max-height:46vh;padding:2px 3px 4px}
 .wl-scheme{font:inherit;text-align:left;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;cursor:pointer;
   background:var(--paper);color:var(--ink);border:1.5px solid color-mix(in srgb,var(--ink) 16%,transparent);box-shadow:2px 2px 0 var(--shadow)}

@@ -182,7 +182,9 @@ Phone-first training app (Dutch source text, translated in the page to 10 more l
   welcome slide on; the first start (language, welcome slide with "Uitleg overslaan", 13 slides in all) skips those in `WL_MORE` (`src/js/welcome.js`). `SUMMARY` (`src/js/share-strava.js`)
   holds the points of the Samenvatting.
   Slides `vbpush`/`vbyoga`/`vbkine` are examples; `kies` (first start only) picks Push / Pull, Yoga Yin or lage rugpijn plus two weekdays,
-  and `wlApply` writes that to `view` and `prefs.weekMap` when the tour closes. Keep both in line with the app when a tab, block or button changes.
+  and `wlApply` writes that to `view` and `prefs.weekMap` when the tour closes (the first chosen day from today on gets the first
+  training). The tour does not go past `kies` without both (`wlReady`), only Overslaan does. Finishing or skipping ends on Vandaag
+  (`obStart`); Start training there starts the session. Keep both in line with the app when a tab, block or button changes.
 
 ## Tip van de dag
 

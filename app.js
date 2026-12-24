@@ -3514,6 +3514,15 @@ let wlPlan = { s: "", days: [] };
 const wlYin = () => Math.max(0, findScheme("yoga").days.findIndex(d => d.name.startsWith("Yin")));
 // What the scheme puts on the k-th chosen day: Push and Pull in turn, the Yin day, or your rehab phase.
 const wlSlot = (id, k) => id === "pp2" ? "pp2:" + k % 2 : id === "yoga" ? "yoga:" + wlYin() : id + ":n";
+// The chosen weekdays in the order they come, from today on: your first training is the first of them.
+const wlOrder = days => { const t = wdOf(today()); return [...days].sort((a, b) => (a - t + 7) % 7 - (b - t + 7) % 7); };
+// The first start goes past "kies" only with a scheme and two days (or with Overslaan).
+const wlReady = () => !!wlPlan.s && wlPlan.days.length === 2;
+function wlGate(){
+  const sl = wlSlides()[wlAt], stop = !wlReplay && !!sl && sl.dataset.wl === "kies" && !wlReady();
+  $("wlNext").disabled = stop;
+  $("wlNeed").hidden = !stop;
+}
 function renderChoice(){
   $("wlChoice").innerHTML = WL_CHOICES.map(([id, name, sub]) => `<button type="button" class="wl-scheme" data-c="${id}" aria-pressed="${wlPlan.s === id}"><b>${esc(name)}</b><small>${esc(sub)}</small></button>`).join("");
   $("wlChoice").querySelectorAll("[data-c]").forEach(b => b.onclick = () => { wlPlan.s = b.dataset.c; renderChoice(); });
@@ -3525,7 +3534,8 @@ function renderChoice(){
     renderChoice();
   });
   const what = k => wlPlan.s === "pp2" ? (k % 2 ? "Pull" : "Push") : wlPlan.s === "yoga" ? "Yin" : "Lage rugpijn";
-  $("wlPlanNote").innerHTML = [...wlPlan.days].sort().map((wd, k) => `<span>${WD[wd]}</span>: <span>${esc(what(k))}</span>`).join(" · ");
+  $("wlPlanNote").innerHTML = wlOrder(wlPlan.days).map((wd, k) => `<span>${WD[wd]}</span>: <span>${esc(what(k))}</span>`).join(" · ");
+  wlGate();
 }
 // Closing the tour puts the choice in place: the scheme in Training, the two days in a fixed week schedule.
 function wlApply(){
@@ -3535,7 +3545,7 @@ function wlApply(){
   view = { scheme: id, day: id === "yoga" ? wlYin() : 0 }; lsSet(LS_VIEW, view);
   if (days.length){
     const s = {};
-    [...days].sort().forEach((wd, k) => { s["0." + wd] = wlSlot(id, k); });
+    wlOrder(days).forEach((wd, k) => { s["0." + wd] = wlSlot(id, k); });
     prefs.weekMap = { n: 1, start: weekOf(today()), s }; wmSync(); savePrefs();
   }
   render();
@@ -3637,6 +3647,8 @@ function wlLook(on){
 function wlGo(i){
   const slides = wlSlides(), n = slides.length;
   wlAt = Math.max(0, Math.min(n - 1, i));
+  const kies = slides.findIndex(sl => sl.dataset.wl === "kies");
+  if (!wlReplay && kies >= 0 && !wlReady()) wlAt = Math.min(wlAt, kies);   // swiping and the arrow keys stop there too
   if (slides[wlAt].dataset.wl === "start") welcomeSchemeList();   // follows the goal picked a few slides earlier
   wlLook(slides[wlAt].dataset.wl === "weergave");
   wlDemos(slides[wlAt]);
@@ -3651,6 +3663,7 @@ function wlGo(i){
   $("welcomeSkip").style.visibility = id === "lang" || id === "hero" || (last && wlReplay) ? "hidden" : "";   // first pick a language; the welcome slide has its own skip button
   $("wlNext").hidden = last && !wlReplay;   // the first open ends with its own start button
   $("wlNext").textContent = last ? "Klaar" : "Volgende";
+  wlGate();
 }
 function closeWelcome(){ wlLook(false); $("welcome").hidden = true; wlApply(); if (!lsGet("ppl.welcomed", false) || !(prefs.dev || {})["ppl.welcomed"]) devSet("ppl.welcomed", true); }
 // "Over jou": the answers go through the same saving as the profile in Instellingen.
@@ -3658,7 +3671,7 @@ function closeWelcome(){ wlLook(false); $("welcome").hidden = true; wlApply(); i
 $("wlNext").onclick = () => { if (document.activeElement && document.activeElement.closest(".wl-fields")) document.activeElement.blur(); if (wlAt === wlSlides().length - 1) closeWelcome(); else wlGo(wlAt + 1); };
 $("wlBack").onclick = () => wlGo(wlAt - 1);
 $("wSex").onclick = e => { const b = e.target.closest("button"); if (!b) return; $("pSex").querySelector(`[data-v="${b.dataset.v}"]`).click(); wlSex(); };
-// Overslaan: the first open still starts at the first set, the replay just closes.
+// Overslaan: the first open still ends on Vandaag (with Push / Pull if nothing was chosen), the replay just closes.
 $("welcomeSkip").onclick = $("wlSkipAll").onclick = () => wlReplay ? closeWelcome() : obStart();
 $("welcome").addEventListener("keydown", e => {
   const rtl = document.documentElement.dir === "rtl";
@@ -3667,20 +3680,17 @@ $("welcome").addEventListener("keydown", e => {
   if (e.key === "Escape") closeWelcome();
 });
 
-// ---------- Onboarding: first start is one screen (language + start), then straight to the first set ----------
-// No account needed, and the scheme is already there: a new device starts with Push / Pull (see the start-up code).
-// OB_HINT holds the moment you pressed start; the hint at the first set stays until a set is logged after it.
+// ---------- Onboarding: language, a short tour, your scheme and two days, then Vandaag with Start training ----------
+// No account needed, and there is always a scheme: a new device starts with Push / Pull (see the start-up code).
+// OB_HINT holds the moment the tour ended; the hint at the first set stays until a set is logged after it.
 // OB_ACCT is set once the account proposal (after a finished workout) was answered.
 const OB_HINT = "ppl.obHint", OB_ACCT = "ppl.obAcct", OB_SCHEME = "pp2";
 function obStart(){
   editing = false;
   lsSet(OB_HINT, new Date().toISOString());
   focusKey = null;   // focus mode starts at the first exercise
-  closeWelcome(); showPage("train"); render();
-  // Straight to the first set, past the scheme lists. Not a smooth scroll: a render during start-up would stop it halfway.
-  obMark();
-  const ex = document.querySelector("#exercises .ob-first"), top = document.querySelector(".top");
-  window.scrollTo({ top: ex ? Math.max(0, ex.getBoundingClientRect().top + window.scrollY - (top ? top.getBoundingClientRect().height + 10 : 10)) : 0, behavior: "instant" });
+  closeWelcome(); showPage("today"); render();
+  window.scrollTo({ top: 0, behavior: "instant" });
 }
 $("obGo").onclick = obStart;
 // Mark the first open set row after every render of the exercise list, until the first set is in the log.
@@ -6116,7 +6126,7 @@ function renderToday(){
       <section class="panel mod next-card" data-mod="next">
         ${modHead(inWorkout() ? "Huidige training" : "Volgende training")}
         <div class="mod-body">
-          ${!inWorkout() && todayPlan && todayPlan.state === "free" && planCount() ? `<small class="label">Rustdag volgens je planning</small>` : ""}
+          ${!inWorkout() && todayPlan && todayPlan.state === "free" && planCount() && dates.length ? `<small class="label">Rustdag volgens je planning</small>` : ""}
           <h2 class="nc-day">${esc(s.days[idx].name)}</h2>
           <p class="note">${esc(s.name)}${pw ? ` · week ${pw.week}: ${esc(pw.name)}` : ""}${deloadActive() ? " · deloadweek" : ""}</p>
           ${comboNote ? `<p class="note nc-combo">${esc(comboNote)}</p>` : ""}
@@ -6144,7 +6154,7 @@ function renderToday(){
 
   setupModulesIn("todayMods", "todayOrder", "todayClosed");
   wireTip(s, idx);
-  $("startBtn").onclick = () => { if (fx && fx.scheme.id !== view.scheme) view = { scheme: s.id, day: idx, home: homeFor(s) }; else view.day = idx; lsSet(LS_VIEW, view); showPage("train"); render(); scrollToExercise(); };
+  $("startBtn").onclick = () => { if (fx && fx.scheme.id !== view.scheme) view = { scheme: s.id, day: idx, home: homeFor(s) }; else view.day = idx; lsSet(LS_VIEW, view); showPage("train"); render(); if (inWorkout()) scrollToExercise(); else showExercise(true); };
   $("toWeek").onclick = () => { showPage("plan"); openTrainMod("week"); };
   $("todayView").querySelectorAll(".wk-plan [data-date]").forEach(b => b.onclick = () => { showPage("plan"); selectDay(b.dataset.date, "wk"); openTrainMod("week"); });
   $("toSummary").onclick = openSummary;
