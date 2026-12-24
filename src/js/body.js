@@ -305,7 +305,7 @@ const byPrefOrder = (tiles, order) => tiles.sort((a, b) => { const ia = order.in
   return ia < 0 && ib < 0 ? 0 : ia < 0 ? 1 : ib < 0 ? -1 : ia - ib; });
 // BMI and fat-free mass: worked out in renderProfile, shown here right after the Garmin numbers.
 let physExtra = [];
-// Fysiologie: the latest Garmin numbers; a tap shows that number in the chart.
+// Gezondheid: the latest Garmin numbers; a tap shows that number in the chart.
 function renderPhys(){
   const W = prefs.well || {}, tiles = [], cur = bcMetric();
   const latest = daily => { const d = Object.keys(daily).sort().pop(); return d ? [d, daily[d]] : null; };
@@ -352,7 +352,7 @@ function renderPhys(){
     $("bcMetric").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
   });
   const I = (prefs.links || {}).intervals, none = ["mm", "wat", "bb", "acc"].filter(k => !Object.values(W).some(o => o[k] != null));
-  $("physNote").textContent = !I ? "De cijfers bij Fysiologie komen van je Garmin via intervals.icu. Koppel het bij Delen → Gekoppelde apps."
+  $("physNote").textContent = !I ? "De cijfers bij Gezondheid komen van je Garmin via intervals.icu. Koppel het bij Delen → Gekoppelde apps."
     : none.length ? "Skeletspiermassa, botmassa, lichaamswater, Body Battery en acclimatisatie stuurt intervals.icu niet door van Garmin. Staan ze bij intervals.icu in een eigen wellness-veld (bv. BodyBattery, ingevuld met een hulpmiddel zoals garmin-intervals-bridge), dan komen ze hier ook." : "";
   $("physNote").hidden = !$("physNote").textContent;
   // when it was fetched last, and a button to fetch everything again

@@ -140,7 +140,7 @@ function renderProfile(){
   renderWaist();
   $("pSex").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === sex));
   const missing = [!age && "leeftijd", !cm && "lengte", !kg && "gewicht"].filter(Boolean);
-  // Lichaamsvet% en spiermassa staan al bij Fysiologie (gemeten); hier alleen wat daar niet staat.
+  // Lichaamsvet% en spiermassa staan al bij Gezondheid (gemeten); hier alleen wat daar niet staat.
   const tiles = [], tile = (key, label, val, sub, cls = "") => tiles.push({ key, html: `<div class="tile pm${cls}" data-pm="${key}">${TILE_ORDER}<small>${label}</small><strong>${val}</strong><em>${sub}</em></div>` });
   const dates = Object.keys(log).sort(), last28 = dates.filter(d => daysAgo(d) < 28), perWeek = last28.length / 4;
   if (kg && cm){
