@@ -160,3 +160,17 @@ body.focus .ex.focused{margin-top:0}
 .lib-hit span{font-size:.8rem;color:var(--muted)}
 .reset.danger{color:var(--ember)}
 
+
+/* Extras bij je sets: opwarmset, dropset, superset, RPE en RIR */
+.dm-label{margin:0;padding:10px 14px 4px;font-size:.68rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.day-more .dm-label + button{border-top:0}
+.sr-x,.sr-tags{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.sr-x{padding:2px 4px 4px;font-size:.85rem}
+.sr-tags{justify-content:center;gap:2px 10px;padding-bottom:4px;font-size:.7rem;font-weight:700;color:var(--muted)}
+.sr.side{opacity:.85}
+.x-check,.x-pick{display:inline-flex;align-items:center;gap:6px;font-weight:600;min-height:34px}
+.x-check input{width:1.15rem;height:1.15rem;accent-color:var(--teal);margin:0}
+.x-pick select{font:inherit;padding:4px 6px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.ss-btn{align-self:flex-start}
+.ss-btn[aria-pressed="true"]{border-color:var(--ember);color:var(--ember)}
+.x-cancel{align-self:center}

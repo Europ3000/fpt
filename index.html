@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-C6j72dA7EVbBH676tShpxfB75Bv1j/MuViVlaMZ/lQM=' 'sha256-T3fAcNV9DweWM/NkUs9CfS5O9GVO+5hZyH7r2xrbeh8='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-B2Y2GMKE+wpZ/MohbzbIE7MeU+fp/YFIZKKXWHnwmM0=' 'sha256-ZeEREu27ewmW9yxJerCQoSr8rc8YOX0g6AIhC71nMyc='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=9b8b5faa4f">
+<link rel="preload" as="script" href="app.js?v=f2844719cb">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=0b781bb47e", "fr": "i18n/fr.js?v=3f6da6ecbc", "es": "i18n/es.js?v=2a19054c22", "de": "i18n/de.js?v=b4de8a04c1", "it": "i18n/it.js?v=7a95532f5e", "pt": "i18n/pt.js?v=9361c19279", "ru": "i18n/ru.js?v=b8b557fd34", "zh": "i18n/zh.js?v=2633851818", "ar": "i18n/ar.js?v=90ddf904c0", "hi": "i18n/hi.js?v=dd42c2fd42"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=0f782f8043", "fr": "i18n/fr.js?v=6c68991bd5", "es": "i18n/es.js?v=3946779f67", "de": "i18n/de.js?v=8a408dc027", "it": "i18n/it.js?v=7f29b30481", "pt": "i18n/pt.js?v=bacb6301d0", "ru": "i18n/ru.js?v=942194a91c", "zh": "i18n/zh.js?v=0ad5779341", "ar": "i18n/ar.js?v=2683f2b203", "hi": "i18n/hi.js?v=37c2fc163d"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -468,6 +468,20 @@ body.focus .ex.focused{margin-top:0}
 .lib-hit span{font-size:.8rem;color:var(--muted)}
 .reset.danger{color:var(--ember)}
 
+
+/* Extras bij je sets: opwarmset, dropset, superset, RPE en RIR */
+.dm-label{margin:0;padding:10px 14px 4px;font-size:.68rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.day-more .dm-label + button{border-top:0}
+.sr-x,.sr-tags{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.sr-x{padding:2px 4px 4px;font-size:.85rem}
+.sr-tags{justify-content:center;gap:2px 10px;padding-bottom:4px;font-size:.7rem;font-weight:700;color:var(--muted)}
+.sr.side{opacity:.85}
+.x-check,.x-pick{display:inline-flex;align-items:center;gap:6px;font-weight:600;min-height:34px}
+.x-check input{width:1.15rem;height:1.15rem;accent-color:var(--teal);margin:0}
+.x-pick select{font:inherit;padding:4px 6px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.ss-btn{align-self:flex-start}
+.ss-btn[aria-pressed="true"]{border-color:var(--ember);color:var(--ember)}
+.x-cancel{align-self:center}
 /* ---------- Kinetherapie: the phase card in Training ---------- */
 .kine-card{display:flex;flex-direction:column;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
 .kine-card p{margin:0}
@@ -2211,6 +2225,13 @@ h1,h2,h3{overflow-wrap:anywhere}
       <button class="edit-toggle more-btn" id="moreBtn" type="button" aria-expanded="false" aria-controls="dayMore" aria-label="Meer opties" title="Meer opties">⋯</button>
     </div>
     <div class="day-more" id="dayMore" hidden>
+      <p class="dm-label">Extra bij je sets</p>
+      <button type="button" data-extra="warm" aria-pressed="false"><span aria-hidden="true">~</span> <span>Opwarmsets</span></button>
+      <button type="button" data-extra="drop" aria-pressed="false"><span aria-hidden="true">↓</span> <span>Dropsets</span></button>
+      <button type="button" data-extra="ss" aria-pressed="false"><span aria-hidden="true">⇅</span> <span>Supersets</span></button>
+      <button type="button" data-extra="rpe" aria-pressed="false"><span aria-hidden="true">◐</span> <span>RPE (hoe zwaar, tot 10)</span></button>
+      <button type="button" data-extra="rir" aria-pressed="false"><span aria-hidden="true">◑</span> <span>RIR (reps over)</span></button>
+      <p class="dm-label">Deze dag</p>
       <button id="focusToggle" type="button"><span aria-hidden="true">▤</span> <span id="focusLabel">Alles tonen</span></button>
       <button id="shuffleBtn" type="button"><span aria-hidden="true">⤮</span> <span>Volgorde husselen</span></button>
       <button id="restEachBtn" type="button" aria-pressed="false"><span aria-hidden="true">⏱</span> <span>Rusttimer bij elke oefening</span></button>
@@ -2598,6 +2619,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=9b8b5faa4f"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=f2844719cb"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

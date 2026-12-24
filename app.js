@@ -496,7 +496,7 @@ const today = () => dayOf(new Date());
 const longDate = date => { try { return new Date(date + "T12:00").toLocaleDateString(LOC(),{weekday:"long",day:"numeric",month:"long",year:"numeric"}); } catch { return date; } };
 
 // `at`: the moment of a set that was ticked off on the watch earlier.
-function logSet(name, w, r, timed, at){
+function logSet(name, w, r, timed, at, extra){
   const date = at ? dayOf(new Date(at)) : today(), s = scheme(), k = keyOf(name);
   const label = s.name + " · " + s.days[view.day].name;
   const prev = log[date] || { date, days: [], ex: {} };
@@ -504,7 +504,7 @@ function logSet(name, w, r, timed, at){
   const session = Object.assign({}, prev, {      // keeps cardio logged earlier that day
     date,
     days: prev.days.includes(label) ? prev.days : prev.days.concat([label]),
-    ex: Object.assign({}, prev.ex, { [k]: { name, order: cur.order, sets: cur.sets.concat([Object.assign({ w, t: at || new Date().toISOString() }, r ? { r } : {}, timed ? { u: "s" } : {})]) } })
+    ex: Object.assign({}, prev.ex, { [k]: { name, order: cur.order, sets: cur.sets.concat([Object.assign({ w, t: at || new Date().toISOString() }, r ? { r } : {}, timed ? { u: "s" } : {}, extra || {})]) } })
   });
   log = Object.assign({}, log, { [date]: session });
   saveSession(date);
@@ -829,7 +829,7 @@ function renderStats(){
   const det = g => musDet[g] = musDet[g] || { strong: 0, half: 0, ex: {}, parts: {}, days: new Set() };
   dates.filter(d => daysAgo(d) < 7).forEach(d => Object.values(log[d].ex).forEach(e => {
     const m = MUSCLES[e.name]; if (!m || isStretch(e.name)) return;
-    const n = e.sets.length; if (!n) return;
+    const n = e.sets.filter(x => !x.warm).length; if (!n) return;
     const strong = new Set(m[0].map(group));
     const add = (g, v, s) => {
       const o = det(g); mus[g] = (mus[g] || 0) + v; o[s ? "strong" : "half"] += n; o.days.add(d);
@@ -1425,10 +1425,10 @@ function renderDays(){
 // ---------- The exercise cards of a training ----------
 // Sets of the last finished session of this exercise (a workout you finished earlier today counts).
 function prevSessionSets(k){
-  const earlier = todayAll(k).filter(x => endedAt && x.t <= endedAt);
+  const earlier = workSets(todayAll(k).filter(x => endedAt && x.t <= endedAt));
   if (earlier.length) return earlier;
-  const d = Object.keys(log).filter(d => d < today() && log[d].ex[k] && log[d].ex[k].sets.length).sort().pop();
-  return d ? log[d].ex[k].sets : [];
+  const d = Object.keys(log).filter(d => d < today() && log[d].ex[k] && workSets(log[d].ex[k].sets).length).sort().pop();
+  return d ? workSets(log[d].ex[k].sets) : [];
 }
 const shortSet = (st, mode) => !st ? "—" : mode === "time" ? st.r + " s" : mode ? String(st.r || 0) : fmt(toU(st.w)) + (st.r ? " × " + st.r : "");
 const cardFor = k => document.querySelector(`#exercises .ex[data-k="${k}"]`);
@@ -1453,6 +1453,7 @@ function renderExercises(){ keepScroll(renderExercisesNow); }
 function renderExercisesNow(){
   const list = $("exercises"); list.innerHTML = "";
   const s = scheme(), items = dayItems(), pw = programWeek(s);
+  renderExtras();
   $("editToggle").setAttribute("aria-pressed", editing);
   $("editToggle").textContent = editing ? "Klaar" : "Aanpassen";
   $("addPanel").hidden = !editing;
@@ -1491,38 +1492,54 @@ function renderExercisesNow(){
     const todaySets = sessionSets(k), prev = prevSessionSets(k);
     const li = document.createElement("li");
     const planned = plannedOf(sets);
-    const done = todaySets.length >= planned || (todaySets.length > 0 && isMarked("done", k)), skipped = !done && isSkipped(k);
+    const mainN = workSets(todaySets).length;
+    const lastSet = todaySets[todaySets.length - 1];
+    const pending = !mode && extraOn("drop") && dropNext.has(k) && !!lastSet;
+    const done = !pending && (mainN >= planned || (todaySets.length > 0 && isMarked("done", k))), skipped = !done && isSkipped(k);
+    const plain = !["yoga", "kine", "mobility"].includes(type) && !["yoga", "kine", "mind"].includes(mode);
     if (done) doneCount++; else if (skipped) skipCount++;
     const finished = done || skipped, collapsed = !editing && finished && !expanded.has(k);
     li.className = "ex" + (done ? " done" : "") + (skipped ? " skipped" : "") + (finished ? " finished" : "") + (collapsed ? " collapsed" : "")
       + (ss ? " ss-first" : "") + (ssUp ? " ss-second" : "");
     li.dataset.k = k;
     // Inputs stay empty; the gray placeholder is the suggestion and is used when you save without typing.
-    const { sg, w: wHint, r: rHint } = setHints(item, i, pw);
-    const badge = done ? `<span class="badge ok">✓ ${todaySets.length}/${planned}</span>`
+    const hints = setHints(item, i, pw), sg = hints.sg;
+    let wHint = hints.w, rHint = hints.r;
+    if (pending){                                             // a dropset: about a quarter lighter
+      const st = isLb() ? 5 : 2.5;
+      wHint = fmt(Math.round(toU(lastSet.w) * 0.75 / st) * st); rHint = String(lastSet.r || rHint);
+    }
+    const badge = done ? `<span class="badge ok">✓ ${mainN}/${planned}</span>`
       : skipped ? `<span class="badge skip">Overgeslagen</span>`
-      : `<span class="badge">${todaySets.length}/${planned}</span>`;
+      : `<span class="badge">${mainN}/${planned}</span>`;
     const ssTag = ss ? `<span class="ss-tag">Superset ↓</span>` : ssUp ? `<span class="ss-tag">Superset ↑</span>` : "";
     const chip = restEach && !finished ? `<button type="button" class="rest-chip" data-rest data-name="${esc(name)}" data-sec="${restSeconds(rest)}" aria-label="Rusttimer starten of stoppen"></button>` : "";
     const head = `<span class="ex-title"><span class="ex-name"></span><span class="ex-nl"></span>${ssTag}</span>${chip}${badge}`;
 
-    // One row per set: number, what you did last time, weight, reps, check.
-    const rowsN = done ? todaySets.length + 1 : Math.max(planned, todaySets.length + 1);
-    let rows = `<div class="sr head${mode ? " nw" : ""}"><span>Set</span><span>Vorige</span>${mode ? "" : `<span>${U()}</span>`}<span>${unit}</span><span></span></div>`;
-    for (let j = 0; j < rowsN; j++){
-      const label = j < planned ? j + 1 : "+";
-      if (j < todaySets.length){
-        const st = todaySets[j];
-        rows += `<div class="sr did${mode ? " nw" : ""}"><span class="sr-n">${label}</span><span class="sr-prev">${esc(shortSet(prev[j], mode))}</span>${mode ? "" : `<span class="sr-v">${fmt(toU(st.w))}</span>`}<span class="sr-v">${st.r || "—"}</span><span class="sr-ck on" aria-label="Gedaan">✓</span></div>`;
-      } else if (j === todaySets.length && !skipped){
-        rows += `<form class="sr act${mode ? " nw" : ""}" id="f-${k}"><span class="sr-n">${label}</span><span class="sr-prev">${esc(shortSet(prev[j], mode))}</span>${mode ? "" : `
-          <label class="field weight"><input id="w-${k}" type="text" inputmode="decimal" autocomplete="off" value="" placeholder="${esc(wHint)}" aria-label="Gewicht set ${j + 1} voor ${esc(name)} in ${U()}"></label>`}
-          <label class="field reps"><input id="r-${k}" type="text" inputmode="numeric" autocomplete="off" value="" placeholder="${esc(rHint)}" aria-label="${mode === "time" ? "Seconden" : "Reps"} set ${j + 1} voor ${esc(name)}"></label>
-          <button class="sr-ck go" type="submit" aria-label="Set ${j + 1} opslaan">✓</button></form>`;
-      } else {
-        rows += `<div class="sr todo${mode ? " nw" : ""}"><span class="sr-n">${label}</span><span class="sr-prev">${esc(shortSet(prev[j], mode))}</span>${mode ? "" : `<span class="sr-v">${esc(wHint)}</span>`}<span class="sr-v">${esc(rHint)}</span><span class="sr-ck"></span></div>`;
-      }
+    // One row per set: number, what you did last time, weight, reps, check. Warm-up sets (~) and dropsets (↓) have no number.
+    const cls = mode ? " nw" : "";
+    let rows = `<div class="sr head${cls}"><span>Set</span><span>Vorige</span>${mode ? "" : `<span>${U()}</span>`}<span>${unit}</span><span></span></div>`;
+    let nr = 0;
+    todaySets.forEach(st => {
+      const side = st.warm || st.drop, j = side ? -1 : nr++;
+      const tags = [st.warm ? "Opwarmset" : "", st.drop ? "Dropset" : "", st.rpe != null ? "RPE " + st.rpe : "", st.rir != null ? "RIR " + st.rir : ""].filter(Boolean);
+      rows += `<div class="sr did${cls}${side ? " side" : ""}"><span class="sr-n">${st.warm ? "~" : st.drop ? "↓" : j < planned ? j + 1 : "+"}</span><span class="sr-prev">${side ? "—" : esc(shortSet(prev[j], mode))}</span>${mode ? "" : `<span class="sr-v">${fmt(toU(st.w))}</span>`}<span class="sr-v">${st.r || "—"}</span><span class="sr-ck on" aria-label="Gedaan">✓</span>${tags.length ? `<span class="sr-tags">${tags.map(t => `<span>${t}</span>`).join("")}</span>` : ""}</div>`;
+    });
+    if (!skipped){
+      const opt = (from, to) => `<option value="">—</option>` + Array.from({ length: Math.abs(to - from) + 1 }, (_, n) => `<option>${from > to ? from - n : from + n}</option>`).join("");
+      const xtra = [
+        extraOn("warm") && !pending && plain ? `<label class="x-check"><input type="checkbox" data-x="warm"> <span>Opwarmset</span></label>` : "",
+        extraOn("drop") && !mode && plain ? `<label class="x-check"><input type="checkbox" data-x="dropnext"> <span>Hierna een dropset</span></label>` : "",
+        extraOn("rpe") && plain ? `<label class="x-pick"><span>RPE</span><select data-x="rpe">${opt(10, 5)}</select></label>` : "",
+        extraOn("rir") && plain ? `<label class="x-pick"><span>RIR</span><select data-x="rir">${opt(0, 5)}</select></label>` : ""].join("");
+      rows += `<form class="sr act${cls}" id="f-${k}"><span class="sr-n">${pending ? "↓" : mainN < planned ? mainN + 1 : "+"}</span><span class="sr-prev">${pending ? "—" : esc(shortSet(prev[mainN], mode))}</span>${mode ? "" : `
+          <label class="field weight"><input id="w-${k}" type="text" inputmode="decimal" autocomplete="off" value="" placeholder="${esc(wHint)}" aria-label="Gewicht set ${mainN + 1} voor ${esc(name)} in ${U()}"></label>`}
+          <label class="field reps"><input id="r-${k}" type="text" inputmode="numeric" autocomplete="off" value="" placeholder="${esc(rHint)}" aria-label="${mode === "time" ? "Seconden" : "Reps"} set ${mainN + 1} voor ${esc(name)}"></label>
+          <button class="sr-ck go" type="submit" aria-label="Set ${mainN + 1} opslaan">✓</button>${xtra ? `<div class="sr-x">${xtra}</div>` : ""}</form>`;
+      if (pending) rows += `<button type="button" class="link x-cancel" data-nodrop>Toch geen dropset</button>`;
     }
+    for (let j = pending ? mainN : mainN + 1; !done && j < planned; j++)
+      rows += `<div class="sr todo${cls}"><span class="sr-n">${j + 1}</span><span class="sr-prev">${esc(shortSet(prev[j], mode))}</span>${mode ? "" : `<span class="sr-v">${esc(hints.w)}</span>`}<span class="sr-v">${esc(hints.r)}</span><span class="sr-ck"></span></div>`;
 
     const recHtml = `
         <button type="button" class="sub-toggle rec-toggle" data-recs aria-expanded="${recsOpen}"><span aria-hidden="true">${recsOpen ? "▾" : "▸"}</span> Records</button>
@@ -1557,6 +1574,7 @@ function renderExercisesNow(){
           <span>${esc(sg.why)}</span>${sg.note ? `<span class="trend-note">${esc(sg.note)}</span>` : ""}</details>${goalCoachHtml(name)}
         </div>`}
         ${skipped ? `${recHtml}<div class="entry-row"><button class="ghost wide" type="button" data-unskip>Toch doen</button></div>` : `
+        ${extraOn("ss") && !editing && !finished && plain && i < items.length - 1 && items[i + 1][5] !== "cardio" ? `<button type="button" class="chip ss-btn" data-act="ss" aria-pressed="${ss}">${ss ? "Superset ✓" : "Superset met ↓"}</button>` : ""}
         <div class="sets">${rows}</div>
         <div class="tools">${mode ? "" : `
           <span class="tool-group"><small>${U()}</small>
@@ -1572,7 +1590,7 @@ function renderExercisesNow(){
         <div class="entry-row">
           ${editing || done ? "" : todaySets.length ? `<button class="ghost done-btn" type="button" data-done>✓ Klaar</button>` : `<button class="ghost" type="button" data-skip>Overslaan</button>`}
           ${editing || done || todaySets.length ? "" : `<button class="ghost" type="button" data-swap aria-label="Oefening vervangen">⇄</button>`}
-          <button class="save" type="submit" form="f-${k}">${done ? "Extra set opslaan" : "Set " + (todaySets.length + 1) + " opslaan"}</button>
+          <button class="save" type="submit" form="f-${k}">${done ? "Extra set opslaan" : pending ? "Dropset opslaan" : "Set " + (mainN + 1) + " opslaan"}</button>
         </div>`}
         <details class="how demo-how"><summary>Voorbeeld en uitleg</summary>
           <div class="demo-stage"></div>
@@ -1601,11 +1619,13 @@ function renderExercisesNow(){
     const undo = li.querySelector("[data-undo]");
     if (undo) undo.onclick = () => {
       const gone = todaySets[todaySets.length - 1];
+      dropNext.delete(k);
       setMark("done", k, false);
       removeSet(today(), k, gone.t);
       // Put Best / Last back to what they were before this set.
-      if (!mode && records[k] && gone.w > 0){
+      if (!mode && records[k] && gone.w > 0 && !gone.warm && !gone.drop){
         const left = Object.keys(log).sort().flatMap(d => (log[d].ex[k] || { sets: [] }).sets);
+        left.splice(0, left.length, ...workSets(left));
         const logBest = left.length ? Math.max(...left.map(s => s.w)) : 0;
         const prevRec = records[k], keepBest = prevRec.best !== gone.w ? prevRec.best : 0;
         const lastSet = left[left.length - 1];
@@ -1630,9 +1650,18 @@ function renderExercisesNow(){
       form.addEventListener("submit", e => {
         e.preventDefault();
         warmUpSound(); keepAwake();
-        const setNo = saveWeight(name, input ? input.value.trim() || input.placeholder : "0", repsInput.value.trim() || repsInput.placeholder, mode);
-        if (!setNo) return;
-        const nowDone = setNo >= planned;
+        const x = n => form.querySelector(`[data-x="${n}"]`), extra = {};
+        const warm = !!(x("warm") && x("warm").checked), follow = !warm && !!(x("dropnext") && x("dropnext").checked);
+        if (warm) extra.warm = 1; else if (pending) extra.drop = 1;
+        ["rpe", "rir"].forEach(n => { if (x(n) && x(n).value !== "") extra[n] = +x(n).value; });
+        const had = dropNext.has(k);
+        follow ? dropNext.add(k) : dropNext.delete(k);        // before saving: saving draws the card again
+        if (!saveWeight(name, input ? input.value.trim() || input.placeholder : "0", repsInput.value.trim() || repsInput.placeholder, mode, undefined, extra)){
+          had ? dropNext.add(k) : dropNext.delete(k); return;
+        }
+        if (follow){ stopRest(); return; }                    // straight on, without rest
+        if (warm){ startRest(restSeconds(rest), name); return; }
+        const setNo = workSets(sessionSets(k)).length, nowDone = setNo >= planned;
         // Superset: go straight to the partner, rest only after the second exercise.
         if (partnerDown && !isFinishedKey(keyOf(partnerDown[0]))){
           stopRest();
@@ -1652,6 +1681,21 @@ function renderExercisesNow(){
           else { stopRest(); goToNext(k); }
         }
       });
+      // RPE and RIR say the same thing the other way round: picking one fills in the other.
+      const rpe = form.querySelector('[data-x="rpe"]'), rir = form.querySelector('[data-x="rir"]');
+      if (rpe && rir){
+        rpe.onchange = () => rir.value = rpe.value === "" ? "" : String(10 - rpe.value);
+        rir.onchange = () => rpe.value = rir.value === "" ? "" : String(10 - rir.value);
+      }
+      // A warm-up set: suggest about half the weight.
+      const warmBox = form.querySelector('[data-x="warm"]');
+      if (warmBox && input) warmBox.onchange = () => {
+        const st = isLb() ? 5 : 2.5, full = parseFloat(String(wHint).replace(",", ".")) || 0;
+        input.placeholder = warmBox.checked && full ? fmt(Math.round(full * 0.5 / st) * st) : wHint;
+        if (plates) plates.textContent = platesText(name, fromU(parseFloat(String(input.value.trim() || input.placeholder).replace(",", "."))));
+      };
+      const noDrop = li.querySelector("[data-nodrop]");
+      if (noDrop) noDrop.onclick = () => { dropNext.delete(k); renderExercises(); };
       li.querySelectorAll("[data-step]").forEach(b => b.onclick = () => {
         const cur = parseFloat(String(input.value.trim() || input.placeholder).replace(",", ".")) || 0;
         input.value = fmt(Math.max(0, cur + parseFloat(b.dataset.step)));
@@ -1683,7 +1727,7 @@ function renderExercisesNow(){
     const skipBtn = li.querySelector("[data-skip]");
     if (skipBtn) skipBtn.onclick = () => setSkip(k, true);
     const doneBtn = li.querySelector("[data-done]");
-    if (doneBtn) doneBtn.onclick = () => markDone(k, name);
+    if (doneBtn) doneBtn.onclick = () => { dropNext.delete(k); markDone(k, name); };
     // Editing sets / reps / rest: save on change and update the line in place (no re-render, so focus stays put).
     li.querySelectorAll("[data-f]").forEach(f => f.addEventListener("change", () => {
       const sc = scheme(), idx = +f.dataset.f, v = f.value.trim();
@@ -1749,6 +1793,18 @@ const LS_SKIPS = "ppl.skips", LS_ENDED = "ppl.ended";
 let endedAt = lsGet(LS_ENDED, "");
 const todayAll = k => ((log[today()] || { ex: {} }).ex[k] || { sets: [] }).sets;
 const sessionSets = k => todayAll(k).filter(x => !endedAt || x.t > endedAt);
+// Sets that count towards the plan, records and suggestions: no warm-up sets and no dropsets.
+const workSets = list => list.filter(x => !x.warm && !x.drop);
+// What you chose to add to your sets (⋯ menu): { warm, drop, ss, rpe, rir }.
+const extraOn = x => !!(prefs.extras && prefs.extras[x]);
+const dropNext = new Set();             // exercises whose next set is a dropset
+function renderExtras(){ document.querySelectorAll("[data-extra]").forEach(b => b.setAttribute("aria-pressed", extraOn(b.dataset.extra))); }
+document.querySelectorAll("[data-extra]").forEach(b => b.onclick = () => {
+  const x = b.dataset.extra;
+  prefs.extras = Object.assign({}, prefs.extras, { [x]: !extraOn(x) });
+  if (x === "drop") dropNext.clear();
+  savePrefs(); renderExercises();
+});
 const inWorkout = () => Object.values((log[today()] || { ex: {} }).ex).some(e => e.sets.some(x => !endedAt || x.t > endedAt));
 // Today's marks per training day: skipped exercises, and ones you finished early with "Klaar".
 // { "2026-10-21|pp2:0": ["bench-press"], "2026-10-21|pp2:0|done": ["chest-dip"] } — today only
@@ -1787,8 +1843,9 @@ function repStats(k){
   let best = 0, last = 0, date = "";
   Object.keys(log).sort().forEach(d => {
     const e = log[d].ex[k]; if (!e || !e.sets.length) return;
-    e.sets.forEach(s => { best = Math.max(best, s.r || 0); });
-    last = e.sets[e.sets.length - 1].r || 0; date = d;
+    const sets = workSets(e.sets); if (!sets.length) return;
+    sets.forEach(s => { best = Math.max(best, s.r || 0); });
+    last = sets[sets.length - 1].r || 0; date = d;
   });
   return date ? { best, last, date } : null;
 }
@@ -1807,7 +1864,7 @@ function finishWorkout(){
   const times = all.map(x => new Date(x.t).getTime());
   const cardioMin = sessCardio.reduce((a, c) => a + (c.min || 0), 0);
   const mins = Math.round(Math.max(times.length > 1 ? (Math.max(...times) - Math.min(...times)) / 60000 : 0, cardioMin));
-  const volume = all.reduce((a, x) => a + (x.w || 0) * (x.r || 0), 0);
+  const volume = all.reduce((a, x) => a + (x.warm ? 0 : (x.w || 0) * (x.r || 0)), 0);
   const val = x => x.w > 0 ? x.w : (x.r || 0);
   const firstT = all.map(x => x.t).sort()[0];
   const prs = exs.filter(([k, e]) => {
@@ -2050,7 +2107,7 @@ const e1rm = s => s.w * (1 + (s.r || 0) / 30);   // Epley estimate, to compare s
 // During a deload week every suggestion is about 60% of the weight (or 70% of the reps/seconds).
 function suggest(k, sets, reps, mode, main){
   if (repeatOn()){
-    const prev = prevSessionSets(k), n = sessionSets(k).length;
+    const prev = prevSessionSets(k), n = workSets(sessionSets(k)).length;
     if (prev.length){
       const pj = prev[Math.min(n, prev.length - 1)];
       return { w: mode ? null : pj.w, r: pj.r || repRange(reps)[0], why: `Herhaling van vorige keer: set ${Math.min(n, prev.length - 1) + 1} was ${setText(pj)}.` };
@@ -2072,7 +2129,7 @@ function suggest(k, sets, reps, mode, main){
 }
 function suggestBase(k, sets, reps, mode){
   const [lo, hi] = repRange(reps), planned = plannedOf(sets);
-  const todaySets = sessionSets(k);
+  const todaySets = workSets(sessionSets(k));
   if (todaySets.length){
     const p = todaySets[todaySets.length - 1];
     // Last planned set (of 3 or more), the exercise is well known (3+ sessions) and every set today reached the top
@@ -2086,8 +2143,8 @@ function suggestBase(k, sets, reps, mode){
   }
   // Past sessions, oldest first; a workout you already finished earlier today counts as the latest one.
   const hist = Object.keys(log).filter(d => d < today() && log[d].ex[k] && log[d].ex[k].sets.length).sort();
-  const sessions = hist.map(d => log[d].ex[k].sets);
-  const earlierToday = ((log[today()] || { ex: {} }).ex[k] || { sets: [] }).sets.filter(x => endedAt && x.t <= endedAt);
+  const sessions = hist.map(d => workSets(log[d].ex[k].sets)).filter(x => x.length);
+  const earlierToday = ((log[today()] || { ex: {} }).ex[k] || { sets: [] }).sets.filter(x => endedAt && x.t <= endedAt && !x.warm && !x.drop);
   if (earlierToday.length) sessions.push(earlierToday);
   if (mode){
     // No weight: progress by adding reps (or 5 seconds), and a harder variation once you are past the range.
@@ -2329,7 +2386,7 @@ function watchSteps(){
   const items = dayItems(), pw = programWeek(scheme()), date = today();
   const st = items.map((item, i) => {
     if (item[5] === "cardio" && cardioType(item[0])) return null;
-    const name = item[0], mode = item[5] || "", k = keyOf(name), count = sessionSets(k).length, planned = plannedOf(item[1]);
+    const name = item[0], mode = item[5] || "", k = keyOf(name), count = workSets(sessionSets(k)).length, planned = plannedOf(item[1]);
     return { name, mode, k, i, count, planned, total: todayAll(k).length, rest: restSeconds(item[3]), h: null,
       fin: isSkipped(k) || count >= planned || (count > 0 && isMarked("done", k)) };
   });
@@ -2427,7 +2484,7 @@ function watchDone(step, at, reps){
   if (next && next.k !== step.k) scrollToKey(next.k);
   return true;
 }
-const isFinishedNow = k => { const it = dayItems().find(x => keyOf(x[0]) === k); return !!it && sessionSets(k).length >= plannedOf(it[1]); };
+const isFinishedNow = k => { const it = dayItems().find(x => keyOf(x[0]) === k); return !!it && workSets(sessionSets(k)).length >= plannedOf(it[1]); };
 function restUntil(end, name){ if (end - Date.now() > 500) startRest(0, name, end); else stopRest(); }
 // iPhone and website: one tap at a time.
 function watchTap(action, step, at, reps){
@@ -10717,7 +10774,7 @@ function renderBalance(){
   const mus = {};
   Object.keys(log).filter(d => daysAgo(d) < 28).forEach(d => Object.values(log[d].ex).forEach(e => {
     const m = MUSCLES[e.name]; if (!m || cardioType(e.name) || isStretch(e.name)) return;
-    const n = e.sets.length, strong = new Set(m[0].map(muscleGroup));
+    const n = e.sets.filter(x => !x.warm).length, strong = new Set(m[0].map(muscleGroup));
     strong.forEach(g => { mus[g] = (mus[g] || 0) + n; });
     new Set(m[1].map(muscleGroup)).forEach(g => { if (!strong.has(g)) mus[g] = (mus[g] || 0) + n / 2; });
   }));
@@ -10750,7 +10807,7 @@ function trainingBalance(){
   let cardioMin = 0;
   days.forEach(d => {
     Object.values(log[d].ex).forEach(e => {
-      const t = types[e.name] || (isStretch(e.name) ? "mobility" : ""), n = e.sets.length; if (!n) return;
+      const t = types[e.name] || (isStretch(e.name) ? "mobility" : ""), n = e.sets.filter(x => !x.warm).length; if (!n) return;
       if (t === "mobility" || t === "yoga") mobDays.add(d);
       else if (t === "core") sets.core += n;
       else if (sets[t] != null){ sets[t] += n; strDays.add(d); }
@@ -10982,29 +11039,35 @@ function restoreSnapshot(sn, after){
 }
 const undoToast = (msg, sn) => { const after = takeSnapshot(); toast(msg, () => { restoreSnapshot(sn, after); toast("Ongedaan gemaakt"); }); };
 
-function saveWeight(name, raw, repsRaw, mode, at){
+function saveWeight(name, raw, repsRaw, mode, at, extra){
   watchKey = keyOf(name);
   const reps = parseInt(repsRaw, 10);
   if (mode){
     // Reps-only or timed exercise: no weight, the reps (or seconds) are the record.
     if (!(reps > 0 && reps < 1000)){ toast(mode === "time" ? "Vul het aantal seconden in, bv. 45" : "Vul je reps in, bv. 12"); return 0; }
     const unit = mode === "time" ? "sec" : "reps", prevStats = repStats(keyOf(name));
-    const setNo = logSet(name, 0, reps, mode === "time", at);
+    const side = extra && (extra.warm || extra.drop);
+    const setNo = logSet(name, 0, reps, mode === "time", at, extra);
     renderExercises();
-    toast(prevStats && reps > prevStats.best ? `Nieuw record! ${reps} ${unit}` : `Set ${setNo} opgeslagen: ${reps} ${unit}`);
+    toast(side ? (extra.warm ? "Opwarmset opgeslagen" : "Dropset opgeslagen") : prevStats && reps > prevStats.best ? `Nieuw record! ${reps} ${unit}` : `Set ${setNo} opgeslagen: ${reps} ${unit}`);
     return setNo;
   }
   const w = fromU(parseFloat(String(raw).replace(",", ".")));
   if (!isFinite(w) || w < 0 || w > 1000){ toast("Vul een gewicht in " + U() + " in, bv. " + (isLb() ? "135" : "62,5")); return 0; }
   if (String(repsRaw).trim() && !(reps > 0 && reps < 200)){ toast("Reps moet een getal zijn, bv. 8"); return 0; }
   const k = keyOf(name), prev = records[k];
+  if (extra && (extra.warm || extra.drop)){          // never a record, and not your "last weight"
+    const n = logSet(name, w, reps > 0 ? reps : undefined, false, at, extra);
+    renderExercises(); toast(extra.warm ? "Opwarmset opgeslagen" : "Dropset opgeslagen");
+    return n;
+  }
   const isBest = !prev || w > prev.best;
   // More reps with a weight you lifted before can also be a record: compare the estimated 1RM with everything in the log.
   const rmBefore = reps > 0 && w > 0 ? Math.max(0, ...Object.values(log).flatMap(d => ((d.ex || {})[k] || { sets: [] }).sets.filter(x => x.w > 0).map(e1rm))) : 0;
   const isRm = rmBefore > 0 && e1rm({ w, r: reps }) > rmBefore * 1.001;
   records = Object.assign({}, records, { [k]: { best: prev ? Math.max(prev.best, w) : w, last: w, date: at || new Date().toISOString(), name } });
   saveRecords();
-  const setNo = logSet(name, w, reps > 0 ? reps : undefined, false, at);
+  const setNo = logSet(name, w, reps > 0 ? reps : undefined, false, at, extra);
   renderExercises();
   toast((isBest && prev ? `Nieuw record! ${fw(w)}` : isRm ? `Nieuw geschat 1RM-record! ${fw(w)}` : `Set ${setNo} opgeslagen: ${fw(w)}`) + (reps > 0 ? ` × ${reps}` : ""));
   return setNo;

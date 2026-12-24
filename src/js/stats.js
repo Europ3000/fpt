@@ -215,7 +215,7 @@ function renderStats(){
   const det = g => musDet[g] = musDet[g] || { strong: 0, half: 0, ex: {}, parts: {}, days: new Set() };
   dates.filter(d => daysAgo(d) < 7).forEach(d => Object.values(log[d].ex).forEach(e => {
     const m = MUSCLES[e.name]; if (!m || isStretch(e.name)) return;
-    const n = e.sets.length; if (!n) return;
+    const n = e.sets.filter(x => !x.warm).length; if (!n) return;
     const strong = new Set(m[0].map(group));
     const add = (g, v, s) => {
       const o = det(g); mus[g] = (mus[g] || 0) + v; o[s ? "strong" : "half"] += n; o.days.add(d);

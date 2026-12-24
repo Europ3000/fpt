@@ -18,29 +18,35 @@ function restoreSnapshot(sn, after){
 }
 const undoToast = (msg, sn) => { const after = takeSnapshot(); toast(msg, () => { restoreSnapshot(sn, after); toast("Ongedaan gemaakt"); }); };
 
-function saveWeight(name, raw, repsRaw, mode, at){
+function saveWeight(name, raw, repsRaw, mode, at, extra){
   watchKey = keyOf(name);
   const reps = parseInt(repsRaw, 10);
   if (mode){
     // Reps-only or timed exercise: no weight, the reps (or seconds) are the record.
     if (!(reps > 0 && reps < 1000)){ toast(mode === "time" ? "Vul het aantal seconden in, bv. 45" : "Vul je reps in, bv. 12"); return 0; }
     const unit = mode === "time" ? "sec" : "reps", prevStats = repStats(keyOf(name));
-    const setNo = logSet(name, 0, reps, mode === "time", at);
+    const side = extra && (extra.warm || extra.drop);
+    const setNo = logSet(name, 0, reps, mode === "time", at, extra);
     renderExercises();
-    toast(prevStats && reps > prevStats.best ? `Nieuw record! ${reps} ${unit}` : `Set ${setNo} opgeslagen: ${reps} ${unit}`);
+    toast(side ? (extra.warm ? "Opwarmset opgeslagen" : "Dropset opgeslagen") : prevStats && reps > prevStats.best ? `Nieuw record! ${reps} ${unit}` : `Set ${setNo} opgeslagen: ${reps} ${unit}`);
     return setNo;
   }
   const w = fromU(parseFloat(String(raw).replace(",", ".")));
   if (!isFinite(w) || w < 0 || w > 1000){ toast("Vul een gewicht in " + U() + " in, bv. " + (isLb() ? "135" : "62,5")); return 0; }
   if (String(repsRaw).trim() && !(reps > 0 && reps < 200)){ toast("Reps moet een getal zijn, bv. 8"); return 0; }
   const k = keyOf(name), prev = records[k];
+  if (extra && (extra.warm || extra.drop)){          // never a record, and not your "last weight"
+    const n = logSet(name, w, reps > 0 ? reps : undefined, false, at, extra);
+    renderExercises(); toast(extra.warm ? "Opwarmset opgeslagen" : "Dropset opgeslagen");
+    return n;
+  }
   const isBest = !prev || w > prev.best;
   // More reps with a weight you lifted before can also be a record: compare the estimated 1RM with everything in the log.
   const rmBefore = reps > 0 && w > 0 ? Math.max(0, ...Object.values(log).flatMap(d => ((d.ex || {})[k] || { sets: [] }).sets.filter(x => x.w > 0).map(e1rm))) : 0;
   const isRm = rmBefore > 0 && e1rm({ w, r: reps }) > rmBefore * 1.001;
   records = Object.assign({}, records, { [k]: { best: prev ? Math.max(prev.best, w) : w, last: w, date: at || new Date().toISOString(), name } });
   saveRecords();
-  const setNo = logSet(name, w, reps > 0 ? reps : undefined, false, at);
+  const setNo = logSet(name, w, reps > 0 ? reps : undefined, false, at, extra);
   renderExercises();
   toast((isBest && prev ? `Nieuw record! ${fw(w)}` : isRm ? `Nieuw geschat 1RM-record! ${fw(w)}` : `Set ${setNo} opgeslagen: ${fw(w)}`) + (reps > 0 ? ` × ${reps}` : ""));
   return setNo;

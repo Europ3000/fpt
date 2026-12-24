@@ -38,7 +38,7 @@ const e1rm = s => s.w * (1 + (s.r || 0) / 30);   // Epley estimate, to compare s
 // During a deload week every suggestion is about 60% of the weight (or 70% of the reps/seconds).
 function suggest(k, sets, reps, mode, main){
   if (repeatOn()){
-    const prev = prevSessionSets(k), n = sessionSets(k).length;
+    const prev = prevSessionSets(k), n = workSets(sessionSets(k)).length;
     if (prev.length){
       const pj = prev[Math.min(n, prev.length - 1)];
       return { w: mode ? null : pj.w, r: pj.r || repRange(reps)[0], why: `Herhaling van vorige keer: set ${Math.min(n, prev.length - 1) + 1} was ${setText(pj)}.` };
@@ -60,7 +60,7 @@ function suggest(k, sets, reps, mode, main){
 }
 function suggestBase(k, sets, reps, mode){
   const [lo, hi] = repRange(reps), planned = plannedOf(sets);
-  const todaySets = sessionSets(k);
+  const todaySets = workSets(sessionSets(k));
   if (todaySets.length){
     const p = todaySets[todaySets.length - 1];
     // Last planned set (of 3 or more), the exercise is well known (3+ sessions) and every set today reached the top
@@ -74,8 +74,8 @@ function suggestBase(k, sets, reps, mode){
   }
   // Past sessions, oldest first; a workout you already finished earlier today counts as the latest one.
   const hist = Object.keys(log).filter(d => d < today() && log[d].ex[k] && log[d].ex[k].sets.length).sort();
-  const sessions = hist.map(d => log[d].ex[k].sets);
-  const earlierToday = ((log[today()] || { ex: {} }).ex[k] || { sets: [] }).sets.filter(x => endedAt && x.t <= endedAt);
+  const sessions = hist.map(d => workSets(log[d].ex[k].sets)).filter(x => x.length);
+  const earlierToday = ((log[today()] || { ex: {} }).ex[k] || { sets: [] }).sets.filter(x => endedAt && x.t <= endedAt && !x.warm && !x.drop);
   if (earlierToday.length) sessions.push(earlierToday);
   if (mode){
     // No weight: progress by adding reps (or 5 seconds), and a harder variation once you are past the range.

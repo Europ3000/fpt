@@ -39,6 +39,18 @@ const LS_SKIPS = "ppl.skips", LS_ENDED = "ppl.ended";
 let endedAt = lsGet(LS_ENDED, "");
 const todayAll = k => ((log[today()] || { ex: {} }).ex[k] || { sets: [] }).sets;
 const sessionSets = k => todayAll(k).filter(x => !endedAt || x.t > endedAt);
+// Sets that count towards the plan, records and suggestions: no warm-up sets and no dropsets.
+const workSets = list => list.filter(x => !x.warm && !x.drop);
+// What you chose to add to your sets (⋯ menu): { warm, drop, ss, rpe, rir }.
+const extraOn = x => !!(prefs.extras && prefs.extras[x]);
+const dropNext = new Set();             // exercises whose next set is a dropset
+function renderExtras(){ document.querySelectorAll("[data-extra]").forEach(b => b.setAttribute("aria-pressed", extraOn(b.dataset.extra))); }
+document.querySelectorAll("[data-extra]").forEach(b => b.onclick = () => {
+  const x = b.dataset.extra;
+  prefs.extras = Object.assign({}, prefs.extras, { [x]: !extraOn(x) });
+  if (x === "drop") dropNext.clear();
+  savePrefs(); renderExercises();
+});
 const inWorkout = () => Object.values((log[today()] || { ex: {} }).ex).some(e => e.sets.some(x => !endedAt || x.t > endedAt));
 // Today's marks per training day: skipped exercises, and ones you finished early with "Klaar".
 // { "2026-10-21|pp2:0": ["bench-press"], "2026-10-21|pp2:0|done": ["chest-dip"] } — today only
@@ -77,8 +89,9 @@ function repStats(k){
   let best = 0, last = 0, date = "";
   Object.keys(log).sort().forEach(d => {
     const e = log[d].ex[k]; if (!e || !e.sets.length) return;
-    e.sets.forEach(s => { best = Math.max(best, s.r || 0); });
-    last = e.sets[e.sets.length - 1].r || 0; date = d;
+    const sets = workSets(e.sets); if (!sets.length) return;
+    sets.forEach(s => { best = Math.max(best, s.r || 0); });
+    last = sets[sets.length - 1].r || 0; date = d;
   });
   return date ? { best, last, date } : null;
 }
@@ -97,7 +110,7 @@ function finishWorkout(){
   const times = all.map(x => new Date(x.t).getTime());
   const cardioMin = sessCardio.reduce((a, c) => a + (c.min || 0), 0);
   const mins = Math.round(Math.max(times.length > 1 ? (Math.max(...times) - Math.min(...times)) / 60000 : 0, cardioMin));
-  const volume = all.reduce((a, x) => a + (x.w || 0) * (x.r || 0), 0);
+  const volume = all.reduce((a, x) => a + (x.warm ? 0 : (x.w || 0) * (x.r || 0)), 0);
   const val = x => x.w > 0 ? x.w : (x.r || 0);
   const firstT = all.map(x => x.t).sort()[0];
   const prs = exs.filter(([k, e]) => {

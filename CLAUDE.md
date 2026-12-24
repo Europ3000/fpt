@@ -241,3 +241,10 @@ working there, e.g. with Claude Code in the cloud.
 - `strength.test.js`: de krachtniveaus in `src/js/strength-levels.js` (`MORE_STANDARDS`; de vijf hoofdlifts staan in `STANDARDS`, `profile.js`).
 - Draai de tests na elke wijziging aan sync-, import-, back-up- of recordcode. Een nieuwe browser-API die de app bij het
   laden aanroept en die het harnas mist, geeft een `ReferenceError` bij `loadApp`: voeg hem toe in `harness.js`.
+
+## Extra's bij je sets
+
+- ⋯ in Training → opwarmsets, dropsets, supersets, RPE en RIR, elk apart (`prefs.extras = {warm, drop, ss, rpe, rir}`).
+- Een set kan `warm: 1`, `drop: 1`, `rpe` en `rir` hebben. `workSets()` (`workout.js`) laat opwarm- en dropsets weg: gebruik die
+  voor alles wat sets telt tegen het plan, records of voorstellen. "Hierna een dropset" (`dropNext`, niet bewaard) slaat de rust over.
+  Tests: `tests/extras.test.js`.

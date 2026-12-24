@@ -14,7 +14,7 @@ function watchSteps(){
   const items = dayItems(), pw = programWeek(scheme()), date = today();
   const st = items.map((item, i) => {
     if (item[5] === "cardio" && cardioType(item[0])) return null;
-    const name = item[0], mode = item[5] || "", k = keyOf(name), count = sessionSets(k).length, planned = plannedOf(item[1]);
+    const name = item[0], mode = item[5] || "", k = keyOf(name), count = workSets(sessionSets(k)).length, planned = plannedOf(item[1]);
     return { name, mode, k, i, count, planned, total: todayAll(k).length, rest: restSeconds(item[3]), h: null,
       fin: isSkipped(k) || count >= planned || (count > 0 && isMarked("done", k)) };
   });
@@ -112,7 +112,7 @@ function watchDone(step, at, reps){
   if (next && next.k !== step.k) scrollToKey(next.k);
   return true;
 }
-const isFinishedNow = k => { const it = dayItems().find(x => keyOf(x[0]) === k); return !!it && sessionSets(k).length >= plannedOf(it[1]); };
+const isFinishedNow = k => { const it = dayItems().find(x => keyOf(x[0]) === k); return !!it && workSets(sessionSets(k)).length >= plannedOf(it[1]); };
 function restUntil(end, name){ if (end - Date.now() > 500) startRest(0, name, end); else stopRest(); }
 // iPhone and website: one tap at a time.
 function watchTap(action, step, at, reps){

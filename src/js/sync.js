@@ -89,7 +89,7 @@ const today = () => dayOf(new Date());
 const longDate = date => { try { return new Date(date + "T12:00").toLocaleDateString(LOC(),{weekday:"long",day:"numeric",month:"long",year:"numeric"}); } catch { return date; } };
 
 // `at`: the moment of a set that was ticked off on the watch earlier.
-function logSet(name, w, r, timed, at){
+function logSet(name, w, r, timed, at, extra){
   const date = at ? dayOf(new Date(at)) : today(), s = scheme(), k = keyOf(name);
   const label = s.name + " · " + s.days[view.day].name;
   const prev = log[date] || { date, days: [], ex: {} };
@@ -97,7 +97,7 @@ function logSet(name, w, r, timed, at){
   const session = Object.assign({}, prev, {      // keeps cardio logged earlier that day
     date,
     days: prev.days.includes(label) ? prev.days : prev.days.concat([label]),
-    ex: Object.assign({}, prev.ex, { [k]: { name, order: cur.order, sets: cur.sets.concat([Object.assign({ w, t: at || new Date().toISOString() }, r ? { r } : {}, timed ? { u: "s" } : {})]) } })
+    ex: Object.assign({}, prev.ex, { [k]: { name, order: cur.order, sets: cur.sets.concat([Object.assign({ w, t: at || new Date().toISOString() }, r ? { r } : {}, timed ? { u: "s" } : {}, extra || {})]) } })
   });
   log = Object.assign({}, log, { [date]: session });
   saveSession(date);

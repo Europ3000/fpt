@@ -9,7 +9,7 @@ function renderBalance(){
   const mus = {};
   Object.keys(log).filter(d => daysAgo(d) < 28).forEach(d => Object.values(log[d].ex).forEach(e => {
     const m = MUSCLES[e.name]; if (!m || cardioType(e.name) || isStretch(e.name)) return;
-    const n = e.sets.length, strong = new Set(m[0].map(muscleGroup));
+    const n = e.sets.filter(x => !x.warm).length, strong = new Set(m[0].map(muscleGroup));
     strong.forEach(g => { mus[g] = (mus[g] || 0) + n; });
     new Set(m[1].map(muscleGroup)).forEach(g => { if (!strong.has(g)) mus[g] = (mus[g] || 0) + n / 2; });
   }));
@@ -42,7 +42,7 @@ function trainingBalance(){
   let cardioMin = 0;
   days.forEach(d => {
     Object.values(log[d].ex).forEach(e => {
-      const t = types[e.name] || (isStretch(e.name) ? "mobility" : ""), n = e.sets.length; if (!n) return;
+      const t = types[e.name] || (isStretch(e.name) ? "mobility" : ""), n = e.sets.filter(x => !x.warm).length; if (!n) return;
       if (t === "mobility" || t === "yoga") mobDays.add(d);
       else if (t === "core") sets.core += n;
       else if (sets[t] != null){ sets[t] += n; strDays.add(d); }
