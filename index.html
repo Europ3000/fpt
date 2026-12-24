@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-xcqMJDcUHbrX8aeAAme19y68qy54lAZZ8YOJ2GaG2qo=' 'sha256-JEw25TyXnOC8uWQYwQA63ciSyBg9A++81PwM1NHSTeY='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-ItNU9EKk8BhTFXtA9ArvQyPIp/dVBT9rNBp/Nht2wp4=' 'sha256-LV1JVrlliCNqYZTV0zLIohQuWziz+ro9u59SsiKMR4M='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=5931f5d628">
+<link rel="preload" as="script" href="app.js?v=8563422c7e">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=c5f8311705", "fr": "i18n/fr.js?v=505a54e3fa", "es": "i18n/es.js?v=a85a1e71e3", "de": "i18n/de.js?v=51a052a85d", "it": "i18n/it.js?v=3e572f6873", "pt": "i18n/pt.js?v=657885a18a", "ru": "i18n/ru.js?v=489b62bceb", "zh": "i18n/zh.js?v=9c44a59aba", "ar": "i18n/ar.js?v=4320c755c8", "hi": "i18n/hi.js?v=e5cb4a5bc3"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=7448b24b75", "fr": "i18n/fr.js?v=eb51934d0f", "es": "i18n/es.js?v=4b95436cef", "de": "i18n/de.js?v=665d8d2c51", "it": "i18n/it.js?v=51352b2526", "pt": "i18n/pt.js?v=bf3b247315", "ru": "i18n/ru.js?v=419893e267", "zh": "i18n/zh.js?v=9079a34ca2", "ar": "i18n/ar.js?v=3a8677b546", "hi": "i18n/hi.js?v=9b10ec593e"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -747,6 +747,10 @@ body.focus .ex.focused{margin-top:0}
 .cal-toggle{flex:1 1 0;min-width:0;line-height:1.2;font:inherit;font-weight:700;border:0;border-radius:10px;min-height:46px;padding:8px 14px;background:var(--teal);color:var(--on-accent);cursor:pointer}
 .cal-toggle[aria-expanded="true"]{box-shadow:0 0 0 2px var(--ink)}
 .cal-add[hidden]{display:none}
+.wm-pick{display:flex;flex-direction:column;gap:8px;margin:10px 0;padding:12px;border-radius:12px;background:var(--paper)}
+.wm-pick[hidden]{display:none}
+.wm-pick p{margin:0}
+.wm-pick .ghost-sm{align-self:flex-end;font:inherit;font-size:.85rem;font-weight:700;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:7px 16px;cursor:pointer}
 .wm-cycle{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .wm-cycle .seg button,.wm-tabs button{padding:7px 10px}
 .wm-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
@@ -2162,6 +2166,8 @@ h1,h2,h3{overflow-wrap:anywhere}
       <div class="entry-row"><button class="ghost wide" type="button" id="nsCancel">Annuleren</button><button class="save" type="submit" id="nsNext">Volgende</button></div>
     </form>
 
+    <div class="wm-pick" id="wmPick" hidden></div>
+
     <div class="tabs day-seg" id="days" role="tablist" aria-label="Training day"></div>
     <div class="kine-card" id="kineCard" hidden></div>
 
@@ -2532,6 +2538,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=5931f5d628"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=8563422c7e"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

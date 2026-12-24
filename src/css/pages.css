@@ -107,6 +107,10 @@
 .cal-toggle{flex:1 1 0;min-width:0;line-height:1.2;font:inherit;font-weight:700;border:0;border-radius:10px;min-height:46px;padding:8px 14px;background:var(--teal);color:var(--on-accent);cursor:pointer}
 .cal-toggle[aria-expanded="true"]{box-shadow:0 0 0 2px var(--ink)}
 .cal-add[hidden]{display:none}
+.wm-pick{display:flex;flex-direction:column;gap:8px;margin:10px 0;padding:12px;border-radius:12px;background:var(--paper)}
+.wm-pick[hidden]{display:none}
+.wm-pick p{margin:0}
+.wm-pick .ghost-sm{align-self:flex-end;font:inherit;font-size:.85rem;font-weight:700;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:7px 16px;cursor:pointer}
 .wm-cycle{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .wm-cycle .seg button,.wm-tabs button{padding:7px 10px}
 .wm-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}

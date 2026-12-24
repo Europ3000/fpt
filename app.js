@@ -1201,6 +1201,7 @@ function renderSchemes(){
   const ntg = $("noteToggle"); ntg.setAttribute("aria-expanded", noteOpen);
   ntg.onclick = () => { noteState[cur.id] = !noteOpen; noteForce = null; lsSet("ppl.noteState", noteState); renderSchemes(); };
   renderPicker();
+  renderWmPick();
 }
 function setPicker(open){
   pickOpen = open; orderEditing = false; moreOpen = false;
@@ -1210,7 +1211,7 @@ function setPicker(open){
 function pickScheme(s){
   const nx = nextDayIndex(s); view = { scheme: s.id, day: nx ? nx.idx : 0, home: homeFor(s) }; lsSet(LS_VIEW, view);
   noteForce = null; if (noteState[s.id] === undefined){ noteState[s.id] = false; noteForce = s.id; lsSet("ppl.noteState", noteState); }
-  $("newScheme").hidden = true; pickOpen = false; orderEditing = false; render();
+  $("newScheme").hidden = true; pickOpen = false; orderEditing = false; wmPickFor = s.id; render();
 }
 function renderPicker(){
   $("picker").hidden = !pickOpen;
@@ -3932,6 +3933,54 @@ function wireWm(){
     prefs.weekMap = Object.assign({}, m, { s }); wmTab = tab;
     wmSave();
   });
+}
+// ---------- A scheme you pick in Training: on which days of your week schedule? ----------
+let wmPickFor = "";   // the scheme you just picked, while the question is open
+const slotId = v => { const i = v.lastIndexOf(":"); return i < 0 ? v : v.slice(0, i); };
+const slotOf = sc => sc.id + (sc.days.length > 1 ? ":n" : ":0");
+// Is the scheme on this weekday of one week of the cycle? "*" (next training) follows the scheme you train now.
+const wmHas = (sc, s, k) => slotId(s[k] || "") === sc.id || s[k + "+"] === sc.id || (s[k] === "*" && mainPlanScheme().id === sc.id);
+const wmDayOn = (sc, wd) => Array.from({ length: prefs.weekMap.n }, (_, w) => w + "." + wd).every(k => wmHas(sc, prefs.weekMap.s || {}, k));
+// Put the scheme on a weekday (every week of the cycle) or take it off. A training of the same kind makes way for it,
+// another kind stays and the scheme comes after it. Returns "full" or "swap" when that is worth telling.
+function wmToggleDay(sc, wd){
+  const m = prefs.weekMap, s = Object.assign({}, m.s), on = wmDayOn(sc, wd); let result = "";
+  for (let w = 0; w < m.n; w++){
+    const k = w + "." + wd, x = k + "+";
+    if (on){
+      if (s[x] === sc.id) delete s[x];
+      if (s[k] && (slotId(s[k]) === sc.id || s[k] === "*" && mainPlanScheme().id === sc.id)){
+        const other = s[x] && findScheme(s[x]);
+        if (other) s[k] = slotOf(other); else delete s[k];
+        delete s[x];
+      }
+    } else if (!wmHas(sc, s, k)){
+      const first = s[k] === "*" ? mainPlanScheme() : s[k] && findScheme(slotId(s[k]));
+      if (!s[k]) s[k] = slotOf(sc);
+      else if (first && kindOf(first) === kindOf(sc)){ s[k] = slotOf(sc); result = "swap"; }
+      else if (!s[x]) s[x] = sc.id;
+      else result = "full";
+    }
+  }
+  prefs.weekMap = Object.assign({}, m, { s }); wmSync(); savePrefs();
+  return result;
+}
+function renderWmPick(){
+  const box = $("wmPick"), sc = scheme();
+  const show = wmOn() && wmPickFor === sc.id;
+  box.hidden = !show;
+  if (!show) return;
+  box.innerHTML = `<p><b>${esc(`Op welke dagen komt ${sc.name.replace(/^Programma: /, "")} in je weekplanning?`)}</b></p>
+    <div class="wd-pick">${WD.map((w, i) => { const on = wmDayOn(sc, i); return `<button type="button" class="wd${on ? " on" : ""}"${on ? kindVars([kindOf(sc)]) : ""} data-i="${i}" aria-pressed="${on}">${w}</button>`; }).join("")}</div>
+    <p class="note"><span>Een training van dezelfde soort maakt plaats; een andere soort blijft staan.</span>${prefs.weekMap.n > 1 ? ` <span>Geldt voor elke week van je cyclus.</span>` : ""}</p>
+    <button type="button" class="ghost-sm" id="wmPickDone">Klaar</button>`;
+  box.querySelectorAll(".wd").forEach(b => b.onclick = () => {
+    const sn = takeSnapshot(), result = wmToggleDay(sc, +b.dataset.i);
+    render();
+    if (result === "swap") undoToast("Training op die dag vervangen.", sn);
+    else if (result === "full") toast("Die dag heeft al twee trainingen.");
+  });
+  $("wmPickDone").onclick = () => { wmPickFor = ""; renderWmPick(); };
 }
 // Goals in Planning: how many planned trainings you still have before the date.
 function goalPlanNote(g){

@@ -52,3 +52,19 @@ test("vast schema: een dag kan een tweede schema krijgen (Push + Core)", async (
   assert.ok(!monW1 || !monW1.add);
   assert.ok(ps.filter(p => p.wd !== 0).every(p => !p.add));
 });
+
+test("schema kiezen: op dagen zetten en weer weghalen", async () => {
+  const a = await loadApp({});
+  a.ev(`prefs.weekMap = { n: 2, start: weekOf(today()), s: { "0.0": "ppl:0", "1.0": "ppl:0" } }; wmSync();`);
+  // Another kind comes after what is there, the same kind takes its place, an empty day gets it alone.
+  assert.equal(a.ev(`wmToggleDay(findScheme("bike"), 0)`), "");
+  assert.equal(a.ev(`prefs.weekMap.s["1.0+"]`), "bike");
+  assert.equal(a.ev(`wmToggleDay(findScheme("ul"), 0)`), "swap");
+  assert.equal(a.ev(`prefs.weekMap.s["0.0"]`), "ul:n");
+  a.ev(`wmToggleDay(findScheme("bike"), 3)`);
+  assert.equal(a.ev(`prefs.weekMap.s["1.3"]`), "bike:n");
+  // Taking the first one off moves the second one up.
+  a.ev(`wmToggleDay(findScheme("ul"), 0)`);
+  assert.equal(a.ev(`prefs.weekMap.s["0.0"]`), "bike:n");
+  assert.equal(a.ev(`prefs.weekMap.s["0.0+"] || ""`), "");
+});
