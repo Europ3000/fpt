@@ -5937,17 +5937,19 @@ function showStrava(out, sm, text){
 }
 // Summary: what the app does for you, with a shortcut to each part
 const SUMMARY = [
-  ["🗂️", "Kies een schema of maak er zelf een", "Kies een kant-en-klaar programma, groepsles, sportschema, cardio- of kinetherapieprogramma, of maak in drie stappen je eigen schema. Ontbreekt er een oefening? Voeg ze zelf toe.", "Naar de programma's", "plan"],
-  ["✅", "Log je sets in een paar seconden", "FPT stelt je volgende gewicht en herhalingen voor op basis van je vorige trainingen. Eén tik op ✓ en je set staat erin; de rusttimer start vanzelf. Met de melding vink je je sets ook af op je horloge.", "Naar Training", "train"],
-  ["🧭", "De juiste oefening, goed uitgevoerd", "Elke oefening heeft een animatie, een korte uitleg en de spiergroepen die je traint. Lukt iets niet of is het toestel bezet? Dan krijg je meteen een gelijkwaardig alternatief.", "Naar de oefeningen", "ex"],
-  ["🗓️", "Plan je week", "Tik aan op welke dagen je traint of zet elke training op een vaste dag. In de kalender zie je wat je deed en wat er komt, en je zet je planning in je agenda.", "Naar Planning", "week"],
-  ["🎯", "Train naar een doel", "Kies waarvoor je traint, je streefgewicht, een prestatie op een oefening of een loopwedstrijd. Je ziet hoe ver je staat en krijgt een plan met tips.", "Doelen bekijken", "goals"],
-  ["📈", "Zie wat je bereikt", "Data toont je grafiek per oefening, je gewicht en je logboek. Met Meer blokken tonen zie je ook je getrainde spieren, herstel, balans en mijlpalen.", "Naar Data", "stats"]
+  ["🏠", "Vandaag: alles voor deze dag", "Je volgende training, je loopje, je week, je doelen en een tip van de dag die past bij je profiel, schema en instellingen.", "Naar Vandaag", "today"],
+  ["🗂️", "Kies een schema of maak er zelf een", "Een kant-en-klaar schema of programma, groepsles, sportschema, cardio, kinetherapie in fases of meditatie. Zelf een schema maken kan in drie stappen, met ook je eigen oefeningen.", "Naar de programma's", "plan"],
+  ["✅", "Log je sets in een paar seconden", "FPT stelt je volgende gewicht en herhalingen voor. Tik op ✓ en de rusttimer start vanzelf; je kan je sets ook op je horloge afvinken. In Opties zet je opwarmsets, dropsets, supersets, RPE en RIR aan.", "Naar Training", "train"],
+  ["🧭", "De juiste oefening, goed uitgevoerd", "Elke oefening heeft een animatie, uitleg en de spiergroepen die je traint. Is het toestel bezet? Dan kies je een gelijkwaardig alternatief.", "Naar de oefeningen", "ex"],
+  ["🗓️", "Plan je week", "Kies je trainingsdagen of een vast schema per weekdag, ook in een cyclus van meerdere weken. In de kalender zie je wat je deed en wat komt, met een jaaroverzicht en export naar je agenda.", "Naar Planning", "week"],
+  ["🎯", "Train naar een doel", "Kies je trainingsdoel, een streefgewicht, een prestatie of een loopwedstrijd met een loopschema dat meegroeit. Je ziet hoe ver je staat.", "Doelen bekijken", "goals"],
+  ["📈", "Zie wat je bereikt", "Data toont je grafiek per oefening, je krachtniveau, week-, maand- en jaarrapporten, je lichaam en je logboek. Met Meer blokken tonen ook spieren, herstel, balans, voeding en mijlpalen.", "Naar Data", "stats"],
+  ["🔄", "Je gegevens blijven van jou", "Zonder account staat alles op je toestel; met een gratis account op al je toestellen. Importeer uit Hevy, Strong, FitNotes of JEFIT, maak een back-up, koppel andere sport-apps en deel met vrienden.", "Naar Instellingen", "settings"]
 ];
 function openSummary(){
   const sh = $("shareSheet");
   sh.setAttribute("aria-label", "Samenvatting");
-  sh.querySelector(".ss-body").innerHTML = `<h2>Wat doet FPT voor jou?</h2><p class="note">Fitness Progress Tracker in zes punten.</p>
+  sh.querySelector(".ss-body").innerHTML = `<h2>Wat doet FPT voor jou?</h2><p class="note">Fitness Progress Tracker in acht punten.</p>
     <button type="button" class="ghost wide sum-tour" data-tour><span aria-hidden="true">▶ </span>Uitleg opnieuw tonen</button>
     <ol class="sum-list">${SUMMARY.map(([icon, title, text, btn, go], i) => `<li><span class="sum-n" aria-hidden="true">${icon}</span><div><b><span>${i + 1}.</span> ${esc(title)}</b><p>${esc(text)}</p>
       <button type="button" class="ghost-sm sum-go" data-go="${go}">${esc(btn)}</button></div></li>`).join("")}</ol>`;
@@ -5956,6 +5958,7 @@ function openSummary(){
   sh.querySelectorAll("[data-go]").forEach(b => b.onclick = () => {
     sh.hidden = true; $("settingsClose").click();
     const go = b.dataset.go;
+    if (go === "settings"){ $("settingsBtn").click(); return; }
     if (go === "goals" || go === "week"){ showPage("plan"); openTrainMod(go); }
     else if (go === "plan"){ showPage("train"); openTrainMod("plan"); }
     else if (go === "ex"){ showPage("train"); scrollToExercise(); }
@@ -5995,18 +5998,23 @@ function buildTips(){
   const pr = prefs.profile || {}, kg = latestBw(), age = profileAge(pr), cm = pr.height, sex = sexOf();
   const goal = trainGoal(), s = scheme(), days = prefs.daysPerWeek || 3, trend = weightTrend();
   const goals = (prefs.goals || []).map(g => ({ g, ev: goalEval(g) })).filter(o => !o.ev.done);
+  const c = tipContext(s, view.day < s.days.length ? view.day : 0), minor = tipMinor(s, age || 0), kind = c.kind;
+  const lifting = !s.kine && !kind && c.gym || kind === "home" || kind === "sport" || kind === "hyrox";
   const train = [], food = [], sleep = [];
   const weeksTo = d => d ? Math.max(1, Math.round((new Date(d + "T12:00") - new Date()) / 6048e5)) : 0;
   // Training: your goals first
-  goals.slice(0, 3).forEach(({ g, ev }) => {
+  goals.filter(o => !(minor && o.ev.type === "body")).slice(0, 3).forEach(({ g, ev }) => {
     const wks = weeksTo(g.date);
-    if (["max", "e1rm", "wr", "addw", "reps"].includes(ev.type)){
+    if (!minor && !s.kine && ["max", "e1rm", "wr", "addw", "reps"].includes(ev.type)){
       train.push(ev.cur == null ? (wks ? `${g.name}: doel ${ev.targetText} in ${wks} weken. Train deze oefening 2× per week: een zware dag met 3–5 herhalingen en een volumedag met 8–10.` : `${g.name}: doel ${ev.targetText}. Train deze oefening 2× per week: een zware dag met 3–5 herhalingen en een volumedag met 8–10.`)
         : wks ? `${g.name}: van ${ev.curText} naar ${ev.targetText} in ${wks} weken. Train deze oefening 2× per week: een zware dag met 3–5 herhalingen en een volumedag met 8–10.` : `${g.name}: van ${ev.curText} naar ${ev.targetText}. Train deze oefening 2× per week: een zware dag met 3–5 herhalingen en een volumedag met 8–10.`);
       if ((ev.type === "max" || ev.type === "e1rm") && ev.cur && wks){
         const need = (ev.target - ev.cur) / wks;
         if (need > 2.5) train.push(`Je doel vraagt ±${fw(Math.round(need * 4) / 4)} per week; dat is ambitieus. Kies een latere datum of tel een paar weken extra.`);
-        else if (need > 0) train.push(`Daarvoor heb je ±${fw(Math.round(need * 4) / 4)} per week nodig: kleine stappen van 1,25–2,5 kg werken het best.`);
+        else if (need > 0){
+          const step = fw(Math.round(need * 4) / 4);
+          train.push(isLb() ? `Daarvoor heb je ±${step} per week nodig: kleine stappen van 2,5–5 lb werken het best.` : `Daarvoor heb je ±${step} per week nodig: kleine stappen van 1,25–2,5 kg werken het best.`);
+        }
       }
       if (LIFT_TIPS[g.name]) train.push(LIFT_TIPS[g.name]);
     } else if (ev.type === "body" && ev.cur && wks){
@@ -6018,12 +6026,13 @@ function buildTips(){
       } else if (perWk > 0) food.push(`Om ${fw(Math.round(perWk * 10) / 10)} per week bij te komen, eet je ±${Math.round(perWk * 7700 / 7 / 10) * 10} kcal per dag boven je verbruik.`);
     } else if (ev.type === "freq"){
       train.push("Plan je trainingen op vaste dagen in de Weekplanning; zo haal je je doel van trainingen per week makkelijker.");
-    } else if (["dist", "time", "dur", "pace"].includes(ev.type)){
+    } else if (["dist", "time", "dur", "pace", "race"].includes(ev.type)){
       train.push("Voor je conditiedoel: doe 80% van je cardio rustig (je kan nog praten) en 1× per week intervallen of een tempotraining.");
     }
   });
-  // Training: your training goal
-  ({ muscle: ["Train elke spiergroep 2× per week, met in totaal 10–20 sets per spiergroep per week.",
+  // Training: your training goal (not in rehab or under 18; muscle and strength only if you lift or chose it yourself)
+  if (minor) train.push("Techniek eerst: kies een gewicht dat je 12–15 keer netjes haalt, met nog 2–3 herhalingen over. Train geen maximale gewichten.");
+  else if (!s.kine && (prefs.trainGoal || lifting)) ({ muscle: ["Train elke spiergroep 2× per week, met in totaal 10–20 sets per spiergroep per week.",
       "Werk in 6–12 herhalingen en stop 1–3 herhalingen voor falen. Haal je de bovenkant van de range, verhoog dan het gewicht."],
     strength: ["Doe je hoofdoefeningen in 3–6 herhalingen met 2–3 minuten rust; hulpoefeningen mogen in 8–12.",
       "Plan elke 4–6 weken een lichtere week (deload); daarna kom je sterker terug."],
@@ -6033,24 +6042,29 @@ function buildTips(){
       "Houd 2 korte krachttrainingen per week aan voor benen en romp: dat voorkomt blessures."],
     athletic: ["Wissel kracht, conditie en core af, bv. 1× zwaar trainen, 1× intervallen en 1× core en beweeglijkheid.",
       "Plan minstens één rustdag per week en doe op rustdagen een lichte wandeling of mobiliteit."] })[goal].forEach(t => train.push(t));
-  if (days <= 2) train.push("Met 1 of 2 trainingen per week werkt een full-body-schema het best: elke spiergroep komt dan elke training aan bod.");
+  // Training: your scheme, level and settings, the same tips as the tip of the day
+  Object.entries(c.tags).filter(([k]) => /^(k:|x:|deload$)/.test(k) && k !== "k:class" && k !== "k:kine").forEach(([k]) =>
+    (FOR_TIPS[k] || []).slice(0, k === "k:" + kind || !k.startsWith("k:") ? 9 : 2).forEach(([cat, text]) => (cat === "rest" ? sleep : cat === "food" ? food : train).push(text)));
+  if (days <= 2 && lifting) train.push("Met 1 of 2 trainingen per week werkt een full-body-schema het best: elke spiergroep komt dan elke training aan bod.");
   else if (days >= 5) train.push("Train je 5 of meer keer per week? Wissel zware en lichte dagen af en plan minstens één volledige rustdag.");
   if (s.kine) train.push("Je volgt een kinetherapieprogramma: train rond je blessure, niet erdoorheen, en bouw pijnvrij op.");
   if (s.cls) train.push("Groepslessen en Hyrox vragen veel conditie: hou ook 1–2 krachttrainingen per week aan.");
   // Food
-  if (kg && cm && age){
+  if (minor) food.unshift("Je bent nog in de groei: eet voldoende en gevarieerd, en volg geen dieet zonder advies van een arts.");
+  else if (kg && cm && age){
     const tdee = (10 * kg + 6.25 * cm - 5 * age + SEX_BMR[sex]) * (days <= 1 ? 1.2 : days <= 3 ? 1.375 : days <= 5 ? 1.55 : 1.725), r = v => Math.round(v / 50) * 50;
     if (goal === "fat") food.unshift(`Eet ±${r(tdee - 450)} kcal per dag: ±450 onder je verbruik van ±${r(tdee)} kcal. Zo verlies je rustig ±0,5 kg per week.`);
     else if (goal === "muscle") food.unshift(`Eet ±${r(tdee + 250)} kcal per dag: ±250 boven je verbruik van ±${r(tdee)} kcal. Zo bouw je spieren met weinig extra vet.`);
     else food.unshift(`Eet rond je verbruik van ±${r(tdee)} kcal per dag; op zware trainingsdagen mag het wat meer zijn.`);
   } else food.unshift("Vul je leeftijd, lengte en gewicht in bij Instellingen; dan krijg je een calorieadvies op maat.");
-  if (kg){
+  if (kg && !minor){
     const lo = Math.round(kg * (goal === "fat" ? 1.8 : 1.6)), hi = Math.round(kg * 2.2);
     food.push(`Eet ${lo}–${hi} g eiwit per dag, verdeeld over 3–5 maaltijden van 25–40 g.`);
     food.push(`Drink ±${fmt(Math.round(kg * .033 * 2) / 2)} liter water per dag, en meer op warme of zware dagen.`);
-  } else food.push("Eet 1,6–2,2 g eiwit per kg lichaamsgewicht per dag, verdeeld over 3–5 maaltijden.");
-  const losing = goal === "fat" || goals.some(o => o.ev.type === "body" && o.ev.target < (o.ev.cur || 0));
-  if (trend == null) food.push("Weeg je 2–3× per week 's ochtends; dan stemt FPT je tips af op hoe je gewicht verloopt.");
+  } else if (!minor) food.push("Eet 1,6–2,2 g eiwit per kg lichaamsgewicht per dag, verdeeld over 3–5 maaltijden.");
+  const losing = !minor && (goal === "fat" || goals.some(o => o.ev.type === "body" && o.ev.target < (o.ev.cur || 0)));
+  if (minor) food.push("Drink vooral water, en eet bij elke maaltijd iets met eiwit, zoals yoghurt, eieren, kip of bonen.");
+  else if (trend == null) food.push("Weeg je 2–3× per week 's ochtends; dan stemt FPT je tips af op hoe je gewicht verloopt.");
   else if (losing && kg){
     if (trend < -kg * .01) food.push("Je verliest meer dan 1% van je gewicht per week. Eet ±150 kcal meer, zodat je je spieren behoudt.");
     else if (trend > -.1) food.push("Je gewicht daalt de laatste weken nauwelijks. Eet ±150 kcal minder per dag of wandel elke dag 2.000 stappen extra.");
@@ -6059,14 +6073,14 @@ function buildTips(){
     if (trend < .05) food.push("Je gewicht stijgt nauwelijks. Eet ±150 kcal per dag meer als je spieren wil bijbouwen.");
     else if (trend > kg * .005) food.push(`Je komt ±${fw(Math.round(trend * 10) / 10)} per week bij; iets trager beperkt het extra vet.`);
   }
-  if (goal === "fat") food.push("Vul je bord voor de helft met groenten en drink geen calorieën: frisdrank, sap en alcohol tellen snel op.");
+  if (goal === "fat" && !minor) food.push("Vul je bord voor de helft met groenten en drink geen calorieën: frisdrank, sap en alcohol tellen snel op.");
   else food.push("Eet 1–3 uur voor je training koolhydraten en eiwit, bv. havermout met yoghurt, en na je training een eiwitrijke maaltijd.");
-  if ((goal !== "fat" && goal !== "endurance") || goals.some(o => LIFT_TIPS[o.g.name])) food.push("Creatine (3–5 g per dag) is het best onderzochte supplement voor kracht en spiermassa. Overleg met je arts als je nierproblemen hebt.");
+  if (!minor && !s.kine && (lifting && goal !== "fat" && goal !== "endurance" || goals.some(o => LIFT_TIPS[o.g.name]))) food.push("Creatine (3–5 g per dag) is het best onderzochte supplement voor kracht en spiermassa. Overleg met je arts als je nierproblemen hebt.");
   // Sleep and recovery
-  sleep.push("Slaap 7–9 uur per nacht: spieren herstellen en groeien vooral tijdens je slaap.");
+  sleep.push(minor ? "Slaap 8–10 uur per nacht: je groeit en herstelt vooral tijdens je slaap." : "Slaap 7–9 uur per nacht: spieren herstellen en groeien vooral tijdens je slaap.");
   if (goal === "strength" || goals.some(o => ["max", "e1rm", "wr", "addw"].includes(o.ev.type))) sleep.push("Slaap de nacht voor een zware dag extra goed: kracht en focus dalen merkbaar na een korte nacht.");
   if (losing) sleep.push("Wie te weinig slaapt, heeft meer honger en zin in zoet. Goed slapen helpt je afvallen.");
-  sleep.push("Drink na 14 uur geen koffie meer en leg je scherm 30–60 minuten voor het slapengaan weg.");
+  sleep.push(minor ? "Leg je scherm 30–60 minuten voor het slapengaan weg." : "Drink na 14 uur geen koffie meer en leg je scherm 30–60 minuten voor het slapengaan weg.");
   sleep.push("Hou een vaste bedtijd, ook in het weekend, en slaap in een donkere, koele kamer (16–19 °C).");
   if (days >= 5) sleep.push("Let op signalen van overtraining: slecht slapen, zware benen en minder kracht. Neem dan een extra rustdag.");
   if (age >= 50) sleep.push("Vanaf 50 duurt herstel wat langer: gun grote spiergroepen 48–72 uur rust.");
@@ -6101,9 +6115,11 @@ const bodyGoal = () => { const all = bodyGoals(); return all.find(g => !bodyGoal
 function renderFood(){
   const box = $("foodBody"); if (!box) return;
   const pr = prefs.profile || {}, kg = latestBw(), age = profileAge(pr), cm = pr.height, sex = sexOf(), goal = trainGoal(), days = prefs.daysPerWeek || 3;
-  const bg = bodyGoal(), losing = goal === "fat" || !!(bg && kg && bg.v < kg - .3), gaining = !losing && (goal === "muscle" || !!(bg && kg && bg.v > kg + .3));
+  const minor = tipMinor(scheme(), age || 0);
+  const bg = minor ? null : bodyGoal(), losing = !minor && (goal === "fat" || !!(bg && kg && bg.v < kg - .3)), gaining = !minor && !losing && (goal === "muscle" || !!(bg && kg && bg.v > kg + .3));
   let tiles = "";
-  if (kg && cm && age){
+  if (minor) tiles = "";
+  else if (kg && cm && age){
     const tdee = (10 * kg + 6.25 * cm - 5 * age + SEX_BMR[sex]) * (days <= 1 ? 1.2 : days <= 3 ? 1.375 : days <= 5 ? 1.55 : 1.725);
     const kcal = Math.round((losing ? tdee - 450 : gaining ? tdee + 250 : tdee) / 50) * 50;
     const pg = losing ? 2 : 1.8, prot = Math.round(kg * pg), fat = Math.round(kg * (losing ? .8 : 1)), carb = Math.max(0, Math.round((kcal - prot * 4 - fat * 9) / 4 / 5) * 5);
@@ -6111,14 +6127,14 @@ function renderFood(){
     tiles = `<div class="food-tiles">${t("Calorieën", kcal + " kcal", losing ? "per dag, ±450 onder je verbruik" : gaining ? "per dag, ±250 boven je verbruik" : "per dag, rond je verbruik")}
       ${t("Eiwit", prot + " g", `${fmt(pg)} g per kg lichaamsgewicht`)}${t("Vet", fat + " g", "vooral uit noten, olijfolie en vis")}${t("Koolhydraten", carb + " g", "brandstof voor je training")}</div>`;
   } else tiles = `<p class="note">Vul je leeftijd, lengte en gewicht in bij Instellingen; dan krijg je een calorieadvies op maat.</p>`;
-  const train = losing ? ["Blijf minstens 3× per week krachttraining doen. Bij afvallen verlies je anders ook veel spiermassa, en spieren houden je verbranding hoog.",
+  const train = minor ? ["Eet voldoende en gevarieerd; trainen en groeien vragen samen veel energie."] : losing ? ["Blijf minstens 3× per week krachttraining doen. Bij afvallen verlies je anders ook veel spiermassa, en spieren houden je verbranding hoog.",
       "Hou de zware basisoefeningen in je schema (squat, deadlift, bench press, rows) en probeer je gewichten te behouden.",
       "Voeg 2× per week 20–30 minuten cardio toe na je krachttraining, of wandel elke dag 8.000–10.000 stappen."]
     : gaining ? ["Train elke spiergroep 2× per week zwaar genoeg: zonder trainingsprikkel wordt extra eten vooral vet.",
       "Beperk cardio tot 1–2 korte sessies per week, zodat je calorieën naar spiergroei gaan."]
     : ["Eet voldoende koolhydraten op zware dagen: ze zijn de brandstof voor je zware sets.",
       "Blijf op of net boven je verbruik eten; afvallen en tegelijk veel sterker worden lukt zelden."];
-  const extra = losing ? ["Eet bij elke maaltijd een eiwitbron: eiwit verzadigt het best en beschermt je spieren.",
+  const extra = minor ? [] : losing ? ["Eet bij elke maaltijd een eiwitbron: eiwit verzadigt het best en beschermt je spieren.",
       "Kies veel vezels: groenten, fruit, volle granen en peulvruchten houden je langer vol.",
       "Hou eiwitrijke snacks bij de hand, zoals skyr, platte kaas, eieren of een handje noten.",
       "Mik op 0,5–1% van je gewicht per week; sneller afvallen kost vooral spiermassa."]
@@ -9983,7 +9999,7 @@ const GENERAL_TIPS = [
   ["train", "Schrijf je sets op: wat je meet, kan je verbeteren. Goed bezig dat je deze app gebruikt!"],
   ["train", "Begin je training met de zwaarste oefening, als je nog fris bent.", "gym"],
   ["train", "Kies één oefening om deze maand echt goed te leren. Techniek is je beste investering."],
-  ["train", "Train je benen. Je toekomstige trappen-oplopende zelf zal je eeuwig dankbaar zijn."],
+  ["train", "Train je benen. Je toekomstige trappen-oplopende zelf zal je eeuwig dankbaar zijn.", "gym"],
   ["train", "Ga niet tot falen bij zware basisoefeningen. Stop een rep vroeger en kom volgende week sterker terug.", "gym"],
   ["train", "Variatie is leuk, maar spieren groeien van herhaling. Houd je oefeningen een paar weken hetzelfde.", "gym"],
   ["train", "Knieën die over je tenen gaan bij een squat zijn normaal. Heel je voet blijft op de grond, dat telt.", "gym"],
@@ -9991,7 +10007,7 @@ const GENERAL_TIPS = [
   ["train", "Trek met je ellebogen, niet met je handen. Je rug doet dan het werk bij roeien en pulldowns.", "gym"],
   ["train", "Leg na een zware week niet meteen gewicht bij. Dezelfde gewichten met betere techniek is ook vooruitgang.", "gym"],
   ["train", "Elke sterke atleet was ooit een beginner die bleef komen."],
-  ["train", "Probeer vandaag Opties → Volgorde husselen: een andere volgorde voelt als een nieuwe training."],
+  ["train", "Probeer vandaag Opties → Volgorde husselen: een andere volgorde voelt als een nieuwe training.", "gym"],
   ["train", "Superset: wissel twee oefeningen voor verschillende spieren af en win tijd zonder kwaliteit te verliezen.", "gym"],
   ["train", "Je grip geeft het als eerste op? Hang na je training 30 seconden aan een stang.", "gym"],
   ["train", "Rug pijn bij deadlifts? Vaak helpt het om de halter dichter bij je benen te houden.", "gym"],
@@ -10063,7 +10079,31 @@ const GENERAL_TIPS = [
 ];
 // Tips that only show when they fit you (tipTags in daily-tip.js): your training goal (goal:), what today's training
 // is about (day:), your sport or kind of scheme (k:), how far you are (lvl:), days per week (days:), age, a race, a rest day.
+const TIP_EXTRAS = { warm: "Opwarmsets", drop: "Dropsets", ss: "Supersets", rpe: "RPE", rir: "RIR" };
 const FOR_TIPS = {
+  "x:warm": [
+    ["train", "Je opwarmsets tellen niet mee voor je records of je plan. Bouw rustig op en houd je kracht voor je werksets."]
+  ],
+  "x:drop": [
+    ["train", "Bewaar een dropset voor de laatste set van een isolatieoefening. Bij zware basisoefeningen kost hij te veel herstel."]
+  ],
+  "x:ss": [
+    ["train", "Superset spieren die elkaar niet in de weg zitten, zoals borst en rug of biceps en triceps."]
+  ],
+  "x:rpe": [
+    ["train", "RPE 8 betekent dat je nog ongeveer 2 herhalingen over had. Voor de meeste sets is 7 tot 9 ideaal."]
+  ],
+  "x:rir": [
+    ["train", "RIR is het aantal herhalingen dat je nog over had. Vul het eerlijk in, meteen na je set."]
+  ],
+  "deload": [
+    ["rest", "Dit is een lichtere week. Houd je aan het lagere gewicht, ook als het makkelijk voelt: zo kom je sterker terug."],
+    ["train", "Gebruik je lichtere week om je techniek te verfijnen: rustige herhalingen en volle bewegingsuitslag."]
+  ],
+  "k:cardio": [
+    ["train", "Doe het grootste deel van je cardio op een tempo waarbij je nog kan praten."],
+    ["train", "Bouw je cardio rustig op: hooguit ongeveer 10% meer per week."]
+  ],
   "goal:muscle": [
     ["train", "Voor spiergroei telt het aantal zware sets per week. Voeg pas sets toe als je de huidige goed verteert."],
     ["train", "Haal je de bovenkant van je herhalingen in elke set? Dan is het tijd voor iets meer gewicht."],
@@ -10237,31 +10277,45 @@ const TIP_SPORT = { Lopen: "run", Loopband: "run", Intervallopen: "run", "Curved
 const TIP_SCHEME = { run: "run", runfit: "run", bike: "bike", "sp-bike": "bike", swim: "swim", "sp-swim": "swim", row: "row", walk: "walk", yoga: "flex", mobility: "flex", pilates: "flex", hyrox: "hyrox", home: "home" };
 let tipState = lsGet(LS_TIP, null) || {};
 
+// The kind of a scheme, for tips about it ("" = a strength scheme).
+const schemeKind = s => s.kine ? "kine" : TIP_SCHEME[s.id] || (s.mind ? "mind" : s.cls ? "class" : s.spt || s.id.startsWith("sp-") ? "sport" : s.crd ? "cardio" : "");
+// Under 18, by your age or by the youth scheme while your age is unknown: no diet, supplement or heavy-training advice.
+const tipMinor = (s, age) => age > 0 ? age < 18 : !!s.youth;
+// Texts in the general and personal tips that only fit some settings or schemes.
+const TIP_KG = /0,5 of 1,25 kg|1 kilo of 1 rep|20 kilo blijft/;   // not with the lb setting
+const TIP_IMPACT = /overal de trap|squats|Dansen in je keuken|bootcamp/;   // not while in rehab
+
 // Everything the choice depends on: s and idx are the scheme and day of your next (or current) training.
 function tipContext(s, idx){
   const age = profileAge(prefs.profile || {}), dates = Object.keys(log), recent = dates.filter(d => daysAgo(d) <= 28);
-  const items = exercisesFor(s, idx), days = prefs.daysPerWeek || 0, k = {};
-  const kind = s.kine ? "kine" : TIP_SCHEME[s.id] || (s.cls ? "class" : s.id.startsWith("sp-") ? "sport" : s.id.startsWith("mind-") ? "mind" : "");
+  const items = exercisesFor(s, idx), days = prefs.daysPerWeek || (prefs.planDays || []).length, k = {};
+  const kind = schemeKind(s), young = !!s.youth || (age > 0 && age < 18), pw = programWeek(s);
+  const lifts = x => ["push", "pull", "legs"].includes(x[4]) && !x[5];
+  const gym = !s.kine && (s.days.some((_, i) => exercisesFor(s, i).some(lifts)) || recent.some(d => Object.values(log[d].ex || {}).some(e => e.sets.some(x => x.w > 0))));
   if (kind) k["k:" + kind] = s.name;
   recent.forEach(d => (log[d].cardio || []).forEach(c => { const t = TIP_SPORT[c.type]; if (t && !k["k:" + t]) k["k:" + t] = ""; }));
   if (!s.kine) ["push", "pull", "legs", "core"].forEach(t => { if (items.filter(x => x[4] === t).length > items.length / 2) k["day:" + t] = s.days[idx].name; });
   if (dates.length < 10 && !s.id.startsWith("lvl-")) k["lvl:new"] = "";
-  else if (s.id.startsWith("lvl-") || dates.length >= 150) k["lvl:adv"] = "";
-  if (days && days <= 2) k["days:low"] = ""; else if (days >= 5) k["days:high"] = "";
+  else if (!young && (s.id.startsWith("lvl-") || dates.length >= 150)) k["lvl:adv"] = "";
+  if (days && days <= 2){ if (gym) k["days:low"] = ""; } else if (days >= 5) k["days:high"] = "";
+  const deload = deloadActive() || !!(pw && pw.light);
+  if (deload) k.deload = "";
+  if (gym && !young) Object.keys(TIP_EXTRAS).forEach(x => { if ((prefs.extras || {})[x]) k["x:" + x] = TIP_EXTRAS[x]; });
   if (age >= 50) k["age:50"] = "";
   if (raceGoals().length){ k.race = ""; if (!("k:run" in k)) k["k:run"] = ""; }
   const t = weekPlan().find(d => d.date === today());
   if (t && t.state === "free" && planCount() && !log[today()] && !inWorkout()) k.rest = "";
-  const lifts = x => ["push", "pull", "legs"].includes(x[4]) && !x[5];
-  return { s, idx, tags: k, young: !!s.youth || (age > 0 && age < 18), kine: !!s.kine,
-    gym: !s.kine && (s.days.some((_, i) => exercisesFor(s, i).some(lifts)) || recent.some(d => Object.values(log[d].ex || {}).some(e => e.sets.some(x => x.w > 0)))) };
+  return { s, idx, tags: k, young, minor: tipMinor(s, age), kine: !!s.kine, kind, deload, gym };
 }
 // The tips of one source that fit: { cat, text, why } (why = what it is about), tech also has the exercise (ex).
 function tipsFrom(src, c){
-  if (src === "you") return personalTips().map(text => ({ cat: "you", text, why: "" }));
+  if (src === "you") return personalTips(c).map(text => ({ cat: "you", text, why: "" }));
   if (src === "goal"){
-    // Rehab and under 18: no advice to train heavy or to eat for a goal.
-    const g = trainGoal(), ok = cat => c.young ? cat === "mind" && g !== "fat" : !(c.kine && cat === "train");
+    // Rehab and under 18: no advice to train heavy or to eat for a goal. Deload week: no advice to push.
+    // Muscle and strength are about lifting: without weights and without a goal you chose yourself, none of them.
+    const g = trainGoal();
+    if (!c.gym && !prefs.trainGoal && !c.kine) return [];
+    const ok = cat => c.young ? cat === "mind" && g !== "fat" : !((c.kine || c.deload || (!c.gym && (g === "muscle" || g === "strength"))) && cat === "train");
     return FOR_TIPS["goal:" + g].filter(t => ok(t[0])).map(([cat, text]) => ({ cat, text, why: TRAIN_GOALS[g][0] }));
   }
   if (src === "now") return Object.keys(c.tags).flatMap(k => (FOR_TIPS[k] || []).map(([cat, text]) => ({ cat, text, why: c.tags[k] })));
@@ -10270,7 +10324,8 @@ function tipsFrom(src, c){
     const day = of(c.idx), seen = new Set(tipState.seen || []);
     return day.some(t => !seen.has(tipHash(t))) ? day : c.s.days.flatMap((_, i) => of(i));   // today's exercises first
   }
-  return GENERAL_TIPS.filter(([cat, , need]) => TIP_LIGHT.includes(cat) === (src === "light") && !(need === "adult" && c.young) && !(need === "gym" && !c.gym))
+  return GENERAL_TIPS.filter(([cat, text, need]) => TIP_LIGHT.includes(cat) === (src === "light") && !(need === "adult" && c.young) && !(need === "gym" && !c.gym)
+    && !(isLb() && TIP_KG.test(text)) && !(c.kine && TIP_IMPACT.test(text)) && !(c.kind === "home" && text.includes("Het schema Thuis")))
     .map(([cat, text]) => ({ cat, text, why: "" }));
 }
 function tipHash(t){ let h = 5381; for (const ch of (t.ex || "") + t.text) h = (h * 33 ^ ch.codePointAt(0)) >>> 0; return h.toString(36); }
@@ -10296,8 +10351,10 @@ function dailyTip(s, idx, next){
   lsSet(LS_TIP, tipState);
   return tip;
 }
-function personalTips(){
+function personalTips(c = {}){
   const out = [], dates = Object.keys(log).sort();
+  const bw = latestBw();
+  if (bw && !c.minor) out.push(`Bij jouw gewicht zit je goed met ${Math.round(bw * 1.6)} à ${Math.round(bw * 2.2)} g eiwit per dag.`);
   if (!dates.length) return out;
   const weeks = new Set(dates.map(weekOf)); let w = weekOf(today()); if (!weeks.has(w)) w = addDays(w, -7);
   let streak = 0; while (weeks.has(w)){ streak++; w = addDays(w, -7); }
@@ -10317,7 +10374,7 @@ function personalTips(){
     if (best[k] != null && st.w > best[k]) lastPr = { name: e.name, w: st.w, d };
     best[k] = Math.max(best[k] || 0, st.w);
   })));
-  if (lastPr && daysAgo(lastPr.d) <= 14) out.push(`Je laatste record: ${lastPr.name} ${fw(lastPr.w)}. Kan het vandaag nog een stapje beter?`);
+  if (lastPr && !c.deload && !c.kine && daysAgo(lastPr.d) <= 14) out.push(`Je laatste record: ${lastPr.name} ${fw(lastPr.w)}. Kan het vandaag nog een stapje beter?`);
   try {
     const g = (prefs.goals || []).map(x => ({ x, ev: goalEval(x) })).find(o => !o.ev.done && o.ev.pct >= 10);
     if (g) out.push(`Je bent al op ${Math.round(g.ev.pct)}% van je doel voor ${g.x.name || TRAIN_GOALS[trainGoal()][0]}. Volhouden!`);
@@ -10327,7 +10384,7 @@ function personalTips(){
   if (gain) out.push(`${first[gain].name}: van ${fw(first[gain].w)} naar ${fw(best[gain])} sinds je eerste keer in je logboek. Knap werk!`);
   try {
     const bg = bodyGoal(), kg = latestBw();
-    if (bg && kg && !bodyGoalDone(bg)) out.push(`Nog ${fw(Math.round(Math.abs(kg - bg.v) * 10) / 10)} tot je streefgewicht. Rustig aan, elke week telt.`);
+    if (bg && kg && !c.young && !bodyGoalDone(bg)) out.push(`Nog ${fw(Math.round(Math.abs(kg - bg.v) * 10) / 10)} tot je streefgewicht. Rustig aan, elke week telt.`);
     const race = raceGoals()[0], left = race ? -daysAgo(race.date) : 0;
     if (left > 1) out.push(`Nog ${left} dagen tot je wedstrijd (${RACES[race.name].label}). Elke rustige kilometer telt mee.`);
   } catch {}

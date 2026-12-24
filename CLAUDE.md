@@ -193,6 +193,8 @@ Phone-first training app (Dutch source text, translated in the page to 10 more l
 - `src/js/daily-tip.js`: `tipContext` works out which of those fit, `TIP_TURNS` is the order of the sources (goal, now, tech = `TIPS` of the
   exercises in the next training, you = own progress, light, gen). The tip stays all day; `fpt.tip` (per device, not synced) keeps what you saw, so
   a tip only returns after `TIP_GAP` others. Rehab and under 18 get no heavy-training goal tips. Tests: `tests/dailytip.test.js`.
+- The Tips sheet (`buildTips`, `tips-food.js`) and the Voeding block follow the same rules (`schemeKind`, `tipMinor`): no diet, supplement
+  or heavy-training advice under 18, scheme and extras tips from `FOR_TIPS`. A new setting or kind of scheme: add its tag in `tipContext`.
 
 ## Oefenanimaties (demo-*.js)
 

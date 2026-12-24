@@ -38,6 +38,16 @@ test("tip van de dag: revalidatie en jongeren krijgen geen advies om zwaar te tr
   assert.ok(!from(y, "gen", "ppl").some(t => /Creatine|Alcohol|Koffie/.test(t.text)));
 });
 
+test("tips: passen bij leeftijd, schema en doel", async () => {
+  const T = a => J(a, "buildTips()"), all = t => t.train.concat(t.food, t.sleep).join(" ");
+  const y = await app({ trainGoal: "fat", profile: { age: 15, height: 170 }, body: { "2026-01-01": 60 } });
+  assert.ok(!/kcal|Creatine|koffie|3–6 herhalingen/.test(all(T(y))));
+  const r = await app({}, { "ppl.view": JSON.stringify({ scheme: "run", day: 0 }) });
+  assert.ok(!/6–12 herhalingen|Creatine/.test(all(T(r))) && /Loopschoenen/.test(all(T(r))));
+  const g = await app({ goals: [{ name: "__race10", type: "race", date: "2099-01-01" }] });
+  assert.ok(!all(T(g)).includes("__race"));
+});
+
 test("tip van de dag: blijft de hele dag, 'Nog een tip' geeft telkens een andere", async () => {
   const a = await app({ trainGoal: "muscle" }), D = n => J(a, `dailyTip(${S("ppl")}, 0, ${n})`);
   const t = D(false);

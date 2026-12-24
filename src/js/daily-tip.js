@@ -13,31 +13,45 @@ const TIP_SPORT = { Lopen: "run", Loopband: "run", Intervallopen: "run", "Curved
 const TIP_SCHEME = { run: "run", runfit: "run", bike: "bike", "sp-bike": "bike", swim: "swim", "sp-swim": "swim", row: "row", walk: "walk", yoga: "flex", mobility: "flex", pilates: "flex", hyrox: "hyrox", home: "home" };
 let tipState = lsGet(LS_TIP, null) || {};
 
+// The kind of a scheme, for tips about it ("" = a strength scheme).
+const schemeKind = s => s.kine ? "kine" : TIP_SCHEME[s.id] || (s.mind ? "mind" : s.cls ? "class" : s.spt || s.id.startsWith("sp-") ? "sport" : s.crd ? "cardio" : "");
+// Under 18, by your age or by the youth scheme while your age is unknown: no diet, supplement or heavy-training advice.
+const tipMinor = (s, age) => age > 0 ? age < 18 : !!s.youth;
+// Texts in the general and personal tips that only fit some settings or schemes.
+const TIP_KG = /0,5 of 1,25 kg|1 kilo of 1 rep|20 kilo blijft/;   // not with the lb setting
+const TIP_IMPACT = /overal de trap|squats|Dansen in je keuken|bootcamp/;   // not while in rehab
+
 // Everything the choice depends on: s and idx are the scheme and day of your next (or current) training.
 function tipContext(s, idx){
   const age = profileAge(prefs.profile || {}), dates = Object.keys(log), recent = dates.filter(d => daysAgo(d) <= 28);
-  const items = exercisesFor(s, idx), days = prefs.daysPerWeek || 0, k = {};
-  const kind = s.kine ? "kine" : TIP_SCHEME[s.id] || (s.cls ? "class" : s.id.startsWith("sp-") ? "sport" : s.id.startsWith("mind-") ? "mind" : "");
+  const items = exercisesFor(s, idx), days = prefs.daysPerWeek || (prefs.planDays || []).length, k = {};
+  const kind = schemeKind(s), young = !!s.youth || (age > 0 && age < 18), pw = programWeek(s);
+  const lifts = x => ["push", "pull", "legs"].includes(x[4]) && !x[5];
+  const gym = !s.kine && (s.days.some((_, i) => exercisesFor(s, i).some(lifts)) || recent.some(d => Object.values(log[d].ex || {}).some(e => e.sets.some(x => x.w > 0))));
   if (kind) k["k:" + kind] = s.name;
   recent.forEach(d => (log[d].cardio || []).forEach(c => { const t = TIP_SPORT[c.type]; if (t && !k["k:" + t]) k["k:" + t] = ""; }));
   if (!s.kine) ["push", "pull", "legs", "core"].forEach(t => { if (items.filter(x => x[4] === t).length > items.length / 2) k["day:" + t] = s.days[idx].name; });
   if (dates.length < 10 && !s.id.startsWith("lvl-")) k["lvl:new"] = "";
-  else if (s.id.startsWith("lvl-") || dates.length >= 150) k["lvl:adv"] = "";
-  if (days && days <= 2) k["days:low"] = ""; else if (days >= 5) k["days:high"] = "";
+  else if (!young && (s.id.startsWith("lvl-") || dates.length >= 150)) k["lvl:adv"] = "";
+  if (days && days <= 2){ if (gym) k["days:low"] = ""; } else if (days >= 5) k["days:high"] = "";
+  const deload = deloadActive() || !!(pw && pw.light);
+  if (deload) k.deload = "";
+  if (gym && !young) Object.keys(TIP_EXTRAS).forEach(x => { if ((prefs.extras || {})[x]) k["x:" + x] = TIP_EXTRAS[x]; });
   if (age >= 50) k["age:50"] = "";
   if (raceGoals().length){ k.race = ""; if (!("k:run" in k)) k["k:run"] = ""; }
   const t = weekPlan().find(d => d.date === today());
   if (t && t.state === "free" && planCount() && !log[today()] && !inWorkout()) k.rest = "";
-  const lifts = x => ["push", "pull", "legs"].includes(x[4]) && !x[5];
-  return { s, idx, tags: k, young: !!s.youth || (age > 0 && age < 18), kine: !!s.kine,
-    gym: !s.kine && (s.days.some((_, i) => exercisesFor(s, i).some(lifts)) || recent.some(d => Object.values(log[d].ex || {}).some(e => e.sets.some(x => x.w > 0)))) };
+  return { s, idx, tags: k, young, minor: tipMinor(s, age), kine: !!s.kine, kind, deload, gym };
 }
 // The tips of one source that fit: { cat, text, why } (why = what it is about), tech also has the exercise (ex).
 function tipsFrom(src, c){
-  if (src === "you") return personalTips().map(text => ({ cat: "you", text, why: "" }));
+  if (src === "you") return personalTips(c).map(text => ({ cat: "you", text, why: "" }));
   if (src === "goal"){
-    // Rehab and under 18: no advice to train heavy or to eat for a goal.
-    const g = trainGoal(), ok = cat => c.young ? cat === "mind" && g !== "fat" : !(c.kine && cat === "train");
+    // Rehab and under 18: no advice to train heavy or to eat for a goal. Deload week: no advice to push.
+    // Muscle and strength are about lifting: without weights and without a goal you chose yourself, none of them.
+    const g = trainGoal();
+    if (!c.gym && !prefs.trainGoal && !c.kine) return [];
+    const ok = cat => c.young ? cat === "mind" && g !== "fat" : !((c.kine || c.deload || (!c.gym && (g === "muscle" || g === "strength"))) && cat === "train");
     return FOR_TIPS["goal:" + g].filter(t => ok(t[0])).map(([cat, text]) => ({ cat, text, why: TRAIN_GOALS[g][0] }));
   }
   if (src === "now") return Object.keys(c.tags).flatMap(k => (FOR_TIPS[k] || []).map(([cat, text]) => ({ cat, text, why: c.tags[k] })));
@@ -46,7 +60,8 @@ function tipsFrom(src, c){
     const day = of(c.idx), seen = new Set(tipState.seen || []);
     return day.some(t => !seen.has(tipHash(t))) ? day : c.s.days.flatMap((_, i) => of(i));   // today's exercises first
   }
-  return GENERAL_TIPS.filter(([cat, , need]) => TIP_LIGHT.includes(cat) === (src === "light") && !(need === "adult" && c.young) && !(need === "gym" && !c.gym))
+  return GENERAL_TIPS.filter(([cat, text, need]) => TIP_LIGHT.includes(cat) === (src === "light") && !(need === "adult" && c.young) && !(need === "gym" && !c.gym)
+    && !(isLb() && TIP_KG.test(text)) && !(c.kine && TIP_IMPACT.test(text)) && !(c.kind === "home" && text.includes("Het schema Thuis")))
     .map(([cat, text]) => ({ cat, text, why: "" }));
 }
 function tipHash(t){ let h = 5381; for (const ch of (t.ex || "") + t.text) h = (h * 33 ^ ch.codePointAt(0)) >>> 0; return h.toString(36); }
@@ -72,8 +87,10 @@ function dailyTip(s, idx, next){
   lsSet(LS_TIP, tipState);
   return tip;
 }
-function personalTips(){
+function personalTips(c = {}){
   const out = [], dates = Object.keys(log).sort();
+  const bw = latestBw();
+  if (bw && !c.minor) out.push(`Bij jouw gewicht zit je goed met ${Math.round(bw * 1.6)} à ${Math.round(bw * 2.2)} g eiwit per dag.`);
   if (!dates.length) return out;
   const weeks = new Set(dates.map(weekOf)); let w = weekOf(today()); if (!weeks.has(w)) w = addDays(w, -7);
   let streak = 0; while (weeks.has(w)){ streak++; w = addDays(w, -7); }
@@ -93,7 +110,7 @@ function personalTips(){
     if (best[k] != null && st.w > best[k]) lastPr = { name: e.name, w: st.w, d };
     best[k] = Math.max(best[k] || 0, st.w);
   })));
-  if (lastPr && daysAgo(lastPr.d) <= 14) out.push(`Je laatste record: ${lastPr.name} ${fw(lastPr.w)}. Kan het vandaag nog een stapje beter?`);
+  if (lastPr && !c.deload && !c.kine && daysAgo(lastPr.d) <= 14) out.push(`Je laatste record: ${lastPr.name} ${fw(lastPr.w)}. Kan het vandaag nog een stapje beter?`);
   try {
     const g = (prefs.goals || []).map(x => ({ x, ev: goalEval(x) })).find(o => !o.ev.done && o.ev.pct >= 10);
     if (g) out.push(`Je bent al op ${Math.round(g.ev.pct)}% van je doel voor ${g.x.name || TRAIN_GOALS[trainGoal()][0]}. Volhouden!`);
@@ -103,7 +120,7 @@ function personalTips(){
   if (gain) out.push(`${first[gain].name}: van ${fw(first[gain].w)} naar ${fw(best[gain])} sinds je eerste keer in je logboek. Knap werk!`);
   try {
     const bg = bodyGoal(), kg = latestBw();
-    if (bg && kg && !bodyGoalDone(bg)) out.push(`Nog ${fw(Math.round(Math.abs(kg - bg.v) * 10) / 10)} tot je streefgewicht. Rustig aan, elke week telt.`);
+    if (bg && kg && !c.young && !bodyGoalDone(bg)) out.push(`Nog ${fw(Math.round(Math.abs(kg - bg.v) * 10) / 10)} tot je streefgewicht. Rustig aan, elke week telt.`);
     const race = raceGoals()[0], left = race ? -daysAgo(race.date) : 0;
     if (left > 1) out.push(`Nog ${left} dagen tot je wedstrijd (${RACES[race.name].label}). Elke rustige kilometer telt mee.`);
   } catch {}

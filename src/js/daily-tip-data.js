@@ -45,7 +45,7 @@ const GENERAL_TIPS = [
   ["train", "Schrijf je sets op: wat je meet, kan je verbeteren. Goed bezig dat je deze app gebruikt!"],
   ["train", "Begin je training met de zwaarste oefening, als je nog fris bent.", "gym"],
   ["train", "Kies één oefening om deze maand echt goed te leren. Techniek is je beste investering."],
-  ["train", "Train je benen. Je toekomstige trappen-oplopende zelf zal je eeuwig dankbaar zijn."],
+  ["train", "Train je benen. Je toekomstige trappen-oplopende zelf zal je eeuwig dankbaar zijn.", "gym"],
   ["train", "Ga niet tot falen bij zware basisoefeningen. Stop een rep vroeger en kom volgende week sterker terug.", "gym"],
   ["train", "Variatie is leuk, maar spieren groeien van herhaling. Houd je oefeningen een paar weken hetzelfde.", "gym"],
   ["train", "Knieën die over je tenen gaan bij een squat zijn normaal. Heel je voet blijft op de grond, dat telt.", "gym"],
@@ -53,7 +53,7 @@ const GENERAL_TIPS = [
   ["train", "Trek met je ellebogen, niet met je handen. Je rug doet dan het werk bij roeien en pulldowns.", "gym"],
   ["train", "Leg na een zware week niet meteen gewicht bij. Dezelfde gewichten met betere techniek is ook vooruitgang.", "gym"],
   ["train", "Elke sterke atleet was ooit een beginner die bleef komen."],
-  ["train", "Probeer vandaag Opties → Volgorde husselen: een andere volgorde voelt als een nieuwe training."],
+  ["train", "Probeer vandaag Opties → Volgorde husselen: een andere volgorde voelt als een nieuwe training.", "gym"],
   ["train", "Superset: wissel twee oefeningen voor verschillende spieren af en win tijd zonder kwaliteit te verliezen.", "gym"],
   ["train", "Je grip geeft het als eerste op? Hang na je training 30 seconden aan een stang.", "gym"],
   ["train", "Rug pijn bij deadlifts? Vaak helpt het om de halter dichter bij je benen te houden.", "gym"],
@@ -125,7 +125,31 @@ const GENERAL_TIPS = [
 ];
 // Tips that only show when they fit you (tipTags in daily-tip.js): your training goal (goal:), what today's training
 // is about (day:), your sport or kind of scheme (k:), how far you are (lvl:), days per week (days:), age, a race, a rest day.
+const TIP_EXTRAS = { warm: "Opwarmsets", drop: "Dropsets", ss: "Supersets", rpe: "RPE", rir: "RIR" };
 const FOR_TIPS = {
+  "x:warm": [
+    ["train", "Je opwarmsets tellen niet mee voor je records of je plan. Bouw rustig op en houd je kracht voor je werksets."]
+  ],
+  "x:drop": [
+    ["train", "Bewaar een dropset voor de laatste set van een isolatieoefening. Bij zware basisoefeningen kost hij te veel herstel."]
+  ],
+  "x:ss": [
+    ["train", "Superset spieren die elkaar niet in de weg zitten, zoals borst en rug of biceps en triceps."]
+  ],
+  "x:rpe": [
+    ["train", "RPE 8 betekent dat je nog ongeveer 2 herhalingen over had. Voor de meeste sets is 7 tot 9 ideaal."]
+  ],
+  "x:rir": [
+    ["train", "RIR is het aantal herhalingen dat je nog over had. Vul het eerlijk in, meteen na je set."]
+  ],
+  "deload": [
+    ["rest", "Dit is een lichtere week. Houd je aan het lagere gewicht, ook als het makkelijk voelt: zo kom je sterker terug."],
+    ["train", "Gebruik je lichtere week om je techniek te verfijnen: rustige herhalingen en volle bewegingsuitslag."]
+  ],
+  "k:cardio": [
+    ["train", "Doe het grootste deel van je cardio op een tempo waarbij je nog kan praten."],
+    ["train", "Bouw je cardio rustig op: hooguit ongeveer 10% meer per week."]
+  ],
   "goal:muscle": [
     ["train", "Voor spiergroei telt het aantal zware sets per week. Voeg pas sets toe als je de huidige goed verteert."],
     ["train", "Haal je de bovenkant van je herhalingen in elke set? Dan is het tijd voor iets meer gewicht."],

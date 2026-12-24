@@ -82,17 +82,19 @@ function showStrava(out, sm, text){
 }
 // Summary: what the app does for you, with a shortcut to each part
 const SUMMARY = [
-  ["🗂️", "Kies een schema of maak er zelf een", "Kies een kant-en-klaar programma, groepsles, sportschema, cardio- of kinetherapieprogramma, of maak in drie stappen je eigen schema. Ontbreekt er een oefening? Voeg ze zelf toe.", "Naar de programma's", "plan"],
-  ["✅", "Log je sets in een paar seconden", "FPT stelt je volgende gewicht en herhalingen voor op basis van je vorige trainingen. Eén tik op ✓ en je set staat erin; de rusttimer start vanzelf. Met de melding vink je je sets ook af op je horloge.", "Naar Training", "train"],
-  ["🧭", "De juiste oefening, goed uitgevoerd", "Elke oefening heeft een animatie, een korte uitleg en de spiergroepen die je traint. Lukt iets niet of is het toestel bezet? Dan krijg je meteen een gelijkwaardig alternatief.", "Naar de oefeningen", "ex"],
-  ["🗓️", "Plan je week", "Tik aan op welke dagen je traint of zet elke training op een vaste dag. In de kalender zie je wat je deed en wat er komt, en je zet je planning in je agenda.", "Naar Planning", "week"],
-  ["🎯", "Train naar een doel", "Kies waarvoor je traint, je streefgewicht, een prestatie op een oefening of een loopwedstrijd. Je ziet hoe ver je staat en krijgt een plan met tips.", "Doelen bekijken", "goals"],
-  ["📈", "Zie wat je bereikt", "Data toont je grafiek per oefening, je gewicht en je logboek. Met Meer blokken tonen zie je ook je getrainde spieren, herstel, balans en mijlpalen.", "Naar Data", "stats"]
+  ["🏠", "Vandaag: alles voor deze dag", "Je volgende training, je loopje, je week, je doelen en een tip van de dag die past bij je profiel, schema en instellingen.", "Naar Vandaag", "today"],
+  ["🗂️", "Kies een schema of maak er zelf een", "Een kant-en-klaar schema of programma, groepsles, sportschema, cardio, kinetherapie in fases of meditatie. Zelf een schema maken kan in drie stappen, met ook je eigen oefeningen.", "Naar de programma's", "plan"],
+  ["✅", "Log je sets in een paar seconden", "FPT stelt je volgende gewicht en herhalingen voor. Tik op ✓ en de rusttimer start vanzelf; je kan je sets ook op je horloge afvinken. In Opties zet je opwarmsets, dropsets, supersets, RPE en RIR aan.", "Naar Training", "train"],
+  ["🧭", "De juiste oefening, goed uitgevoerd", "Elke oefening heeft een animatie, uitleg en de spiergroepen die je traint. Is het toestel bezet? Dan kies je een gelijkwaardig alternatief.", "Naar de oefeningen", "ex"],
+  ["🗓️", "Plan je week", "Kies je trainingsdagen of een vast schema per weekdag, ook in een cyclus van meerdere weken. In de kalender zie je wat je deed en wat komt, met een jaaroverzicht en export naar je agenda.", "Naar Planning", "week"],
+  ["🎯", "Train naar een doel", "Kies je trainingsdoel, een streefgewicht, een prestatie of een loopwedstrijd met een loopschema dat meegroeit. Je ziet hoe ver je staat.", "Doelen bekijken", "goals"],
+  ["📈", "Zie wat je bereikt", "Data toont je grafiek per oefening, je krachtniveau, week-, maand- en jaarrapporten, je lichaam en je logboek. Met Meer blokken tonen ook spieren, herstel, balans, voeding en mijlpalen.", "Naar Data", "stats"],
+  ["🔄", "Je gegevens blijven van jou", "Zonder account staat alles op je toestel; met een gratis account op al je toestellen. Importeer uit Hevy, Strong, FitNotes of JEFIT, maak een back-up, koppel andere sport-apps en deel met vrienden.", "Naar Instellingen", "settings"]
 ];
 function openSummary(){
   const sh = $("shareSheet");
   sh.setAttribute("aria-label", "Samenvatting");
-  sh.querySelector(".ss-body").innerHTML = `<h2>Wat doet FPT voor jou?</h2><p class="note">Fitness Progress Tracker in zes punten.</p>
+  sh.querySelector(".ss-body").innerHTML = `<h2>Wat doet FPT voor jou?</h2><p class="note">Fitness Progress Tracker in acht punten.</p>
     <button type="button" class="ghost wide sum-tour" data-tour><span aria-hidden="true">▶ </span>Uitleg opnieuw tonen</button>
     <ol class="sum-list">${SUMMARY.map(([icon, title, text, btn, go], i) => `<li><span class="sum-n" aria-hidden="true">${icon}</span><div><b><span>${i + 1}.</span> ${esc(title)}</b><p>${esc(text)}</p>
       <button type="button" class="ghost-sm sum-go" data-go="${go}">${esc(btn)}</button></div></li>`).join("")}</ol>`;
@@ -101,6 +103,7 @@ function openSummary(){
   sh.querySelectorAll("[data-go]").forEach(b => b.onclick = () => {
     sh.hidden = true; $("settingsClose").click();
     const go = b.dataset.go;
+    if (go === "settings"){ $("settingsBtn").click(); return; }
     if (go === "goals" || go === "week"){ showPage("plan"); openTrainMod(go); }
     else if (go === "plan"){ showPage("train"); openTrainMod("plan"); }
     else if (go === "ex"){ showPage("train"); scrollToExercise(); }
