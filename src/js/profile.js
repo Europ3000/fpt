@@ -175,7 +175,7 @@ function renderProfile(){
     tile("lastsession", "Laatste training", trainingKcal(lastD, kg) + " kcal", `${Math.round(sessionMinutes(lastD) + (log[lastD].cardio || []).reduce((a, c) => a + (c.min || 0), 0))} min · ${relDate(lastD).toLowerCase()}`);
     tile("weekburn", "Verbrand deze week", week + " kcal", "met trainen, geschat");
   }
-  const inPhys = t => t.key === "bmi" || t.key === "fatfree", pmTiles = byPrefOrder(tiles.filter(t => !inPhys(t)), prefs.pmOrder || []);
+  const inPhys = t => t.key === "bmi" || t.key === "fatfree" || t.key === "maxhr", pmTiles = byPrefOrder(tiles.filter(t => !inPhys(t)), prefs.pmOrder || []);
   physExtra = tiles.filter(inPhys);
   // Strength relative to body weight, corrected for age
   let strHtml = "";
@@ -215,8 +215,8 @@ function renderProfile(){
     }
   }
   $("profMetrics").innerHTML = (missing.length ? `<p class="note pm-miss">Vul nog je ${missing.join(", ").replace(/, ([^,]*)$/, " en $1")} in voor alle cijfers.</p>` : "")
-    + (!waist && !Object.values(prefs.well || {}).some(o => o.bf != null) ? `<p class="note pm-miss">Vul je tailleomtrek in bij Tailleomtrek ingeven voor een betere schatting van je vetvrije massa.</p>` : "")
     + (pmTiles.length ? `<div class="pm-tiles">${pmTiles.map(t => t.html).join("")}</div>` : "");
+  $("physMiss").innerHTML = !waist && !Object.values(prefs.well || {}).some(o => o.bf != null) ? `<p class="note pm-miss">Vul je tailleomtrek in bij Taille ingeven voor een betere schatting van je vetvrije massa.</p>` : "";
   $("profMetrics").querySelectorAll("[data-pm]").forEach(el => wireTileOrder(el, $("profMetrics").querySelector(".pm-tiles"), "pmOrder"));
   $("profStrength").innerHTML = strHtml;
   $("profStrength").querySelectorAll(".str-sec").forEach(d => d.addEventListener("toggle", () => {

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-VTTDcH4FV0CtE8u31ngzmlVtNqM0B1LdoVcRJVZWVQg=' 'sha256-AuPrEovonjtReBjIz9kdJiHRLTnmqtPF+6MEcSUnYTY='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Srxep3bXgPJStXGw6A5Gi2kMdn0gTK/dKSE2gobwBak=' 'sha256-n2njL/vP45gcNX/Xct/RwRuKvhMdYdbT6BaW3j4EKvg=' 'sha256-DC0GzCVRS5T2l4g95e6bmYqAAhxuvss78l5nEfcvaXs='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=2675c38b49">
+<link rel="preload" as="script" href="app.js?v=8f6f3caf0f">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=e24ce9619d", "fr": "i18n/fr.js?v=145c48528a", "es": "i18n/es.js?v=dad71f68f2", "de": "i18n/de.js?v=ad24c3b48a", "it": "i18n/it.js?v=be6818c8d1", "pt": "i18n/pt.js?v=d3f70b6d4a", "ru": "i18n/ru.js?v=535326fd1c", "zh": "i18n/zh.js?v=b215d64179", "ar": "i18n/ar.js?v=9265de73b9", "hi": "i18n/hi.js?v=025faba41b"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=b6247d06e1", "fr": "i18n/fr.js?v=eade21ea50", "es": "i18n/es.js?v=9261056ded", "de": "i18n/de.js?v=56bd710881", "it": "i18n/it.js?v=4fbd54aff5", "pt": "i18n/pt.js?v=9bd457ffad", "ru": "i18n/ru.js?v=23eae2a690", "zh": "i18n/zh.js?v=2b8716fa37", "ar": "i18n/ar.js?v=54e276835c", "hi": "i18n/hi.js?v=75ce3a0e7d"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -1988,15 +1988,23 @@ h1,h2,h3{overflow-wrap:anywhere}
             <div class="bd-body" id="bcStats"></div>
           </details>
           <details class="bd" id="physBox"><summary>Fysiologie</summary>
-            <div class="bd-body"><div class="pm-tiles" id="phys"></div></div>
-          </details>
-          <div id="profMetrics"></div>
-          <p class="note" id="physNote"></p>
-          <div class="phys-get" id="physGet"></div>
-          <div class="weeks" id="kcalWeeks"></div>
-          <p class="note" id="kcalNote"></p>
-          <details class="bd" id="bwBox"><summary>Gewicht ingeven</summary>
             <div class="bd-body">
+              <div class="pm-tiles" id="phys"></div>
+              <div id="physMiss"></div>
+              <p class="note" id="physNote"></p>
+              <div class="phys-get" id="physGet"></div>
+            </div>
+          </details>
+          <details class="bd" id="energyBox"><summary>Energie</summary>
+            <div class="bd-body">
+              <div id="profMetrics"></div>
+              <div class="weeks" id="kcalWeeks"></div>
+              <p class="note" id="kcalNote"></p>
+            </div>
+          </details>
+          <div class="gm bc-measure">
+            <div class="gm-btns"><button type="button" class="gm-btn" data-bm="bwBox" aria-expanded="false" aria-controls="bwBox">Gewicht ingeven</button><button type="button" class="gm-btn" data-bm="waistBox" aria-expanded="false" aria-controls="waistBox">Taille ingeven</button></div>
+            <div class="gm-box" id="bwBox" hidden>
               <form class="entry-row bw-form" id="bwForm">
                 <label class="field weight"><input id="bwInput" type="text" inputmode="decimal" autocomplete="off" placeholder="Bv. 78,5" aria-label="Je lichaamsgewicht vandaag"><span id="bwUnit">kg</span></label>
                 <button class="save" type="submit">Opslaan</button>
@@ -2005,9 +2013,7 @@ h1,h2,h3{overflow-wrap:anywhere}
               <p class="note">Op connect.garmin.com: Rapporten → Gewicht → 1 jaar → Exporteren. Automatisch kan ook: koppel intervals.icu bij Delen → Gekoppelde apps.</p>
               <div class="bw-list" id="bwList"></div>
             </div>
-          </details>
-          <details class="bd" id="waistBox"><summary>Tailleomtrek ingeven</summary>
-            <div class="bd-body">
+            <div class="gm-box" id="waistBox" hidden>
               <form class="entry-row bw-form" id="waistForm">
                 <label class="field weight"><input id="pWaist" type="text" inputmode="decimal" autocomplete="off" placeholder="Bv. 85" aria-label="Tailleomtrek"><span id="waistU">cm</span></label>
                 <button class="save" type="submit">Opslaan</button>
@@ -2029,7 +2035,7 @@ h1,h2,h3{overflow-wrap:anywhere}
                 </ol>
               </div>
             </div>
-          </details>
+          </div>
         </div>
       </section>
       <section class="panel mod" data-mod="food">
@@ -2587,6 +2593,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=2675c38b49"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=8f6f3caf0f"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

@@ -158,7 +158,6 @@ function renderBodyWeight(){
   $("bwList").querySelectorAll("[data-bw]").forEach(b => b.onclick = () => {
     const sn = takeSnapshot(); prefs.body = Object.assign({}, prefs.body); delete prefs.body[b.dataset.bw]; savePrefs(); renderBodyWeight(); undoToast("Gewicht verwijderd", sn);
   });
-  $("physBox").open = !!prefs.physOpen; $("statBox").open = !!prefs.statOpen;
   renderBodyChart(); renderPhys();
 }
 // Waist: one measurement per day in cm, like your weight. Before this it was one number in the profile.

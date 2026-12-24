@@ -2933,7 +2933,6 @@ function renderBodyWeight(){
   $("bwList").querySelectorAll("[data-bw]").forEach(b => b.onclick = () => {
     const sn = takeSnapshot(); prefs.body = Object.assign({}, prefs.body); delete prefs.body[b.dataset.bw]; savePrefs(); renderBodyWeight(); undoToast("Gewicht verwijderd", sn);
   });
-  $("physBox").open = !!prefs.physOpen; $("statBox").open = !!prefs.statOpen;
   renderBodyChart(); renderPhys();
 }
 // Waist: one measurement per day in cm, like your weight. Before this it was one number in the profile.
@@ -3104,7 +3103,7 @@ function renderBodyChart(){
     + (drawn.fc ? `<span><i class="lg-fc"></i>${esc(fcLabel(drawn.fc))}</span>` : "");
   $("bcLegend").hidden = !drawn.ma && !drawn.fc;
   const name = PHYS_BY[k][1];
-  $("bcNote").textContent = !all.length ? (k === "w" ? "Nog geen gewicht. Vul het in bij Gewicht ingeven, of koppel Garmin via intervals.icu." : k === "tw" ? "Nog geen tailleomtrek. Vul ze in bij Tailleomtrek ingeven." : `Nog geen gegevens voor ${name}. Die komen van je Garmin via intervals.icu.`)
+  $("bcNote").textContent = !all.length ? (k === "w" ? "Nog geen gewicht. Vul het in bij Gewicht ingeven, of koppel Garmin via intervals.icu." : k === "tw" ? "Nog geen tailleomtrek. Vul ze in bij Taille ingeven." : `Nog geen gegevens voor ${name}. Die komen van je Garmin via intervals.icu.`)
     : physGuess(k) ? (k === "im" ? "Geschat uit je trainingen: minuten kracht en cardio per dag." : "Geschat uit je VO2 max en je geslacht.")
     : bc.p === "y" ? (PHYS_BY[k][3] === "sum" ? "Totaal per week." : PHYS_BY[k][3] ? "Gemiddeld per dag, per week." : "Gemiddelde per week.") : "";
   $("bcNote").hidden = !$("bcNote").textContent;
@@ -3326,12 +3325,16 @@ $("bcToday").onclick = () => { bc.ref = ""; renderBodyChart(); };
 // Without a link there is nothing to refresh: show the way to load a weight file instead.
 $("bcSync").onclick = () => {
   if (bodyLinked()) return bodySync(true);
-  $("bwBox").open = true;
+  showMeasure("bwBox");
   $("bwFileBtn").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
   toast("Garmin is nog niet gekoppeld. Laad hieronder je gewichtsbestand in.");
 };
 $("bwFileBtn").onclick = () => pickWeightFile();
-[["physBox", "physOpen"], ["statBox", "statOpen"]].forEach(([id, key]) => $(id).addEventListener("toggle", () => { if (!!prefs[key] !== $(id).open){ prefs[key] = $(id).open; savePrefs(); } }));
+// Gewicht and taille: two buttons side by side, one form open at a time (like under a body weight goal).
+function showMeasure(id){
+  document.querySelectorAll("[data-bm]").forEach(b => { const on = b.dataset.bm === id; b.setAttribute("aria-expanded", on); $(b.dataset.bm).hidden = !on; });
+}
+document.querySelectorAll("[data-bm]").forEach(b => b.onclick = () => showMeasure(b.getAttribute("aria-expanded") === "true" ? "" : b.dataset.bm));
 
 // ---------- Own schemes, welcome ----------
 
@@ -10325,7 +10328,7 @@ function renderProfile(){
     tile("lastsession", "Laatste training", trainingKcal(lastD, kg) + " kcal", `${Math.round(sessionMinutes(lastD) + (log[lastD].cardio || []).reduce((a, c) => a + (c.min || 0), 0))} min · ${relDate(lastD).toLowerCase()}`);
     tile("weekburn", "Verbrand deze week", week + " kcal", "met trainen, geschat");
   }
-  const inPhys = t => t.key === "bmi" || t.key === "fatfree", pmTiles = byPrefOrder(tiles.filter(t => !inPhys(t)), prefs.pmOrder || []);
+  const inPhys = t => t.key === "bmi" || t.key === "fatfree" || t.key === "maxhr", pmTiles = byPrefOrder(tiles.filter(t => !inPhys(t)), prefs.pmOrder || []);
   physExtra = tiles.filter(inPhys);
   // Strength relative to body weight, corrected for age
   let strHtml = "";
@@ -10365,8 +10368,8 @@ function renderProfile(){
     }
   }
   $("profMetrics").innerHTML = (missing.length ? `<p class="note pm-miss">Vul nog je ${missing.join(", ").replace(/, ([^,]*)$/, " en $1")} in voor alle cijfers.</p>` : "")
-    + (!waist && !Object.values(prefs.well || {}).some(o => o.bf != null) ? `<p class="note pm-miss">Vul je tailleomtrek in bij Tailleomtrek ingeven voor een betere schatting van je vetvrije massa.</p>` : "")
     + (pmTiles.length ? `<div class="pm-tiles">${pmTiles.map(t => t.html).join("")}</div>` : "");
+  $("physMiss").innerHTML = !waist && !Object.values(prefs.well || {}).some(o => o.bf != null) ? `<p class="note pm-miss">Vul je tailleomtrek in bij Taille ingeven voor een betere schatting van je vetvrije massa.</p>` : "";
   $("profMetrics").querySelectorAll("[data-pm]").forEach(el => wireTileOrder(el, $("profMetrics").querySelector(".pm-tiles"), "pmOrder"));
   $("profStrength").innerHTML = strHtml;
   $("profStrength").querySelectorAll(".str-sec").forEach(d => d.addEventListener("toggle", () => {

@@ -241,15 +241,23 @@
             <div class="bd-body" id="bcStats"></div>
           </details>
           <details class="bd" id="physBox"><summary>Fysiologie</summary>
-            <div class="bd-body"><div class="pm-tiles" id="phys"></div></div>
-          </details>
-          <div id="profMetrics"></div>
-          <p class="note" id="physNote"></p>
-          <div class="phys-get" id="physGet"></div>
-          <div class="weeks" id="kcalWeeks"></div>
-          <p class="note" id="kcalNote"></p>
-          <details class="bd" id="bwBox"><summary>Gewicht ingeven</summary>
             <div class="bd-body">
+              <div class="pm-tiles" id="phys"></div>
+              <div id="physMiss"></div>
+              <p class="note" id="physNote"></p>
+              <div class="phys-get" id="physGet"></div>
+            </div>
+          </details>
+          <details class="bd" id="energyBox"><summary>Energie</summary>
+            <div class="bd-body">
+              <div id="profMetrics"></div>
+              <div class="weeks" id="kcalWeeks"></div>
+              <p class="note" id="kcalNote"></p>
+            </div>
+          </details>
+          <div class="gm bc-measure">
+            <div class="gm-btns"><button type="button" class="gm-btn" data-bm="bwBox" aria-expanded="false" aria-controls="bwBox">Gewicht ingeven</button><button type="button" class="gm-btn" data-bm="waistBox" aria-expanded="false" aria-controls="waistBox">Taille ingeven</button></div>
+            <div class="gm-box" id="bwBox" hidden>
               <form class="entry-row bw-form" id="bwForm">
                 <label class="field weight"><input id="bwInput" type="text" inputmode="decimal" autocomplete="off" placeholder="Bv. 78,5" aria-label="Je lichaamsgewicht vandaag"><span id="bwUnit">kg</span></label>
                 <button class="save" type="submit">Opslaan</button>
@@ -258,9 +266,7 @@
               <p class="note">Op connect.garmin.com: Rapporten → Gewicht → 1 jaar → Exporteren. Automatisch kan ook: koppel intervals.icu bij Delen → Gekoppelde apps.</p>
               <div class="bw-list" id="bwList"></div>
             </div>
-          </details>
-          <details class="bd" id="waistBox"><summary>Tailleomtrek ingeven</summary>
-            <div class="bd-body">
+            <div class="gm-box" id="waistBox" hidden>
               <form class="entry-row bw-form" id="waistForm">
                 <label class="field weight"><input id="pWaist" type="text" inputmode="decimal" autocomplete="off" placeholder="Bv. 85" aria-label="Tailleomtrek"><span id="waistU">cm</span></label>
                 <button class="save" type="submit">Opslaan</button>
@@ -282,7 +288,7 @@
                 </ol>
               </div>
             </div>
-          </details>
+          </div>
         </div>
       </section>
       <section class="panel mod" data-mod="food">
