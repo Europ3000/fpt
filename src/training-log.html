@@ -30,7 +30,27 @@
 <link rel="stylesheet" href="css/style-sport.css">
 
 <div class="opening" id="opening" aria-hidden="true" translate="no">
-  <svg class="op-bars" viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M0 40V33h9v7zM13 40V29h9v11zM26 40V31h9v9zM39 40V23h9v17zM52 40V25h9v15zM65 40V15h9v25zM78 40V11h9v29zM91 40V2h9v38z"/></svg>
+  <svg class="op-scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
+    <defs>
+      <linearGradient id="opSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c4a26"/><stop offset=".34" stop-color="#15803d"/><stop offset=".62" stop-color="#2a934b"/><stop offset=".73" stop-color="#8dba62"/><stop offset=".81" stop-color="#ffd67a"/></linearGradient>
+      <radialGradient id="opGlow"><stop offset="0" stop-color="#ffe9ae" stop-opacity=".95"/><stop offset=".35" stop-color="#ffd35c" stop-opacity=".45"/><stop offset="1" stop-color="#ffd35c" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="1600" height="900" fill="url(#opSky)"/>
+    <g class="op-sun"><circle cx="800" cy="694" r="250" fill="url(#opGlow)"/><circle cx="800" cy="694" r="54" fill="#fff3cf"/></g>
+    <g class="op-clouds"><path d="M150 236h230a24 24 0 0 0-6-47 54 54 0 0 0-100-16 40 40 0 0 0-66 22 21 21 0 0 0-58 41z"/><path d="M1180 176h250a22 22 0 0 0-8-43 48 48 0 0 0-88-15 38 38 0 0 0-64 20 26 26 0 0 0-90 38z"/><path d="M640 118h170a18 18 0 0 0-6-35 38 38 0 0 0-70-11 30 30 0 0 0-48 16 18 18 0 0 0-46 30z"/></g>
+    <g class="op-far"><path fill="#5da35c" d="M-100 740L90 640 190 690 340 610 470 688 590 648 720 706 860 672 948 628 1040 672 1130 628 1260 700 1390 622 1500 676 1700 600V1000H-100z"/><path fill="#79b566" d="M948 628L908 648 930 662 944 650 960 664 988 647zM340 610L300 631 330 650 345 634 372 629zM1390 622L1345 648 1382 660 1396 644 1430 644z"/>
+      <path fill="none" stroke="#fdf3dc" stroke-width="3" stroke-linecap="round" d="M948 628V594"/><path fill="#e03131" d="M949 594l25 7-25 8z"/></g>
+    <g class="op-mids"><path fill="#2c8746" d="M-100 760C80 690 260 700 430 740S760 690 960 712 1330 770 1700 690V1000H-100z"/>
+      <path class="op-trail" stroke-width="4" d="M948 632C934 652 978 662 958 680S886 694 893 716"/></g>
+    <g class="op-near"><path fill="#17683a" d="M-100 800C120 730 330 745 520 782S900 760 1090 748 1420 770 1700 742V1000H-100z"/>
+      <path class="op-trail" stroke-width="7" d="M893 716C903 742 815 742 803 766"/><path class="op-trail" stroke-width="11" d="M803 766C796 790 880 790 872 830"/>
+      <g fill="#0f5230"><path transform="translate(40 770) scale(1.1)" d="M0-60L13-38H7L18-18H9L22 2H-22L-9-18H-18L-7-38H-13zM-3 0H3V12H-3z"/><path transform="translate(92 764) scale(0.8)" d="M0-60L13-38H7L18-18H9L22 2H-22L-9-18H-18L-7-38H-13zM-3 0H3V12H-3z"/><path transform="translate(212 752) scale(1)" d="M0-60L13-38H7L18-18H9L22 2H-22L-9-18H-18L-7-38H-13zM-3 0H3V12H-3z"/><path transform="translate(262 752) scale(0.75)" d="M0-60L13-38H7L18-18H9L22 2H-22L-9-18H-18L-7-38H-13zM-3 0H3V12H-3z"/><path transform="translate(470 772) scale(0.9)" d="M0-60L13-38H7L18-18H9L22 2H-22L-9-18H-18L-7-38H-13zM-3 0H3V12H-3z"/><path transform="translate(512 780) scale(1.15)" d="M0-60L13-38H7L18-18H9L22 2H-22L-9-18H-18L-7-38H-13zM-3 0H3V12H-3z"/><path transform="translate(556 786) scale(0.8)" d="M0-60L13-38H7L18-18H9L22 2H-22L-9-18H-18L-7-38H-13zM-3 0H3V12H-3z"/><path transform="translate(1062 752) scale(0.85)" d="M0-60L13-38H7L18-18H9L22 2H-22L-9-18H-18L-7-38H-13zM-3 0H3V12H-3z"/><path transform="translate(1104 752) scale(1.15)" d="M0-60L13-38H7L18-18H9L22 2H-22L-9-18H-18L-7-38H-13zM-3 0H3V12H-3z"/><path transform="translate(1150 754) scale(0.8)" d="M0-60L13-38H7L18-18H9L22 2H-22L-9-18H-18L-7-38H-13zM-3 0H3V12H-3z"/><path transform="translate(1430 764) scale(0.9)" d="M0-60L13-38H7L18-18H9L22 2H-22L-9-18H-18L-7-38H-13zM-3 0H3V12H-3z"/><path transform="translate(1482 764) scale(1.2)" d="M0-60L13-38H7L18-18H9L22 2H-22L-9-18H-18L-7-38H-13zM-3 0H3V12H-3z"/><path transform="translate(1536 760) scale(0.85)" d="M0-60L13-38H7L18-18H9L22 2H-22L-9-18H-18L-7-38H-13zM-3 0H3V12H-3z"/></g></g>
+    <g class="op-front"><path fill="#0c4526" d="M-100 832Q800 786 1700 832V1000H-100z"/><path fill="#f2551d" d="M-100 858Q800 806 1700 858V1000H-100z"/>
+      <path fill="none" stroke="#fdf3dc" stroke-width="3" opacity=".9" d="M-100 858Q800 806 1700 858M-100 879Q800 831 1700 879M-100 904Q800 861 1700 904"/>
+      <g class="op-man" transform="translate(385 866) scale(1.25)"><circle cx="15" cy="-108" r="11"/><path stroke-width="17" d="M8-88L-2-54"/><path stroke-width="8" d="M9-90L20-70 36-82M7-90L-14-78-23-58"/><path stroke-width="11" d="M-1-53L25-44 20-16 29-13M-3-53L-12-27-38-23-43-31"/></g>
+      <g class="op-man" transform="translate(1260 866) scale(1.2)"><path stroke="#fdf3dc" stroke-width="4" d="M-66-138H66"/><path stroke="#1d4ed8" stroke-width="9" d="M-52-157V-119M52-157V-119"/><path stroke="#e03131" stroke-width="7" d="M-62-150V-126M62-150V-126"/><circle cx="0" cy="-110" r="11"/><path stroke-width="20" d="M0-86V-56"/><path stroke-width="8" d="M-8-90L-27-110-25-137M8-90L27-110 25-137"/><path stroke-width="11" d="M-5-53L-14-28-16-3M5-53L14-28 16-3"/></g>
+      <g class="op-man" transform="translate(205 838) scale(.95)"><circle cx="0" cy="-107" r="10"/><path stroke-width="16" d="M0-86V-56"/><path stroke-width="7" d="M-6-89L-17-110 0-137 17-110 6-89"/><path stroke-width="10" d="M0-53V-3M0-53L25-39 5-27"/></g></g>
+  </svg>
   <div class="op-mid">
     <svg class="op-logo" viewBox="0 0 48 48">
       <circle class="op-ring" cx="24" cy="24" r="22.6" pathLength="1"/>
@@ -627,21 +647,14 @@
       <section class="wl-slide wl-hero" data-wl="hero">
         <div class="wl-logo" id="wlLogo"></div>
         <h2 id="welcomeTitle">Welkom bij <span>Fitness Progress Tracker</span></h2>
-        <p>Eén app voor je hele training: kies een routine, leer de oefeningen, log je sets en stuur bij met je eigen data.</p>
-        <p class="note" id="wlIntro"></p>
-        <p class="wl-swipe" aria-hidden="true">Swipe naar links voor de volgende uitleg →</p>
-        <button class="ghost wl-skip" type="button" id="wlSkipAll">Uitleg overslaan</button>
-      </section>
-      <section class="wl-slide" data-wl="nav">
-        <p class="wl-kicker">Zo werkt FPT</p>
-        <h2>Vier tabbladen</h2>
+        <p id="wlIntro"></p>
         <ul class="wl-tabs">
-          <li><b>Vandaag</b><small>Je volgende training, je week, je doelen en een tip van de dag. Onderaan vind je de Samenvatting en Tips.</small></li>
+          <li><b>Vandaag</b><small>Je volgende training, je week en een tip van de dag.</small></li>
           <li><b>Training</b><small>Hier train je: kies je dag en log je sets.</small></li>
           <li><b>Data</b><small>Grafieken, rapporten, je lichaam en je logboek.</small></li>
           <li><b>Planning</b><small>Je week, de kalender en je doelen.</small></li>
         </ul>
-        <p class="note">Rechtsboven zitten Delen en Instellingen: taal, profiel, account en back-up.</p>
+        <button class="ghost wl-skip" type="button" id="wlSkipAll">Uitleg overslaan</button>
       </section>
       <section class="wl-slide" data-wl="schema">
         <p class="wl-kicker">Routine kiezen</p>

@@ -3,7 +3,7 @@
 // routine, its weekdays, then Planning and Vandaag. No pictures: what you see is the app, in your language and style.
 // Nothing depends on it: filmEnd puts the same week in place with wlPut, also when you skip it or a button was not found.
 // A step: { say: new caption, on: () => the element, tap: click it, when: () => skip it if false, run: before it, hold: ms after it }.
-let filmId = 0, filmSeen = "", filmTarget = null, filmPaused = false, filmRush = false, filmNotes = null, filmPos = null, filmAt = 0;
+let filmId = 0, filmSeen = "", filmTarget = null, filmPaused = false, filmRush = false, filmNotes = null, filmPos = null, filmAt = 0, filmScene = false;
 const filmManual = () => reduceMotion;   // less motion: each caption waits for Volgende
 function filmSteps(p){
   const name = id => tr(schemeTitle(findScheme(id))), st = [], q = (box, sel) => $(box).querySelector(sel);
@@ -66,7 +66,7 @@ async function filmStart(){
   if (!wlBase) wlBase = { view, prefs: Object.fromEntries(WL_KEEP.map(k => [k, prefs[k]])) };
   filmNotes = filmNotes || {}; filmPaused = filmRush = false; filmPos = null; filmTarget = null;
   // an empty week and the routine FPT starts with; the taps fill it
-  wlLook(false); openingDone(true);
+  wlLook(false); filmScene = filmScene || document.documentElement.classList.contains("first"); openingDone(true);
   prefs.weekMap = { n: 1, start: weekOf(today()), s: {} }; prefs.planDays = [];
   view = { scheme: OB_SCHEME, day: 0 }; pickOpen = false; wmPickFor = ""; editing = false; selDate = today(); selFrom = "cal"; wkMonday = weekOf(today());
   $("settings").hidden = true; closeFriends(); showPage("train"); render(); window.scrollTo({ top: 0, behavior: "instant" });
@@ -113,6 +113,7 @@ function filmEnd(){
   $("film").hidden = true; document.documentElement.classList.remove("filming"); document.querySelector(".wrap").inert = false;
   pickOpen = false; moreOpen = false; wmPickFor = ""; selDate = today(); selFrom = "wk"; wkMonday = weekOf(today()); calMonth = today().slice(0, 7);
   wlPut(); showPage("today"); render(); window.scrollTo({ top: 0, behavior: "instant" });
+  if (filmScene){ $("opening").querySelector(".op-mid").style.display = "none"; document.documentElement.style.setProperty("--op-wait", "0ms"); document.documentElement.classList.add("first", "first-go"); filmScene = false; }   // the opening picture behind the tour again
   $("welcome").hidden = false;
   wlGo(wlSlides().findIndex(sl => sl.dataset.wl === "klaar"));
   $("wlNext").focus({ preventScroll: true });

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-oeijs0dlzJ9krjxn+UXjGBcQAgDjBsy0697V6sKZkO8=' 'sha256-DVUvK26M7HkmTgAf5xfM90URQY09X1TV1tMwztMjI0s=' 'sha256-He2/C+/KQHpoomaQl1qWbqrHgSuy/YUSVJzC2kjkfjU='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-oeijs0dlzJ9krjxn+UXjGBcQAgDjBsy0697V6sKZkO8=' 'sha256-L6dkSI3fAIrSBP+CiFL7aCGCc4d47BqocZca/YcctKk=' 'sha256-VmCoqWBabbdOB7ZFmaFvRzAPKHYPKAgmFBPOc7UNvyQ='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=40fa4bb3f2">
+<link rel="preload" as="script" href="app.js?v=a3fecb20d7">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi", "tr", "id", "ja"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=52253a1881", "fr": "i18n/fr.js?v=785d14da03", "es": "i18n/es.js?v=a2203929f1", "de": "i18n/de.js?v=74ec81de91", "it": "i18n/it.js?v=cbaa9f9b5f", "pt": "i18n/pt.js?v=fd17971ef2", "ru": "i18n/ru.js?v=6d9a6c317f", "zh": "i18n/zh.js?v=6b5dcae04c", "ar": "i18n/ar.js?v=623363b63b", "hi": "i18n/hi.js?v=c564249c17", "tr": "i18n/tr.js?v=97fe0239fb", "id": "i18n/id.js?v=5924c59ff8", "ja": "i18n/ja.js?v=51e76a7136"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=dc1a1a7b78", "fr": "i18n/fr.js?v=c851b0198d", "es": "i18n/es.js?v=4a3bae53eb", "de": "i18n/de.js?v=cef8752868", "it": "i18n/it.js?v=056c88e1c8", "pt": "i18n/pt.js?v=41d971e141", "ru": "i18n/ru.js?v=64332f972d", "zh": "i18n/zh.js?v=0346a6873c", "ar": "i18n/ar.js?v=d5a8a328d1", "hi": "i18n/hi.js?v=70543fc1ac", "tr": "i18n/tr.js?v=0507ff1d97", "id": "i18n/id.js?v=9b35924ffc", "ja": "i18n/ja.js?v=1dad5f8262"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -1275,13 +1275,22 @@ body.rest-each #restBar{display:none}
 .steps{margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:8px;font-size:.92rem}
 .welcome-schemes{display:flex;flex-wrap:wrap;gap:8px}
 /* Opening screen of a new device: covers the page from the first paint and stays behind the tour (html.first, set in the head).
-   Always the green of the badge, whatever the style or theme. first-go = the tour is ready, first-out = the tour is closing. */
+   A morning run to the flag on the hill, always the same colours, whatever the style or theme; --p (0 to 1, wlGo) is how far you are
+   in the tour: the sun climbs and the hills shift a little. first-go = the tour is ready, first-out = the tour is closing. */
 .opening{display:none}
-.first .opening{position:fixed;inset:0;z-index:29;display:grid;place-items:center;overflow:hidden;color:#fdf3dc;
-  background:radial-gradient(120vmax 90vmax at 34% 26%,#22b455 0,#16a34a 28%,#15803d 58%,#0f5a2b 100%)}
-.opening::before{content:"";position:absolute;left:50%;top:44%;width:200vmax;height:200vmax;transform:translate(-50%,-50%);
-  background:repeating-radial-gradient(circle,transparent 0 58px,rgba(253,243,220,.075) 58px 60px)}
-.op-bars{position:absolute;inset:auto 0 0;width:100%;height:42%;fill:#0b4a22;opacity:.38;transform-origin:bottom;animation:op-grow 1s cubic-bezier(.2,.8,.2,1) both}
+.first .opening{position:fixed;inset:0;z-index:29;display:grid;place-items:center;overflow:hidden;color:#fdf3dc;background:#15803d}
+.op-scene{position:absolute;inset:0;width:100%;height:100%}
+.op-scene>g{transition:transform .9s cubic-bezier(.3,.7,.2,1);animation:op-rise .9s cubic-bezier(.2,.8,.2,1) both}
+.op-sun{transform:translateY(calc(var(--p,0)*-110px))}
+.op-clouds{fill:#fdf3dc;opacity:.16;transform:translateX(calc(var(--p,0)*70px))}
+.op-far{transform:translateX(calc(var(--p,0)*-14px))}
+.op-mids{transform:translateX(calc(var(--p,0)*-14px))}
+.op-near{transform:translateX(calc(var(--p,0)*-14px))}
+.op-front{transform:translateX(calc(var(--p,0)*-60px))}
+.op-trail{fill:none;stroke:#fdf3dc;stroke-linecap:round}
+.op-man{fill:#08301a}
+.op-man path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.op-man path:not([stroke]){stroke:#08301a}
 .op-mid{position:relative;display:flex;flex-direction:column;align-items:center;gap:22px;padding:24px;margin-bottom:6vh}
 .op-logo{width:min(58vw,250px);height:auto;filter:drop-shadow(0 10px 18px rgba(5,40,18,.35));animation:op-pop .6s cubic-bezier(.2,1.3,.4,1) both}
 .op-ring{fill:rgba(255,255,255,.07);stroke:#fdf3dc;stroke-width:.9;stroke-dasharray:1.05;animation:op-draw .9s ease-out both}
@@ -1292,19 +1301,19 @@ body.rest-each #restBar{display:none}
 .op-arrow.tip{animation:op-show .2s .8s both}
 .op-fpt{font-family:"Fraunces",Georgia,serif;font-size:8.6px;font-weight:900;font-variation-settings:"SOFT" 100,"WONK" 1;letter-spacing:.2px;fill:#e03131;stroke:#fdf3dc;stroke-width:1.1px;paint-order:stroke;stroke-linejoin:round}
 .op-fpt.sh{fill:#7a1818;stroke:#7a1818}
-.op-name{margin:0;font-family:var(--display);font-weight:800;font-size:1.5rem;line-height:1.15;text-align:center;animation:op-show .5s .35s both}
+.op-name{margin:0;font-family:var(--display);font-weight:800;font-size:1.5rem;line-height:1.15;text-align:center;text-shadow:0 2px 10px rgba(5,40,18,.55);animation:op-show .5s .35s both}
 .op-name span{color:#ffd35c}
 .first .welcome.welcome{background:none;backdrop-filter:none}
 .first-go .op-mid{animation:op-hide .35s var(--op-wait,0ms) both}
 .first-go .welcome{animation:op-card .45s calc(var(--op-wait,0ms) + 150ms) both}
 .first-out .opening{opacity:0;transition:opacity .45s;pointer-events:none}
-@keyframes op-grow{from{transform:scaleY(0)}}
+@keyframes op-rise{from{translate:0 70px}}
 @keyframes op-pop{from{transform:scale(.8);opacity:0}}
 @keyframes op-draw{from{stroke-dashoffset:1.05}to{stroke-dashoffset:0}}
 @keyframes op-show{from{opacity:0}}
 @keyframes op-hide{to{opacity:0;visibility:hidden}}
 @keyframes op-card{from{opacity:0;visibility:hidden;transform:translateY(24px)}to{opacity:1;visibility:visible;transform:none}}
-@media (prefers-reduced-motion:reduce){.opening *{animation-duration:.01s!important}.first-go .welcome{animation-name:op-show}}
+@media (prefers-reduced-motion:reduce){.opening *{animation-duration:.01s!important;transition:none!important}.first-go .welcome{animation-name:op-show}}
 /* Welcome presentation */
 .welcome{background:color-mix(in srgb,#1b1510 62%,transparent);backdrop-filter:blur(3px);grid-template-columns:minmax(0,440px);justify-content:center}
 .wl,.wl-view{min-width:0;width:100%}
@@ -1318,7 +1327,11 @@ body.rest-each #restBar{display:none}
 .wl-slide p{margin:0;font-size:.95rem}
 .wl-kicker{font-size:.72rem!important;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ember)}
 .wl-hero{align-items:center;text-align:center;justify-content:center;gap:14px}
-.wl-hero h2{font-size:1.75rem}
+.wl-hero{gap:12px}
+.wl-hero h2{font-size:1.5rem}
+.wl-hero .wl-logo .logo{width:84px;height:84px}
+.wl-hero .wl-tabs{width:100%;gap:6px;text-align:start}
+.wl-hero .wl-tabs li{padding:7px 12px}
 .wl-hero h2 span{display:block;color:var(--ember)}
 .wl-hero::before{content:"";display:block;width:100%;height:8px;order:9;margin-top:6px;border-radius:2px;
   background:linear-gradient(var(--ember) 0 2px,transparent 2px 3px,var(--mustard) 3px 5px,transparent 5px 6px,var(--teal) 6px 8px)}
@@ -1343,8 +1356,6 @@ body.rest-each #restBar{display:none}
 .wl-tabs.wl-btns{gap:6px}
 .wl-tabs.wl-btns li{grid-template-columns:5.8rem minmax(0,1fr);padding:6px 8px}
 .wl-btns b{justify-self:stretch;text-align:center;padding:4px 2px;border-radius:999px;border:1.5px solid var(--ember);font-size:.85rem;overflow-wrap:anywhere}
-.wl-swipe{margin-top:auto!important;text-align:center;font-size:.8rem!important;font-weight:700;color:var(--muted)}
-.wl-hero .wl-swipe{margin-top:0!important}
 .wl-skip{align-self:center;min-height:44px}
 .wl-again{padding:10px 12px;gap:8px;font-size:.9rem}
 .wl-again .wl-chips{align-items:center;gap:4px 6px}
@@ -2101,7 +2112,27 @@ h1,h2,h3{overflow-wrap:anywhere}
 </head>
 <body>
 <div class="opening" id="opening" aria-hidden="true" translate="no">
-  <svg class="op-bars" viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M0 40V33h9v7zM13 40V29h9v11zM26 40V31h9v9zM39 40V23h9v17zM52 40V25h9v15zM65 40V15h9v25zM78 40V11h9v29zM91 40V2h9v38z"/></svg>
+  <svg class="op-scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
+    <defs>
+      <linearGradient id="opSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c4a26"/><stop offset=".34" stop-color="#15803d"/><stop offset=".62" stop-color="#2a934b"/><stop offset=".73" stop-color="#8dba62"/><stop offset=".81" stop-color="#ffd67a"/></linearGradient>
+      <radialGradient id="opGlow"><stop offset="0" stop-color="#ffe9ae" stop-opacity=".95"/><stop offset=".35" stop-color="#ffd35c" stop-opacity=".45"/><stop offset="1" stop-color="#ffd35c" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="1600" height="900" fill="url(#opSky)"/>
+    <g class="op-sun"><circle cx="800" cy="694" r="250" fill="url(#opGlow)"/><circle cx="800" cy="694" r="54" fill="#fff3cf"/></g>
+    <g class="op-clouds"><path d="M150 236h230a24 24 0 0 0-6-47 54 54 0 0 0-100-16 40 40 0 0 0-66 22 21 21 0 0 0-58 41z"/><path d="M1180 176h250a22 22 0 0 0-8-43 48 48 0 0 0-88-15 38 38 0 0 0-64 20 26 26 0 0 0-90 38z"/><path d="M640 118h170a18 18 0 0 0-6-35 38 38 0 0 0-70-11 30 30 0 0 0-48 16 18 18 0 0 0-46 30z"/></g>
+    <g class="op-far"><path fill="#5da35c" d="M-100 740L90 640 190 690 340 610 470 688 590 648 720 706 860 672 948 628 1040 672 1130 628 1260 700 1390 622 1500 676 1700 600V1000H-100z"/><path fill="#79b566" d="M948 628L908 648 930 662 944 650 960 664 988 647zM340 610L300 631 330 650 345 634 372 629zM1390 622L1345 648 1382 660 1396 644 1430 644z"/>
+      <path fill="none" stroke="#fdf3dc" stroke-width="3" stroke-linecap="round" d="M948 628V594"/><path fill="#e03131" d="M949 594l25 7-25 8z"/></g>
+    <g class="op-mids"><path fill="#2c8746" d="M-100 760C80 690 260 700 430 740S760 690 960 712 1330 770 1700 690V1000H-100z"/>
+      <path class="op-trail" stroke-width="4" d="M948 632C934 652 978 662 958 680S886 694 893 716"/></g>
+    <g class="op-near"><path fill="#17683a" d="M-100 800C120 730 330 745 520 782S900 760 1090 748 1420 770 1700 742V1000H-100z"/>
+      <path class="op-trail" stroke-width="7" d="M893 716C903 742 815 742 803 766"/><path class="op-trail" stroke-width="11" d="M803 766C796 790 880 790 872 830"/>
+      <g fill="#0f5230"><path transform="translate(40 770) scale(1.1)" d="M0-60L13-38H7L18-18H9L22 2H-22L-9-18H-18L-7-38H-13zM-3 0H3V12H-3z"/><path transform="translate(92 764) scale(0.8)" d="M0-60L13-38H7L18-18H9L22 2H-22L-9-18H-18L-7-38H-13zM-3 0H3V12H-3z"/><path transform="translate(212 752) scale(1)" d="M0-60L13-38H7L18-18H9L22 2H-22L-9-18H-18L-7-38H-13zM-3 0H3V12H-3z"/><path transform="translate(262 752) scale(0.75)" d="M0-60L13-38H7L18-18H9L22 2H-22L-9-18H-18L-7-38H-13zM-3 0H3V12H-3z"/><path transform="translate(470 772) scale(0.9)" d="M0-60L13-38H7L18-18H9L22 2H-22L-9-18H-18L-7-38H-13zM-3 0H3V12H-3z"/><path transform="translate(512 780) scale(1.15)" d="M0-60L13-38H7L18-18H9L22 2H-22L-9-18H-18L-7-38H-13zM-3 0H3V12H-3z"/><path transform="translate(556 786) scale(0.8)" d="M0-60L13-38H7L18-18H9L22 2H-22L-9-18H-18L-7-38H-13zM-3 0H3V12H-3z"/><path transform="translate(1062 752) scale(0.85)" d="M0-60L13-38H7L18-18H9L22 2H-22L-9-18H-18L-7-38H-13zM-3 0H3V12H-3z"/><path transform="translate(1104 752) scale(1.15)" d="M0-60L13-38H7L18-18H9L22 2H-22L-9-18H-18L-7-38H-13zM-3 0H3V12H-3z"/><path transform="translate(1150 754) scale(0.8)" d="M0-60L13-38H7L18-18H9L22 2H-22L-9-18H-18L-7-38H-13zM-3 0H3V12H-3z"/><path transform="translate(1430 764) scale(0.9)" d="M0-60L13-38H7L18-18H9L22 2H-22L-9-18H-18L-7-38H-13zM-3 0H3V12H-3z"/><path transform="translate(1482 764) scale(1.2)" d="M0-60L13-38H7L18-18H9L22 2H-22L-9-18H-18L-7-38H-13zM-3 0H3V12H-3z"/><path transform="translate(1536 760) scale(0.85)" d="M0-60L13-38H7L18-18H9L22 2H-22L-9-18H-18L-7-38H-13zM-3 0H3V12H-3z"/></g></g>
+    <g class="op-front"><path fill="#0c4526" d="M-100 832Q800 786 1700 832V1000H-100z"/><path fill="#f2551d" d="M-100 858Q800 806 1700 858V1000H-100z"/>
+      <path fill="none" stroke="#fdf3dc" stroke-width="3" opacity=".9" d="M-100 858Q800 806 1700 858M-100 879Q800 831 1700 879M-100 904Q800 861 1700 904"/>
+      <g class="op-man" transform="translate(385 866) scale(1.25)"><circle cx="15" cy="-108" r="11"/><path stroke-width="17" d="M8-88L-2-54"/><path stroke-width="8" d="M9-90L20-70 36-82M7-90L-14-78-23-58"/><path stroke-width="11" d="M-1-53L25-44 20-16 29-13M-3-53L-12-27-38-23-43-31"/></g>
+      <g class="op-man" transform="translate(1260 866) scale(1.2)"><path stroke="#fdf3dc" stroke-width="4" d="M-66-138H66"/><path stroke="#1d4ed8" stroke-width="9" d="M-52-157V-119M52-157V-119"/><path stroke="#e03131" stroke-width="7" d="M-62-150V-126M62-150V-126"/><circle cx="0" cy="-110" r="11"/><path stroke-width="20" d="M0-86V-56"/><path stroke-width="8" d="M-8-90L-27-110-25-137M8-90L27-110 25-137"/><path stroke-width="11" d="M-5-53L-14-28-16-3M5-53L14-28 16-3"/></g>
+      <g class="op-man" transform="translate(205 838) scale(.95)"><circle cx="0" cy="-107" r="10"/><path stroke-width="16" d="M0-86V-56"/><path stroke-width="7" d="M-6-89L-17-110 0-137 17-110 6-89"/><path stroke-width="10" d="M0-53V-3M0-53L25-39 5-27"/></g></g>
+  </svg>
   <div class="op-mid">
     <svg class="op-logo" viewBox="0 0 48 48">
       <circle class="op-ring" cx="24" cy="24" r="22.6" pathLength="1"/>
@@ -2698,21 +2729,14 @@ h1,h2,h3{overflow-wrap:anywhere}
       <section class="wl-slide wl-hero" data-wl="hero">
         <div class="wl-logo" id="wlLogo"></div>
         <h2 id="welcomeTitle">Welkom bij <span>Fitness Progress Tracker</span></h2>
-        <p>Eén app voor je hele training: kies een routine, leer de oefeningen, log je sets en stuur bij met je eigen data.</p>
-        <p class="note" id="wlIntro"></p>
-        <p class="wl-swipe" aria-hidden="true">Swipe naar links voor de volgende uitleg →</p>
-        <button class="ghost wl-skip" type="button" id="wlSkipAll">Uitleg overslaan</button>
-      </section>
-      <section class="wl-slide" data-wl="nav">
-        <p class="wl-kicker">Zo werkt FPT</p>
-        <h2>Vier tabbladen</h2>
+        <p id="wlIntro"></p>
         <ul class="wl-tabs">
-          <li><b>Vandaag</b><small>Je volgende training, je week, je doelen en een tip van de dag. Onderaan vind je de Samenvatting en Tips.</small></li>
+          <li><b>Vandaag</b><small>Je volgende training, je week en een tip van de dag.</small></li>
           <li><b>Training</b><small>Hier train je: kies je dag en log je sets.</small></li>
           <li><b>Data</b><small>Grafieken, rapporten, je lichaam en je logboek.</small></li>
           <li><b>Planning</b><small>Je week, de kalender en je doelen.</small></li>
         </ul>
-        <p class="note">Rechtsboven zitten Delen en Instellingen: taal, profiel, account en back-up.</p>
+        <button class="ghost wl-skip" type="button" id="wlSkipAll">Uitleg overslaan</button>
       </section>
       <section class="wl-slide" data-wl="schema">
         <p class="wl-kicker">Routine kiezen</p>
@@ -2998,6 +3022,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=40fa4bb3f2"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=a3fecb20d7"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

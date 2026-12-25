@@ -3783,7 +3783,7 @@ function showWelcome(replay, ask){
   birthShow("wBirth", pr.birth); $("wAgeNote").textContent = ageNote(pr); $("wHeight").value = heightShown(pr.height); $("wHeightIn").value = inchShown(pr.height); $("wHeightIn").parentElement.hidden = !isImp(); $("wHUnit").textContent = isImp() ? "ft" : "cm"; $("wHeight").placeholder = isImp() ? "5" : "178"; $("wWeight").value = kg0 ? fmt(toU(kg0)) : ""; $("wWUnit").textContent = U(); wlSex();
   $("obGo").hidden = wlReplay;   // the first open ends on the profile: start from there
   $("wlLogo").innerHTML = document.querySelector(".brand .logo").outerHTML;
-  $("wlIntro").textContent = wlReplay ? "Dit is de volledige uitleg, met alle functies en planningstools." : "Eerst zie je kort wat er kan. Daarna vertel je wat je wil bereiken en zet FPT je week klaar.";
+  $("wlIntro").textContent = wlReplay ? "Dit is de volledige uitleg, met alle functies en planningstools." : "Eén app voor je hele training, in vier tabbladen.";
   const skip = replay ? WL_SKIP_REPLAY : WL_SKIP_FIRST;
   document.querySelectorAll(".wl-slide").forEach(sl => { sl.hidden = wlAsk ? !["kies", "klaar"].includes(sl.dataset.wl) : skip.includes(sl.dataset.wl); });
   $("wlFilm").hidden = wlAsk; $("wlSwap").hidden = !wlAsk || !planCount();
@@ -3813,6 +3813,7 @@ function wlLook(on){
 function wlGo(i){
   const slides = wlSlides(), n = slides.length;
   wlAt = Math.max(0, Math.min(n - 1, i));
+  $("opening").style.setProperty("--p", n > 1 ? (wlAt / (n - 1)).toFixed(3) : 0);   // the sun in the opening screen climbs with you
   // Past "Wat brengt je hier?" only with an answer, and through the film (once per week it sets up); swiping and the arrow keys too.
   const kies = slides.findIndex(sl => sl.dataset.wl === "kies"), film = !wlReplay && !wlAsk && kies >= 0 && wlAt > kies && wlReady() && filmSeen !== wlSig();
   if (!wlReplay && kies >= 0 && (film || !wlReady())) wlAt = Math.min(wlAt, kies);
@@ -4261,7 +4262,7 @@ $("wlWishClear").onclick = () => { $("wlWish").value = ""; wlEmpty(); renderWish
 // routine, its weekdays, then Planning and Vandaag. No pictures: what you see is the app, in your language and style.
 // Nothing depends on it: filmEnd puts the same week in place with wlPut, also when you skip it or a button was not found.
 // A step: { say: new caption, on: () => the element, tap: click it, when: () => skip it if false, run: before it, hold: ms after it }.
-let filmId = 0, filmSeen = "", filmTarget = null, filmPaused = false, filmRush = false, filmNotes = null, filmPos = null, filmAt = 0;
+let filmId = 0, filmSeen = "", filmTarget = null, filmPaused = false, filmRush = false, filmNotes = null, filmPos = null, filmAt = 0, filmScene = false;
 const filmManual = () => reduceMotion;   // less motion: each caption waits for Volgende
 function filmSteps(p){
   const name = id => tr(schemeTitle(findScheme(id))), st = [], q = (box, sel) => $(box).querySelector(sel);
@@ -4324,7 +4325,7 @@ async function filmStart(){
   if (!wlBase) wlBase = { view, prefs: Object.fromEntries(WL_KEEP.map(k => [k, prefs[k]])) };
   filmNotes = filmNotes || {}; filmPaused = filmRush = false; filmPos = null; filmTarget = null;
   // an empty week and the routine FPT starts with; the taps fill it
-  wlLook(false); openingDone(true);
+  wlLook(false); filmScene = filmScene || document.documentElement.classList.contains("first"); openingDone(true);
   prefs.weekMap = { n: 1, start: weekOf(today()), s: {} }; prefs.planDays = [];
   view = { scheme: OB_SCHEME, day: 0 }; pickOpen = false; wmPickFor = ""; editing = false; selDate = today(); selFrom = "cal"; wkMonday = weekOf(today());
   $("settings").hidden = true; closeFriends(); showPage("train"); render(); window.scrollTo({ top: 0, behavior: "instant" });
@@ -4371,6 +4372,7 @@ function filmEnd(){
   $("film").hidden = true; document.documentElement.classList.remove("filming"); document.querySelector(".wrap").inert = false;
   pickOpen = false; moreOpen = false; wmPickFor = ""; selDate = today(); selFrom = "wk"; wkMonday = weekOf(today()); calMonth = today().slice(0, 7);
   wlPut(); showPage("today"); render(); window.scrollTo({ top: 0, behavior: "instant" });
+  if (filmScene){ $("opening").querySelector(".op-mid").style.display = "none"; document.documentElement.style.setProperty("--op-wait", "0ms"); document.documentElement.classList.add("first", "first-go"); filmScene = false; }   // the opening picture behind the tour again
   $("welcome").hidden = false;
   wlGo(wlSlides().findIndex(sl => sl.dataset.wl === "klaar"));
   $("wlNext").focus({ preventScroll: true });
