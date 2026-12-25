@@ -4963,7 +4963,7 @@ function summaryText(sm){
   const tot = [sm.volume ? tr(`${fw(Math.round(sm.volume))} getild`) : "", tr(`${sm.mins} min`), sm.kcal ? `±${sm.kcal} kcal` : ""].filter(Boolean).join(" · ");
   lines.push(`${L("Totaal:")} ${tot}`);
   if (sm.prs.length) lines.push(`${L("▲ Nieuw record:")} ${sm.prs.join(", ")}`);
-  lines.push(L("Gelogd met Fitness Progress Tracker"));
+  lines.push(L("Gelogd met FPT"));
   return lines.join("\n");
 }
 function shareButtons(){
@@ -5110,7 +5110,7 @@ const STORY_STYLES = {
     }
     stripes(H - 230, phase(t, .3, 1.3));
     x.globalAlpha = easeOut(phase(t, .5, 1.5));
-    x.fillStyle = INK; x.font = "900 54px Fraunces"; x.fillText("Fitness Progress Tracker", W / 2, H - 120);
+    x.fillStyle = INK; x.font = "900 54px Fraunces"; x.fillText("FPT", W / 2, H - 120);
     x.fillStyle = MUTED; x.font = "500 32px Inter"; x.fillText(APP_HOST, W / 2, H - 70);
     x.globalAlpha = 1;
   } },
@@ -5165,7 +5165,7 @@ const STORY_STYLES = {
       x.restore();
     }
     x.globalAlpha = easeOut(phase(t, .5, 1.5)); x.textAlign = al;
-    x.fillStyle = INK; x.font = "italic 800 64px 'Barlow Condensed'"; x.fillText("FITNESS PROGRESS TRACKER", lx, H - 130);
+    x.fillStyle = INK; x.font = "italic 800 64px 'Barlow Condensed'"; x.fillText("FPT", lx, H - 130);
     x.fillStyle = MUTED; x.font = "600 32px Inter"; x.fillText(APP_HOST, lx, H - 80);
     x.globalAlpha = 1;
   } },
@@ -5235,7 +5235,7 @@ const STORY_STYLES = {
     // scan line
     const sy = (t * 420) % H; x.fillStyle = "rgba(34,211,238,.07)"; x.fillRect(0, sy, W, 60);
     x.globalAlpha = easeOut(phase(t, .5, 1.5));
-    x.fillStyle = INK; glow(VI, 22); x.font = "800 44px Orbitron"; fitFont(x, "FITNESS PROGRESS TRACKER", "800 {s}px Orbitron", 44, W - 140); x.fillText("FITNESS PROGRESS TRACKER", W / 2, H - 120); x.shadowBlur = 0;
+    x.fillStyle = INK; glow(VI, 22); x.font = "800 44px Orbitron"; fitFont(x, "FPT", "800 {s}px Orbitron", 44, W - 140); x.fillText("FPT", W / 2, H - 120); x.shadowBlur = 0;
     x.fillStyle = MUTED; x.font = "500 32px Inter"; x.fillText(APP_HOST, W / 2, H - 70);
     x.globalAlpha = 1;
   } },
@@ -5297,7 +5297,7 @@ const STORY_STYLES = {
       x.fillStyle = YEL; fitFont(x, txt, `{s}px ${PX}`, 34, W - 140); x.fillText(txt, W / 2, y);
       x.fillStyle = "#fff"; fitFont(x, d.pr.toLocaleUpperCase(LOC()), `{s}px ${PX}`, 20, W - 160); x.fillText(d.pr.toLocaleUpperCase(LOC()), W / 2, y + 48);
     }
-    x.fillStyle = CYAN; x.font = `22px ${PX}`; x.fillText("FITNESS PROGRESS TRACKER", W / 2, H - 120);
+    x.fillStyle = CYAN; x.font = `22px ${PX}`; x.fillText("FPT", W / 2, H - 120);
     if (blink(1.2)){ x.fillStyle = "#fff"; x.font = `18px ${PX}`; x.fillText("INSERT COIN TO CONTINUE", W / 2, H - 72); }
     x.globalAlpha = .45; x.drawImage(A.scan, 0, 0); x.globalAlpha = 1;
   } },
@@ -5376,7 +5376,7 @@ const STORY_STYLES = {
       }
     }
     x.textAlign = "right"; x.fillStyle = "#fff"; x.font = "italic 800 40px 'Barlow Condensed', Inter, sans-serif"; x.shadowColor = PINK; x.shadowBlur = 16;
-    x.fillText("FITNESS PROGRESS TRACKER", W - 70, H - 72); x.shadowBlur = 0;
+    x.fillText("FPT", W - 70, H - 72); x.shadowBlur = 0;
     // tape artefacts: scanlines and a tracking band rolling down
     x.globalAlpha = .5; x.drawImage(A.scan, 0, 0); x.globalAlpha = 1;
     const band = (t * 520) % (H + 200) - 100; x.fillStyle = "rgba(255,255,255,.06)"; x.fillRect(0, band, W, 40); x.fillStyle = "rgba(255,255,255,.1)"; x.fillRect(0, band + 18, W, 3);
@@ -5394,7 +5394,7 @@ const STORY_STYLES = {
     x.direction = rtl ? "rtl" : "ltr";
     // masthead
     x.fillStyle = INK; x.fillRect(L, 50, R - L, 6); x.fillRect(L, 64, R - L, 2);
-    x.textAlign = "center"; fitFont(x, "Fitness Progress Tracker", "900 {s}px Fraunces", 88, R - L); x.fillText("Fitness Progress Tracker", PW / 2, 160);
+    x.textAlign = "center"; fitFont(x, "FPT", "900 {s}px Fraunces", 88, R - L); x.fillText("FPT", PW / 2, 160);
     x.fillRect(L, 186, R - L, 2);
     x.font = "600 26px Inter"; x.textAlign = al; x.fillText(d.date, lx, 224); x.textAlign = ar; x.fillText(tr("Extra editie"), rx, 224);
     x.fillRect(L, 242, R - L, 2); x.fillRect(L, 248, R - L, 6);
@@ -5503,7 +5503,7 @@ const STORY_STYLES = {
     x.fillStyle = "#000"; roundRect(x, RX - 20, slot - 8, RW + 40, 16, 8); x.fill();
     const on = pr < 1 ? Math.floor(t * 6) % 2 === 0 : true;
     x.fillStyle = pr < 1 ? (on ? ORANGE : "#5b2a1c") : "#22c55e"; x.beginPath(); x.arc(W - 150, slot + 50, 13, 0, Math.PI * 2); x.fill();
-    x.textAlign = "center"; x.fillStyle = "#fff"; x.font = "italic 800 60px 'Barlow Condensed', Inter, sans-serif"; x.fillText("FITNESS PROGRESS TRACKER", W / 2, slot + 110);
+    x.textAlign = "center"; x.fillStyle = "#fff"; x.font = "italic 800 60px 'Barlow Condensed', Inter, sans-serif"; x.fillText("FPT", W / 2, slot + 110);
     x.fillStyle = "#9aa3b2"; x.font = "600 30px Inter"; x.fillText(APP_HOST, W / 2, slot + 160);
   } },
   // Standard, dark: a live sports broadcast with stadium lights, a scoreboard and a news ticker
@@ -5578,7 +5578,7 @@ const STORY_STYLES = {
     x.restore();
     x.fillStyle = ORANGE; x.fillRect(0, ty2, 180, 70); x.fillStyle = "#fff"; x.textAlign = "center"; x.font = COND.replace("{s}", 54); x.fillText("FPT", 90, ty2 + 54);
     x.direction = rtl ? "rtl" : "ltr";
-    x.fillStyle = "#fff"; x.font = COND.replace("{s}", 60); x.fillText("FITNESS PROGRESS TRACKER", W / 2, H - 100);
+    x.fillStyle = "#fff"; x.font = COND.replace("{s}", 60); x.fillText("FPT", W / 2, H - 100);
     x.fillStyle = MUTED; x.font = "600 30px Inter"; x.fillText(APP_HOST, W / 2, H - 55);
   } },
   // Standard, dark: black and minimal, a heart-rate line drawing itself across the top
@@ -5640,7 +5640,7 @@ const STORY_STYLES = {
       x.globalAlpha = u; x.fillStyle = ORANGE; roundRect(x, 80, y, (W - 160) * u, 90, 45); x.fill();
       x.fillStyle = "#fff"; x.textAlign = "center"; fitFont(x, txt, "800 {s}px Inter", 38, W - 240); x.fillText(txt, W / 2, y + 58); x.globalAlpha = 1;
     }
-    x.textAlign = al; x.fillStyle = "#fff"; x.font = COND.replace("{s}", 56); x.fillText("FITNESS PROGRESS TRACKER", lx, H - 120);
+    x.textAlign = al; x.fillStyle = "#fff"; x.font = COND.replace("{s}", 56); x.fillText("FPT", lx, H - 120);
     x.fillStyle = MUTED; x.font = "600 30px Inter"; x.fillText(APP_HOST, lx, H - 72);
   } },
   // Future, light: frosted glass over drifting pastel light, with a holographic record sticker
@@ -5711,7 +5711,7 @@ const STORY_STYLES = {
       }
     }
     x.textAlign = "center"; x.globalAlpha = easeOut(phase(t, .5, 1.5));
-    x.fillStyle = INK; fitFont(x, "FITNESS PROGRESS TRACKER", "800 {s}px Orbitron", 42, W - 160); x.fillText("FITNESS PROGRESS TRACKER", W / 2, H - 120);
+    x.fillStyle = INK; fitFont(x, "FPT", "800 {s}px Orbitron", 42, W - 160); x.fillText("FPT", W / 2, H - 120);
     x.fillStyle = MUTED; x.font = "500 32px Inter"; x.fillText(APP_HOST, W / 2, H - 70);
     x.globalAlpha = 1;
   } },
@@ -5775,7 +5775,7 @@ const STORY_STYLES = {
       const txt = `▲ ${d.prLabel.toLocaleUpperCase(LOC())}: ${d.pr}`; x.fillStyle = RED; x.textAlign = "center"; fitFont(x, txt, `bold {s}px ${MONO}`, 34, W - 220); x.fillText(txt, W / 2, y + 62);
       x.globalAlpha = 1;
     }
-    x.textAlign = "center"; x.fillStyle = INK; fitFont(x, "FITNESS PROGRESS TRACKER", "800 {s}px Orbitron", 40, W - 180); x.fillText("FITNESS PROGRESS TRACKER", W / 2, H - 120);
+    x.textAlign = "center"; x.fillStyle = INK; fitFont(x, "FPT", "800 {s}px Orbitron", 40, W - 180); x.fillText("FPT", W / 2, H - 120);
     x.fillStyle = MUTED; x.font = `bold 28px ${MONO}`; x.fillText(APP_HOST, W / 2, H - 72);
   } },
   // Future, dark: a space mission, a little rocket launches and goes into orbit around the badge
@@ -5859,7 +5859,7 @@ const STORY_STYLES = {
       x.restore();
     }
     x.textAlign = "center"; x.globalAlpha = easeOut(phase(t, .5, 1.5));
-    x.fillStyle = INK; fitFont(x, "FITNESS PROGRESS TRACKER", "800 {s}px Orbitron", 42, W - 160); x.fillText("FITNESS PROGRESS TRACKER", W / 2, H - 110);
+    x.fillStyle = INK; fitFont(x, "FPT", "800 {s}px Orbitron", 42, W - 160); x.fillText("FPT", W / 2, H - 110);
     x.fillStyle = MUTED; x.font = "500 30px Inter"; x.fillText(APP_HOST, W / 2, H - 62);
     x.globalAlpha = 1;
   } }
@@ -5924,7 +5924,7 @@ async function storyPhoto(style, fmt, d, A, at = STORY_DUR){
 // Phone share sheet when it can take the file, otherwise save it.
 async function shareOrSave(file, okMsg){
   if (navigator.canShare && navigator.canShare({ files: [file] })){
-    try { await navigator.share({ files: [file], text: "#FitnessProgressTracker" }); return; }
+    try { await navigator.share({ files: [file], text: "#FPTfit" }); return; }
     catch (e) { if (e && e.name === "AbortError") return; }
   }
   if (await saveFile(file.name, file)) toast(okMsg);
@@ -6047,7 +6047,7 @@ function tcxFor(sm, text){
         </Track>
       </Lap>
       <Notes>${xmlEsc(text)}</Notes>
-      <Creator><Name>Fitness Progress Tracker</Name></Creator>
+      <Creator><Name>FPT</Name></Creator>
     </Activity>
   </Activities>
 </TrainingCenterDatabase>
@@ -6098,7 +6098,7 @@ const SUMMARY = [
 function openSummary(){
   const sh = $("shareSheet");
   sh.setAttribute("aria-label", "Samenvatting");
-  sh.querySelector(".ss-body").innerHTML = `<h2>Wat doet FPT voor jou?</h2><p class="note">Fitness Progress Tracker in acht punten.</p>
+  sh.querySelector(".ss-body").innerHTML = `<h2>Wat doet FPT voor jou?</h2><p class="note">FPT in acht punten.</p>
     <button type="button" class="ghost wide sum-tour" data-tour><span aria-hidden="true">▶ </span>Uitleg opnieuw tonen</button>
     <ol class="sum-list">${SUMMARY.map(([icon, title, text, btn, go], i) => `<li><span class="sum-n" aria-hidden="true">${icon}</span><div><b><span>${i + 1}.</span> ${esc(title)}</b><p>${esc(text)}</p>
       <button type="button" class="ghost-sm sum-go" data-go="${go}">${esc(btn)}</button></div></li>`).join("")}</ol>`;
@@ -11571,7 +11571,7 @@ function icsBuild(from, to){
     const twice = info.p && !info.p.addon && runOn(iso) && isRunSlot(info.p.scheme.id + ":" + info.p.day);
     if ((info.state === "planned" || info.state === "today") && info.p && !twice){
       const ex = exercisesFor(info.p.scheme, info.p.day).map(x => x[0]).join(", ");
-      ev(`t-${iso}`, `Training: ${info.label}`, `${info.p.scheme.name}${ex ? "\nOefeningen: " + ex : ""}\nGepland met Fitness Progress Tracker.`, iso, false); n++;
+      ev(`t-${iso}`, `Training: ${info.label}`, `${info.p.scheme.name}${ex ? "\nOefeningen: " + ex : ""}\nGepland met FPT.`, iso, false); n++;
     }
     const run = info.state !== "done" && runOn(iso);
     if (run){ ev(`r-${iso}`, `Lopen: ${run.name} · ${fmt(run.km)} km`, run.detail || "", iso, false); n++; }
@@ -12530,7 +12530,7 @@ async function shareRoutine(sc, how){
   const link = SHARE_BASE + "#share=" + await packShare(data);
   if (how === "ig") return void copyInvite(link);
   if (how === "copy") return copyLink(link);
-  const text = tr("Bekijk mijn routine in Fitness Progress Tracker:") + "\n" + link;
+  const text = tr("Bekijk mijn routine in FPT:") + "\n" + link;
   // no number: the messaging app opens its own contact list
   if (how === "chat") return void chatSend(text, link, w);
   // Strava has no routines: the text goes along in the description of an activity

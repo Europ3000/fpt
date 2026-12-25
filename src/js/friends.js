@@ -127,7 +127,7 @@ async function shareRoutine(sc, how){
   const link = SHARE_BASE + "#share=" + await packShare(data);
   if (how === "ig") return void copyInvite(link);
   if (how === "copy") return copyLink(link);
-  const text = tr("Bekijk mijn routine in Fitness Progress Tracker:") + "\n" + link;
+  const text = tr("Bekijk mijn routine in FPT:") + "\n" + link;
   // no number: the messaging app opens its own contact list
   if (how === "chat") return void chatSend(text, link, w);
   // Strava has no routines: the text goes along in the description of an activity

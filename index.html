@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-oeijs0dlzJ9krjxn+UXjGBcQAgDjBsy0697V6sKZkO8=' 'sha256-DjTztKTk8a+Ef1Ikdre/d9i32+FPX2g3TviDNBprJjE=' 'sha256-Dn+ObCa8NoxcPu1b66IQhv9mzixU78JGumO/a6XVt94='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-oeijs0dlzJ9krjxn+UXjGBcQAgDjBsy0697V6sKZkO8=' 'sha256-A6Bkj7PouVl09Dsa/pYn7kTmyc8E/EwSaRg718Z1kVo=' 'sha256-ibF8rFwjdNPjTgeY8dtrDpWIK6I6AZssRab42epp2Lk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=c3696c47dd">
+<link rel="preload" as="script" href="app.js?v=8523637a09">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi", "tr", "id", "ja"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=a07ee58b78", "fr": "i18n/fr.js?v=065d01998d", "es": "i18n/es.js?v=c586c7d9a2", "de": "i18n/de.js?v=152799f053", "it": "i18n/it.js?v=c17b297b9c", "pt": "i18n/pt.js?v=a1b3522281", "ru": "i18n/ru.js?v=a4ef0fe7e0", "zh": "i18n/zh.js?v=728a46a9c6", "ar": "i18n/ar.js?v=306d4ee424", "hi": "i18n/hi.js?v=152b2041a9", "tr": "i18n/tr.js?v=2b0901d67a", "id": "i18n/id.js?v=04c969e46c", "ja": "i18n/ja.js?v=4ce6007ec2"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=8e2ef5c3a4", "fr": "i18n/fr.js?v=7d23d7887b", "es": "i18n/es.js?v=8fbfdc207d", "de": "i18n/de.js?v=5040931e72", "it": "i18n/it.js?v=a5dbf33387", "pt": "i18n/pt.js?v=85e5b103fc", "ru": "i18n/ru.js?v=53f18a0b46", "zh": "i18n/zh.js?v=68e87ea2f6", "ar": "i18n/ar.js?v=33eee19c20", "hi": "i18n/hi.js?v=071b822712", "tr": "i18n/tr.js?v=fa04d685ce", "id": "i18n/id.js?v=fde0e4809c", "ja": "i18n/ja.js?v=81eccaa170"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -36,7 +36,7 @@ window.FPT_I18N_FILES = {"en": "i18n/en.js?v=a07ee58b78", "fr": "i18n/fr.js?v=06
   window.FPT_LANG_FILE = FPT_I18N_FILES[l] || "";
   if (FPT_LANG_FILE){ const k = document.createElement("link"); k.rel = "preload"; k.as = "script"; k.href = FPT_LANG_FILE; document.head.appendChild(k); }
 })();</script>
-<title>Fitness Progress Tracker</title>
+<title>FPT – Fitness Progress Tracker</title>
 <!-- Your style and theme before the first paint, so the page does not flash in Retro first (applyTheme does the rest). -->
 <script>(() => { const h = document.documentElement; let s = "plain", t = "system";
   try { s = JSON.parse(localStorage.getItem("ppl.style")) || s; t = JSON.parse(localStorage.getItem("ppl.theme")) || t; } catch {}
@@ -2523,7 +2523,7 @@ h1,h2,h3{overflow-wrap:anywhere}
       </section>
       <section class="wl-slide wl-hero" data-wl="hero">
         <div class="wl-logo" id="wlLogo"></div>
-        <h2 id="welcomeTitle">Welkom bij <span>Fitness Progress Tracker</span></h2>
+        <h2 id="welcomeTitle">Welkom bij <span>FPT</span></h2>
         <p>Eén app voor je hele training: kies een schema, leer de oefeningen, log je sets en stuur bij met je eigen data.</p>
         <p class="note" id="wlIntro"></p>
         <p class="wl-swipe" aria-hidden="true">Swipe naar links voor de volgende uitleg →</p>
@@ -2824,6 +2824,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=c3696c47dd"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=8523637a09"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

@@ -43,7 +43,7 @@ function tcxFor(sm, text){
         </Track>
       </Lap>
       <Notes>${xmlEsc(text)}</Notes>
-      <Creator><Name>Fitness Progress Tracker</Name></Creator>
+      <Creator><Name>FPT</Name></Creator>
     </Activity>
   </Activities>
 </TrainingCenterDatabase>
@@ -94,7 +94,7 @@ const SUMMARY = [
 function openSummary(){
   const sh = $("shareSheet");
   sh.setAttribute("aria-label", "Samenvatting");
-  sh.querySelector(".ss-body").innerHTML = `<h2>Wat doet FPT voor jou?</h2><p class="note">Fitness Progress Tracker in acht punten.</p>
+  sh.querySelector(".ss-body").innerHTML = `<h2>Wat doet FPT voor jou?</h2><p class="note">FPT in acht punten.</p>
     <button type="button" class="ghost wide sum-tour" data-tour><span aria-hidden="true">▶ </span>Uitleg opnieuw tonen</button>
     <ol class="sum-list">${SUMMARY.map(([icon, title, text, btn, go], i) => `<li><span class="sum-n" aria-hidden="true">${icon}</span><div><b><span>${i + 1}.</span> ${esc(title)}</b><p>${esc(text)}</p>
       <button type="button" class="ghost-sm sum-go" data-go="${go}">${esc(btn)}</button></div></li>`).join("")}</ol>`;

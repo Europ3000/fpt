@@ -50,7 +50,7 @@ function icsBuild(from, to){
     const twice = info.p && !info.p.addon && runOn(iso) && isRunSlot(info.p.scheme.id + ":" + info.p.day);
     if ((info.state === "planned" || info.state === "today") && info.p && !twice){
       const ex = exercisesFor(info.p.scheme, info.p.day).map(x => x[0]).join(", ");
-      ev(`t-${iso}`, `Training: ${info.label}`, `${info.p.scheme.name}${ex ? "\nOefeningen: " + ex : ""}\nGepland met Fitness Progress Tracker.`, iso, false); n++;
+      ev(`t-${iso}`, `Training: ${info.label}`, `${info.p.scheme.name}${ex ? "\nOefeningen: " + ex : ""}\nGepland met FPT.`, iso, false); n++;
     }
     const run = info.state !== "done" && runOn(iso);
     if (run){ ev(`r-${iso}`, `Lopen: ${run.name} · ${fmt(run.km)} km`, run.detail || "", iso, false); n++; }

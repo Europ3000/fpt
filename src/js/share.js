@@ -31,7 +31,7 @@ function summaryText(sm){
   const tot = [sm.volume ? tr(`${fw(Math.round(sm.volume))} getild`) : "", tr(`${sm.mins} min`), sm.kcal ? `±${sm.kcal} kcal` : ""].filter(Boolean).join(" · ");
   lines.push(`${L("Totaal:")} ${tot}`);
   if (sm.prs.length) lines.push(`${L("▲ Nieuw record:")} ${sm.prs.join(", ")}`);
-  lines.push(L("Gelogd met Fitness Progress Tracker"));
+  lines.push(L("Gelogd met FPT"));
   return lines.join("\n");
 }
 function shareButtons(){
