@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-oeijs0dlzJ9krjxn+UXjGBcQAgDjBsy0697V6sKZkO8=' 'sha256-L6dkSI3fAIrSBP+CiFL7aCGCc4d47BqocZca/YcctKk=' 'sha256-gJb+cCxhbDH4txUVZnokAYpLeUzsRSmhg1RfJihYiqc='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-oeijs0dlzJ9krjxn+UXjGBcQAgDjBsy0697V6sKZkO8=' 'sha256-jHxdX1Iz9zDz39vcXz+Mw4jZzf0YAqxWFpKQbXynhd0=' 'sha256-TBPyFT2fExcqGzTuGnrX5Biv2igORWudGa5BeVSRtBs='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=b7a4d59dcf">
+<link rel="preload" as="script" href="app.js?v=8c378b1904">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi", "tr", "id", "ja"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=dc1a1a7b78", "fr": "i18n/fr.js?v=c851b0198d", "es": "i18n/es.js?v=4a3bae53eb", "de": "i18n/de.js?v=cef8752868", "it": "i18n/it.js?v=056c88e1c8", "pt": "i18n/pt.js?v=41d971e141", "ru": "i18n/ru.js?v=64332f972d", "zh": "i18n/zh.js?v=0346a6873c", "ar": "i18n/ar.js?v=d5a8a328d1", "hi": "i18n/hi.js?v=70543fc1ac", "tr": "i18n/tr.js?v=0507ff1d97", "id": "i18n/id.js?v=9b35924ffc", "ja": "i18n/ja.js?v=1dad5f8262"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=6e8d715f1d", "fr": "i18n/fr.js?v=bac296aabf", "es": "i18n/es.js?v=8c3fa104f0", "de": "i18n/de.js?v=a7e53b885a", "it": "i18n/it.js?v=9222affe2c", "pt": "i18n/pt.js?v=6ab48d36c8", "ru": "i18n/ru.js?v=99eb5dcdd0", "zh": "i18n/zh.js?v=2bc346deae", "ar": "i18n/ar.js?v=bb3e981b5e", "hi": "i18n/hi.js?v=b5249b8646", "tr": "i18n/tr.js?v=7854177c9b", "id": "i18n/id.js?v=13374a5783", "ja": "i18n/ja.js?v=f398d3ff79"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -1538,7 +1538,18 @@ body.rest-each #restBar{display:none}
 .wl-pp b{color:var(--ember)}
 .wl-pp ul{margin:6px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
 .wl-pp li span{display:block;font-size:.82rem;font-weight:700;line-height:1.25}
-.wl-pp li small{color:var(--muted);font-size:.76rem}
+.wl-pp{transition:opacity .3s}
+.wl-pp.off{opacity:0}
+.wl-ov .pick-card{position:relative;min-height:48px;padding:6px 11px}
+.wl-ov .pick-card b{font-size:.86rem;line-height:1.2}
+.wl-slide .pick-cats{gap:5px}
+.wl-slide .pick-cats .chip{padding:5px 10px;font-size:.8rem;min-height:34px}
+.wl-ov .tapped::after{content:"";position:absolute;right:14px;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:50%;box-sizing:border-box;background:color-mix(in srgb,var(--ember) 45%,transparent);border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.4);animation:op-show .3s both,film-tap .34s .5s ease-out}
+[dir=rtl] .wl-ov .tapped::after{right:auto;left:14px}
+.first .wl.wl.see{background-color:color-mix(in srgb,var(--card) 66%,transparent);background-image:none;backdrop-filter:blur(1.5px)}
+.first .wl.see .wl-nav{background:none}
+.first .wl.see .wl-nav::before{display:none}
+.first .wl.see :is(.note,.wl-count,h2 small){color:var(--ink)}
 .wl-ex{gap:8px}
 .wl-slide .wl-demo svg{display:block;width:100%;max-height:150px;margin:0 auto}
 .wl-demo .demo-key{display:none}
@@ -2761,10 +2772,11 @@ h1,h2,h3{overflow-wrap:anywhere}
       </section>
       <section class="wl-slide wl-ex" data-wl="vbpush">
         <p class="wl-kicker">Voorbeeld</p>
-        <h2>Push / Pull</h2>
-        <p>Twee dagen die elkaar afwisselen: op Push duw je, op Pull trek je.</p>
-        <div class="wl-pp" id="wlPP"></div>
-        <p class="note">Elke oefening heeft een voorbeeld met uitleg.</p>
+        <h2>Kies een routine</h2>
+        <p>In Training vind je ze allemaal. Tik gerust rond: er wordt nog niets ingesteld.</p>
+        <div class="chips pick-cats" id="wlOvCats" role="group" aria-label="Categorie"></div>
+        <div class="pick-grid wl-ov" id="wlOv" role="group" aria-label="Kies een routine"></div>
+        <div class="wl-pp" id="wlPP" aria-live="polite"></div>
       </section>
       <section class="wl-slide wl-ex" data-wl="vbyoga">
         <p class="wl-kicker">Voorbeeld</p>
@@ -3027,6 +3039,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=b7a4d59dcf"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=8c378b1904"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

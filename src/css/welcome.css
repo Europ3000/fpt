@@ -270,7 +270,18 @@
 .wl-pp b{color:var(--ember)}
 .wl-pp ul{margin:6px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
 .wl-pp li span{display:block;font-size:.82rem;font-weight:700;line-height:1.25}
-.wl-pp li small{color:var(--muted);font-size:.76rem}
+.wl-pp{transition:opacity .3s}
+.wl-pp.off{opacity:0}
+.wl-ov .pick-card{position:relative;min-height:48px;padding:6px 11px}
+.wl-ov .pick-card b{font-size:.86rem;line-height:1.2}
+.wl-slide .pick-cats{gap:5px}
+.wl-slide .pick-cats .chip{padding:5px 10px;font-size:.8rem;min-height:34px}
+.wl-ov .tapped::after{content:"";position:absolute;right:14px;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:50%;box-sizing:border-box;background:color-mix(in srgb,var(--ember) 45%,transparent);border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.4);animation:op-show .3s both,film-tap .34s .5s ease-out}
+[dir=rtl] .wl-ov .tapped::after{right:auto;left:14px}
+.first .wl.wl.see{background-color:color-mix(in srgb,var(--card) 66%,transparent);background-image:none;backdrop-filter:blur(1.5px)}
+.first .wl.see .wl-nav{background:none}
+.first .wl.see .wl-nav::before{display:none}
+.first .wl.see :is(.note,.wl-count,h2 small){color:var(--ink)}
 .wl-ex{gap:8px}
 .wl-slide .wl-demo svg{display:block;width:100%;max-height:150px;margin:0 auto}
 .wl-demo .demo-key{display:none}

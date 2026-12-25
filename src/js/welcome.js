@@ -176,8 +176,6 @@ function deleteScheme(){
 
 let wlAt = 0;
 function wlExamples(){
-  const pp = findScheme("pp2");
-  $("wlPP").innerHTML = pp.days.map((d, i) => `<div><b>${esc(d.name)}</b><ul translate="no">${exercisesFor(pp, i).slice(0, 4).map(e => `<li><span>${esc(e[0])}</span><small>${esc(e[1])} × ${esc(e[2])}</small></li>`).join("")}</ul></div>`).join("");
   $("wlPhases").innerHTML = findScheme("kine-lowback").days.map((d, i) => `<span${i ? "" : ' class="on"'}>${esc(d.name)}</span>`).join("");
   document.querySelectorAll(".wl-ex").forEach(sl => {
     const box = sl.querySelector(".wl-demo"); if (!box) return;
@@ -185,7 +183,35 @@ function wlExamples(){
   });
 }
 // An animation only runs while its slide is in view.
+// "Kies een routine": the overview of Training in small. A dot taps Push / Pull; you can tap around yourself, nothing is set up.
+let wlOvCat = "", wlOvId = "", wlOvAll = false, wlOvT = 0;
+function wlOverview(){
+  $("wlOvCats").innerHTML = PICK_CATS.map(([k, label]) => `<button type="button" class="chip" data-c="${k}" aria-pressed="${k === wlOvCat}">${esc(label)}</button>`).join("");
+  const more = schemeMore(), all = catSchemes(wlOvCat).filter(s => !(prefs.custom || []).some(c => c.id === s.id)), list = all.slice().sort((a, b) => (b.id === "pp2") - (a.id === "pp2") || more.includes(a.id) - more.includes(b.id));
+  if (list.length > 2 && list[0].id === "pp2") list.splice(2, 0, list.shift());   // in the middle of the overview, not on top
+  const shown = wlOvAll || list.length <= 6 ? list : list.slice(0, 5), rest = list.length - shown.length;
+  $("wlOv").innerHTML = shown.map(s => `<button type="button" class="pick-card" data-id="${esc(s.id)}" aria-pressed="${s.id === wlOvId}"><b>${esc(schemeTitle(s))}</b><small>${s.days.length === 1 ? "1 dag" : `${s.days.length} ${s.kine ? "fases" : "dagen"}`}</small></button>`).join("")
+    + (rest ? `<button type="button" class="pick-card pick-more" aria-label="Nog ${rest} routines tonen">⋯ (${rest})</button>` : "");
+  const cur = wlOvId && findScheme(wlOvId);
+  $("wlPP").classList.toggle("off", !cur);
+  const pp = cur || findScheme("pp2");
+  $("wlPP").innerHTML = pp.days.slice(0, 2).map((d, i) => `<div><b>${esc(d.name)}</b><ul translate="no">${exercisesFor(pp, i).slice(0, 3).map(e => `<li><span>${esc(e[0])}</span></li>`).join("")}</ul></div>`).join("");
+}
+function wlOvPlay(on){
+  clearTimeout(wlOvT); if (!on) return;
+  wlOvCat = ""; wlOvAll = false; wlOvId = reduceMotion ? "pp2" : ""; wlOverview();
+  if (reduceMotion) return;
+  const card = () => $("wlOv").querySelector('[data-id="pp2"]');
+  wlOvT = setTimeout(() => {
+    card().classList.add("tapped");
+    wlOvT = setTimeout(() => { wlOvId = "pp2"; wlOverview(); }, 900);
+  }, 1100);
+}
+$("wlOvCats").addEventListener("click", e => { const b = e.target.closest("[data-c]"); if (!b) return; clearTimeout(wlOvT); wlOvCat = b.dataset.c; wlOvAll = false; wlOvId = ""; wlOverview(); });
+$("wlOv").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; clearTimeout(wlOvT); if (b.dataset.id) wlOvId = b.dataset.id; else wlOvAll = true; wlOverview(); });
 function wlDemos(slide){
+  wlOvPlay(slide.dataset.wl === "vbpush");
+  document.querySelector(".wl").classList.toggle("see", slide.dataset.wl === "lang");   // the first card lets the picture behind it through
   demoLive.forEach(d => { if (d.el.classList.contains("wl-demo")) demoLive.delete(d); });
   const box = slide.querySelector(".wl-demo");
   if (box) mountDemo(box, box.dataset.ex);
