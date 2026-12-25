@@ -1698,17 +1698,18 @@ body::before{background:var(--paper)}
 @keyframes retro-bob{0%,100%{transform:rotate(0) translateY(0)}25%{transform:rotate(-6deg) translateY(-1px)}50%{transform:rotate(0) translateY(-2px)}75%{transform:rotate(6deg) translateY(-1px)}}
 /* ---------- Style: Standaard (modern and clear) ---------- */
 :root[data-style="plain"]{
-  --paper:#ebf1fc; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#d9e1ef;
+  --paper:#ecf6ee; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#d8e6dc;
   --ember:#ff4d17; --ember-soft:#ffe5db; --teal:#1d64f2; --teal-soft:#dde8ff; --mustard:#ffb800; --mustard-soft:#fff3cc; --on-accent:#fff;
-  --good:#16a34a; --shadow:rgba(15,23,42,.08); --display:"Barlow Condensed","Inter",system-ui,sans-serif}
+  --good:#16a34a; --shadow:rgba(15,23,42,.08); --display:"Barlow Condensed","Inter",system-ui,sans-serif;
+  --wash1:#22c55e; --wash2:#14b8a6}
 @media (prefers-color-scheme: dark){:root[data-style="plain"]:not([data-theme="light"]){
   --paper:#0a0f1a; --card:#161b23; --ink:#f1f5f9; --muted:#94a3b8; --line:#252c37;
-  --ember:#c8ff2e; --ember-soft:#263011; --teal:#3ea6ff; --teal-soft:#12263a; --mustard:#ffcf3a; --mustard-soft:#2e2610; --on-accent:#0b0e13; --good:#4ade80; --shadow:rgba(0,0,0,.45)}}
+  --ember:#c8ff2e; --ember-soft:#263011; --teal:#3ea6ff; --teal-soft:#12263a; --mustard:#ffcf3a; --mustard-soft:#2e2610; --on-accent:#0b0e13; --good:#4ade80; --shadow:rgba(0,0,0,.45); --wash1:var(--ember); --wash2:var(--teal)}}
 :root[data-style="plain"][data-theme="dark"]{
   --paper:#0a0f1a; --card:#161b23; --ink:#f1f5f9; --muted:#94a3b8; --line:#252c37;
-  --ember:#c8ff2e; --ember-soft:#263011; --teal:#3ea6ff; --teal-soft:#12263a; --mustard:#ffcf3a; --mustard-soft:#2e2610; --on-accent:#0b0e13; --good:#4ade80; --shadow:rgba(0,0,0,.45)}
+  --ember:#c8ff2e; --ember-soft:#263011; --teal:#3ea6ff; --teal-soft:#12263a; --mustard:#ffcf3a; --mustard-soft:#2e2610; --on-accent:#0b0e13; --good:#4ade80; --shadow:rgba(0,0,0,.45); --wash1:var(--ember); --wash2:var(--teal)}
 /* the soft colour wash behind everything; the top bar paints the same one, so it blends in */
-:root[data-style="plain"]{--wash:radial-gradient(760px 420px at 0% -80px,color-mix(in srgb,var(--ember) 13%,transparent),transparent 70%),radial-gradient(820px 520px at 100% 20%,color-mix(in srgb,var(--teal) 14%,transparent),transparent 70%),radial-gradient(900px 500px at 30% 108%,color-mix(in srgb,var(--ember) 8%,transparent),transparent 70%)}
+:root[data-style="plain"]{--wash:radial-gradient(760px 420px at 0% -80px,color-mix(in srgb,var(--wash1) 13%,transparent),transparent 70%),radial-gradient(820px 520px at 100% 20%,color-mix(in srgb,var(--wash2) 14%,transparent),transparent 70%),radial-gradient(900px 500px at 30% 108%,color-mix(in srgb,var(--wash1) 8%,transparent),transparent 70%)}
 :root[data-style="plain"] body{background-image:var(--wash);background-attachment:fixed}
 :root[data-style="plain"] .top{background:var(--paper);background-image:var(--wash);background-attachment:fixed}
 :root[data-style="plain"] .top::after{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--ember),var(--teal))}
@@ -1737,20 +1738,23 @@ body::before{background:var(--paper)}
 :root[data-style="plain"] .label{letter-spacing:.12em;font-weight:700}
 /* ---------- Style: Future (glass, neon, sci-fi) ---------- */
 :root[data-style="future"]{
-  --paper:#e9eefb; --card:rgba(255,255,255,.74); --ink:#0b1020; --muted:#56628a; --line:rgba(80,100,170,.22);
+  --paper:#ede3fd; --card:rgba(255,255,255,.74); --ink:#0b1020; --muted:#56628a; --line:rgba(80,100,170,.22);
   --ember:#6d4aff; --ember-soft:#ece8ff; --teal:#0891b2; --teal-soft:#dcf5fb; --mustard:#e59a0b; --mustard-soft:#fdf1d6; --on-accent:#fff;
-  --good:#10b981; --shadow:rgba(40,50,120,.14); --glow:rgba(109,74,255,.32); --display:"Orbitron","Inter",system-ui,sans-serif}
+  --good:#10b981; --shadow:rgba(40,50,120,.14); --glow:rgba(109,74,255,.32); --display:"Orbitron","Inter",system-ui,sans-serif;
+  --neon1:rgba(188,70,255,.26); --neon2:rgba(0,212,255,.2)}
 @media (prefers-color-scheme: dark){:root[data-style="future"]:not([data-theme="light"]){
   --paper:#05070f; --card:rgba(16,22,42,.7); --ink:#e6eeff; --muted:#8c98bb; --line:rgba(120,160,255,.18);
   --ember:#22d3ee; --ember-soft:#0b2a33; --teal:#a78bfa; --teal-soft:#1d1838; --mustard:#fbbf24; --mustard-soft:#2b2310; --on-accent:#03121a;
-  --good:#34d399; --shadow:rgba(0,0,0,.55); --glow:rgba(34,211,238,.35)}}
+  --good:#34d399; --shadow:rgba(0,0,0,.55); --glow:rgba(34,211,238,.35);
+  --neon1:color-mix(in srgb,var(--ember) 20%,transparent); --neon2:color-mix(in srgb,var(--teal) 18%,transparent)}}
 :root[data-style="future"][data-theme="dark"]{
   --paper:#05070f; --card:rgba(16,22,42,.7); --ink:#e6eeff; --muted:#8c98bb; --line:rgba(120,160,255,.18);
   --ember:#22d3ee; --ember-soft:#0b2a33; --teal:#a78bfa; --teal-soft:#1d1838; --mustard:#fbbf24; --mustard-soft:#2b2310; --on-accent:#03121a;
-  --good:#34d399; --shadow:rgba(0,0,0,.55); --glow:rgba(34,211,238,.35)}
+  --good:#34d399; --shadow:rgba(0,0,0,.55); --glow:rgba(34,211,238,.35);
+  --neon1:color-mix(in srgb,var(--ember) 20%,transparent); --neon2:color-mix(in srgb,var(--teal) 18%,transparent)}
 :root[data-style="future"] body{background-color:var(--paper);background-image:
-  radial-gradient(760px 420px at 10% -10%,color-mix(in srgb,var(--ember) 20%,transparent),transparent 70%),
-  radial-gradient(680px 380px at 105% 8%,color-mix(in srgb,var(--teal) 18%,transparent),transparent 70%),
+  radial-gradient(760px 420px at 10% -10%,var(--neon1),transparent 70%),
+  radial-gradient(680px 380px at 105% 8%,var(--neon2),transparent 70%),
   linear-gradient(color-mix(in srgb,var(--ink) 5%,transparent) 1px,transparent 1px),
   linear-gradient(90deg,color-mix(in srgb,var(--ink) 5%,transparent) 1px,transparent 1px);
   background-size:auto,auto,32px 32px,32px 32px;background-attachment:fixed}
