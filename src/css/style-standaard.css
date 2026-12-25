@@ -1,17 +1,16 @@
 /* ---------- Style: Standaard (modern and clear) ---------- */
 :root[data-style="plain"]{
-  --paper:#ecf6ee; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#d8e6dc;
+  --paper:#ebf1fc; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#d9e1ef;
   --ember:#ff4d17; --ember-soft:#ffe5db; --teal:#1d64f2; --teal-soft:#dde8ff; --mustard:#ffb800; --mustard-soft:#fff3cc; --on-accent:#fff;
-  --good:#16a34a; --shadow:rgba(15,23,42,.08); --display:"Barlow Condensed","Inter",system-ui,sans-serif;
-  --wash1:#22c55e; --wash2:#14b8a6}
+  --good:#16a34a; --shadow:rgba(15,23,42,.08); --display:"Barlow Condensed","Inter",system-ui,sans-serif}
 @media (prefers-color-scheme: dark){:root[data-style="plain"]:not([data-theme="light"]){
   --paper:#0a0f1a; --card:#161b23; --ink:#f1f5f9; --muted:#94a3b8; --line:#252c37;
-  --ember:#c8ff2e; --ember-soft:#263011; --teal:#3ea6ff; --teal-soft:#12263a; --mustard:#ffcf3a; --mustard-soft:#2e2610; --on-accent:#0b0e13; --good:#4ade80; --shadow:rgba(0,0,0,.45); --wash1:var(--ember); --wash2:var(--teal)}}
+  --ember:#c8ff2e; --ember-soft:#263011; --teal:#3ea6ff; --teal-soft:#12263a; --mustard:#ffcf3a; --mustard-soft:#2e2610; --on-accent:#0b0e13; --good:#4ade80; --shadow:rgba(0,0,0,.45)}}
 :root[data-style="plain"][data-theme="dark"]{
   --paper:#0a0f1a; --card:#161b23; --ink:#f1f5f9; --muted:#94a3b8; --line:#252c37;
-  --ember:#c8ff2e; --ember-soft:#263011; --teal:#3ea6ff; --teal-soft:#12263a; --mustard:#ffcf3a; --mustard-soft:#2e2610; --on-accent:#0b0e13; --good:#4ade80; --shadow:rgba(0,0,0,.45); --wash1:var(--ember); --wash2:var(--teal)}
+  --ember:#c8ff2e; --ember-soft:#263011; --teal:#3ea6ff; --teal-soft:#12263a; --mustard:#ffcf3a; --mustard-soft:#2e2610; --on-accent:#0b0e13; --good:#4ade80; --shadow:rgba(0,0,0,.45)}
 /* the soft colour wash behind everything; the top bar paints the same one, so it blends in */
-:root[data-style="plain"]{--wash:radial-gradient(760px 420px at 0% -80px,color-mix(in srgb,var(--wash1) 13%,transparent),transparent 70%),radial-gradient(820px 520px at 100% 20%,color-mix(in srgb,var(--wash2) 14%,transparent),transparent 70%),radial-gradient(900px 500px at 30% 108%,color-mix(in srgb,var(--wash1) 8%,transparent),transparent 70%)}
+:root[data-style="plain"]{--wash:radial-gradient(760px 420px at 0% -80px,color-mix(in srgb,var(--ember) 13%,transparent),transparent 70%),radial-gradient(820px 520px at 100% 20%,color-mix(in srgb,var(--teal) 14%,transparent),transparent 70%),radial-gradient(900px 500px at 30% 108%,color-mix(in srgb,var(--ember) 8%,transparent),transparent 70%)}
 :root[data-style="plain"] body{background-image:var(--wash);background-attachment:fixed}
 :root[data-style="plain"] .top{background:var(--paper);background-image:var(--wash);background-attachment:fixed}
 :root[data-style="plain"] .top::after{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--ember),var(--teal))}
@@ -38,3 +37,9 @@
 :root[data-style="plain"] .logo{filter:drop-shadow(0 4px 10px rgba(0,0,0,.18))}
 :root[data-style="plain"] .mb-fill,:root[data-style="plain"] .goal .mb-fill{background:linear-gradient(90deg,var(--ember),var(--mustard))}
 :root[data-style="plain"] .label{letter-spacing:.12em;font-weight:700}
+/* light: the blocks (modules) get the colour, the app behind them keeps its own */
+:root[data-style="plain"]{--module:#e8f5ea; --module-open:#d9ecdd}
+@media (prefers-color-scheme: dark){:root[data-style="plain"]:not([data-theme="light"]){--module:var(--card); --module-open:var(--paper)}}
+:root[data-style="plain"][data-theme="dark"]{--module:var(--card); --module-open:var(--paper)}
+:where(:root[data-style="plain"]) :is(.panel,.ex,.tile,.add){background:var(--module)}
+:where(:root[data-style="plain"]) .sr.act{background:var(--module-open)}

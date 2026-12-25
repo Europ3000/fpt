@@ -1,22 +1,19 @@
 /* ---------- Style: Future (glass, neon, sci-fi) ---------- */
 :root[data-style="future"]{
-  --paper:#ede3fd; --card:rgba(255,255,255,.74); --ink:#0b1020; --muted:#56628a; --line:rgba(80,100,170,.22);
+  --paper:#e9eefb; --card:rgba(255,255,255,.74); --ink:#0b1020; --muted:#56628a; --line:rgba(80,100,170,.22);
   --ember:#6d4aff; --ember-soft:#ece8ff; --teal:#0891b2; --teal-soft:#dcf5fb; --mustard:#e59a0b; --mustard-soft:#fdf1d6; --on-accent:#fff;
-  --good:#10b981; --shadow:rgba(40,50,120,.14); --glow:rgba(109,74,255,.32); --display:"Orbitron","Inter",system-ui,sans-serif;
-  --neon1:rgba(188,70,255,.26); --neon2:rgba(0,212,255,.2)}
+  --good:#10b981; --shadow:rgba(40,50,120,.14); --glow:rgba(109,74,255,.32); --display:"Orbitron","Inter",system-ui,sans-serif}
 @media (prefers-color-scheme: dark){:root[data-style="future"]:not([data-theme="light"]){
   --paper:#05070f; --card:rgba(16,22,42,.7); --ink:#e6eeff; --muted:#8c98bb; --line:rgba(120,160,255,.18);
   --ember:#22d3ee; --ember-soft:#0b2a33; --teal:#a78bfa; --teal-soft:#1d1838; --mustard:#fbbf24; --mustard-soft:#2b2310; --on-accent:#03121a;
-  --good:#34d399; --shadow:rgba(0,0,0,.55); --glow:rgba(34,211,238,.35);
-  --neon1:color-mix(in srgb,var(--ember) 20%,transparent); --neon2:color-mix(in srgb,var(--teal) 18%,transparent)}}
+  --good:#34d399; --shadow:rgba(0,0,0,.55); --glow:rgba(34,211,238,.35)}}
 :root[data-style="future"][data-theme="dark"]{
   --paper:#05070f; --card:rgba(16,22,42,.7); --ink:#e6eeff; --muted:#8c98bb; --line:rgba(120,160,255,.18);
   --ember:#22d3ee; --ember-soft:#0b2a33; --teal:#a78bfa; --teal-soft:#1d1838; --mustard:#fbbf24; --mustard-soft:#2b2310; --on-accent:#03121a;
-  --good:#34d399; --shadow:rgba(0,0,0,.55); --glow:rgba(34,211,238,.35);
-  --neon1:color-mix(in srgb,var(--ember) 20%,transparent); --neon2:color-mix(in srgb,var(--teal) 18%,transparent)}
+  --good:#34d399; --shadow:rgba(0,0,0,.55); --glow:rgba(34,211,238,.35)}
 :root[data-style="future"] body{background-color:var(--paper);background-image:
-  radial-gradient(760px 420px at 10% -10%,var(--neon1),transparent 70%),
-  radial-gradient(680px 380px at 105% 8%,var(--neon2),transparent 70%),
+  radial-gradient(760px 420px at 10% -10%,color-mix(in srgb,var(--ember) 20%,transparent),transparent 70%),
+  radial-gradient(680px 380px at 105% 8%,color-mix(in srgb,var(--teal) 18%,transparent),transparent 70%),
   linear-gradient(color-mix(in srgb,var(--ink) 5%,transparent) 1px,transparent 1px),
   linear-gradient(90deg,color-mix(in srgb,var(--ink) 5%,transparent) 1px,transparent 1px);
   background-size:auto,auto,32px 32px,32px 32px;background-attachment:fixed}
@@ -26,7 +23,7 @@
 :root[data-style="future"] :is(h1,h2,h3,.hello h2,.welcome-card h2,.wl-slide h2,.panel h2){font-family:var(--display);font-style:normal;font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-variation-settings:normal}
 :root[data-style="future"] h1{font-size:1.2rem}
 :root[data-style="future"] h1 span{color:var(--ember);text-shadow:0 0 18px var(--glow)}
-:root[data-style="future"] :is(.panel,.ex,.tile,.add){background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px var(--shadow),inset 0 1px 0 rgba(255,255,255,.08)}
+:root[data-style="future"] :is(.panel,.ex,.tile,.add){background:var(--module);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 30px var(--shadow),inset 0 1px 0 rgba(255,255,255,.08)}
 :root[data-style="future"] .ex.done{border-color:var(--good);box-shadow:0 0 0 1px var(--good),0 0 22px color-mix(in srgb,var(--good) 22%,transparent)}
 :root[data-style="future"] .views{background:var(--card);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 :root[data-style="future"] .view-btn{font-family:var(--display);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;border-radius:10px}
@@ -50,5 +47,11 @@
 :root[data-style="future"] .logo{filter:drop-shadow(0 0 10px var(--glow))}
 :root[data-style="future"] input,:root[data-style="future"] select{background:color-mix(in srgb,var(--paper) 60%,transparent)}
 @media (prefers-reduced-motion:reduce){:root[data-style="future"] .top::after{animation:none}}
-
-
+/* light: the blocks (modules) get the colour, the app behind them keeps its own */
+:root[data-style="future"]{--module:linear-gradient(135deg,rgba(228,208,255,.9),rgba(212,234,255,.86)); --module-open:rgba(214,194,255,.55)}
+@media (prefers-color-scheme: dark){:root[data-style="future"]:not([data-theme="light"]){--module:var(--card); --module-open:var(--paper)}}
+:root[data-style="future"][data-theme="dark"]{--module:var(--card); --module-open:var(--paper)}
+:where(:root[data-style="future"]) :is(.panel,.ex,.tile,.add){background:var(--module)}
+:where(:root[data-style="future"]) .sr.act{background:var(--module-open)}
+/* Orbitron is wide: the save button shares its row with two small buttons */
+:root[data-style="future"] .ex-body > .entry-row .save{font-size:.68rem;letter-spacing:.02em;padding-inline:4px;white-space:normal;line-height:1.3}
