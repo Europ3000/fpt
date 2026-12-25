@@ -1705,7 +1705,9 @@ function renderExercisesNow(){
           <div class="rec"><small>Vorige</small><strong>${r ? fw(r.last) : "—"}</strong>${r && r.date ? `<em>${fmtDate(r.date)}</em>` : ""}</div>`}
         </div>`;
 
-    li.innerHTML = (editing ? `
+    li.innerHTML = `
+      ${finished && !editing ? `<button class="ex-head" type="button" aria-expanded="${!collapsed}">${head}</button>` : `<div class="ex-head">${head}</div>`}
+      ` + (editing ? `
       <div class="edit-fields">
         <label>Sets<input id="es-${k}" data-f="1" inputmode="numeric" value="${esc(sets)}"></label>
         <label>Reps<input id="er-${k}" data-f="2" value="${esc(reps)}"></label>
@@ -1718,7 +1720,6 @@ function renderExercisesNow(){
         <button type="button" data-act="ss" ${i === items.length - 1 ? "disabled" : ""} aria-pressed="${ss}">${ss ? "Superset ✓" : "Superset met ↓"}</button>
         <button type="button" data-act="remove" class="remove">Verwijder</button>
       </div>` : "") + `
-      ${finished && !editing ? `<button class="ex-head" type="button" aria-expanded="${!collapsed}">${head}</button>` : `<div class="ex-head">${head}</div>`}
       <div class="ex-body">
         ${deloadActive() || (pw && pw.light) ? `<div class="prescription">${deloadActive() ? "Deload" : "Lichte week"}</div>` : ""}
         ${vary === "rot" ? `<p class="ex-swapped">Ter afwisseling in plaats van <b>${esc(orig)}</b>, tot ${esc(shortDate(item[9]))} · <button type="button" class="link" data-endrot>Niet afwisselen</button></p>`

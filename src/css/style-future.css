@@ -45,7 +45,7 @@
 :root[data-style="future"] .tip-card .label{color:var(--teal)}
 :root[data-style="future"] .wl-hero::before{height:2px;background:linear-gradient(90deg,transparent,var(--ember),var(--teal),transparent);box-shadow:0 0 12px var(--glow)}
 :root[data-style="future"] .logo{filter:drop-shadow(0 0 10px var(--glow))}
-:root[data-style="future"] input,:root[data-style="future"] select{background:color-mix(in srgb,var(--paper) 60%,transparent)}
+:root[data-style="future"] input,:root[data-style="future"] select{background:var(--card)}
 @media (prefers-reduced-motion:reduce){:root[data-style="future"] .top::after{animation:none}}
 
 

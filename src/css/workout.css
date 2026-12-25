@@ -145,7 +145,7 @@ body.focus .ex.focused{margin-top:0}
 .add-chip{border-style:dashed;color:var(--ember)}
 .new-scheme{margin-top:12px}
 .new-scheme label,.add-prog{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:600;color:var(--muted)}
-.new-scheme input{font:inherit;font-size:1rem;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:9px 10px}
+.new-scheme input{font:inherit;font-size:1rem;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:9px 10px}
 .empty-day p{margin:0 0 12px}
 .empty-add{width:100%;font-size:1.05rem;padding:14px}
 /* Eigen schema maken: three steps */
@@ -159,7 +159,7 @@ body.focus .ex.focused{margin-top:0}
 .ns-body{display:flex;flex-direction:column;gap:10px}
 .ns-q{margin:0;font-weight:700}
 .ns-body .note{margin:0}
-.new-scheme select,.ns-body input[type=search]{font:inherit;font-size:1rem;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:9px 10px}
+.new-scheme select,.ns-body input[type=search]{font:inherit;font-size:1rem;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:9px 10px}
 .ns-days{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .ns-day{display:inline-flex;align-items:center;border:1.5px solid var(--ember);border-radius:999px;background:var(--paper);padding:2px 4px 2px 12px}
 .new-scheme .ns-day input{border:0;background:transparent;padding:6px 0;width:9.5em;font-size:.95rem}
@@ -177,7 +177,7 @@ body.focus .ex.focused{margin-top:0}
 .add-more{grid-column:1/-1;border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:0 12px}
 .add-more summary{cursor:pointer;font-weight:600;padding:10px 0;color:var(--muted)}
 .add-more[open]{padding-bottom:12px}
-.add-prog select{font:inherit;font-size:1rem;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:9px 10px}
+.add-prog select{font:inherit;font-size:1rem;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:9px 10px}
 .add-subs{display:flex;flex-direction:column;gap:6px}
 .add-subs:empty{display:none}
 .add-sub{border:1px solid var(--line);border-radius:10px;background:var(--paper)}

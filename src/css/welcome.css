@@ -61,7 +61,7 @@
 .wl-langs h2 small{display:block;font-size:.8rem;font-weight:600;color:var(--muted);font-family:inherit;text-transform:none;font-style:normal;margin-top:4px}
 .wl-fields{display:grid;gap:10px}
 .wl-fields label,.wl-fields .bd-field{display:grid;gap:4px;font-weight:700}
-.wl-fields input{font:inherit;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:10px 8px;min-width:0;width:100%}
+.wl-fields input{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:10px 8px;min-width:0;width:100%}
 .wl-field{display:grid;gap:4px;font-weight:700}
 .wl-field .seg{display:flex}
 .wl-field .seg button{flex:1}
@@ -131,7 +131,7 @@
 /* "Wat brengt je hier?": the answer, what FPT read in it, the days; and the week after the film */
 .wl-wish{gap:9px}
 .wl-wishbox{position:relative}
-.wl-wishbox textarea{display:block;width:100%;font:inherit;font-size:1rem;line-height:1.4;color:var(--ink);background:var(--paper);border:1.5px solid var(--ember);border-radius:12px;padding:10px 38px 10px 12px;resize:none;field-sizing:content;min-height:calc(4.2em + 23px);max-height:calc(8.4em + 23px)}
+.wl-wishbox textarea{display:block;width:100%;font:inherit;font-size:1rem;line-height:1.4;color:var(--ink);background:var(--card);border:1.5px solid var(--ember);border-radius:12px;padding:10px 38px 10px 12px;resize:none;field-sizing:content;min-height:calc(4.2em + 23px);max-height:calc(8.4em + 23px)}
 [dir=rtl] .wl-wishbox textarea{padding:10px 12px 10px 38px}
 .wl-wishbox textarea::placeholder{color:var(--muted);opacity:1}
 .wl-wishbox textarea:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
