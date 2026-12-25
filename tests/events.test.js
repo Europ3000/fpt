@@ -11,7 +11,7 @@ test("lijst: geldige datums, https-links, unieke sleutels en gekende landen en s
   for (const e of list){
     assert.ok(real(e.d) && real(e.to) && e.d <= e.to, e.id);
     assert.ok(/^https:\/\/[^\s"<>]+$/.test(e.url), e.id);
-    assert.ok(["BE", "NL"].includes(e.land) && ["run", "hyrox"].includes(e.sp), e.id);
+    assert.ok(["BE", "NL"].includes(e.land) && ["run", "hyrox", "bike"].includes(e.sp), e.id);
     assert.ok(e.sp === "hyrox" || e.kms.length, e.id);
     e.kms.forEach(k => assert.ok(k.km > 0 && k.d >= e.d && k.d <= e.to, e.id));
   }
