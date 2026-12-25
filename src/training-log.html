@@ -4,7 +4,10 @@
 <script>(() => { const h = document.documentElement; let s = "plain", t = "system";
   try { s = JSON.parse(localStorage.getItem("ppl.style")) || s; t = JSON.parse(localStorage.getItem("ppl.theme")) || t; } catch {}
   h.setAttribute("data-style", ["retro", "plain", "future"].includes(s) ? s : "plain");
-  if (t !== "system") h.setAttribute("data-theme", t); })();</script>
+  if (t !== "system") h.setAttribute("data-theme", t);
+  // A new device: the FPT opening screen (#opening) from the first paint on, until the tour closes (move.js decides for good).
+  try { if (!["ppl.welcomed", "ppl.log", "ppl.records", "fpt.sb"].some(k => (localStorage.getItem(k) || "").length > 2)
+    && !/^#(move=|(.*&)?(access_token|error|error_description)=)/.test(location.hash)) h.classList.add("first"); } catch {} })();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,600..900,0..100,0..1&family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:ital,wght@0,700;1,700;1,800&family=Press+Start+2P&family=Orbitron:wght@600;800&display=swap">
@@ -25,6 +28,20 @@
 <link rel="stylesheet" href="css/phones.css">
 <link rel="stylesheet" href="css/style-sport.css">
 
+<div class="opening" id="opening" aria-hidden="true" translate="no">
+  <svg class="op-bars" viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M0 40V33h9v7zM13 40V29h9v11zM26 40V31h9v9zM39 40V23h9v17zM52 40V25h9v15zM65 40V15h9v25zM78 40V11h9v29zM91 40V2h9v38z"/></svg>
+  <div class="op-mid">
+    <svg class="op-logo" viewBox="0 0 48 48">
+      <circle class="op-ring" cx="24" cy="24" r="22.6" pathLength="1"/>
+      <g transform="translate(24 21) scale(.68) translate(-24 -24)">
+        <g class="op-db" transform="rotate(45 24 24)"><rect x="11" y="22" width="26" height="4" rx="2"/><rect x="11" y="14.5" width="5.5" height="19" rx="2"/><rect x="31.5" y="14.5" width="5.5" height="19" rx="2"/><rect x="7" y="18" width="4" height="12" rx="1.5"/><rect x="37" y="18" width="4" height="12" rx="1.5"/></g>
+        <path class="op-arrow edge" pathLength="1" d="M9 39L40.5 7.5"/><path class="op-arrow" pathLength="1" d="M9 39L40.5 7.5"/><path class="op-arrow tip" d="M33 7h8v8"/>
+      </g>
+      <text class="op-fpt sh" x="24.5" y="41" text-anchor="middle">FPT</text><text class="op-fpt" x="24" y="40.5" text-anchor="middle">FPT</text>
+    </svg>
+    <p class="op-name">Fitness <span>Progress</span> Tracker</p>
+  </div>
+</div>
 <div class="wrap">
   <header class="top">
     <div class="brand">

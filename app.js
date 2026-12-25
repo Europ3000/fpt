@@ -3817,7 +3817,13 @@ function wlGo(i){
   $("wlNext").textContent = last ? "Klaar" : "Volgende";
   wlGate();
 }
-function closeWelcome(){ wlLook(false); $("welcome").hidden = true; wlApply(); if (!lsGet("ppl.welcomed", false) || !(prefs.dev || {})["ppl.welcomed"]) devSet("ppl.welcomed", true); }
+// The opening screen (#opening, a new device only) lies behind the tour and fades to Vandaag when that closes.
+function openingDone(now){
+  const c = document.documentElement.classList, end = () => c.remove("first", "first-go", "first-out");
+  if (now) return end();
+  c.add("first-out"); setTimeout(end, 500);
+}
+function closeWelcome(){ openingDone(); wlLook(false); $("welcome").hidden = true; wlApply(); if (!lsGet("ppl.welcomed", false) || !(prefs.dev || {})["ppl.welcomed"]) devSet("ppl.welcomed", true); }
 // "Over jou": the answers go through the same saving as the profile in Instellingen.
 [["wBirth", "pBirth"], ["wHeight", "pHeight"], ["wWeight", "pWeight"]].forEach(([w, p]) => $(w).addEventListener("change", () => { $(p).value = $(w).value; saveProfileField(p); if (w === "wBirth") $("wAgeNote").textContent = ageNote(prefs.profile || {}); }));
 $("wlNext").onclick = () => { if (document.activeElement && document.activeElement.closest(".wl-fields")) document.activeElement.blur(); if (wlAt === wlSlides().length - 1) closeWelcome(); else wlGo(wlAt + 1); };
@@ -11725,7 +11731,10 @@ if (!obExisting){
   // a new device starts with Push / Pull, whether you watch the film or skip it
   if (localStorage.getItem(LS_VIEW) === null && findScheme(OB_SCHEME)){ view = { scheme: OB_SCHEME, day: 0 }; lsSet(LS_VIEW, view); }
   showWelcome();
-}
+  // The tour comes in once the opening screen has been there for a moment (a slow start has already shown it long enough).
+  document.documentElement.style.setProperty("--op-wait", Math.max(0, Math.round(1700 - performance.now())) + "ms");
+  document.documentElement.classList.add("first-go");
+} else openingDone(true);
 render();
 showPage(inWorkout() ? "train" : "today");
 setStore(false, "Opgeslagen op dit toestel.");

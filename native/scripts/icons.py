@@ -10,7 +10,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 SRC = HERE.parent.parent / "src" / "icons"
 RES = HERE.parent / "android" / "app" / "src" / "main" / "res"
 IOS = HERE.parent / "ios" / "App" / "App" / "Assets.xcassets"
-BG = (0xf3, 0xe8, 0xd2)   # background_color of the web manifest
+BG = (0x15, 0x80, 0x3d)   # background_color of the web manifest
 
 round_logo = Image.open(SRC / "fpt-round.png").convert("RGBA")
 maskable = Image.open(SRC / "fpt-maskable.png").convert("RGBA")
