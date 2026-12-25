@@ -245,10 +245,13 @@ function chalCard(m, extra = ""){
       ${s.ok ? "" : `<button class="reset" type="button" data-ch="stop">Stoppen met deze challenge</button>`}`
     : `<p class="note">Hoeveel dagen wil je trainen? Elke training telt, ook cardio, yoga of een rustige sessie.</p>
       <div class="seg" aria-label="Kies je aantal">${CHAL_N.map(([n, l]) => `<button type="button" data-chn="${n}" aria-pressed="${n === pick}"><span>${l}</span> <span>${n}×</span></button>`).join("")}</div>
-      <div class="ch-join"><button class="save" type="button" data-ch="join">Ik doe mee</button>${extra}</div>`}
+      <div class="ch-join"><button class="save" type="button" data-ch="join">Ik doe mee</button>${extra}</div>
+      ${chalButtons("data-ch")}`}
   </div>`;
 }
-const chalButtons = attr => `<p class="label">Daag vrienden uit</p><div class="share-row">${chatBtn(`${attr}="chat"`)}<button class="share-btn sb-ig" type="button" ${attr}="story"><span aria-hidden="true">◎</span> Instagram</button></div>`;
+// The same three buttons everywhere in Delen: your messaging app, a picture for Instagram and a copy.
+const shareTrio = (attr, ig = "story", copy = "Kopieer link") => `<div class="share-row share-trio">${chatBtn(`${attr}="chat"`)}<button class="share-btn sb-ig" type="button" ${attr}="${ig}"><span aria-hidden="true">◎</span> Instagram</button><button class="share-btn sb-link" type="button" ${attr}="copy"><span aria-hidden="true">⧉</span> <span>${copy}</span></button></div>`;
+const chalButtons = attr => `<p class="label">Daag vrienden uit</p>${shareTrio(attr)}`;
 const chalPick = {};   // the number you tapped, or the one in a friend's link, until you join
 const chalBadges = () => Object.keys(prefs.chal || {}).filter(m => /^\d{4}-\d{2}$/.test(m) && m < monthOf(today()) && chalState(m).ok).sort().reverse();
 function wireChal(box, redraw){
@@ -256,39 +259,46 @@ function wireChal(box, redraw){
     const m = card.dataset.chal;
     card.querySelectorAll("[data-chn]").forEach(b => b.onclick = () => { chalPick[m] = +b.dataset.chn; card.querySelectorAll("[data-chn]").forEach(o => o.setAttribute("aria-pressed", o === b)); });
     card.querySelectorAll("[data-ch]").forEach(b => b.onclick = () => {
-      const a = b.dataset.ch;
+      const a = b.dataset.ch, n = chalState(m).n || chalPick[m] || 12;   // not joined yet: the number you tapped
       if (a === "join"){ joinChal(m, chalPick[m] || 12); redraw(); toast("Je doet mee. Daag nu je vrienden uit!"); }
       else if (a === "stop"){ const c = Object.assign({}, prefs.chal); delete c[m]; prefs.chal = c; savePrefs(); redraw(); }
-      else if (a === "chat") chatSend(chalInvite(m), SHARE_BASE + `#chal=${m}.${prefs.chal[m].n}`);
-      else { copyInvite(chalInvite(m)); openChalStory(m); }
+      else if (a === "chat") chatSend(chalInvite(m, n), chalLink(m, n));
+      else if (a === "copy") copyLink(chalLink(m, n));
+      else { copyInvite(chalInvite(m, n)); openChalStory(m, n); }
     });
   });
 }
 function joinChal(m, n){ prefs.chal = Object.assign({}, prefs.chal, { [m]: { n, at: today() } }); savePrefs(); }
-function chalInvite(m){
-  const n = prefs.chal[m].n;
-  return tr(`Ik doe mee aan de challenge ${chalInfo(m)[1]}: ${n} trainingen in ${chalMonth(m)}. Doe je mee?`) + "\n" + SHARE_BASE + `#chal=${m}.${n}`;
+const chalLink = (m, n) => SHARE_BASE + `#chal=${m}.${n}`;
+function chalInvite(m, n = chalState(m).n){
+  const who = chalState(m).joined ? `Ik doe mee aan de challenge ${chalInfo(m)[1]}: ${n} trainingen in ${chalMonth(m)}. Doe je mee?`
+    : `Ik daag je uit voor de challenge ${chalInfo(m)[1]}: ${n} trainingen in ${chalMonth(m)}. Doe je mee?`;
+  return tr(who) + "\n" + chalLink(m, n);
 }
 // Instagram takes no text along: the invitation goes to the clipboard, for a link sticker on your story.
 function copyInvite(text){
   const link = text.slice(text.lastIndexOf("\n") + 1);
   try { navigator.clipboard.writeText(link).then(() => toast("Link gekopieerd. Plak ze als linksticker in je verhaal."), () => {}); } catch {}
 }
-function openChalStory(m){
-  const s = chalState(m), [icon, name] = chalInfo(m);
+function openChalStory(m, n){
+  const st = chalState(m), s = st.joined ? st : Object.assign(st, { n }), [icon, name] = chalInfo(m);
   openDaysStory({ icon, name: tr(name), date: chalMonth(m), days: chalDays(m), score: chalScore(s), done: s.ok, got: s.got, of: s.n, key: m });
 }
 // The story picture of a challenge, for the twelve styles.
 function openDaysStory(o){
-  const sh = $("shareSheet"), sum = o.days.map(d => daySummary(d));
+  const sum = o.days.map(d => daySummary(d));
   const story = { title: tr(o.done ? "Challenge gehaald" : "Doe je mee?"), date: o.date, sub: `${o.name} · ${tr(o.score)}`,
     tiles: [{ lab: tr("Doel"), v: o.of, unit: "" }, { lab: tr("Stand"), v: o.got, unit: "/ " + o.of }, { lab: tr("Tijd"), v: Math.round(sum.reduce((a, x) => a + x.mins, 0)), unit: "min" }],
     // the training day names can name an injury: only the dates go along
     rows: sum.slice().reverse().map(x => [shortDate(x.date), tr(`${x.mins} min`), ""]), pr: o.done ? o.name : "", prLabel: tr("Badge"), rtl: document.documentElement.dir === "rtl" };
-  sh.setAttribute("aria-label", "Challenge delen");
-  sh.querySelector(".ss-body").innerHTML = `<h2><span aria-hidden="true">${o.icon} </span><span translate="no">${esc(o.name)}</span></h2><p class="note">${esc(o.score)}</p><div class="share-out" hidden></div>`;
+  openStorySheet("Challenge delen", o.icon, o.name, o.score, { date: o.key, story });
+}
+function openStorySheet(label, icon, name, note, sm){
+  const sh = $("shareSheet");
+  sh.setAttribute("aria-label", label);
+  sh.querySelector(".ss-body").innerHTML = `<h2><span aria-hidden="true">${icon} </span><span translate="no">${esc(name)}</span></h2><p class="note">${esc(note)}</p><div class="share-out" hidden></div>`;
   sh.hidden = false;
-  shareStory(sh.querySelector(".share-out"), { date: o.key, story });
+  shareStory(sh.querySelector(".share-out"), sm);
 }
 // A friend's challenge link (#chal=2027-01.12): shows the challenge with their number; you decide whether to join.
 function readChalLink(hash){
@@ -300,19 +310,32 @@ function readChalLink(hash){
 }
 let chalLinked = "";
 const chalList = () => [...new Set(chalShown().concat(chalLinked || []))].sort();
-const yearCard = y => `<div class="yr-card"><span class="ch-ic" aria-hidden="true">🎬</span><div><b>${esc(`Jouw FPT-jaar ${y}`)}</b><p class="note">Je trainingen, records en reeksen in een korte film om te delen.</p></div><button class="save" type="button" data-year="${y}">Bekijk je jaar</button></div>`;
+const yearCard = (y, share = "") => `<div class="yr-card"><span class="ch-ic" aria-hidden="true">🎬</span><div><b>${esc(`Jouw FPT-jaar ${y}`)}</b><p class="note">Je trainingen, records en reeksen in een korte film om te delen.</p></div><button class="save" type="button" data-year="${y}">Bekijk je jaar</button>${share}</div>`;
 const yearReady = () => { const y = yearNow(); return y && Object.keys(log).filter(d => d.slice(0, 4) === y).length >= YEAR_MIN ? y : ""; };
 const wireYear = box => box.querySelectorAll("[data-year]").forEach(b => b.onclick = () => openYear(b.dataset.year));
+// Your year in a few lines, for a message.
+function yearText(y){
+  const st = yearStory(yearData(y));
+  return [st.title, ...st.tiles.map(t => `${t.lab}: ${t.v}${t.unit ? " " + t.unit : ""}`), SHARE_BASE].join("\n");
+}
+async function shareYear(y, how){
+  if (how === "ig") return openYear(y);   // the film, with its own video and photo buttons
+  if (how === "chat") return void chatSend(yearText(y), SHARE_BASE);
+  const text = yearText(y);
+  try { await navigator.clipboard.writeText(text); toast("Samenvatting gekopieerd. Plak ze in een bericht."); } catch { prompt("Kopieer het bericht", text); }
+}
 // Delen: everything there is now, plus the badges you earned.
 function renderHype(){
   const box = $("frHype"), y = yearReady(), won = chalBadges();
   // "Zelf challenge maken" sits beside the first "Ik doe mee"; joined every month already, it stays with your own ones.
   const months = chalList(), free = months.find(m => !chalState(m).joined);
-  box.innerHTML = `${y ? yearCard(y) : ""}<h3>Challenge van de maand</h3>${months.map(m => chalCard(m, m === free ? ownNewBtn() : "")).join("")}
+  box.innerHTML = `<h3>Challenge van de maand</h3>${months.map(m => chalCard(m, m === free ? ownNewBtn() : "")).join("")}
+    ${y ? yearCard(y, shareTrio("data-yrs", "ig", "Kopieer")) : ""}
     ${ownBlock(!free)}
     ${won.length ? `<p class="label">Je badges</p><div class="ch-won">${won.map(m => `<button type="button" data-won="${m}"><span aria-hidden="true">${chalInfo(m)[0]}</span><b>${esc(chalInfo(m)[1])}</b><small>${esc(chalMonth(m))}</small></button>`).join("")}</div>` : ""}`;
   const redraw = () => { renderHype(); if (page === "today") renderToday(); };
   wireYear(box); wireChal(box, redraw); wireOwn(box, redraw);
+  box.querySelectorAll("[data-yrs]").forEach(b => b.onclick = () => shareYear(y, b.dataset.yrs));
   // A tap on a challenge here puts it (back) on Vandaag, until you tap "Niet nu" there.
   box.querySelectorAll("[data-chal]").forEach(card => card.addEventListener("click", e => {
     const m = card.dataset.chal;

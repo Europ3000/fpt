@@ -499,8 +499,14 @@ body.rest-each #restBar{display:none}
 .chat-more::before{content:"▾"}
 [dir="rtl"] .chat-more{border-radius:12px 0 0 12px}
 .chat-more .chat-sel{position:absolute;inset:0;width:100%;max-width:none;opacity:0;cursor:pointer}
-.ev-near{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:.88rem}
-.ev-near select{font:inherit;min-height:42px;max-width:100%;padding:0 10px;border:1.5px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink)}
+.share-trio{grid-template-columns:repeat(2,minmax(0,1fr))}
+.share-trio .sb-link{grid-column:1/-1}
+.yr-card .share-row{grid-column:1/-1}
+.ev-search{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:end}
+.ev-search label{display:grid;gap:4px;font-size:.82rem;font-weight:700;min-width:0}
+.ev-search label:first-child{grid-column:1/-1}
+.ev-search select{font:inherit;font-size:.92rem;width:100%;min-width:0;min-height:42px;padding:0 10px;border:1.5px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink)}
+.ev-search .chip,.ev-search .save{min-height:44px;margin:0}
 .ch-won{display:flex;flex-wrap:wrap;gap:8px}
 .ch-won button{font:inherit;color:var(--ink);display:grid;justify-items:center;gap:2px;padding:10px 12px;border:1.5px solid var(--teal);border-radius:14px;background:var(--card);cursor:pointer}
 .ch-won span{font-size:1.6rem;line-height:1.2}

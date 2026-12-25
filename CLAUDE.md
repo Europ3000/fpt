@@ -208,7 +208,8 @@ Phone-first training app (Dutch source text, translated in the page to 13 more l
   numbers in the shape of a training for the twelve styles (`shareStory(out, { date, story })`). Rehab exercises (`KINE_EX`) are never named in it.
 - Challenge of the month: `CHAL` has one theme per month (returns every year), you pick 8, 12 or 16 training days. `prefs.chal["2027-01"] = {n, at}`;
   progress and badges are worked out from `log`. `#chal=2027-01.12` is the invitation: it only fills in the number, joining is a tap.
-- Shown in Delen (`renderHype`) and on Vandaag (blocks `year` on top and `chal` right above the tip of the day).
+- Challenges, the year and your events share with the same three buttons (`shareTrio`: messaging app, Instagram, copy).
+- Shown in Delen (`renderHype`: the year card under the challenge of the month) and on Vandaag (blocks `year` on top and `chal` right above the tip of the day).
   An invitation shows the first 7 days; "Niet nu" hides it, a tap on the card in Delen brings it back (`prefs.chalToday`). Nothing goes to a server. Tests: `tests/hype.test.js`.
 - Own challenge (`src/js/own-chal.js`): you choose name, what counts (training days, cardio km, ticking it off yourself) and the length.
   `prefs.own[id] = {n, t, v, from, to, ticks}`. `#own=<packed>` is a friend's invitation with the same dates (`cleanOwn`, untrusted), waiting
@@ -224,7 +225,8 @@ Phone-first training app (Dutch source text, translated in the page to 13 more l
   the distance, a race goal (`goal`, removed again by "Toch niet"); an existing goal on that distance is only replaced after asking. Hyrox opens scheme `hyrox`.
 - Link `#event=<packed>`: `cleanEvent` treats it as untrusted; for a listed event only the id counts and a link never carries a web address. It waits in
   `fpt.evIn` (this device) until you answer. Tests: `tests/events.test.js`.
-- "In mijn buurt": `EV_AT` in events-data.js holds the coordinates of every place (a new event needs its place there); the list is then sorted
+- Zoeken (`evSearchBar`: Waar?, Straal, Sport) only changes the list when you tap Zoeken; "In mijn buurt" asks the device and uses the radius
+  (50 km if none). `fpt.evFilter` = {r, sp, off}. `EV_AT` in events-data.js holds the coordinates of every place (a new event needs its place there); the list is then sorted
   by distance. Your place (geolocation or picked) stays on the device in `fpt.near`, rounded to ~10 km.
 
 - The list is grouped by sport (`EV_GROUPS`); every row names date, place, country (`EV_LANDS`, a new country needs a line there), sport and, with

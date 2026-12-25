@@ -75,6 +75,7 @@ function wireOwn(box, redraw){
         const w = chatWindow(), text = await ownInvite(c);   // the window opens at once, or the browser blocks it after the packing
         chatSend(text, text.slice(text.lastIndexOf("\n") + 1), w);
       }
+      else if (a === "copy"){ const text = await ownInvite(c); copyLink(text.slice(text.lastIndexOf("\n") + 1)); }
       else { ownStory(c); copyInvite(await ownInvite(c)); }
     });
   });

@@ -6,13 +6,14 @@ const EV_LANDS = { BE: "België", NL: "Nederland" }, EV_SHOWN = 3;
 const EV_GROUPS = { run: "Loopwedstrijden", hyrox: "Hyrox", bike: "Fietswedstrijden", swim: "Zwemwedstrijden", tri: "Triatlons", walk: "Wandeltochten", other: "Andere" };
 let evOpen = "", evForm = false;
 const evShown = {}, evFolded = {};   // per sport: all of them shown; folded in or out   // evOpen: "in:" or "li:" + key of the row that asks for your distance or day
-// Your place, on this device only: {lat, lon, name} rounded to about 10 km. evNearOn: the list is sorted by distance.
+// Your place, on this device only: {lat, lon, name} rounded to about 10 km; name "" = where your device said you are.
 const EV_NEAR = "fpt.near";
-let evNearOn = !!lsGet(EV_NEAR, null);
-// What the list shows, on this device only: r = radius in km around your place (0 = everywhere), sp = one sport ("" = all).
+// What you searched for, on this device only: r = radius in km around your place (0 = any), sp = one sport ("" = all),
+// off = search everywhere although a place is known.
 const EV_FILTER = "fpt.evFilter", EV_RADII = [10, 25, 50, 100, 200];
-const evFilter = () => Object.assign({ r: 0, sp: "" }, lsGet(EV_FILTER, null));
-function evSetFilter(part){ lsSet(EV_FILTER, Object.assign(evFilter(), part)); keepScroll(renderEvents); }
+const evFilter = () => Object.assign({ r: 0, sp: "", off: false }, lsGet(EV_FILTER, null));
+const evSetFilter = part => lsSet(EV_FILTER, Object.assign(evFilter(), part));
+const evNear = () => evFilter().off ? null : lsGet(EV_NEAR, null);
 function evDist(p, at){
   const to = EV_AT[p]; if (!to || !at) return null;
   const rad = Math.PI / 180, x = (to[1] - at.lon) * rad * Math.cos((to[0] + at.lat) * rad / 2), y = (to[0] - at.lat) * rad;
@@ -22,20 +23,32 @@ function evDist(p, at){
 const evByDist = (list, at) => list.slice().sort((a, b) => (evDist(a.p, at) ?? 1e5) - (evDist(b.p, at) ?? 1e5));
 function evSetNear(lat, lon, name){
   lsSet(EV_NEAR, { lat: Math.round(lat * 10) / 10, lon: Math.round(lon * 10) / 10, name: name || "" });
-  evNearOn = true; keepScroll(renderEvents);
+  evSetFilter({ off: false }); keepScroll(renderEvents);
 }
 function evLocate(){
   const no = () => toast("Je locatie is niet beschikbaar. Kies een plaats in de lijst.");
   if (!navigator.geolocation) return void no();
   navigator.geolocation.getCurrentPosition(pos => evSetNear(pos.coords.latitude, pos.coords.longitude, ""), no, { timeout: 10000, maximumAge: 6e5 });
 }
-// f.sp is a sport of the list; the radius only shows while "In mijn buurt" is on.
-function evNearBar(f, sports){
+// Where, how far and which sport; nothing changes until you tap Zoeken. "In mijn buurt" asks your device where you are.
+function evSearchBar(f, sports){
+  const at = lsGet(EV_NEAR, null), near = evNear(), here = !!near && !near.name;
+  const opt = (v, label, on, tr) => `<option value="${esc(v)}"${on ? " selected" : ""}${tr === false ? ' translate="no"' : ""}>${esc(label)}</option>`;
+  return `<div class="ev-search">
+    <label>Waar?<select data-evplace>${opt("", "Overal", !near)}${opt("here", "Mijn locatie", here)}${Object.keys(EV_AT).map(p => opt(p, p, !!near && at.name === p, false)).join("")}</select></label>
+    <label>Straal<select data-evradius>${opt("0", "Elke afstand", !f.r)}${EV_RADII.map(r => opt(r, `${r} km`, f.r === r)).join("")}</select></label>
+    <label>Sport<select data-evsport>${opt("", "Alle sporten", !f.sp)}${sports.map(sp => opt(sp, EV_SPORTS[sp], f.sp === sp)).join("")}</select></label>
+    <button type="button" class="chip" data-evnear aria-pressed="${here}"><span aria-hidden="true">📍</span> <span>In mijn buurt</span></button>
+    <button type="button" class="save" data-evsearch>Zoeken</button></div>`;
+}
+// Search with what the three lists say now. A radius without a place searches around where you are.
+function evSearch(place, r, sp){
+  evSetFilter({ r, sp, off: !place && !r });
+  Object.keys(EV_GROUPS).forEach(k => { evFolded[k] = true; });   // what was found is in sight
   const at = lsGet(EV_NEAR, null);
-  return `<div class="ev-near"><button type="button" class="chip" data-evnear aria-pressed="${evNearOn && !!at}"><span aria-hidden="true">📍</span> <span>In mijn buurt</span></button>
-    <select data-evplace aria-label="Kies een plaats"><option value="">Kies een plaats</option>${Object.keys(EV_AT).map(p => `<option value="${esc(p)}"${at && at.name === p ? " selected" : ""} translate="no">${esc(p)}</option>`).join("")}</select>
-    ${evNearOn && at ? `<select data-evradius aria-label="Straal"><option value="0">Elke afstand</option>${EV_RADII.map(r => `<option value="${r}"${f.r === r ? " selected" : ""}>${r} km</option>`).join("")}</select>` : ""}
-    <select data-evsport aria-label="Kies een sport"><option value="">Alle sporten</option>${sports.map(sp => `<option value="${sp}"${f.sp === sp ? " selected" : ""}>${esc(EV_SPORTS[sp])}</option>`).join("")}</select></div>`;
+  if (EV_AT[place]) return evSetNear(EV_AT[place][0], EV_AT[place][1], place);
+  if ((place || r) && !(place === "here" && at && !at.name)) evLocate();
+  keepScroll(renderEvents);
 }
 const evListed = id => EVENTS.find(e => e.id === id) || null;
 // Still to come (or today), nearest first.
@@ -119,8 +132,20 @@ async function openEventLink(){
 }
 async function evShare(j, how){
   const link = await evLink(j);
-  if (how === "copy"){ try { await navigator.clipboard.writeText(link); toast("Link gekopieerd."); } catch { prompt("Kopieer de link", link); } return; }
+  if (how === "copy") return copyLink(link);
+  if (how === "ig"){ evStory(j); return void copyInvite(link); }
   chatSend(tr("Ik doe mee aan dit evenement. Doe jij ook mee?") + `\n${j.n} · ${evDayText(j.d)}\n${link}`, link);
+}
+// The story picture of your event, for the twelve styles. The link goes to the clipboard (Instagram takes no text).
+function evStory(j){
+  const month = Object.keys(log).filter(d => d > addDays(today(), -28) && (Object.keys(log[d].ex || {}).length || (log[d].cardio || []).length)).map(d => daySummary(d));
+  const count = { lab: tr("Trainingen"), v: month.length, unit: "" };
+  const story = { title: j.n, date: evDayText(j.d), sub: tr("Ik doe mee!"),
+    tiles: [{ lab: tr("Dagen"), v: Math.max(0, evDays(j.d)), unit: "" }, ...(j.km ? [{ lab: tr("Afstand"), v: j.km, unit: "km", dec: true }, count]
+      : [count, { lab: tr("Tijd"), v: Math.round(month.reduce((a, x) => a + x.mins, 0)), unit: "min" }])],
+    rows: [[tr("Datum"), shortDate(j.d), ""], j.p ? [tr("Plaats"), j.p, ""] : null, [tr("Sport"), tr(EV_SPORTS[j.sp] || "Anders"), ""]].filter(Boolean),
+    pr: "", prLabel: "", rtl: document.documentElement.dir === "rtl" };
+  openStorySheet("Evenement delen", "🏁", j.n, evCount(j.d), { date: j.d, story });
 }
 // ---------- The block ----------
 // The list by sport, within your radius and of the sport you picked. With your place known, the nearest come first.
@@ -146,11 +171,11 @@ function evCard(key, j){
   return `<div class="fr-card ev-card" data-evk="${esc(key)}"><div class="ev-top"><div><b translate="no">${esc(j.n)}</b>${evMeta({ d: j.d, p: j.p, sp: j.sp, land: e && e.land }, j.km ? evKm(j.km) : "")}</div><strong class="ev-count">${esc(evCount(j.d))}</strong></div>
     ${j.sp === "run" && run ? `<div class="ev-plan"><span>Loopschema: ${esc(RACES[run.name].label)}</span><button type="button" class="ghost" data-evplan>Bekijk</button></div>` : ""}
     ${j.sp === "hyrox" ? `<div class="ev-plan"><span>Train met het Hyrox-schema: 8 × 1 km lopen en alle stations.</span><button type="button" class="ghost" data-evhyrox>Bekijk</button></div>` : ""}
-    <p class="label">Wie doet mee?</p><div class="share-row fr-share">${chatBtn('data-evs="chat"')}<button class="share-btn" type="button" data-evs="copy"><span aria-hidden="true">⧉</span> Kopieer link</button></div>
+    <p class="label">Wie doet mee?</p>${shareTrio("data-evs", "ig")}
     <div class="ev-foot">${evSite(e && e.url)}<button type="button" class="link" data-evx>Toch niet</button></div></div>`;
 }
 function renderEvents(){
-  const box = $("evSec"), mine = evMine(), inn = evWaiting(), near = evNearOn ? lsGet(EV_NEAR, null) : null;
+  const box = $("evSec"), mine = evMine(), inn = evWaiting(), near = evNear();
   const all = evUpcoming(), sports = Object.keys(EV_GROUPS).filter(sp => all.some(e => e.sp === sp)), f = evFilter();
   if (!sports.includes(f.sp)) f.sp = "";   // the last one of that sport has passed
   const groups = evGroups(all, near, f);
@@ -160,7 +185,8 @@ function renderEvents(){
   box.innerHTML = `<p class="note">Kies waar je naartoe traint, tel af en vraag je vrienden mee.</p>
     ${inn ? `<div class="fr-card ev-invite"><div class="fr-top"><span class="fr-av" aria-hidden="true">${esc((inn.from[0] || "?").toUpperCase())}</span><b><span translate="no">${esc(inn.from)}</span> <span>vraagt of je meedoet</span></b><button type="button" class="goal-x" data-evin aria-label="Verwijderen">×</button></div>${evRow("in:", inn.key, evAsEvent(inn))}</div>` : ""}
     ${mine.map(([k, j]) => evCard(k, j)).join("")}
-    ${evNearBar(f, sports)}
+    ${evSearchBar(f, sports)}
+    ${groups.length ? `<p class="note">${groups.reduce((a, g) => a + g.list.length, 0)} evenementen gevonden</p>` : ""}
     ${groups.map(groupHtml).join("") || `<p class="note">Geen evenementen gevonden.</p>`}
     <button type="button" class="ghost wide" data-evown aria-expanded="${evForm}">Eigen evenement toevoegen</button>
     ${evForm ? `<form class="ev-form" id="evForm"><label>Naam<input id="evN" maxlength="60" required></label><label>Datum<input id="evD" type="date" min="${today()}" required></label>
@@ -181,12 +207,14 @@ function renderEvents(){
   });
   box.querySelectorAll("[data-evgroup]").forEach(d => { const head = d.querySelector("summary"); if (head) head.onclick = () => { evFolded[d.dataset.evgroup] = !d.open; }; });
   const on = (sel, fn) => { const b = box.querySelector(sel); if (b) b.onclick = fn; };
-  on("[data-evnear]", () => { if (!lsGet(EV_NEAR, null)) return evLocate(); evNearOn = !evNearOn; keepScroll(renderEvents); });
-  const place = box.querySelector("[data-evplace]");
-  if (place) place.onchange = () => { const at = EV_AT[place.value]; if (at) evSetNear(at[0], at[1], place.value); else evLocate(); };
-  const radius = box.querySelector("[data-evradius]"), sport = box.querySelector("[data-evsport]");
-  if (radius) radius.onchange = () => evSetFilter({ r: +radius.value });
-  if (sport) sport.onchange = () => evSetFilter({ sp: sport.value });
+  const place = box.querySelector("[data-evplace]"), radius = box.querySelector("[data-evradius]"), sport = box.querySelector("[data-evsport]");
+  on("[data-evsearch]", () => evSearch(place.value, +radius.value, sport.value));
+  on("[data-evnear]", () => {
+    const here = evNear() && !evNear().name;   // a second tap searches everywhere again
+    if (here){ evSetFilter({ off: true }); return keepScroll(renderEvents); }
+    evSetFilter({ r: +radius.value || 50, sp: sport.value, off: false });
+    Object.keys(EV_GROUPS).forEach(k => { evFolded[k] = true; }); evLocate(); keepScroll(renderEvents);
+  });
   box.querySelectorAll("[data-evall]").forEach(b => b.onclick = () => { evShown[b.dataset.evall] = !evShown[b.dataset.evall]; keepScroll(renderEvents); });
   on("[data-evown]", () => { evForm = !evForm; keepScroll(renderEvents); });
   on("[data-evin]", () => { lsSet(EV_IN, null); renderFriends(); });
