@@ -18,7 +18,6 @@
   .first .opening{background:#381a22}
   .op-photo::after{top:env(safe-area-inset-top,0px);background:url(welcome-tall.jpg) 50% 0/cover no-repeat}
 }
-.op-credit{position:absolute;left:8px;bottom:max(2px,env(safe-area-inset-bottom,0px));font-size:.62rem;line-height:1.2;color:#fff;text-shadow:0 0 4px #000,0 0 2px #000}
 .op-mid{position:relative;display:flex;flex-direction:column;align-items:center;gap:22px;padding:24px;margin-bottom:6vh}
 .op-logo{width:min(58vw,250px);height:auto;filter:drop-shadow(0 10px 18px rgba(5,40,18,.35));animation:op-pop .6s cubic-bezier(.2,1.3,.4,1) both}
 .op-ring{fill:rgba(255,255,255,.07);stroke:#fdf3dc;stroke-width:.9;stroke-dasharray:1.05;animation:op-draw .9s ease-out both}
@@ -277,7 +276,8 @@
 .first .wl.wl.see{background-color:color-mix(in srgb,var(--card) 30%,transparent);background-image:none;border-color:transparent;box-shadow:none}
 .first .wl.see :is(h2,p,.note,.wl-count){text-shadow:0 0 6px var(--card),0 0 2px var(--card)}
 .first .wl.see .wl-langgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.first .wl.see .wl-langbtn{font-size:.85rem;padding:9px 4px;min-height:44px;overflow-wrap:anywhere;background:color-mix(in srgb,var(--card) 82%,transparent)}
+.first .wl.see .wl-langgrid{max-height:62vh;gap:8px}
+.first .wl.see .wl-langbtn{font-size:min(1rem,3.8vw);padding:8px 1px;min-height:clamp(46px,8.6vh,76px);overflow-wrap:anywhere;background:color-mix(in srgb,var(--card) 82%,transparent)}
 .first .wl.see .wl-langbtn[aria-pressed="true"]{background:var(--ember-soft)}
 /* the languages sit low, so the faces in the photo stay free */
 .first .wl.see .wl-langs{justify-content:flex-end;gap:8px}
