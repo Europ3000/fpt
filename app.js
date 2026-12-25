@@ -8766,7 +8766,7 @@ function dmDeep(J, pat){
 // An anatomical figure: every body part is an outline around its bone, with a profile of half-widths along the bone
 // ([u 0–1, front, back]; "front" is the anatomical front: biceps, quadriceps, shin, chest). Muscles are shapes in the
 // same coordinates (u along the bone, x across: +1 the front edge, -1 the back edge), so they follow every pose.
-// The working muscles of the exercise are orange (primary) or light orange (secondary).
+// The working muscles of the exercise are blue (primary) or light blue (secondary).
 const DM_PROF = {
   ua: [[0, 4.4, 4.6], [.16, 4.3, 4.7], [.34, 3.5, 4.2], [.54, 3.8, 3.9], [.72, 3.4, 3.3], [.9, 2.6, 2.8], [1, 2.5, 2.7]],
   fa: [[0, 2.6, 2.7], [.14, 3.2, 3], [.32, 3.2, 2.8], [.55, 2.5, 2.3], [.8, 1.8, 1.8], [1, 1.65, 1.6]],
