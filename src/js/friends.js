@@ -145,7 +145,7 @@ function openRoutineStory(r){
   shareStory($("frShare").querySelector(".share-out"), { date: "routine", story });
 }
 // The folding blocks in Delen and Instellingen: what you opened or closed stays (prefs.folds). An invitation opens its block.
-const FOLDS = { linksSec: false, hypeFold: true, evFold: false, sfProfile: true, sfLook: false, sfData: false, sfHelp: false };
+const FOLDS = { linksSec: false, hypeFold: true, evFold: false, sfProfile: true, sfLook: false, sfData: false };
 function setFolds(){
   Object.entries(FOLDS).forEach(([id, open]) => {
     const d = $(id), head = d.querySelector("summary"), set = (prefs.folds || {})[id];

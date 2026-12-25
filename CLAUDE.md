@@ -194,8 +194,9 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
 
 ## Instellingen
 
-- Four folding blocks (`<details class="fold">`, `FOLDS` in `friends.js`, `prefs.folds`): Taal en profiel, Weergave (with Eenheden:
-  `prefs.unit` kg/lb; lb also means inches for height and waist, stored in cm; distances stay km), Account en gegevens, App en hulp.
+- Three folding blocks (`<details class="fold">`, `FOLDS` in `friends.js`, `prefs.folds`): Taal en profiel, Weergave (with Eenheden:
+  `prefs.unit` kg/lb; lb also means inches for height and waist, stored in cm; distances stay km), Account en gegevens
+  (with wipe, delete account and report a problem together). Under them: install, Samenvatting and Uitleg opnieuw tonen.
 - What belongs to training sits in Training → Opties: Melding na je rust, and per routine Vanzelf afwisselen
   (`prefs.varyBy[scheme id]`, falling back to the old `prefs.vary`). The messaging app is picked with the ▾ beside a share button.
 

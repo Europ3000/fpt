@@ -114,22 +114,20 @@
         <div class="set-row" id="backupRow" hidden><span>Back-up</span><div class="bk-btns"><button class="ghost" type="button" id="backupDl">Downloaden</button><label class="ghost file-btn">Terugzetten<input type="file" id="backupFile" accept="application/json,.json" hidden></label></div></div>
         <div class="set-row"><span>Uit een andere app</span><div class="bk-btns"><label class="ghost file-btn">Csv-bestand kiezen<input type="file" id="csvFile" accept=".csv,text/csv,text/comma-separated-values,text/plain" hidden></label></div></div>
         <p class="note">Exporteer je trainingen in Hevy, Strong, FitNotes of JEFIT als csv-bestand en kies dat bestand hier. Wat al in je logboek staat, verandert niet.</p>
+        <h4>Wissen en hulp</h4>
         <div class="set-row" id="wipeRow" hidden><span>Alles op dit toestel</span><button class="ghost danger-btn" type="button" id="wipeBtn">Wissen</button></div>
+        <div class="set-row" id="acctDelRow" hidden><span>Account en gegevens erin</span><button class="ghost danger-btn" type="button" id="acctDel">Account verwijderen</button></div>
+        <div class="set-row"><span>Probleem melden</span><button class="ghost" type="button" id="errMail">Mail sturen</button></div>
+        <p class="note" id="errNote">Je mailapp opent met je toestel, je app-versie en de laatste foutmeldingen al ingevuld. Je leest alles na voor je verstuurt.</p>
         <p class="note" id="privacyNote" hidden><a href="privacy.html" target="_blank" rel="noopener">Privacybeleid</a> · wat FPT bewaart, waar, en hoe je alles verwijdert.</p>
         <p class="note" id="termsNote" hidden><a href="terms.html" target="_blank" rel="noopener">Gebruiksvoorwaarden</a> · regels voor gebruik, sport- en blessurerisico, abonnement en opzeggen.</p>
       </div>
     </details>
-    <details class="fold" id="sfHelp">
-      <summary><h3>App en hulp</h3></summary>
-      <div class="set-body">
-        <div class="set-row" id="installRow" hidden><span>App installeren</span><button class="save" type="button" id="installBtn" hidden>Installeren</button></div>
-        <p class="note" id="installNote" hidden></p>
-        <div class="set-row"><span>Probleem melden</span><button class="ghost" type="button" id="errMail">Mail sturen</button></div>
-        <p class="note" id="errNote">Je mailapp opent met je toestel, je app-versie en de laatste foutmeldingen al ingevuld. Je leest alles na voor je verstuurt.</p>
-        <div class="entry-row"><button class="ghost wide sum-btn" type="button" id="settingsSummary">Samenvatting</button></div>
-        <div class="entry-row"><button class="ghost wide" type="button" id="showWelcomeBtn">Uitleg opnieuw tonen</button></div>
-      </div>
-    </details>
+    <div class="set-foot">
+      <div class="set-row" id="installRow" hidden><span>App installeren</span><button class="save" type="button" id="installBtn" hidden>Installeren</button></div>
+      <p class="note" id="installNote" hidden></p>
+      <div class="entry-row"><button class="ghost wide sum-btn" type="button" id="settingsSummary">Samenvatting</button><button class="ghost wide sum-btn" type="button" id="showWelcomeBtn">Uitleg opnieuw tonen</button></div>
+    </div>
     <div class="entry-row"><button class="save" type="button" id="settingsClose">Klaar</button></div>
   </section>
 
@@ -838,7 +836,7 @@
         </ul>
         <div class="wl-mock wl-again">
           <b>Later aanpassen of deze uitleg opnieuw zien?</b>
-          <div class="wl-chips"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg> Instellingen</span><i aria-hidden="true">→</i><span>App en hulp</span><i aria-hidden="true">→</i><span class="on">Uitleg opnieuw tonen</span></div>
+          <div class="wl-chips"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg> Instellingen</span><i aria-hidden="true">→</i><span class="on">Uitleg opnieuw tonen</span></div>
         </div>
       </section>
       <section class="wl-slide" data-wl="inzicht">

@@ -132,6 +132,7 @@ function renderAccount(){
   const box = $("acctBox"); if (!box) return;
   $("backupNote").hidden = !!sbSession;   // "only on this device" is no longer true once you are logged in
   box.hidden = false;
+  $("acctDelRow").hidden = !sbSession; $("acctDel").disabled = false;
   if (sbSession && sbNewPass){
     const me = sbSession.user.email || "";
     box.innerHTML = `<p class="acct-h">Account</p><p class="note">Kies een wachtwoord voor <b translate="no">${esc(me)}</b>. Daarmee log je voortaan ook in.</p>
@@ -147,10 +148,8 @@ function renderAccount(){
     const hasMail = (sbSession.user.email || "").includes("@");
     box.innerHTML = `<p class="acct-h">Account</p><p class="note">Ingelogd als <b translate="no">${esc(sbSession.user.email || "")}</b>. Je trainingen worden gesynchroniseerd tussen al je toestellen.</p>
       <div class="entry-row"><button class="ghost wide" type="button" id="acctSync">Nu synchroniseren</button><button class="ghost wide" type="button" id="acctOut">Uitloggen</button></div>
-      ${hasMail || sbPasskeys() ? `<div class="entry-row">${hasMail ? `<button class="ghost wide" type="button" id="acctPw">Wachtwoord instellen</button>` : ""}${sbPasskeys() ? `<button class="ghost wide" type="button" id="acctKey">Passkey toevoegen</button>` : ""}</div>` : ""}
-      <button class="acct-del" type="button" id="acctDel">Account verwijderen</button>`;
+      ${hasMail || sbPasskeys() ? `<div class="entry-row">${hasMail ? `<button class="ghost wide" type="button" id="acctPw">Wachtwoord instellen</button>` : ""}${sbPasskeys() ? `<button class="ghost wide" type="button" id="acctKey">Passkey toevoegen</button>` : ""}</div>` : ""}`;
     $("acctSync").onclick = () => connectStore();
-    $("acctDel").onclick = deleteAccount;
     if ($("acctPw")) $("acctPw").onclick = () => { sbNewPass = true; renderAccount(); };
     if ($("acctKey")) $("acctKey").onclick = sbPasskeyAdd;
     $("acctOut").onclick = () => {
@@ -236,6 +235,7 @@ function errMail(){
   location.href = `mailto:privacy@fptfit.app?subject=${encodeURIComponent("FPT feedback")}&body=${encodeURIComponent(lines.join("\n").slice(0, 1800))}`;
 }
 { const em = $("errMail"); if (em) em.onclick = errMail; }
+{ const del = $("acctDel"); if (del) del.onclick = () => deleteAccount(); }
 // Your account and everything in it, for good (supabase/functions/account). What is on this device stays, unless you wipe it.
 async function deleteAccount(){
   if (!sbSession || !confirm(tr("Je account en alle gegevens in je account definitief verwijderen? Dit kan niet ongedaan worden. Wat op dit toestel staat, blijft staan."))) return;

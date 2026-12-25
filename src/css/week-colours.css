@@ -104,7 +104,6 @@ button.cal-d{font:inherit;font-size:.85rem;padding:5px 0;background:none;cursor:
 .acct{margin:10px 0 14px;display:grid;gap:6px}
 .acct-h{font-weight:700;margin:0}
 .danger-btn{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}
-.acct-del{justify-self:start;font:inherit;font-size:.85rem;font-weight:600;background:none;border:0;color:var(--bad);text-decoration:underline;cursor:pointer;padding:8px 0;min-height:32px}
 #privacyNote a{color:var(--ink);font-weight:600}
 .acct .note{margin:0}
 .acct-form{display:flex;gap:8px;flex-wrap:wrap}
