@@ -109,6 +109,12 @@ body.resting .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .day-btns .edit-toggle{padding-inline:10px;line-height:1.2;white-space:normal}
 .day-btns .start-btn{flex:1 0 auto;white-space:nowrap}
 @media (max-width:400px){ .day-btns .edit-toggle{font-size:.84rem} }
+/* the smallest phones: Start on its own row, the other two side by side under it */
+@media (max-width:345px){
+  .day-btns{flex-wrap:wrap}
+  .day-btns .start-btn{flex:1 0 100%}
+  .day-btns .edit-toggle:not(.start-btn){flex:1 1 0}
+}
 @media (max-width:400px){
   :root:is(:lang(tr),:lang(fr),:lang(es),:lang(ru)) .day-btns .start-btn{flex-shrink:1;white-space:normal}   /* long words: the row must still fit */
   :root:lang(ja) .day-btns .edit-toggle{padding-inline:6px;white-space:nowrap}
