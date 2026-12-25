@@ -2996,7 +2996,7 @@ function setupModulesIn(boxId, orderKey, closedKey){
   if (boxId === "statsBody" && prefs[orderKey] && !prefs.orderV5){ prefs[orderKey] = prefs[orderKey].filter(x => x !== "history").concat(["history"]); prefs.orderV5 = true; savePrefs(); }
   if (boxId === "statsBody" && prefs[orderKey] && !prefs.orderV4){ prefs[orderKey] = ["muscles"].concat(prefs[orderKey].filter(x => x !== "muscles" && x !== "food"), ["food"]); prefs.orderV4 = true; savePrefs(); }
   if (boxId === "statsBody" && prefs[orderKey] && !prefs.orderV6){ const o = prefs[orderKey].filter(x => x !== "balance"); o.splice(Math.min(1, o.length), 0, "balance"); prefs[orderKey] = o; prefs.orderV6 = true; savePrefs(); }
-  // Balans en voorstellen sits right under Vooruitgang; once also for an arranged Voortgang.
+  // Balans en voorstellen sits right under Vooruitgang; once also for an arranged Data.
   if (boxId === "statsBody" && prefs[orderKey] && !prefs.orderV7){ const o = prefs[orderKey].filter(x => x !== "advice"); o.splice(o.indexOf("progress") + 1, 0, "advice"); prefs[orderKey] = o; prefs.orderV7 = true; savePrefs(); }
   if (boxId === "statsBody" && prefs[orderKey] && !prefs[orderKey].includes("food")){ const o = prefs[orderKey].slice(), i = o.indexOf("kcal"); o.splice(i < 0 ? 0 : i + 1, 0, "food"); prefs[orderKey] = o; savePrefs(); }
   if (boxId === "statsBody" && prefs[orderKey] && !prefs[orderKey].includes("recovery")){ const o = prefs[orderKey].slice(), i = o.indexOf("muscles"); o.splice(i < 0 ? 0 : i + 1, 0, "recovery"); prefs[orderKey] = o; savePrefs(); }
@@ -3753,26 +3753,6 @@ function wlDemos(slide){
   const box = slide.querySelector(".wl-demo");
   if (box) mountDemo(box, box.dataset.ex);
 }
-// Simple, obvious proposals per training goal (no PHUL here: it stays in the full list).
-const WL_SCHEMES = {
-  muscle: ["prog-beginner", "pp2", "ul", "ppl"],
-  strength: ["prog-beginner", "ul", "ppl", "prog-531"],
-  fat: ["prog-beginner", "pp2", "ul", "walk", "bike"],
-  endurance: ["run", "runfit", "bike", "swim"],
-  athletic: ["ath", "prog-beginner", "core", "run"]
-};
-function welcomeSchemeList(){
-  const g = trainGoal(), ids = WL_SCHEMES[g], days = prefs.daysPerWeek;
-  const rec = g === "endurance" ? "run" : g === "athletic" ? "ath"
-    : ids.includes(SCHEME_FOR_DAYS[days]) ? SCHEME_FOR_DAYS[days] : days >= 4 && ids.includes("ul") ? "ul" : "prog-beginner";
-  const list = ids.map(findScheme).filter(Boolean).sort((a, b) => (b.id === rec) - (a.id === rec));
-  $("welcomeStartNote").textContent = g === "endurance" ? "Wil je naar een 5 km, halve of hele marathon? Stel dat later in bij Doelen: dan maakt FPT een loopschema per week." : "Je kan dit later altijd wijzigen of een eigen routine maken.";
-  $("welcomeSchemes").innerHTML = list.map(s => `<button type="button" class="wl-scheme" data-s="${esc(s.id)}">${s.id === rec ? `<em class="wl-rec">Aanbevolen</em>` : ""}<b>${esc(s.name)}</b><small>${esc(s.days.map(d => d.name).join(" · "))}</small></button>`).join("");
-  $("welcomeSchemes").querySelectorAll("[data-s]").forEach(b => b.onclick = () => {
-    view = { scheme: b.dataset.s, day: 0 }; lsSet(LS_VIEW, view); closeWelcome(); showPage("train"); render(); window.scrollTo(0, 0);
-  });
-}
-showWelcome.wire = () => $("wlGoals").querySelectorAll("[data-goal]").forEach(b => b.onclick = () => { setTrainGoal(b.dataset.goal); $("wlGoals").innerHTML = goalButtons(); showWelcome.wire(); wlGo(wlAt + 1); });
 // First use: the device language is preselected, one tap picks yours and moves on.
 const LANG_PICK = { nl: "Kies je taal", en: "Choose your language", fr: "Choisissez votre langue", es: "Elige tu idioma", de: "Wähle deine Sprache",
   it: "Scegli la tua lingua", pt: "Escolha o seu idioma", ru: "Выберите язык", zh: "选择你的语言", ar: "اختر لغتك", hi: "अपनी भाषा चुनें",
@@ -3790,48 +3770,32 @@ function renderLangSlide(){
 // First open: language, then a welcome slide (swipe on or skip), the tabs, three examples, "Wat brengt je hier?" (wish.js), the film
 // that sets up your week in the app itself (tour-film.js), your week, sets, muscles, looks, then your profile with the start button.
 // The film shows how to pick and plan a routine, so the slides about that are only in the full tour.
-// The full tour (#uitleg) has all of these and the extra slides of WL_MORE, in chapters (tutorial.js). The first start stays short.
-const WL_SKIP = ["summary", "inzicht", "goal", "start"];
-const WL_MORE = ["inhoud", "app", "tekens", "woorden", "leesbaar", "schema", "eerste", "oefenset", "sets", "zwaar", "knoppen", "meldrust", "foutje", "planning", "eigen", "oefening", "meer", "volgen",
-  "kalender", "vast", "doelen", "beginscherm", "gegevens", "nieuw", "hulp"];
-const WL_SKIP_FIRST = [...WL_SKIP, ...WL_MORE], WL_SKIP_REPLAY = NATIVE ? [...WL_SKIP, "beginscherm"] : WL_SKIP;
+// The full tour (#uitleg) has all of these and the slides of WL_MORE, in chapters (tutorial.js). The first start stays short.
 let wlReplay = false, wlAsk = false;   // wlAsk: only the trainer's question again, opened from Planning (trainerAsk)
 const wlSex = () => $("wSex").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === sexOf()));
 const wlSlides = () => [...document.querySelectorAll(".wl-slide")].filter(sl => !sl.hidden);
 function showWelcome(replay, ask){
   wlReplay = !!replay; wlAsk = !!ask;
   wlEmpty(); wlBase = null; $("wlWish").value = ""; renderWish(); wlExamples();
-  $("wlGoals").innerHTML = goalButtons();
-  showWelcome.wire();
   if (!localStorage.getItem("ppl.lang") && !prefs.lang) setLang(deviceLang());
   renderLangSlide();
-  welcomeSchemeList();
-  $("welcomeSchemes").querySelectorAll("[data-s]").forEach(b => b.onclick = () => {
-    view = { scheme: b.dataset.s, day: 0 }; lsSet(LS_VIEW, view); closeWelcome(); showPage("train"); render(); window.scrollTo(0, 0);
-  });
   const pr = prefs.profile || {}, kg0 = latestBw();
   birthShow("wBirth", pr.birth); $("wAgeNote").textContent = ageNote(pr); $("wHeight").value = heightShown(pr.height); $("wHeightIn").value = inchShown(pr.height); $("wHeightIn").parentElement.hidden = !isImp(); $("wHUnit").textContent = isImp() ? "ft" : "cm"; $("wHeight").placeholder = isImp() ? "5" : "178"; $("wWeight").value = kg0 ? fmt(toU(kg0)) : ""; $("wWUnit").textContent = U(); wlSex();
   if (wlReplay) bookOrder();
-  if (NATIVE) document.querySelectorAll(".wl-slide [data-web]").forEach(x => { x.hidden = true; });   // no browser around the app
   $("obGo").hidden = wlReplay;   // the first open ends on the profile: start from there
   $("wlLogo").innerHTML = document.querySelector(".brand .logo").outerHTML;
   $("wlIntro").textContent = wlReplay ? "Dit is de volledige uitleg, met alle functies en planningstools." : "Eén app voor je hele training, in vier tabbladen.";
-  const skip = replay ? WL_SKIP_REPLAY : WL_SKIP_FIRST;
-  document.querySelectorAll(".wl-slide").forEach(sl => { sl.hidden = wlAsk ? !["kies", "klaar"].includes(sl.dataset.wl) : skip.includes(sl.dataset.wl); });
+  document.querySelectorAll(".wl-slide").forEach(sl => { sl.hidden = wlAsk ? !["kies", "klaar"].includes(sl.dataset.wl) : NATIVE && sl.dataset.wl === "beginscherm"; });
   $("wlFilm").hidden = wlAsk; $("wlSwap").hidden = !wlAsk || !planCount();
   $("wlDots").innerHTML = wlSlides().length > 9 ? "" : wlSlides().map(() => "<i></i>").join("");   // the full tour: no room for dots on a phone, the count on top is enough
   $("welcome").hidden = false;
   wlPictures(); drawTrainers();
   wlGo(0);
 }
-// The pictures on the how-to slides: the first schemes and days as chips, and the muscle map of an example week.
+// The muscle map of an example week.
 const WL_SAMPLE = { "Borst": 12, "Voorkant schouders": 11, "Zijkant schouders": 8, "Biceps": 14, "Triceps": 12, "Lats": 11, "Bovenrug": 9,
   "Trapezius": 6, "Achterkant schouders": 7, "Onderarmen": 6, "Buikspieren": 5, "Quadriceps": 7, "Hamstrings": 4, "Billen": 4, "Kuiten": 2 };
 function wlPictures(){
-  const chips = (names) => names.map((n, i) => `<span${i ? "" : ' class="on"'}>${esc(n)}</span>`).join("");
-  const list = ["pp2", "ul", "ppl"].map(findScheme).filter(Boolean);
-  $("wlPick").innerHTML = chips(list.map(s => s.name));
-  $("wlPickDays").innerHTML = chips(list[0].days.map(d => d.name));
   // the map and its colour key, without the "tap a muscle" line (that one has an id of the real map)
   $("wlBody").innerHTML = bodyMapSvg(WL_SAMPLE).replace(/<p class="bm-info"[\s\S]*?<\/p>/, "");
 }
@@ -3852,8 +3816,8 @@ function wlGo(i){
   const kies = slides.findIndex(sl => sl.dataset.wl === "kies"), film = !wlAsk && kies >= 0 && (wlReplay ? slides[wlAt].dataset.wl === "klaar" : wlAt > kies) && wlReady() && filmSeen !== wlSig();
   if (kies >= 0 && (film || (!wlReplay && !wlReady()))) wlAt = Math.min(wlAt, kies);
   if (slides[wlAt].dataset.wl === "klaar") renderDone();
-  if (slides[wlAt].dataset.wl === "start") welcomeSchemeList();   // follows the goal picked a few slides earlier
   wlLook(slides[wlAt].dataset.wl === "weergave");
+  if (wlReplay) fillShots(slides[wlAt]);
   wlDemos(slides[wlAt]);
   $("wlTrack").parentElement.scrollLeft = 0; // focus moving inside a slide must not shift the strip
   $("wlTrack").style.transform = `translateX(${(document.documentElement.dir === "rtl" ? 1 : -1) * wlAt * 100}%)`;
@@ -3882,7 +3846,7 @@ function openingDone(now){
 function closeWelcome(done){
   if (["#welkom", "#uitleg"].includes(location.hash)) try { history.replaceState(null, "", location.pathname + location.search); } catch {}
   if (window.FPT_TOUR) return location.reload();   // the slides from the link #welkom or #uitleg: back to your own app and data
-  if (wlAsk && done !== true) wlEmpty(); wlAsk = false; openingDone(); wlLook(false); $("welcome").hidden = true; wlApply(); if (!lsGet("ppl.welcomed", false) || !(prefs.dev || {})["ppl.welcomed"]) devSet("ppl.welcomed", true); }
+  if (wlAsk && done !== true) wlEmpty(); wlAsk = false; openingDone(); wlLook(false); shotsDone(); $("welcome").hidden = true; wlApply(); if (!lsGet("ppl.welcomed", false) || !(prefs.dev || {})["ppl.welcomed"]) devSet("ppl.welcomed", true); }
 // "Over jou": the answers go through the same saving as the profile in Instellingen.
 $("wHeightIn").addEventListener("change", () => $("wHeight").dispatchEvent(new Event("change")));
 [["wBirth", "pBirth"], ["wHeight", "pHeight"], ["wWeight", "pWeight"]].forEach(([w, p]) => $(w).addEventListener("change", () => { $(p).value = $(w).value; if (w === "wHeight") $("pHeightIn").value = $("wHeightIn").value; saveProfileField(p); if (w === "wBirth") $("wAgeNote").textContent = ageNote(prefs.profile || {}); }));
@@ -3979,27 +3943,285 @@ wlTrackEl.addEventListener("touchend", e => {
 wlTrackEl.addEventListener("touchcancel", () => { if (wlDrag){ wlTrackEl.style.transition = ""; wlGo(wlAt); } wlX = null; wlDrag = false; }, { passive: true });
 
 
-// ---------- The full tour ("Volledige uitleg"): chapters, for who is new to the app or to a phone ----------
-// Every slide of a new visitor plus those of WL_MORE, in chapters. It runs on fptfit.app/#uitleg with an empty storage in memory (the
-// script in the head), so also "Wat brengt je hier?", its film and the profile work without touching your own data.
-// [title, what it is about, its slides in order]; a new slide needs a place here (tests/tutorial.test.js).
+// ---------- Pictures in the full tour: real pieces of the app, drawn with sample data ----------
+// A slide names a shot (<div class="shot" data-shot="…">). takeShot puts sample data in place of yours, lets the app draw itself, copies
+// the piece and puts everything back, all before the next paint. So a picture always looks like the app of today, in your language and style.
+// SHOTS: { go: prepares the app, el: what to copy, pins: what gets a number (in the order of the list under it), from/to: cut above/below; "^" before a pin: its number above the ring, for what has something beside it, h: at most this high }.
+const shotW = () => innerWidth > 400 ? 440 : 366;   // the card as wide as on a phone; a wide window has other rules for the set fields
+let shotDirty = false;   // the page behind the tour still shows the sample (shotsDone draws it again)
+let shotNext = null;    // the sets on the practice card (renderTry)
+const shotKept = {};   // [name + language] → the copy, so swiping back and forth is quick
+// Nine weeks of Push / Pull with a run on Sunday, the last two days still to come.
+function sampleData(sets){
+  const t = today(), mon = weekOf(t), day = addDays, lg = {}, rec = {}, body = {}, pp = findScheme("pp2");
+  const at = (d, m) => new Date(new Date(d + "T17:30").getTime() + m * 6e4).toISOString();
+  const start = { "bench-press": 60, "barbell-row": 55, "back-squat": 75, "deadlift": 90, "overhead-press": 35 };
+  let n = [...Array(70).keys()].filter(i => [0, 2, 4].includes(i % 7) && day(mon, i - 63) < t).length % 2;   // the last one was a Pull, so Push is next
+  for (let w = 9; w >= 0; w--) [0, 2, 4].forEach(i => {
+    const d = day(mon, i - 7 * w); if (d >= t) return;
+    const at0 = n++ % 2, ex = {};
+    pp.days[at0].ex.forEach((e, o) => {
+      if (e[5]) return;
+      const k = keyOf(e[0]), kg = Math.round(((start[k] || 14 + o * 3) * (1 + (9 - w) * .02)) / 2.5) * 2.5;
+      ex[k] = { name: e[0], order: o, sets: [0, 1, 2].map(s => ({ w: kg, r: 10 - s, t: at(d, o * 9 + s * 3) })) };
+      rec[k] = { best: Math.max(kg, (rec[k] || {}).best || 0), last: kg, date: at(d, o * 9) };
+    });
+    lg[d] = { date: d, days: [`${pp.name} · ${pp.days[at0].name}`], ex };
+  });
+  for (let w = 9; w >= 0; w--){
+    const d = day(mon, 6 - 7 * w), km = 4 + (9 - w) * .5; if (d >= t) continue;
+    lg[d] = { date: d, days: ["Lopen · Duurloop"], ex: {}, cardio: [{ type: "Lopen", min: Math.round(km * 6), km, kcal: Math.round(km * 72), t: at(d, 0) }] };
+  }
+  for (let i = 60; i >= 0; i -= 3) body[day(t, -i)] = Math.round((79 - (60 - i) * .035 + Math.sin(i) * .3) * 10) / 10;
+  const now = Date.now(), first = pp.days[0].ex[0];
+  if (sets === "all"){   // everything done, over the last hour
+    const ex = {}; pp.days[0].ex.forEach((e, o) => { const k = keyOf(e[0]), kg = (rec[k] || { best: 20 }).best + (o < 2 ? 2.5 : 0); ex[k] = { name: e[0], order: o, sets: [0, 1, 2].map(j => ({ w: kg, r: 10 - j, t: new Date(now - (62 - o * 8 - j * 2) * 6e4).toISOString() })) }; });
+    lg[t] = { date: t, days: [`${pp.name} · ${pp.days[0].name}`], ex };
+  } else if (sets){
+    delete lg[t];
+    lg[t] = { date: t, days: [`${pp.name} · ${pp.days[0].name}`], ex: { [keyOf(first[0])]: { name: first[0], order: 0, sets: sets.map((s, i) => Object.assign({ t: new Date(now - (sets.length - i) * 12e4).toISOString() }, s)) } } };
+  }
+  return { log: lg, records: rec, prefs: { notes: {}, body, waist: { [day(t, -40)]: 88, [day(t, -2)]: 86 }, custom: [], deloadStart: "", deloadSnooze: day(t, 30), lang, unit: prefs.unit, mascot: prefs.mascot,
+    trainGoal: "muscle", daysPerWeek: 3, planDays: [0, 2, 4], weekMap: { n: 1, start: day(mon, -63), s: { "0.0": "pp2:n", "0.2": "pp2:n", "0.4": "pp2:n", "0.4+": "core", "0.6": "run:n" } },
+    profile: { birth: "1990-05-14", height: 178 }, sex: "man", trainer: { on: "str,run", at: day(mon, -63) }, modNew: true, modMore: true, chal: { [t.slice(0, 7)]: { n: 12, at: t } },
+    goals: [{ name: pp.days[1].ex[0][0], type: "max", v: 85, date: day(t, 60) }, { name: "__body", type: "body", v: 75, start: 79, date: day(t, 70) }] } };
+}
+// Draw with the sample, run `fn`, put your own state back and draw that again.
+function withSample(sets, fn){
+  const was = { log, prefs, records, layouts, view, endedAt, skips, editing, page, pickOpen, pickCat, moreOpen, orderEditing, wmPickFor, focusOn, focusKey, statsEx, statsAll, recsOpen, ns, nsAt, newKind,
+    selDate, selFrom, wkMonday, calMonth, wmTab, calOpen, pickMode, pickLog, pickRoutine, sessionOn, watchName, watchAt, noteForce, repPeriod, repWeek };
+  const hide = ["settings", "friends", "newScheme", "dayMore", "dayExtras", "dayRest", "finishPanel", "addPanel", "linksSec"].map(id => [$(id), $(id).hidden]);
+  const wrap = document.querySelector(".wrap"), css = wrap.style.cssText, y = window.scrollY, foc = document.activeElement, shut = [...document.querySelectorAll(".wrap .mod.closed")], folds = Object.keys(FOLDS).map(id => [$(id), $(id).open]);
+  const undo = [], keep = ["ppl.noteState", LS_VIEW].map(k => [k, localStorage.getItem(k)]);
+  try {
+    const d = sampleData(sets); log = d.log; records = d.records; prefs = d.prefs; layouts = {}; skips = {}; endedAt = "";
+    view = { scheme: "pp2", day: 0 }; editing = pickOpen = moreOpen = orderEditing = statsAll = recsOpen = calOpen = sessionOn = false; pickCat = wmPickFor = ""; focusOn = true; focusKey = null; statsEx = "bench-press"; ns = null;
+    selDate = today(); selFrom = "wk"; wkMonday = weekOf(today()); calMonth = today().slice(0, 7); wmTab = null; pickMode = "routine"; pickLog = pickRoutine = ""; noteForce = null; repPeriod = "w"; repWeek = weekOf(today());
+    wrap.style.cssText = `width:${shotW()}px;max-width:none`; shut.forEach(m => m.classList.remove("closed"));
+    return fn(undo);
+  } finally {
+    ({ log, prefs, records, layouts, view, endedAt, skips, editing, page, pickOpen, pickCat, moreOpen, orderEditing, wmPickFor, focusOn, focusKey, statsEx, statsAll, recsOpen, ns, nsAt, newKind,
+      selDate, selFrom, wkMonday, calMonth, wmTab, calOpen, pickMode, pickLog, pickRoutine, sessionOn, watchName, watchAt, noteForce, repPeriod, repWeek } = was);
+    undo.forEach(f => f()); wrap.style.cssText = css; shut.forEach(m => m.classList.add("closed")); lsSet(LS_PREFS, prefs);
+    keep.forEach(([k, v]) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} });
+    shotDirty = true;
+    hide.forEach(([el, h]) => { el.hidden = h; }); folds.forEach(([el, o]) => { el.open = o; });
+    window.scrollTo({ top: y, behavior: "instant" }); if (foc && foc !== document.activeElement && foc.focus) foc.focus({ preventScroll: true });
+  }
+}
+// Your own page back on the screen: when the tour closes. Until then it lies behind the opening picture, and the film draws its own start.
+function shotsDone(){ if (!shotDirty) return; shotDirty = false; render(); showPage(page); renderProfile(); renderSettings(); renderFriends(); }
+const shotPage = p => () => { showPage(p); if (p === "train") render(); };
+const shotMod = id => ({ go: shotPage(["trainer", "week", "race", "cal", "traingoal", "goals"].includes(id) ? "plan" : "stats"), el: () => document.querySelector(`.wrap .mod[data-mod="${id}"]`) });
+const shotCard = () => $("exercises").querySelector(".ex");
+const shotMap = id => c => { c.querySelector(`[data-id="${id}"]`).style.cssText = "max-height:230px;overflow:hidden"; };   // the upper half of the figures is enough
+const shotFold = (id, open) => () => { $(open).hidden = false; Object.keys(FOLDS).forEach(k => { $(k).open = k === id; }); };
+const shotNew = at => () => {
+  shotPage("train")(); openNewScheme(""); nsStart("fb3"); ns.name = tr("Mijn routine"); nsAt = at;
+  if (at === 2) ns.days[0].ex.splice(2);
+  nsRender();
+};
+const SHOTS = {
+  vandaag: { go: shotPage("today"), el: () => $("todayView").querySelector(".next-card"), pins: ["#startBtn"] },
+  kaart: { go: shotPage("train"), el: shotCard, pins: [".ex-head", ".suggest", ".sr.head > :nth-child(2)", ".hows"] },
+  sets: { sets: [{ w: 70, r: 10 }], go: shotPage("train"), el: shotCard, from: ".sets", to: ".acts", pins: ["^.rstep:nth-child(1) .field", "^.rstep:nth-child(2) .field", ".rstep:nth-child(1) .pill", "^.acts .save"] },
+  oefenset: { live: true, go: shotPage("train"), el: shotCard, from: ".sets", to: ".acts" },
+  rust: { go(){ $("restLabel").textContent = "Rust · Bench Press"; $("restTime").textContent = "1:24"; }, el: () => $("restBar"), pins: ["#restTime", "^#restPlus", "^#restStop"] },
+  uitleg: { go: shotPage("train"), el: shotCard, from: ".hows", ready: c => { c.querySelector(".demo-how").open = true; c.querySelector(".muscles").hidden = true; }, h: 470, pins: [".demo-how > summary"] },
+  spiergroep: { go: shotPage("train"), el: shotCard, from: ".hows", ready: c => { c.querySelector(".demo-how").hidden = true; c.querySelector(".muscles").open = true; }, pins: [".muscles > summary", ".mus:nth-of-type(1)", ".mus:nth-of-type(2)"] },
+  ruilen: { go(){ shotPage("train")(); shotCard().querySelector("[data-swap]").click(); }, el: shotCard, from: ".acts", to: ".swap-box .lib-hit:nth-of-type(3)", pins: ["^[data-swap]", ".swap-box .lib-hit"] },
+  opties: { go(){ shotPage("train")(); setDayMore(true); }, el: () => document.querySelector(".plan-card"), from: ".day-btns", h: 330, pins: ["^#moreBtn", "#extraToggle", "#restToggle", "#focusToggle"] },
+  einde: { sets: "all", go(){ shotPage("train")(); finishWorkout(); }, el: () => $("finishPanel"), h: 420 },
+  wissel: { go(){ shotPage("train")(); setPicker(true); }, el: () => document.querySelector(".plan-card"), to: "#picker", ready: c => { c.querySelector('[data-id="pickToggle"]').textContent = "Wissel"; c.querySelectorAll('[data-id="schemes"] > button:nth-child(n+7)').forEach(x => x.remove()); }, pins: ["^#pickToggle", "#pickSearch", "#pickCats", "#schemes", "#ownScheme"] },
+  dagen: { go(){ shotPage("train")(); wmPickFor = "pp2"; render(); }, el: () => document.querySelector(".plan-card"), to: "#days", pins: ["#wmPick .wd-pick", "#days"] },
+  nieuw1: { go: shotNew(0), el: () => $("newScheme"), pins: ["#nsName", ".ns-starts", "#nsCopy"] },
+  nieuw2: { go: shotNew(1), el: () => $("newScheme"), pins: [".ns-day", "^#nsAddDay"] },
+  nieuw3: { go: shotNew(2), el: () => $("newScheme"), ready: shotMap("nspMap"), h: 560, pins: ["#nsDayTabs", "#nsEx", "#nspName", "#nspMap"] },
+  aanpas: { go(){ shotPage("train")(); editing = true; render(); }, el: () => [document.querySelector(".day-btns"), shotCard()], to: ".edit-bar", pins: [".edit-fields", "^[data-act=down]", "^[data-act=remove]", "#editToggle"] },
+  erbij: { go(){ shotPage("train")(); editing = true; render(); addPicker.at = dayKey(scheme(), 0); addPicker.mus = "Borst"; renderAddMuscles(addPicker); }, el: () => $("addPanel"), ready: shotMap("addMap"), to: "#addMusList .add-hit:nth-of-type(2)", pins: ["#addName", "#addMap", "#addMusList .add-hit"] },
+  datakop: { go: shotPage("stats"), el: () => [$("statsJump"), $("chartPanel")], to: ".mod-head", pins: ["[data-all]", "^[data-to]", ".mod-toggle", "^.mod-order-toggle"] },
+  progress: Object.assign(shotMod("progress"), { h: 520, pins: ["#chartEx", "#chart"] }),
+  kracht: Object.assign(shotMod("progress"), { from: ".lvl-head", h: 330 }),
+  advice: Object.assign(shotMod("advice"), { h: 470 }),
+  overview: Object.assign(shotMod("overview"), { h: 520, pins: ["#volGroup", "^#repBox .cal-nav", "#report"] }),
+  body: Object.assign(shotMod("body"), { h: 560, pins: ["#bcMetric", "#bcPeriod", "#bwChart"] }),
+  history: Object.assign(shotMod("history"), { h: 480, pins: ["#logSearch", ".session"] }),
+  balance: Object.assign(shotMod("balance"), { h: 440 }),
+  recovery: Object.assign(shotMod("recovery"), { h: 440 }),
+  food: Object.assign(shotMod("food"), { h: 440 }),
+  milestones: Object.assign(shotMod("milestones"), { h: 400 }),
+  trainer: shotMod("trainer"),
+  week: Object.assign(shotMod("week"), { to: "#wkDetail", pins: ["^#wkPrev", "^.wk-plan"] }),
+  vast: Object.assign(shotMod("week"), { from: ".wm", h: 470, pins: ["#wmN", ".wm-row.on select", ".wm-plus"] }),
+  race: { go(){ prefs.goals.push({ name: "__race10", type: "race", v: 10, date: addDays(today(), 56) }); shotPage("plan")(); }, el: () => document.querySelector('.wrap .mod[data-mod="race"]'), h: 460 },
+  cal: Object.assign(shotMod("cal"), { to: "#heatToggle", h: 640, pins: ["#cal", "#planToggle", "#heatToggle"] }),
+  agenda: { go(){ calOpen = true; shotPage("plan")(); }, el: () => document.querySelector('.wrap .mod[data-mod="week"]'), from: ".wm-actions", to: "#calPanel", pins: ["^#calIcs", ".cal-ranges"] },
+  traingoal: Object.assign(shotMod("traingoal"), { h: 420 }),
+  doel: { go(){ shotPage("plan")(); $("gPicker").hidden = false; }, el: () => document.querySelector('.wrap .mod[data-mod="goals"]'), to: "#gGrid", h: 420, ready: c => { c.querySelector('[data-id="gPickToggle"]').textContent = "Wissel"; }, pins: ["^#gPickToggle", "#gCats", "#gGrid .pick-card"] },
+  goals: { go: shotPage("plan"), el: () => $("goalList"), h: 420 },
+  delen: { go(){ shotPage("today")(); $("friends").hidden = false; renderFriends(); }, el: () => [document.querySelector(".top .brand"), $("frShare")], pins: ["^#friendsBtn", ".sh-slide", "[data-pane=routine] .sh-pick", "[data-pane=routine] .sh-grid"] },
+  apps: { go(){ shotFold("linksSec", "friends")(); renderLinks(); }, el: () => $("linksSec"), ready: c => c.querySelectorAll(".lk-act,.lk small").forEach(x => x.remove()) },
+  hype: { go(){ shotFold("hypeFold", "friends")(); renderFriends(); }, el: () => $("hypeFold"), h: 480 },
+  events: { go(){ shotFold("evFold", "friends")(); renderFriends(); }, el: () => $("evFold"), h: 480 },
+  instel: { go(){ shotFold("", "settings")(); renderSettings(); }, el: () => [document.querySelector(".top .brand"), $("sfProfile"), $("sfLook"), $("sfData")], pins: ["^#settingsBtn", "#sfProfile", "#sfLook", "#sfData"] },
+  weergave: { go(){ shotFold("sfLook", "settings")(); renderSettings(); renderMascots(); }, el: () => $("sfLook"), pins: ["#segStyle", "#segTheme", "#mascotPick", "#segUnit", "#segKb"] },
+  account: { go(){ shotFold("sfData", "settings")(); renderSettings(); if (STANDALONE) renderAccount(); }, el: () => $("sfData"), h: 520 },
+  backup: { go(){ shotFold("sfData", "settings")(); renderSettings(); $("backupRow").hidden = false; }, el: () => $("sfData"), from: "h4", to: "#backupRow + .set-row" }
+};
+// A copy with the Dutch source text in it (what is already translated goes back), so the page translates it like everything else. Ids become
+// data-id: $() and the handlers of the app never meet a copy, and the few styles that go by id name both.
+function shotCopy(el){
+  const c = el.cloneNode(true), W = n => document.createTreeWalker(n, NodeFilter.SHOW_TEXT), a = W(el), b = W(c);
+  for (let x = a.nextNode(), y = b.nextNode(); x && y; x = a.nextNode(), y = b.nextNode()) if (trOrig.has(x) && trDone.get(x) === x.nodeValue) y.nodeValue = trOrig.get(x);
+  const from = [el, ...el.querySelectorAll("*")], to = [c, ...c.querySelectorAll("*")];
+  to.forEach((y, i) => {
+    const x = from[i], was = trOrig.get(x);
+    if (y.id){ y.dataset.id = y.id; y.removeAttribute("id"); }
+    if (was && was.placeholder && was.placeholder[1] === x.getAttribute("placeholder")) y.setAttribute("placeholder", was.placeholder[0]);
+    if (/^(INPUT|SELECT)$/.test(x.nodeName) && x.type !== "file") y.value = x.value;
+    ["name", "for", "aria-controls", "href"].forEach(k => y.removeAttribute(k));
+  });
+  c.hidden = false; c.classList.remove("closed"); c.style.animation = "none";
+  return c;
+}
+const shotSel = s => s.replace(/#([\w-]+)/g, '[data-id="$1"]');
+function takeShot(name, sets){
+  const d = SHOTS[name], box = document.createElement("div");
+  box.className = "shot-in";
+  withSample(sets || d.sets, () => { d.go(); [].concat(d.el()).filter(Boolean).forEach(el => box.append(shotCopy(el))); });
+  if (d.ready) d.ready(box);
+  const stage = box.querySelector(".demo-stage"), how = stage && stage.closest("details");
+  if (how && how.open){ stage.classList.add("wl-demo"); stage.dataset.ex = box.querySelector(".ex-name").textContent; }
+  return box;
+}
+// The pictures of a slide, ready before you see it; `again` after another language or size.
+function fillShots(slide){
+  if (!slide) return;
+  slide.querySelectorAll("[data-shot]").forEach(host => {
+    const name = host.dataset.shot, key = [name, lang, isImp(), shotW()].join();
+    if (host.dataset.key !== key){
+      host.dataset.key = key; host.dataset.w = shotW();
+      try { host.replaceChildren(SHOTS[name].live ? takeShot(name, shotNext) : shotKept[key] || (shotKept[key] = takeShot(name))); host.hidden = false; }
+      catch (e){ errNote("shot " + name + ": " + e.message); host.hidden = true; return; }
+      if (SHOTS[name].live) wireTry(host); else { host.inert = true; host.setAttribute("aria-hidden", "true"); }
+    }
+    placeShot(host); requestAnimationFrame(() => placeShot(host));   // again once the text is translated: the numbers follow its width
+  });
+}
+// Scale the piece to the width of the slide, cut it and put the numbers on it.
+function placeShot(host){
+  const d = SHOTS[host.dataset.shot], box = host.firstElementChild; if (!box || !host.clientWidth) return;
+  const k = host.clientWidth / (+host.dataset.w + 56), q = s => box.querySelector(shotSel(s)), r0 = () => box.getBoundingClientRect();
+  box.style.width = host.dataset.w + "px"; box.style.transform = `scale(${k})`; box.style.top = "0px";
+  const base = r0(), a = d.from && q(d.from), z = d.to && q(d.to);
+  const top = a ? a.getBoundingClientRect().top - base.top - 26 * k : 0, end = z ? z.getBoundingClientRect().bottom - base.top + 8 * k : base.height;
+  for (let x = a; x && x !== box; x = x.parentElement) for (let y = x.previousElementSibling; y; y = y.previousElementSibling) y.style.visibility = "hidden";   // no half lines above the cut
+  const high = Math.min(end - top, (d.h || 9999) * k);
+  box.style.top = -top + "px"; host.style.height = Math.round(high) + "px"; host.classList.toggle("cut", end - top > high + 2);
+  host.querySelectorAll(".shot-pin").forEach(p => p.remove());
+  const h = host.getBoundingClientRect();
+  (d.pins || []).forEach((s, i) => {
+    const over = s[0] === "^", el = q(over ? s.slice(1) : s), r = el && el.getBoundingClientRect(); if (!r || !r.width) return;
+    const p = document.createElement("span"); p.className = "shot-pin"; p.setAttribute("translate", "no"); p.innerHTML = `<b>${i + 1}</b>`;
+    if (!over) p.classList.add("side");
+    p.style.cssText = `left:${r.left - h.left - 3}px;top:${r.top - h.top - 3}px;width:${r.width + 6}px;height:${Math.min(r.height + 6, high - (r.top - h.top))}px`;
+    host.append(p);
+  });
+}
+addEventListener("resize", () => { if (wlReplay && !$("welcome").hidden) fillShots(wlSlides()[wlAt]); });
+// ---------- The full tour ("Volledige uitleg"): a chapter for training, routines, and for every page of the app ----------
+// It runs on fptfit.app/#uitleg with an empty storage in memory (the script in the head), so also "Wat brengt je hier?", its film and
+// the profile work without touching your own data. It has every slide of a new visitor (in the page) plus those of WL_MORE.
+// WL_MORE: id → { h: title, p: line under it, shot: a real piece of the app (tour-shots.js), li: the list (numbered when the shot has pins),
+// rows: [[bold, text]], note }. WL_BOOK: [title, what it is about, its slides in order]; every slide has one place (tests/tutorial.test.js).
 const WL_INTRO = ["lang", "hero", "inhoud"];
 const WL_BOOK = [
-  ["De basis", "Hoe de app werkt, de tekens en de woorden", ["app", "tekens", "woorden", "leesbaar", "weergave", "about"]],
-  ["Trainen", "Een routine kiezen en je sets opslaan", ["vbpush", "schema", "eerste", "oefenset", "sets", "zwaar", "knoppen", "meldrust", "foutje", "eigen", "oefening", "meer", "vbkine"]],
-  ["Je week plannen", "Trainingsdagen, kalender en doelen", ["kies", "klaar", "planning", "kalender", "vast", "doelen"]],
-  ["Je vooruitgang", "Grafieken, spieren en je logboek", ["volgen", "spieren"]],
-  ["Hulp en gegevens", "Op je beginscherm, nieuwe telefoon, hulp", ["beginscherm", "gegevens", "nieuw", "hulp"]]
+  ["Een training volgen", "Starten, kg en reps ingeven, uitleg vragen", ["vandaag", "kaart", "sets", "oefenset", "rust", "uitleg", "spiergroep", "ruilen", "zwaar", "opties", "foutje", "einde"]],
+  ["Routines kiezen en maken", "Kant-en-klaar, zelf gemaakt of een oefening erbij", ["vbpush", "wissel", "dagen", "nieuw1", "nieuw2", "nieuw3", "aanpas", "erbij", "meer", "vbkine"]],
+  ["Data", "Alle blokken: grafieken, spieren, lichaam en logboek", ["datakop", "progress", "kracht", "advice", "overview", "body", "history", "spieren", "balance", "recovery", "food", "milestones"]],
+  ["Planning", "Je week, de kalender en je doelen", ["kies", "klaar", "trainer", "week", "vast", "agenda", "race", "cal", "traingoal", "doel", "goals"]],
+  ["Delen", "Vrienden, sport-apps, challenges en evenementen", ["delen", "apps", "hype", "events"]],
+  ["Instellingen", "Profiel, weergave, je gegevens en hulp", ["instel", "about", "weergave2", "weergave", "account", "backup", "beginscherm", "hulp"]]
 ];
+const WL_MORE = {
+  inhoud: { h: "Wat wil je leren?", p: "Kies een hoofdstuk, of lees alles na elkaar met Volgende.", html: `<div class="wl-book" id="wlBook"></div>`, note: "Je ziet de echte app met voorbeeldgegevens. Je eigen gegevens veranderen niet." },
+  // Een training volgen
+  vandaag: { h: "Begin bij Vandaag", p: "Je volgende training staat klaar op het tabblad Vandaag.", shot: "vandaag", li: ["Tik op Start training. Je eerste oefening verschijnt."], note: "Wil je een andere dag doen? Kies die bovenaan op het tabblad Training." },
+  kaart: { h: "Zo lees je een oefening", p: "Een set is een aantal herhalingen (reps) na elkaar. Daarna rust je.", shot: "kaart",
+    li: ["De naam van je oefening en hoeveel sets je al deed.", "Het voorstel: het gewicht en de herhalingen die FPT je aanraadt. Tik erop om te lezen waarom.", "Je sets. Onder Vorige staat wat je de vorige keer deed.", "Uitleg en spiergroepen van deze oefening."] },
+  sets: { h: "Kg en reps ingeven", shot: "sets",
+    li: ["Tik op het vak onder kg en typ je gewicht.", "Doe hetzelfde onder reps: hoeveel herhalingen je deed.", "Met − en + pas je het getal aan zonder te typen.", "Sla je set op. Je rust begint vanzelf."], note: "Laat je de vakken leeg, dan telt het grijze voorstel." },
+  oefenset: { h: "Probeer het zelf", p: "Tik gerust: dit is een oefening en er wordt niets bewaard.", html: `<p class="wl-trysay" id="wlTrySay" aria-live="polite"></p><div class="shot" data-shot="oefenset"></div><p class="wl-tryrest" id="wlTryRest" hidden><span>Rust</span> <b translate="no"></b></p><button type="button" class="ghost" id="wlTryAgain" hidden>Nog eens proberen</button>` },
+  rust: { h: "Rusten tussen je sets", shot: "rust", li: ["Zo lang rust je nog. De teller start vanzelf na elke set.", "Rust 30 seconden langer.", "Stop de rust en ga meteen verder."], note: "Gebruik je intussen een andere app? Zet dan bij Training → Opties → Melding na je rust de melding aan." },
+  uitleg: { h: "Hoe doe je de oefening?", shot: "uitleg", li: ["Tik op Voorbeeld en uitleg. Je ziet de beweging, met uitleg en waar je op let."], note: "Eronder staat ook een link naar video's op YouTube." },
+  spiergroep: { h: "Welke spieren train je?", shot: "spiergroep", li: ["Tik op Spiergroepen, onder Voorbeeld en uitleg.", "Deze spieren werken het hardst.", "Deze spieren helpen mee."] },
+  ruilen: { h: "Toestel bezet?", shot: "ruilen", li: ["Tik op Vervangen.", "Kies een oefening voor dezelfde spieren. Ze geldt alleen vandaag."], note: "Met Overslaan sla je de oefening vandaag over." },
+  zwaar: { h: "Hoe zwaar begin je?", li: ["Begin liever te licht dan te zwaar. Leer eerst de beweging.", "Zit je goed? Dan had je na je set nog twee of drie herhalingen kunnen doen.", "Lukken al je herhalingen vlot? Dan stelt FPT de volgende keer iets meer voor.", "Blijf rustig ademen en hou je adem niet in."],
+    need: "Stop bij pijn op de borst, duizeligheid of een scherpe pijn. Heb je klachten of is het lang geleden dat je sportte? Vraag dan eerst raad aan je arts." },
+  opties: { h: "Extra opties", p: "Niet nodig om te beginnen, wel handig om te kennen.", shot: "opties", li: ["Tik in Training op Opties.", "Opwarmsets, dropsets, supersets, RPE en RIR, voor wie al langer traint.", "Een melding als je rust voorbij is, ook op je horloge.", "Alle oefeningen onder elkaar in plaats van één per keer."] },
+  foutje: { h: "Foutje gemaakt?", p: "Geen zorgen: een foutje in je training herstel je zo.", rows: [["Net iets verwijderd", "Tik onderaan op Ongedaan maken. Die knop blijft enkele seconden staan."], ["Verkeerd gewicht opgeslagen", "Tik onder je sets op Laatste set wissen en vul je set opnieuw in."], ["Later pas gezien", "Open Data → Logboek, tik op je training en dan op Aanpassen."]] },
+  einde: { h: "Klaar met trainen", p: "Tik onderaan op Einde training. Je ziet meteen wat je deed, met je nieuwe records.", shot: "einde", note: "Vergeten? Drie uur na je laatste set sluit FPT je training vanzelf af." },
+  // Routines kiezen en maken
+  wissel: { h: "Een routine kiezen", shot: "wissel", li: ["Tik in Training op Wissel.", "Zoek een routine op naam.", "Of kies een categorie.", "Tik op een routine: ze staat meteen klaar.", "Of maak er zelf een."] },
+  dagen: { h: "Op welke dagen?", p: "Heb je een vast weekschema? Dan vraagt FPT meteen waar je nieuwe routine komt.", shot: "dagen", li: ["Tik de dagen aan waarop je ze doet.", "De dagen van je routine. FPT zet de juiste klaar, maar je mag een andere kiezen."] },
+  nieuw1: { h: "Zelf een routine maken: naam", p: "Tik op Wissel en dan op + Nieuwe routine maken.", shot: "nieuw1", li: ["Geef je routine een naam.", "Begin leeg of met een sjabloon.", "Of begin met een kopie van een routine die je al hebt."] },
+  nieuw2: { h: "Zelf een routine maken: dagen", shot: "nieuw2", li: ["Tik op een naam om ze te wijzigen. Met × haal je de dag weg.", "Voeg een dag toe. Je kan tot zeven dagen gaan."] },
+  nieuw3: { h: "Zelf een routine maken: oefeningen", shot: "nieuw3", li: ["Kies de dag die je wil vullen.", "Dit staat er al op. Met × haal je een oefening weg.", "Zoek een oefening op naam.", "Of tik op een spier en kies een oefening."], note: "Tik onderaan op Routine maken. Ze staat dan bij je andere routines." },
+  aanpas: { h: "Een routine aanpassen", p: "Tik in Training op Oefeningen aanpassen. Dat kan bij elke routine, ook bij die van FPT zelf.", shot: "aanpas", li: ["Wijzig je sets, herhalingen en rust.", "Zet de oefening hoger of lager.", "Haal ze weg van deze dag.", "Tik op Klaar als je tevreden bent."] },
+  erbij: { h: "Een oefening toevoegen", p: "Tik in Training op Oefeningen aanpassen. Onder je routine staat Oefening toevoegen.", shot: "erbij", li: ["Zoek op naam of op spier. Staat ze er niet bij? Typ zelf een naam en voeg ze toe.", "Of tik op een spier.", "Tik op een oefening en ze staat meteen op je dag."], note: "Bij Meer opties kies je sets, herhalingen, rust en op welke dagen ze komt." },
+  meer: { h: "Meer dan krachttraining", p: "Tik in Training op Wissel en kies een categorie.", rows: [["Groepslessen", "Bv. HYROX, CrossFit en yoga."], ["Sport", "Krachtschema's die passen bij je sport."], ["Cardio", "Bv. lopen, fietsen en zwemmen."], ["Kinetherapie", "Een programma per blessure, in fases met doelen."], ["Meditatie", "Rustige sessies en ademhalingsoefeningen."]] },
+  // Data
+  datakop: { h: "Zo werkt Data", p: "Data bestaat uit blokken onder elkaar.", shot: "datakop", li: ["Klap alle blokken tegelijk open of dicht.", "Spring naar een blok.", "Tik op een titel om een blok te openen of te sluiten.", "Verander de volgorde van de blokken."], note: "Eerst zie je vijf blokken. Tik onderaan op Meer blokken tonen voor de rest." },
+  progress: { h: "Vooruitgang", shot: "progress", li: ["Kies een oefening. Met Alle oefeningen zie je ze onder elkaar.", "Elk punt is je zwaarste set van die dag. Stijgt de lijn, dan word je sterker."] },
+  kracht: { h: "Krachtniveau", p: "Dit staat onder je grafiek in Vooruitgang.", shot: "kracht", li: ["Hoe sterk je bent voor je lichaamsgewicht, van beginner tot expert.", "1RM is het gewicht dat je één keer zou kunnen tillen. FPT schat het, je hoeft het niet te testen."] },
+  advice: { h: "Balans en voorstellen", p: "Train je alles genoeg? FPT vergelijkt je laatste weken met de richtlijnen en stelt voor wat je kan toevoegen.", shot: "advice" },
+  overview: { h: "Overzicht", shot: "overview", li: ["Kies een rapport per week, maand of jaar, of een grafiek van je sets of cardio.", "Blader naar een andere periode.", "Je cijfers, vergeleken met de periode ervoor."] },
+  body: { h: "Lichaam", shot: "body", li: ["Kies wat je wil zien: je gewicht, je taille of de gegevens van je horloge.", "Kies hoe ver je terugkijkt.", "Je grafiek. De stippellijn is wat FPT verwacht."], note: "Onder de grafiek geef je je gewicht en je taille in. Bij Energie lees je hoeveel je verbruikt." },
+  history: { h: "Logboek", shot: "history", li: ["Zoek een oefening, een dag of cardio.", "Tik op een training om alles te zien. Met Aanpassen verbeter je ze."] },
+  balance: { h: "Spierbalans", p: "Duw je evenveel als je trekt, en train je je benen genoeg? Je ziet het in één oogopslag.", shot: "balance" },
+  recovery: { h: "Herstel per spier", p: "Hoe goed elke spier hersteld is van je laatste trainingen. Groen is klaar, oranje bijna, rood nog vermoeid.", shot: "recovery" },
+  food: { h: "Voeding", p: "Hoeveel calorieën en eiwit passen bij je doel, berekend uit je profiel. Met tips eronder.", shot: "food" },
+  milestones: { h: "Mijlpalen", p: "Medailles voor je trainingen en voor je weken op rij. Je verdient ze vanzelf.", shot: "milestones" },
+  // Planning
+  trainer: { h: "Je trainer", p: "Je trainer volgt je week en zegt wat er komt. Heb je een ander doel? Tik op Mijn doel is veranderd en je krijgt een nieuwe week.", shot: "trainer", note: "Tijd voor een lichtere week? Dan stelt FPT dat zelf voor in Training." },
+  week: { h: "Weekplanning", shot: "week", li: ["Blader naar een andere week.", "Tik op een dag om te zien wat je deed of wat gepland staat. Eronder kan je de training openen."] },
+  vast: { h: "Vast schema per dag", p: "Dit staat onderaan in Weekplanning. Zie je het niet? Tik op Vast schema instellen.", shot: "vast", li: ["Elke week hetzelfde, of een cyclus van 2 tot 4 weken.", "Kies per dag een routine, of rust.", "Zet er een tweede training bij, bv. core na kracht."] },
+  agenda: { h: "In de agenda van je telefoon", shot: "agenda", li: ["Tik onderaan in Weekplanning op Exporteer naar je agenda.", "Kies een periode en open het bestand. Je trainingen staan dan in je agenda."] },
+  race: { h: "Loopschema", p: "Verschijnt als je bij Doelen een loopwedstrijd instelt: een plan per week dat meegroeit met je loopjes, met feedback op je vooruitgang.", shot: "race" },
+  cal: { h: "Kalender en planning", shot: "cal", li: ["Elke kleur is een soort training. Tik op een dag voor meer uitleg.", "Je komende trainingen onder elkaar.", "Je hele jaar: elk vakje is een dag."] },
+  traingoal: { h: "Trainingsdoel", p: "Kies waarvoor je traint. FPT past herhalingen, rust en voorstellen eraan aan.", shot: "traingoal" },
+  doel: { h: "Een doel kiezen", p: "Een doel is iets dat je wil halen tegen een datum.", shot: "doel", li: ["Tik bij Doelen op Wissel.", "Kies een categorie. Bij Algemeen staan je gewicht, trainingen per week en wedstrijden.", "Tik op je doel. Vul in wat je wil halen en tegen wanneer."] },
+  goals: { h: "Je doelen volgen", p: "Bij elk doel zie je hoe ver je staat, met een plan en tips.", shot: "goals" },
+  // Delen
+  delen: { h: "Een training of routine delen", shot: "delen", li: ["Tik bovenaan op dit teken om Delen te openen.", "Wil je een training delen of een routine?", "Kies welke.", "Stuur ze naar een vriend, zet ze op Instagram of Strava, of kopieer de link."], note: "Krijg je zelf een link van een vriend? Dan voeg je de routine toe met één tik." },
+  apps: { h: "Gekoppelde apps", p: "Gebruik je een sporthorloge of een andere sport-app? Koppel ze in Delen. Per app lees je hoe het werkt.", shot: "apps" },
+  hype: { h: "Challenges", p: "Kies een challenge van de maand of maak er zelf een. Doe je mee, dan kan je ook je vrienden uitdagen.", shot: "hype" },
+  events: { h: "Evenementen", p: "Zoek een sportevenement in je buurt. Doe je mee aan een loopwedstrijd, dan maakt FPT er een doel van met een loopschema.", shot: "events" },
+  // Instellingen
+  instel: { h: "Instellingen openen", shot: "instel", li: ["Tik bovenaan op dit teken.", "Je taal en je profiel.", "Hoe de app eruitziet.", "Je account, back-up en hulp."] },
+  weergave2: { h: "Weergave", shot: "weergave", li: ["De stijl van de app.", "Licht, donker of zoals je toestel.", "Wie je trainer is.", "Kilo en kilometer, of pond en mijl.", "Grote cijfertoetsen om je kg en reps in te geven."] },
+  account: { h: "Een gratis account", p: "Met een account staan je trainingen op al je toestellen. Een nieuwe telefoon? Log in en alles staat er weer.", shot: "account", note: "Een account hoeft niet. Zonder account blijft alles op dit toestel." },
+  backup: { h: "Back-up en import", shot: "backup", rows: [["Je hebt geen account", "Tik op je oude telefoon bij Instellingen → Account en gegevens op Downloaden en bewaar het bestand. Kies het op je nieuwe telefoon met Terugzetten."], ["Uit een andere app", "Kom je van Hevy, Strong, FitNotes of JEFIT? Importeer daar ook je oude trainingen."]] },
+  beginscherm: { h: "Zet FPT op je beginscherm", p: "Dan open je FPT met één tik, zoals elke andere app.", rows: [["iPhone, iPad", "Op iPhone en iPad: tik in Safari op Deel (het vierkantje met de pijl) en kies Zet op beginscherm."], ["Android", "Open FPT in Chrome. Tik in Instellingen op Installeren, of kies in het menu van Chrome Toevoegen aan startscherm."]], note: "Staat FPT al op je beginscherm? Dan hoef je niets te doen." },
+  hulp: { h: "Hulp nodig?", rows: [["Deze uitleg opnieuw", "Tik in Instellingen op Uitleg opnieuw tonen. Je kan ook één hoofdstuk kiezen."], ["Kort overzicht", "Tik in Instellingen op Samenvatting: alles in acht punten."], ["Er werkt iets niet", "Tik bij Instellingen → Account en gegevens op Mail sturen. Je mailapp opent en je leest alles na voor je verstuurt."]], p2: "Dat was alles. Veel plezier met trainen!" }
+};
 const wlRead = new Set();   // chapters you reached the end of
 const chapterOf = id => WL_BOOK.findIndex(c => c[2].includes(id));
-// The slides in the order of the book, the rest (not in this tour) after them.
+function moreSlide(id){
+  const x = WL_MORE[id], el = document.createElement("section"), li = (x.li || []).map(t => `<li><span>${esc(t)}</span></li>`).join(""), num = x.shot && (SHOTS[x.shot].pins || []).length;
+  el.className = "wl-slide"; el.dataset.wl = id;
+  el.innerHTML = `<h2>${esc(x.h)}</h2>${x.p ? `<p>${esc(x.p)}</p>` : ""}${x.shot ? `<div class="shot" data-shot="${x.shot}"></div>` : ""}${x.html || ""}
+    ${li ? num ? `<ol class="wl-steps">${li}</ol>` : `<ul class="wl-list">${li}</ul>` : ""}
+    ${x.rows ? `<ul class="wl-tabs wl-stack">${x.rows.map(([b, t]) => `<li><b>${esc(b)}</b><small>${esc(t)}</small></li>`).join("")}</ul>` : ""}
+    ${x.need ? `<p class="note wl-need">${esc(x.need)}</p>` : ""}${x.note ? `<p class="note">${esc(x.note)}</p>` : ""}${x.p2 ? `<p>${esc(x.p2)}</p>` : ""}`;
+  return el;
+}
+// The slides in the order of the book: those of a new visitor are in the page, the rest is made here.
 function bookOrder(){
-  const ids = [...WL_INTRO, ...WL_BOOK.flatMap(c => c[2])], all = [...document.querySelectorAll(".wl-slide")];
-  ids.map(id => all.find(sl => sl.dataset.wl === id)).filter(Boolean).forEach(sl => $("wlTrack").append(sl));
+  [...WL_INTRO, ...WL_BOOK.flatMap(c => c[2])].forEach(id => $("wlTrack").append(document.querySelector(`.wl-slide[data-wl="${id}"]`) || moreSlide(id)));
   document.querySelector(".wl").classList.add("wl-full");
-  document.querySelectorAll("[data-icon]").forEach(s => { s.innerHTML = $(s.dataset.icon).innerHTML; });
-  renderBook(); renderTry();   // already there while you swipe towards them
+  $("wlTryAgain").onclick = () => tryStart(true);
+  renderBook();
 }
 function renderBook(){
   $("wlBook").innerHTML = WL_BOOK.map(([t, sub], i) => `<button type="button" class="wl-scheme" data-ch="${i}"><i aria-hidden="true">${wlRead.has(i) ? "✓" : i + 1}</i><span><b>${esc(t)}</b><small>${esc(sub)}</small></span></button>`).join("");
@@ -4013,38 +4235,42 @@ function bookBar(id, last){
   if (c >= 0 && at === ids.length - 1) wlRead.add(c);
   $("wlNext").textContent = last ? "Klaar" : c >= 0 && at === ids.length - 1 ? "Volgend hoofdstuk" : "Volgende";
   if (id === "inhoud") renderBook();
+  // the pictures of this slide now, those beside it when there is time
+  const sl = wlSlides(), i = wlAt; fillShots(sl[i]);
+  clearTimeout(shotT); shotT = setTimeout(() => { fillShots(sl[i + 1]); shotT = setTimeout(() => fillShots(sl[i - 1]), 60); }, 420);
 }
+let shotT = 0;
 $("wlMenu").onclick = () => wlGo(wlSlides().findIndex(sl => sl.dataset.wl === "inhoud"));
 
-// "Probeer het zelf": an exercise card to practise on. Two sets with a short rest between them; nothing is logged.
+// "Probeer het zelf": the card of the app itself to practise on. Two sets with a short rest between them; nothing is logged.
 const TRY_REST = 5;
-let wlTry = { w: 40, r: 8, sets: [], rest: 0 }, wlTryT = 0;
+let wlTry = { sets: [], rest: 0 }, wlTryT = 0;
 function tryStart(on){
   clearInterval(wlTryT); if (!on) return;
-  wlTry = { w: 40, r: 8, sets: [], rest: 0 }; renderTry();
+  wlTry = { sets: [], rest: 0 }; renderTry(true);
 }
-function renderTry(){
-  const { w, r, sets, rest } = wlTry, n = sets.length, step = (k, d, label, name) => `<button type="button" class="wl-step" data-k="${k}" data-d="${d}" aria-label="${name}">${label}</button>`;
-  $("wlTry").innerHTML = `<b>Bankdrukken</b>
-    ${sets.map((s, i) => `<p class="wl-tried"><span aria-hidden="true">✓</span> <span translate="no">${i + 1}: ${fmt(s.w)} kg × ${s.r}</span></p>`).join("")}
-    ${rest ? `<p class="wl-tryrest"><span>Rust</span> <b translate="no">0:0${rest}</b></p>`
-      : n < 2 ? `<div class="wl-tryrow">${step("w", -2.5, "−2,5", "Lichter")}<b translate="no">${fmt(w)} kg</b>${step("w", 2.5, "+2,5", "Zwaarder")}</div>
-      <div class="wl-tryrow">${step("r", -1, "−1", "Een herhaling minder")}<b translate="no">× ${r}</b>${step("r", 1, "+1", "Een herhaling meer")}</div>
-      <button type="button" class="save" id="wlTrySave">Set ${n + 1} opslaan</button>`
-      : `<button type="button" class="ghost" id="wlTryAgain">Nog eens proberen</button>`}`;
-  $("wlTrySay").textContent = rest ? "Je set is opgeslagen. Nu rust je even; in de app duurt dat langer." : n === 0 ? "Kies met − en + je gewicht en je herhalingen. Tik dan op de knop om je set op te slaan."
+function renderTry(draw){
+  const host = document.querySelector('[data-shot="oefenset"]'), { sets, rest } = wlTry, n = sets.length;
+  if (draw){ host.dataset.key = ""; shotNext = n ? sets : null; fillShots(host.parentElement); }
+  $("wlTryRest").hidden = !rest; $("wlTryRest").querySelector("b").textContent = `0:0${rest}`;
+  $("wlTryAgain").hidden = n < 2 || rest > 0;
+  $("wlTrySay").textContent = n === 1 && rest ? "Je set is opgeslagen. Nu rust je even; in de app duurt dat langer." : n === 0 ? "Kies met − en + je gewicht en je herhalingen. Tik dan op de knop om je set op te slaan."
     : n === 1 ? "Je rust is voorbij. Doe hetzelfde voor je tweede set." : "Goed zo! Meer is het niet: set doen, opslaan, rusten.";
-  $("wlTry").querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
-    const { k, d } = b.dataset; wlTry[k] = Math.max(k === "w" ? 2.5 : 1, wlTry[k] + +d); renderTry();
-    $("wlTry").querySelector(`[data-k="${k}"][data-d="${d}"]`).focus({ preventScroll: true });
-  });
-  const save = $("wlTry").querySelector("#wlTrySave"), again = $("wlTry").querySelector("#wlTryAgain");
-  if (save) save.onclick = () => {
-    wlTry.sets.push({ w: wlTry.w, r: wlTry.r });
+  host.inert = rest > 0 || n > 1; host.classList.toggle("wait", rest > 0);
+}
+// The copied card comes to life: − and +, the fields and the save buttons work as in the app.
+function wireTry(host){
+  const f = host.querySelector("form"), [w, r] = [".field.weight input", ".field.reps input"].map(s => f.querySelector(s)), num = i => parseFloat(String(i.value.trim() || i.placeholder).replace(",", ".")) || 0;
+  f.querySelectorAll("[data-step]").forEach(b => b.onclick = () => { w.value = fmt(Math.max(0, num(w) + +b.dataset.step)); });
+  f.querySelectorAll("[data-rstep]").forEach(b => b.onclick = () => { r.value = String(Math.max(1, num(r) + +b.dataset.rstep)); });
+  const save = e => {
+    e.preventDefault();
+    wlTry.sets.push({ w: fromU(num(w)), r: Math.round(num(r)) });
     if (wlTry.sets.length < 2){ wlTry.rest = TRY_REST; clearInterval(wlTryT); wlTryT = setInterval(() => { if (!--wlTry.rest) clearInterval(wlTryT); renderTry(); }, 1000); }
-    renderTry();
+    renderTry(true);
   };
-  if (again) again.onclick = () => tryStart(true);
+  f.onsubmit = save;
+  host.querySelectorAll(".acts button,.undo,.rec-toggle").forEach(b => { if (b.classList.contains("save")) b.onclick = save; else b.remove(); });
 }
 // ---------- Words behind "Wat brengt je hier?" (tour): what a visitor types, in the 14 languages ----------
 // One cell per language in the order of LANGS (nl;en;fr;es;de;it;pt;ru;zh;ar;hi;tr;id;ja); a row without ";" counts everywhere.
@@ -4491,6 +4717,7 @@ function filmPut(shot){
 }
 let filmList = [], filmTrail = [];   // the steps, and per caption shown: { i: its step, shot }
 function filmStart(){
+  shotsDone();   // no sample data of the pictures on the pages behind the tour
   filmList = filmSteps(wlWeekOf()); filmTrail = [];
   if (!wlBase) wlBase = { view, prefs: Object.fromEntries(WL_KEEP.map(k => [k, prefs[k]])) };
   filmNotes = filmNotes || {}; filmPaused = filmRush = false; filmPos = null; filmTarget = null;

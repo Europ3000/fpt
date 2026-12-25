@@ -71,6 +71,7 @@ function filmPut(shot){
 }
 let filmList = [], filmTrail = [];   // the steps, and per caption shown: { i: its step, shot }
 function filmStart(){
+  shotsDone();   // no sample data of the pictures on the pages behind the tour
   filmList = filmSteps(wlWeekOf()); filmTrail = [];
   if (!wlBase) wlBase = { view, prefs: Object.fromEntries(WL_KEEP.map(k => [k, prefs[k]])) };
   filmNotes = filmNotes || {}; filmPaused = filmRush = false; filmPos = null; filmTarget = null;

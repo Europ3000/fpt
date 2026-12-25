@@ -215,26 +215,6 @@ function wlDemos(slide){
   const box = slide.querySelector(".wl-demo");
   if (box) mountDemo(box, box.dataset.ex);
 }
-// Simple, obvious proposals per training goal (no PHUL here: it stays in the full list).
-const WL_SCHEMES = {
-  muscle: ["prog-beginner", "pp2", "ul", "ppl"],
-  strength: ["prog-beginner", "ul", "ppl", "prog-531"],
-  fat: ["prog-beginner", "pp2", "ul", "walk", "bike"],
-  endurance: ["run", "runfit", "bike", "swim"],
-  athletic: ["ath", "prog-beginner", "core", "run"]
-};
-function welcomeSchemeList(){
-  const g = trainGoal(), ids = WL_SCHEMES[g], days = prefs.daysPerWeek;
-  const rec = g === "endurance" ? "run" : g === "athletic" ? "ath"
-    : ids.includes(SCHEME_FOR_DAYS[days]) ? SCHEME_FOR_DAYS[days] : days >= 4 && ids.includes("ul") ? "ul" : "prog-beginner";
-  const list = ids.map(findScheme).filter(Boolean).sort((a, b) => (b.id === rec) - (a.id === rec));
-  $("welcomeStartNote").textContent = g === "endurance" ? "Wil je naar een 5 km, halve of hele marathon? Stel dat later in bij Doelen: dan maakt FPT een loopschema per week." : "Je kan dit later altijd wijzigen of een eigen routine maken.";
-  $("welcomeSchemes").innerHTML = list.map(s => `<button type="button" class="wl-scheme" data-s="${esc(s.id)}">${s.id === rec ? `<em class="wl-rec">Aanbevolen</em>` : ""}<b>${esc(s.name)}</b><small>${esc(s.days.map(d => d.name).join(" · "))}</small></button>`).join("");
-  $("welcomeSchemes").querySelectorAll("[data-s]").forEach(b => b.onclick = () => {
-    view = { scheme: b.dataset.s, day: 0 }; lsSet(LS_VIEW, view); closeWelcome(); showPage("train"); render(); window.scrollTo(0, 0);
-  });
-}
-showWelcome.wire = () => $("wlGoals").querySelectorAll("[data-goal]").forEach(b => b.onclick = () => { setTrainGoal(b.dataset.goal); $("wlGoals").innerHTML = goalButtons(); showWelcome.wire(); wlGo(wlAt + 1); });
 // First use: the device language is preselected, one tap picks yours and moves on.
 const LANG_PICK = { nl: "Kies je taal", en: "Choose your language", fr: "Choisissez votre langue", es: "Elige tu idioma", de: "Wähle deine Sprache",
   it: "Scegli la tua lingua", pt: "Escolha o seu idioma", ru: "Выберите язык", zh: "选择你的语言", ar: "اختر لغتك", hi: "अपनी भाषा चुनें",
@@ -252,48 +232,32 @@ function renderLangSlide(){
 // First open: language, then a welcome slide (swipe on or skip), the tabs, three examples, "Wat brengt je hier?" (wish.js), the film
 // that sets up your week in the app itself (tour-film.js), your week, sets, muscles, looks, then your profile with the start button.
 // The film shows how to pick and plan a routine, so the slides about that are only in the full tour.
-// The full tour (#uitleg) has all of these and the extra slides of WL_MORE, in chapters (tutorial.js). The first start stays short.
-const WL_SKIP = ["summary", "inzicht", "goal", "start"];
-const WL_MORE = ["inhoud", "app", "tekens", "woorden", "leesbaar", "schema", "eerste", "oefenset", "sets", "zwaar", "knoppen", "meldrust", "foutje", "planning", "eigen", "oefening", "meer", "volgen",
-  "kalender", "vast", "doelen", "beginscherm", "gegevens", "nieuw", "hulp"];
-const WL_SKIP_FIRST = [...WL_SKIP, ...WL_MORE], WL_SKIP_REPLAY = NATIVE ? [...WL_SKIP, "beginscherm"] : WL_SKIP;
+// The full tour (#uitleg) has all of these and the slides of WL_MORE, in chapters (tutorial.js). The first start stays short.
 let wlReplay = false, wlAsk = false;   // wlAsk: only the trainer's question again, opened from Planning (trainerAsk)
 const wlSex = () => $("wSex").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === sexOf()));
 const wlSlides = () => [...document.querySelectorAll(".wl-slide")].filter(sl => !sl.hidden);
 function showWelcome(replay, ask){
   wlReplay = !!replay; wlAsk = !!ask;
   wlEmpty(); wlBase = null; $("wlWish").value = ""; renderWish(); wlExamples();
-  $("wlGoals").innerHTML = goalButtons();
-  showWelcome.wire();
   if (!localStorage.getItem("ppl.lang") && !prefs.lang) setLang(deviceLang());
   renderLangSlide();
-  welcomeSchemeList();
-  $("welcomeSchemes").querySelectorAll("[data-s]").forEach(b => b.onclick = () => {
-    view = { scheme: b.dataset.s, day: 0 }; lsSet(LS_VIEW, view); closeWelcome(); showPage("train"); render(); window.scrollTo(0, 0);
-  });
   const pr = prefs.profile || {}, kg0 = latestBw();
   birthShow("wBirth", pr.birth); $("wAgeNote").textContent = ageNote(pr); $("wHeight").value = heightShown(pr.height); $("wHeightIn").value = inchShown(pr.height); $("wHeightIn").parentElement.hidden = !isImp(); $("wHUnit").textContent = isImp() ? "ft" : "cm"; $("wHeight").placeholder = isImp() ? "5" : "178"; $("wWeight").value = kg0 ? fmt(toU(kg0)) : ""; $("wWUnit").textContent = U(); wlSex();
   if (wlReplay) bookOrder();
-  if (NATIVE) document.querySelectorAll(".wl-slide [data-web]").forEach(x => { x.hidden = true; });   // no browser around the app
   $("obGo").hidden = wlReplay;   // the first open ends on the profile: start from there
   $("wlLogo").innerHTML = document.querySelector(".brand .logo").outerHTML;
   $("wlIntro").textContent = wlReplay ? "Dit is de volledige uitleg, met alle functies en planningstools." : "Eén app voor je hele training, in vier tabbladen.";
-  const skip = replay ? WL_SKIP_REPLAY : WL_SKIP_FIRST;
-  document.querySelectorAll(".wl-slide").forEach(sl => { sl.hidden = wlAsk ? !["kies", "klaar"].includes(sl.dataset.wl) : skip.includes(sl.dataset.wl); });
+  document.querySelectorAll(".wl-slide").forEach(sl => { sl.hidden = wlAsk ? !["kies", "klaar"].includes(sl.dataset.wl) : NATIVE && sl.dataset.wl === "beginscherm"; });
   $("wlFilm").hidden = wlAsk; $("wlSwap").hidden = !wlAsk || !planCount();
   $("wlDots").innerHTML = wlSlides().length > 9 ? "" : wlSlides().map(() => "<i></i>").join("");   // the full tour: no room for dots on a phone, the count on top is enough
   $("welcome").hidden = false;
   wlPictures(); drawTrainers();
   wlGo(0);
 }
-// The pictures on the how-to slides: the first schemes and days as chips, and the muscle map of an example week.
+// The muscle map of an example week.
 const WL_SAMPLE = { "Borst": 12, "Voorkant schouders": 11, "Zijkant schouders": 8, "Biceps": 14, "Triceps": 12, "Lats": 11, "Bovenrug": 9,
   "Trapezius": 6, "Achterkant schouders": 7, "Onderarmen": 6, "Buikspieren": 5, "Quadriceps": 7, "Hamstrings": 4, "Billen": 4, "Kuiten": 2 };
 function wlPictures(){
-  const chips = (names) => names.map((n, i) => `<span${i ? "" : ' class="on"'}>${esc(n)}</span>`).join("");
-  const list = ["pp2", "ul", "ppl"].map(findScheme).filter(Boolean);
-  $("wlPick").innerHTML = chips(list.map(s => s.name));
-  $("wlPickDays").innerHTML = chips(list[0].days.map(d => d.name));
   // the map and its colour key, without the "tap a muscle" line (that one has an id of the real map)
   $("wlBody").innerHTML = bodyMapSvg(WL_SAMPLE).replace(/<p class="bm-info"[\s\S]*?<\/p>/, "");
 }
@@ -314,8 +278,8 @@ function wlGo(i){
   const kies = slides.findIndex(sl => sl.dataset.wl === "kies"), film = !wlAsk && kies >= 0 && (wlReplay ? slides[wlAt].dataset.wl === "klaar" : wlAt > kies) && wlReady() && filmSeen !== wlSig();
   if (kies >= 0 && (film || (!wlReplay && !wlReady()))) wlAt = Math.min(wlAt, kies);
   if (slides[wlAt].dataset.wl === "klaar") renderDone();
-  if (slides[wlAt].dataset.wl === "start") welcomeSchemeList();   // follows the goal picked a few slides earlier
   wlLook(slides[wlAt].dataset.wl === "weergave");
+  if (wlReplay) fillShots(slides[wlAt]);
   wlDemos(slides[wlAt]);
   $("wlTrack").parentElement.scrollLeft = 0; // focus moving inside a slide must not shift the strip
   $("wlTrack").style.transform = `translateX(${(document.documentElement.dir === "rtl" ? 1 : -1) * wlAt * 100}%)`;
@@ -344,7 +308,7 @@ function openingDone(now){
 function closeWelcome(done){
   if (["#welkom", "#uitleg"].includes(location.hash)) try { history.replaceState(null, "", location.pathname + location.search); } catch {}
   if (window.FPT_TOUR) return location.reload();   // the slides from the link #welkom or #uitleg: back to your own app and data
-  if (wlAsk && done !== true) wlEmpty(); wlAsk = false; openingDone(); wlLook(false); $("welcome").hidden = true; wlApply(); if (!lsGet("ppl.welcomed", false) || !(prefs.dev || {})["ppl.welcomed"]) devSet("ppl.welcomed", true); }
+  if (wlAsk && done !== true) wlEmpty(); wlAsk = false; openingDone(); wlLook(false); shotsDone(); $("welcome").hidden = true; wlApply(); if (!lsGet("ppl.welcomed", false) || !(prefs.dev || {})["ppl.welcomed"]) devSet("ppl.welcomed", true); }
 // "Over jou": the answers go through the same saving as the profile in Instellingen.
 $("wHeightIn").addEventListener("change", () => $("wHeight").dispatchEvent(new Event("change")));
 [["wBirth", "pBirth"], ["wHeight", "pHeight"], ["wWeight", "pWeight"]].forEach(([w, p]) => $(w).addEventListener("change", () => { $(p).value = $(w).value; if (w === "wHeight") $("pHeightIn").value = $("wHeightIn").value; saveProfileField(p); if (w === "wBirth") $("wAgeNote").textContent = ageNote(prefs.profile || {}); }));

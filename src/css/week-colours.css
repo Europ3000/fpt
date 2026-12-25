@@ -40,8 +40,8 @@ button.cal-d{font:inherit;font-size:.85rem;padding:5px 0;background:none;cursor:
 .goal-plan{margin:-4px 0 14px}
 .pl-row.goal-row{--c1:var(--ember)}
 .wp .wp-km{font-size:.62rem;font-weight:600;white-space:nowrap}
-#raceBody{display:grid;gap:8px}
-#raceBody p{margin:0}
+:is(#raceBody,[data-id="raceBody"]){display:grid;gap:8px}
+:is(#raceBody,[data-id="raceBody"]) p{margin:0}
 .rp-pick{margin-bottom:2px}
 .rp-head{font-size:1.05rem;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
 .rp-head span{color:var(--muted);font-size:.88rem}
@@ -96,11 +96,11 @@ button.cal-d{font:inherit;font-size:.85rem;padding:5px 0;background:none;cursor:
 .le-delday{font:inherit;font-weight:600;font-size:.88rem;background:none;border:0;color:var(--ember);text-decoration:underline;cursor:pointer;justify-self:start;padding:4px 0}
 .h-share{gap:8px}
 /* Blue next to the main colour: the export buttons */
-:root[data-style] :is(#calIcs,.cal-ranges .save){background:var(--teal);box-shadow:none}
+:root[data-style] :is(#calIcs,[data-id=calIcs],.cal-ranges .save){background:var(--teal);box-shadow:none}
 /* Sets per muscle group: the colours the note under it describes, in every style */
-:root[data-style] #musBars .mb .mb-fill{background:color-mix(in srgb,var(--muted) 65%,transparent);box-shadow:none}
-:root[data-style] #musBars .mb.ok .mb-fill{background:#22a55a}
-:root[data-style] #musBars .mb.high .mb-fill{background:#f08a24}
+:root[data-style] :is(#musBars,[data-id="musBars"]) .mb .mb-fill{background:color-mix(in srgb,var(--muted) 65%,transparent);box-shadow:none}
+:root[data-style] :is(#musBars,[data-id="musBars"]) .mb.ok .mb-fill{background:#22a55a}
+:root[data-style] :is(#musBars,[data-id="musBars"]) .mb.high .mb-fill{background:#f08a24}
 .acct{margin:10px 0 14px;display:grid;gap:6px}
 .acct-h{font-weight:700;margin:0}
 .danger-btn{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}

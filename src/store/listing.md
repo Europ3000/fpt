@@ -44,7 +44,7 @@ VOOR WIE
 UITLEG EN PLANNING
 • Oefeningen met uitleg en animaties, en de spiergroepen die je traint.
 • Kalender en een heatmap van je trainingsjaar.
-• Voortgang: sets per spiergroep en hoe je evolueert over weken en maanden.
+• Data: sets per spiergroep en hoe je evolueert over weken en maanden.
 
 KOPPELINGEN EN SYNC
 • Health Connect: leest op jouw verzoek gewicht en activiteiten (bv. van Samsung Health).

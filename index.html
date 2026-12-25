@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-chBS5ekIkgKsHHMA5Bup6kiXt58ljc+xHoH55lvC3oM=' 'sha256-waT/ewApQ6Fq+2y6ivGo1cHreHYLr6IYkPl7sEJDMjo=' 'sha256-oV1BN42bpsdodaVCTntoDjgkI+LSKK6vvsfKNmi2GjA='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-chBS5ekIkgKsHHMA5Bup6kiXt58ljc+xHoH55lvC3oM=' 'sha256-MfFVabggmr5OQMFoe4IgvlgRDo3R8gACvEBJLXg0Ge4=' 'sha256-FTlQdp/1UCIBw1z03qZxHI0yc4UqfTEsc6rpALSNKmE='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=bc38b98861">
+<link rel="preload" as="script" href="app.js?v=f4df440c3f">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi", "tr", "id", "ja"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=8d8ff49d09", "fr": "i18n/fr.js?v=5710c7ee28", "es": "i18n/es.js?v=effdc991c6", "de": "i18n/de.js?v=c8d6462b9c", "it": "i18n/it.js?v=8096429e92", "pt": "i18n/pt.js?v=cc6b66fd2a", "ru": "i18n/ru.js?v=91cbffc710", "zh": "i18n/zh.js?v=1f6c424b67", "ar": "i18n/ar.js?v=9de1113563", "hi": "i18n/hi.js?v=4ed32941b9", "tr": "i18n/tr.js?v=77775cf7cc", "id": "i18n/id.js?v=3e31703b7e", "ja": "i18n/ja.js?v=bc77910475"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=1a5a6b7ea4", "fr": "i18n/fr.js?v=b4a6716d29", "es": "i18n/es.js?v=c5d7cf2f17", "de": "i18n/de.js?v=18f24fa00e", "it": "i18n/it.js?v=acb1b3275e", "pt": "i18n/pt.js?v=2979060346", "ru": "i18n/ru.js?v=86d8623498", "zh": "i18n/zh.js?v=cfa5fb7075", "ar": "i18n/ar.js?v=097cd43fac", "hi": "i18n/hi.js?v=6a6ad9518e", "tr": "i18n/tr.js?v=d4464a6fdc", "id": "i18n/id.js?v=d7b0d31cdf", "ja": "i18n/ja.js?v=a8b3c3c199"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -978,8 +978,7 @@ body.rest-each #restBar{display:none}
 .cal-add input,.cal-add select{font:inherit;font-size:1rem;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px}
 .cal-add .save{min-height:46px}
 .cal-ranges{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-#calMsg:empty{display:none}
-#calMsg:empty{display:none}
+:is(#calMsg,[data-id="calMsg"]):empty{display:none}
 
 /* Profile and metrics */
 .prof-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -1201,11 +1200,11 @@ body.rest-each #restBar{display:none}
 .tile small.up,.tile small.down{font-size:.75rem;letter-spacing:0;text-transform:none}
 .tiles.rep .tile small:not(.up):not(.down):last-child{letter-spacing:0;text-transform:none}
 .weeks.vol .wk b{font-size:.68rem}
-#volGroup{font:inherit;font-weight:600;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;align-self:flex-start}
+:is(#volGroup,[data-id="volGroup"]){font:inherit;font-weight:600;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;align-self:flex-start}
 
 .records-list[hidden]{display:none}
 /* Hypes: year film and challenge of the month (hype.js) */
-#frHype h3{margin:16px 0 8px}
+:is(#frHype,[data-id="frHype"]) h3{margin:16px 0 8px}
 .ch-card,.yr-card{display:grid;gap:10px;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);margin-top:10px}
 .ch-card.ok{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 10%,var(--card))}
 .yr-card{grid-template-columns:auto 1fr;align-items:center;background:color-mix(in srgb,var(--ember) 9%,var(--card));border-color:color-mix(in srgb,var(--ember) 35%,transparent)}
@@ -1220,7 +1219,7 @@ body.rest-each #restBar{display:none}
 .ch-n{font-weight:700}
 .ch-card .seg button{flex:1}
 .ch-card .seg span{display:block}
-#frHype .label{margin:14px 0 6px}
+:is(#frHype,[data-id="frHype"]) .label{margin:14px 0 6px}
 .ch-dots{display:flex;flex-wrap:wrap;gap:6px}
 .ch-dots i{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);box-sizing:border-box}
 .ch-dots i.on{background:var(--teal);border-color:var(--teal)}
@@ -1327,8 +1326,8 @@ body.rest-each #restBar{display:none}
 .wl-view{overflow:hidden;overflow:clip;margin:0 -4px}   /* clip: typing on a slide cannot shift the strip */
 .wl-track{display:flex;transition:transform .35s cubic-bezier(.3,.7,.2,1)}
 .wl-slide{flex:0 0 100%;min-width:0;padding:0 4px;display:flex;flex-direction:column;gap:10px;min-height:min(430px,62vh)}
-.wl-slide h2{font-family:var(--display);font-weight:800;font-variation-settings:"SOFT" 100,"WONK" 1;font-size:1.55rem;line-height:1.12;margin:0;text-wrap:balance}
-.wl-slide p{margin:0;font-size:.95rem}
+.wl-slide h2:where(:not(.shot *)){font-family:var(--display);font-weight:800;font-variation-settings:"SOFT" 100,"WONK" 1;font-size:1.55rem;line-height:1.12;margin:0;text-wrap:balance}
+.wl-slide p:where(:not(.shot *)){margin:0;font-size:.95rem}
 .wl-kicker{font-size:.72rem!important;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ember)}
 .wl-hero{align-items:center;text-align:center;justify-content:center;gap:14px}
 .wl-hero{gap:12px}
@@ -1358,9 +1357,6 @@ body.rest-each #restBar{display:none}
 .wl-tabs b{color:var(--ember);font-size:.95rem}
 .wl-tabs small{color:var(--muted);font-size:.82rem;line-height:1.35}
 .wl-tabs.wl-stack li{grid-template-columns:minmax(0,1fr);gap:1px;padding:7px 12px}
-.wl-tabs.wl-btns{gap:6px}
-.wl-tabs.wl-btns li{grid-template-columns:5.8rem minmax(0,1fr);padding:6px 8px}
-.wl-btns b{justify-self:stretch;text-align:center;padding:4px 2px;border-radius:999px;border:1.5px solid var(--ember);font-size:.85rem;overflow-wrap:anywhere}
 .wl-again{padding:10px 12px;gap:8px;font-size:.9rem}
 .wl-again .wl-chips{align-items:center;gap:4px 6px}
 .wl-again .wl-chips span{display:inline-flex;align-items:center;gap:5px;font-size:.8rem;padding:5px 10px}
@@ -1386,32 +1382,15 @@ body.rest-each #restBar{display:none}
 .wl-set .seg{margin-inline-start:auto}
 .wl-set .seg span{font-size:.82rem;font-weight:600;border-radius:8px;padding:6px 10px;color:var(--muted)}
 .wl-set .seg span.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
-.wl-arrow{text-align:center;color:var(--ember);font-weight:800;line-height:1}
 .wl-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .wl-chips span{padding:6px 12px;border-radius:999px;background:var(--card);border:1.5px solid var(--line);font-size:.85rem;font-weight:700}
 .wl-chips span.on{background:var(--ember-soft);border-color:var(--ember);color:var(--ember)}
 .wl-chips.days span{border-radius:8px}
 .wl-slide .wl-body svg{max-width:220px}
 .wl-body .bm{cursor:default;pointer-events:none}
-.wl-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-.wl-week span{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:8px;background:var(--card);border:1.5px solid var(--line);font-size:.7rem;font-weight:700;color:var(--muted);min-width:0;overflow:hidden}
-.wl-week small{font-size:.65rem;font-weight:600}
-.wl-week span.on{background:var(--ember-soft);border-color:var(--ember);color:var(--ember)}
-.wl-week span.on.two{background:var(--teal-soft);border-color:var(--teal);color:var(--teal)}
-.wl-bars{display:flex;align-items:flex-end;gap:8px;height:110px;padding:10px 12px 0;background:var(--paper);border-radius:14px;border:1.5px solid color-mix(in srgb,var(--ink) 14%,transparent)}
-.wl-bars i{flex:1;height:var(--h);border-radius:6px 6px 0 0;background:linear-gradient(var(--ember),color-mix(in srgb,var(--ember) 60%,var(--mustard)))}
-.wl-bars i:last-child{background:var(--teal)}
 .wl-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:.95rem}
 .wl-list li{display:flex;gap:8px;align-items:baseline}
 .wl-list li::before{content:"✓";color:var(--teal);font-weight:800}
-.wl-sumlist{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
-.wl-sumlist li{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--ember-soft);border:1.5px solid var(--line)}
-.wl-sumlist li>span{font-size:1.5rem;line-height:1}
-.wl-sumlist b{display:block;font-size:.98rem}
-.wl-sumlist small{display:block;color:var(--muted);font-size:.8rem;line-height:1.35}
-.wl-goal .goal-pick{overflow-y:auto;max-height:calc(100vh - 300px);max-height:calc(100dvh - 300px);min-height:190px;padding:2px 3px 4px;margin:0 -3px}
-.wl-goal .goal-opt{padding:9px 12px}
-.wl-goal .goal-opt small{font-size:.74rem;line-height:1.3}
 .wl-need{color:var(--ember);font-weight:600}
 /* "Wat brengt je hier?": the answer, what FPT read in it, the days; and the week after the film */
 .wl-wish{gap:9px}
@@ -1467,7 +1446,6 @@ body.rest-each #restBar{display:none}
 .filming .toast{visibility:hidden}
 @media (prefers-reduced-motion:reduce){.film-dot.tap,.film-dot.tap::after{animation:none}.film-bar i,.film-ring,.film-dot{transition:none}}
 #wlNext:disabled{opacity:.4;cursor:default}
-.wl-schemes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow-y:auto;max-height:46vh;padding:2px 3px 4px}
 .wl-scheme{font:inherit;text-align:left;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;cursor:pointer;
   background:var(--paper);color:var(--ink);border:1.5px solid color-mix(in srgb,var(--ink) 16%,transparent);box-shadow:2px 2px 0 var(--shadow)}
 .wl-scheme b{font-size:.95rem}
@@ -1556,8 +1534,8 @@ body.rest-each #restBar{display:none}
 .wl-pp.off{opacity:0}
 .wl-ov .pick-card{position:relative;min-height:48px;padding:6px 11px}
 .wl-ov .pick-card b{font-size:.86rem;line-height:1.2}
-.wl-slide .pick-cats{gap:5px}
-.wl-slide .pick-cats .chip{padding:5px 10px;font-size:.8rem;min-height:34px}
+.wl-ex .pick-cats{gap:5px}
+.wl-ex .pick-cats .chip{padding:5px 10px;font-size:.8rem;min-height:34px}
 .wl-ov .tapped::after{content:"";position:absolute;right:14px;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:50%;box-sizing:border-box;background:color-mix(in srgb,var(--ember) 45%,transparent);border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.4);animation:op-show .3s both,film-tap .34s .5s ease-out}
 [dir=rtl] .wl-ov .tapped::after{right:auto;left:14px}
 .first .wl.wl.see{background-color:color-mix(in srgb,var(--card) 30%,transparent);background-image:none;border-color:transparent;box-shadow:none}
@@ -1594,15 +1572,13 @@ body.rest-each #restBar{display:none}
 .wl-top{gap:12px}.wl-count{margin-inline-end:auto}
 .wl-full .wl-top .reset{align-self:center;min-height:44px;font-size:.95rem}
 .wl-full .wl-count{font-size:.85rem;letter-spacing:.02em}
-.wl-full .wl-slide p{font-size:1.05rem;line-height:1.4}
-.wl-full .wl-slide .note{font-size:.95rem}
+.wl-full .wl-slide p:where(:not(.shot *)){font-size:1.05rem;line-height:1.4}
+.wl-full .wl-slide .note:where(:not(.shot *)){font-size:.95rem}
 .wl-full .wl-kicker{display:none}
 .wl-full .wl-list{font-size:1.05rem;line-height:1.4;gap:10px}
 .wl-full .wl-tabs b{font-size:1.05rem}
 .wl-full .wl-hero .wl-tabs li{grid-template-columns:7.6rem minmax(0,1fr)}
 .wl-full .wl-tabs small{font-size:.98rem;line-height:1.4;color:var(--ink)}
-.wl-full .wl-tabs.wl-btns li{grid-template-columns:minmax(0,1fr);gap:5px}
-.wl-full .wl-btns b{justify-self:start;padding:4px 12px}
 .wl-full .wl-next-btn{flex:1;min-height:52px;white-space:normal}
 .wl-full .wl-back{min-height:52px}
 .wl-full .wl-dots{display:none}
@@ -1611,21 +1587,25 @@ body.rest-each #restBar{display:none}
 .wl-book i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ember);color:#fff;font-style:normal;font-weight:800}
 .wl-book span{min-width:0}.wl-book b,.wl-book small{display:block}
 .wl-book b{font-size:1.08rem}.wl-book small{font-size:.92rem}
-.wl-tabs.wl-signs{gap:6px}
-.wl-tabs.wl-signs li{grid-template-columns:3.2rem minmax(0,1fr);padding:6px 10px}
-.wl-signs b{text-align:center;font-size:1.35rem!important;line-height:1.2;white-space:nowrap}
-.wl-signs svg{display:block;margin:0 auto;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .wl-steps{margin:0;padding:0;list-style:none;counter-reset:wl;display:flex;flex-direction:column;gap:10px;font-size:1.05rem;line-height:1.4}
 .wl-steps li{display:flex;gap:10px;align-items:flex-start;counter-increment:wl}
 .wl-steps li::before{content:counter(wl);flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ember);color:#fff;font-weight:800;font-size:.95rem}
 .wl-slide .wl-trysay{font-weight:700;min-height:4.2em}
-.wl-try{gap:10px}
-.wl-tryrow{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px;align-items:center;text-align:center}
-.wl-tryrow b{font-size:1.3rem}
-.wl-step{font:inherit;font-weight:700;font-size:1.1rem;min-height:52px;border-radius:12px;border:0;background:var(--blue-soft);color:var(--blue);cursor:pointer}
-.wl-try .save,.wl-try .ghost{min-height:52px}
-.wl-tried span:first-child{color:var(--teal);font-weight:800}
 .wl-full .wl-tryrest{text-align:center;font-size:1.3rem}
+/* a real piece of the app in a slide (tour-shots.js), scaled to its width, with numbers that match the list under it */
+.shot{position:relative;overflow:hidden;flex:none;border-radius:14px;background:var(--paper);border:1.5px solid color-mix(in srgb,var(--ink) 22%,transparent)}
+.shot[hidden]{display:none}
+.shot-in{position:absolute;inset-inline-start:0;transform-origin:0 0;padding:22px 28px 16px;box-sizing:content-box;display:flex;flex-direction:column;gap:12px;font-size:1rem;line-height:1.45}
+[dir=rtl] .shot-in{transform-origin:100% 0}
+.shot[inert] .shot-in{pointer-events:none}
+.shot-in>*{margin:0;flex:none}
+.shot-in>.rest{position:static}
+.shot.cut::after{content:"";position:absolute;inset:auto 0 0;height:44px;background:linear-gradient(transparent,var(--paper))}
+.shot.wait .shot-in{opacity:.45}
+.shot-pin{position:absolute;z-index:1;box-sizing:border-box;border:2.5px solid var(--ember);border-radius:12px;pointer-events:none}
+.shot-pin b{position:absolute;top:-19px;left:50%;margin-left:-12px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ember);color:#fff;font-size:.85rem;font-weight:800;line-height:1;box-shadow:0 0 0 2px var(--card)}
+.shot-pin.side b{top:50%;margin:-12px 0 0;left:-23px}
+[dir=rtl] .shot-pin.side b{left:auto;right:-23px}
 /* ---------- Your trainer: the figure with its speech balloon (tour and Planning), see js/trainer.js ---------- */
 .trainer-row{display:flex;align-items:center;gap:14px}
 .trainer-fig{flex:none;width:92px;height:97px;display:block;overflow:visible}
@@ -2020,8 +2000,8 @@ button.cal-d{font:inherit;font-size:.85rem;padding:5px 0;background:none;cursor:
 .goal-plan{margin:-4px 0 14px}
 .pl-row.goal-row{--c1:var(--ember)}
 .wp .wp-km{font-size:.62rem;font-weight:600;white-space:nowrap}
-#raceBody{display:grid;gap:8px}
-#raceBody p{margin:0}
+:is(#raceBody,[data-id="raceBody"]){display:grid;gap:8px}
+:is(#raceBody,[data-id="raceBody"]) p{margin:0}
 .rp-pick{margin-bottom:2px}
 .rp-head{font-size:1.05rem;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
 .rp-head span{color:var(--muted);font-size:.88rem}
@@ -2076,11 +2056,11 @@ button.cal-d{font:inherit;font-size:.85rem;padding:5px 0;background:none;cursor:
 .le-delday{font:inherit;font-weight:600;font-size:.88rem;background:none;border:0;color:var(--ember);text-decoration:underline;cursor:pointer;justify-self:start;padding:4px 0}
 .h-share{gap:8px}
 /* Blue next to the main colour: the export buttons */
-:root[data-style] :is(#calIcs,.cal-ranges .save){background:var(--teal);box-shadow:none}
+:root[data-style] :is(#calIcs,[data-id=calIcs],.cal-ranges .save){background:var(--teal);box-shadow:none}
 /* Sets per muscle group: the colours the note under it describes, in every style */
-:root[data-style] #musBars .mb .mb-fill{background:color-mix(in srgb,var(--muted) 65%,transparent);box-shadow:none}
-:root[data-style] #musBars .mb.ok .mb-fill{background:#22a55a}
-:root[data-style] #musBars .mb.high .mb-fill{background:#f08a24}
+:root[data-style] :is(#musBars,[data-id="musBars"]) .mb .mb-fill{background:color-mix(in srgb,var(--muted) 65%,transparent);box-shadow:none}
+:root[data-style] :is(#musBars,[data-id="musBars"]) .mb.ok .mb-fill{background:#22a55a}
+:root[data-style] :is(#musBars,[data-id="musBars"]) .mb.high .mb-fill{background:#f08a24}
 .acct{margin:10px 0 14px;display:grid;gap:6px}
 .acct-h{font-weight:700;margin:0}
 .danger-btn{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}
@@ -2095,11 +2075,11 @@ button.cal-d{font:inherit;font-size:.85rem;padding:5px 0;background:none;cursor:
 .acct-or{margin-top:6px !important}
 /* ---------- Phones: every width from 320 px up; text, layout and tap targets ---------- */
 /* "+2,5" and "+30 s" keep their sign in front in right-to-left languages (Arabic) */
-.rstep,#restPlus{direction:ltr;unicode-bidi:isolate}
+.rstep,#restPlus,[data-id=restPlus]{direction:ltr;unicode-bidi:isolate}
 /* a long exercise name must not widen the page (the select's own minimum width is its longest option) */
-#chartEx{flex:1 1 0;min-width:0;text-overflow:ellipsis}
-#chartAllToggle{flex:none}
-#chartEx{font:inherit;font-weight:600;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;max-width:100%;min-height:42px}
+:is(#chartEx,[data-id="chartEx"]){flex:1 1 0;min-width:0;text-overflow:ellipsis}
+:is(#chartAllToggle,[data-id="chartAllToggle"]){flex:none}
+:is(#chartEx,[data-id="chartEx"]){font:inherit;font-weight:600;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;max-width:100%;min-height:42px}
 .mod-toggle{min-height:40px}
 h1,h2,h3{overflow-wrap:anywhere}
 .sub-toggle{padding-block:8px}
@@ -2785,16 +2765,6 @@ h1,h2,h3{overflow-wrap:anywhere}
         <h2 id="wlLangTitle" translate="no"></h2>
         <div class="wl-langgrid" id="wlLangs" role="group" translate="no"></div>
       </section>
-      <section class="wl-slide wl-sum" data-wl="summary">
-        <p class="wl-kicker">Fitness Progress Tracker</p>
-        <h2>Wat doet FPT voor jou?</h2>
-        <ul class="wl-sumlist">
-          <li><span aria-hidden="true">🏋️</span><div><b>Eén oefening tegelijk</b><small>Voorbeeld, voorstel en rusttimer staan klaar.</small></div></li>
-          <li><span aria-hidden="true">📈</span><div><b>Elke week een beetje sterker</b><small>FPT rekent je volgende gewicht en reps uit.</small></div></li>
-          <li><span aria-hidden="true">📊</span><div><b>Zie wat je bereikt</b><small>Grafieken, records, kalender en herstel per spiergroep.</small></div></li>
-        </ul>
-        <p class="note">Je gegevens zijn alleen voor jou en blijven op je eigen toestel of in je eigen account.</p>
-      </section>
       <section class="wl-slide wl-hero" data-wl="hero">
         <div class="wl-logo" id="wlLogo"></div>
         <h2 id="welcomeTitle">Welkom bij <span>Fitness Progress Tracker</span></h2>
@@ -2804,22 +2774,6 @@ h1,h2,h3{overflow-wrap:anywhere}
           <li><b>Training</b><small>Hier train je: kies je dag en log je sets.</small></li>
           <li><b>Data</b><small>Grafieken, rapporten, je lichaam en je logboek.</small></li>
           <li><b>Planning</b><small>Je week, de kalender en je doelen.</small></li>
-        </ul>
-      </section>
-      <section class="wl-slide" data-wl="schema">
-        <p class="wl-kicker">Routine kiezen</p>
-        <h2>Zo kies je je routine</h2>
-        <p>Open het tabblad <b>Training</b>. Bovenaan staat je routine. Tik op <b>Wissel</b> om een ander te kiezen.</p>
-        <div class="wl-mock" aria-hidden="true">
-          <div class="wl-chips" id="wlPick"></div>
-          <div class="wl-arrow">↓</div>
-          <div class="wl-chips days" id="wlPickDays"></div>
-        </div>
-        <ul class="wl-list">
-          <li><span>Tik op een routine en daarna op de dag die je gaat doen.</span></li>
-          <li><span>Heb je een vast weekschema? Dan kies je meteen op welke dagen het komt.</span></li>
-          <li><span>Tik op de i naast je routine om te lezen hoe vaak je ze doet.</span></li>
-          <li><span>Met + Nieuwe routine maken stel je je eigen routine samen.</span></li>
         </ul>
       </section>
       <section class="wl-slide wl-ex" data-wl="vbpush">
@@ -2862,139 +2816,11 @@ h1,h2,h3{overflow-wrap:anywhere}
         <p class="note">Iets anders? Ga terug en pas je antwoord aan.</p>
         <p class="note wl-need" id="wlSwap" hidden>Dit vervangt je huidige weekplanning. Je logboek blijft.</p>
       </section>
-      <section class="wl-slide" data-wl="sets">
-        <p class="wl-kicker">Training</p>
-        <h2>Zo log je je sets</h2>
-        <div class="wl-mock" aria-hidden="true">
-          <div class="wl-chips"><span>80 kg</span><span translate="no">× 8</span><span class="on">✓</span></div>
-        </div>
-        <ul class="wl-list">
-          <li><span>Vul je gewicht en herhalingen in en tik op ‘Set opslaan’. Laat je de vakjes leeg, dan telt het grijze voorstel.</span></li>
-          <li><span>De rusttimer start vanzelf. Daarna volgt je volgende set.</span></li>
-          <li><span>Op elke kaart vind je een voorbeeld met uitleg en de spiergroepen die je traint.</span></li>
-          <li><span>Toestel bezet? Tik op ⇄ en kies een gelijkwaardige oefening.</span></li>
-          <li><span><b>Einde training</b> onderaan bewaart je training en toont je records.</span></li>
-        </ul>
-      </section>
-      <section class="wl-slide" data-wl="knoppen">
-        <p class="wl-kicker">Training</p>
-        <h2>De knoppen boven je oefeningen</h2>
-        <ul class="wl-tabs wl-btns">
-          <li><b>Wissel</b><small>Kies een andere routine, zoek er een of maak er zelf een.</small></li>
-          <li><b>Start training</b><small>Begin je training. Je ziet één oefening per keer; met Opties → Alles tonen zie je alles.</small></li>
-          <li><b>Oefeningen aanpassen</b><small>Oefeningen toevoegen, verplaatsen of verwijderen.</small></li>
-          <li><b>Opties</b><small>Extra keuzes, zoals opwarmsets, alle oefeningen tonen en een melding na je rust.</small></li>
-        </ul>
-      </section>
-      <section class="wl-slide" data-wl="eigen">
-        <p class="wl-kicker">Eigen routine</p>
-        <h2>Zo maak je zelf een routine</h2>
-        <div class="wl-mock" aria-hidden="true">
-          <div class="wl-chips days"><span class="on">Naam</span><span>Dagen</span><span>Oefeningen</span></div>
-        </div>
-        <ul class="wl-list">
-          <li><span>Tik in Training op Wissel, kies een categorie en tik op + Nieuwe routine maken.</span></li>
-          <li><span>Geef ze een naam en begin leeg, met een sjabloon of met een kopie van een routine die je al hebt.</span></li>
-          <li><span>Voeg dagen toe en tik per dag de oefeningen aan die je wil doen.</span></li>
-        </ul>
-        <p class="note">Je eigen routine staat daarna gewoon tussen de andere. Wijzigen kan altijd met Oefeningen aanpassen.</p>
-      </section>
-      <section class="wl-slide" data-wl="oefening">
-        <p class="wl-kicker">Oefeningen</p>
-        <h2>Zo voeg je oefeningen toe of maak je er zelf een</h2>
-        <ul class="wl-list">
-          <li><span>Kies je dag en tik boven je oefeningen op Oefeningen aanpassen.</span></li>
-          <li><span>Onder je routine zoek je een oefening, bv. op borst of curl, tik je op een spier of kies je een categorie. Tik op een oefening en ze staat meteen op je dag.</span></li>
-          <li><span>Staat ze er niet bij? Typ zelf een naam en voeg ze toe als eigen oefening.</span></li>
-          <li><span>Bij Meer opties kies je sets, herhalingen, rust, hoe je meet (kg, reps, seconden) en op welke dagen ze komt.</span></li>
-          <li><span>Met de pijlen wijzig je de volgorde, met Verwijder haal je een oefening weg.</span></li>
-        </ul>
-      </section>
-      <section class="wl-slide" data-wl="meer">
-        <p class="wl-kicker">Training</p>
-        <h2>Meer dan krachttraining</h2>
-        <p>Tik in Training op Wissel en kies een categorie.</p>
-        <ul class="wl-tabs wl-stack">
-          <li><b>Groepslessen</b><small>Bv. HYROX, CrossFit en yoga.</small></li>
-          <li><b>Sport</b><small>Krachtschema's die passen bij je sport.</small></li>
-          <li><b>Cardio</b><small>Bv. lopen, fietsen en zwemmen.</small></li>
-          <li><b>Kinetherapie</b><small>Een programma per blessure, in fases met doelen.</small></li>
-          <li><b>Meditatie</b><small>Rustige sessies en ademhalingsoefeningen.</small></li>
-        </ul>
-      </section>
       <section class="wl-slide" data-wl="spieren">
         <p class="wl-kicker">Data</p>
         <h2>Zie welke spieren je traint</h2>
         <div class="bodymap wl-body" id="wlBody" aria-hidden="true"></div>
         <p>Tabblad <b>Data</b>, blok <b>Sets per spiergroep</b>: je laatste 7 dagen: hoe donkerder de spier, hoe meer sets. Richtlijn: 10–20 per week.</p>
-      </section>
-      <section class="wl-slide" data-wl="volgen">
-        <p class="wl-kicker">Data</p>
-        <h2>Volg je vooruitgang</h2>
-        <ul class="wl-tabs wl-stack">
-          <li><b>Vooruitgang</b><small>Een grafiek per oefening: zo zie je of je sterker wordt. Eronder staat je krachtniveau.</small></li>
-          <li><b>Balans en voorstellen</b><small>Hoe evenwichtig je traint, wat je kan toevoegen en je kracht in verhouding tot je lichaam.</small></li>
-          <li><b>Overzicht</b><small>Je trainingen, sets en cardio, met een week-, maand- en jaarrapport.</small></li>
-          <li><b>Lichaam</b><small>Je gewicht en taille in een grafiek met statistiek. Daaronder Gezondheid (van je Garmin via intervals.icu) en Energie (BMI en verbruik).</small></li>
-          <li><b>Logboek</b><small>Al je trainingen. Tik er een aan om ze te bekijken of te verbeteren.</small></li>
-        </ul>
-        <p class="note">Onder Meer blokken tonen vind je ook herstel, spierbalans, voeding en mijlpalen.</p>
-      </section>
-      <section class="wl-slide" data-wl="planning">
-        <p class="wl-kicker">Planning</p>
-        <h2>Zo plan je je week</h2>
-        <div class="wl-mock" aria-hidden="true">
-          <div class="wl-week"><span class="on"><small>ma</small>Push</span><span><small>di</small>Rust</span><span class="on two"><small>wo</small>Pull</span><span><small>do</small>Rust</span><span class="on"><small>vr</small>Push</span><span><small>za</small>Rust</span><span><small>zo</small>Rust</span></div>
-        </div>
-        <ul class="wl-list">
-          <li><span><b>Weekplanning</b>: tik aan op welke dagen je traint. FPT zet je trainingen om de beurt klaar.</span></li>
-          <li><span><b>Vast schema per dag</b>: kies zelf wat op welke weekdag komt. Stelde je bij de start je week in, dan staat dit al aan.</span></li>
-          <li><span><b>Kalender</b>: tik op een dag om te zien wat je deed of wat gepland staat.</span></li>
-          <li><span><b>Doelen</b>: kies een gewicht of prestatie met een einddatum.</span></li>
-        </ul>
-      </section>
-      <section class="wl-slide" data-wl="kalender">
-        <p class="wl-kicker">Planning</p>
-        <h2>Alle planningstools</h2>
-        <ul class="wl-tabs wl-stack">
-          <li><b>Gepland</b><small>Tik onder de kalender op Gepland: je komende trainingen onder elkaar.</small></li>
-          <li><b>Jaaroverzicht</b><small>Tik erop om het te openen. Elk vakje is een dag, zo zie je hoe vaak je traint.</small></li>
-          <li><b>Loopschema</b><small>Verschijnt als je bij Doelen een loopwedstrijd instelt: een plan per week dat meegroeit met je loopjes, met feedback op je vooruitgang.</small></li>
-          <li><b>Deloadweek</b><small>Tijd voor een lichtere week? Dan stelt FPT dat zelf voor in Training.</small></li>
-        </ul>
-      </section>
-      <section class="wl-slide" data-wl="vast">
-        <p class="wl-kicker">Planning</p>
-        <h2>Vaste dagen en je agenda</h2>
-        <ul class="wl-list">
-          <li><span>Altijd hetzelfde op dezelfde dag? Tik bij Weekplanning op Vast schema instellen en kies per dag wat je traint.</span></li>
-          <li><span>Met + naast een dag zet je er een tweede training bij, bv. kracht en core.</span></li>
-          <li><span>Wil je afwisselen, bv. core om de twee weken? Kies een cyclus van 2 tot 4 weken.</span></li>
-          <li><span>Met Exporteer naar je agenda zet je je geplande trainingen in de agenda van je telefoon.</span></li>
-        </ul>
-      </section>
-      <section class="wl-slide" data-wl="doelen">
-        <p class="wl-kicker">Doelen</p>
-        <h2>Zo kies je je doelen</h2>
-        <p>Je vindt ze op het tabblad Planning, in de blokken Trainingsdoel en Doelen.</p>
-        <ul class="wl-tabs wl-stack">
-          <li><b>Trainingsdoel</b><small>Spieropbouw, kracht, vetverlies, conditie of atletisch. FPT past herhalingen, rust en voorstellen eraan aan.</small></li>
-          <li><b>Lichaamsgewicht</b><small>Vul in wat je wil wegen en tegen wanneer.</small></li>
-          <li><b>Trainingen per week</b><small>Kies hoe vaak je wil trainen.</small></li>
-          <li><b>Oefening of cardio</b><small>Kies een categorie of zoek, dan een soort doel (bv. je zwaarste set of een afstand) en een datum.</small></li>
-          <li><b>Wedstrijd</b><small>Loop je een wedstrijd? Dan krijg je een loopschema per week.</small></li>
-        </ul>
-        <p class="note">Bij elk doel zie je hoe ver je staat, met een plan en tips.</p>
-      </section>
-      <section class="wl-slide" data-wl="gegevens">
-        <p class="wl-kicker">Handig om te weten</p>
-        <h2>Je gegevens en delen</h2>
-        <ul class="wl-list">
-          <li><span>Geen account nodig. Met een gratis account staan je gegevens op al je toestellen.</span></li>
-          <li><span>Zonder account download je best af en toe een back-up, bij Instellingen → Account en gegevens.</span></li>
-          <li><span>Kom je van Hevy, Strong, FitNotes of JEFIT? Importeer daar ook je oude trainingen.</span></li>
-          <li><span>Met de deelknop rechtsboven deel je routines en doelen met vrienden en koppel je andere sport-apps.</span></li>
-        </ul>
       </section>
       <section class="wl-slide" data-wl="weergave">
         <p class="wl-kicker">Instellingen</p>
@@ -3012,153 +2838,6 @@ h1,h2,h3{overflow-wrap:anywhere}
           <div class="wl-chips"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg> Instellingen</span><i aria-hidden="true">→</i><span class="on">Uitleg opnieuw tonen</span></div>
         </div>
       </section>
-      <section class="wl-slide" data-wl="inhoud">
-        <p class="wl-kicker">Volledige uitleg</p>
-        <h2>Wat wil je leren?</h2>
-        <p>Kies een hoofdstuk, of lees alles na elkaar met Volgende.</p>
-        <div class="wl-book" id="wlBook"></div>
-        <p class="note">Dit is een oefenversie: wat je hier kiest of invult, verandert je eigen gegevens niet.</p>
-      </section>
-      <section class="wl-slide" data-wl="app">
-        <p class="wl-kicker">De basis</p>
-        <h2>Zo werkt deze app</h2>
-        <ul class="wl-tabs wl-stack">
-          <li><b>Tikken</b><small>Raak een knop één keer kort aan. Lang duwen hoeft niet.</small></li>
-          <li><b>Schuiven</b><small>Veeg met je vinger omhoog om te zien wat er lager staat. Veel pagina's zijn langer dan je scherm.</small></li>
-          <li><b>Openklappen</b><small>Staat er een pijltje bij een titel? Tik op de titel en je ziet wat eronder zit.</small></li>
-          <li><b>Van pagina wisselen</b><small>Tik op Vandaag, Training, Data of Planning.</small></li>
-          <li><b>Sluiten</b><small>Tik op × of op Klaar.</small></li>
-        </ul>
-      </section>
-      <section class="wl-slide" data-wl="tekens">
-        <p class="wl-kicker">De basis</p>
-        <h2>Wat betekenen de tekens?</h2>
-        <ul class="wl-tabs wl-signs">
-          <li><b><span translate="no">✓</span></b><small>Je set opslaan. Staat het teken er al, dan is het gedaan.</small></li>
-          <li><b><span translate="no">− +</span></b><small>Een beetje minder of een beetje meer.</small></li>
-          <li><b><span translate="no">⇄</span></b><small>Deze oefening vervangen door een andere.</small></li>
-          <li><b><span translate="no">‹ ›</span></b><small>Naar de vorige of de volgende.</small></li>
-          <li><b><span translate="no">×</span></b><small>Sluiten of weghalen.</small></li>
-          <li><b><span translate="no">i</span></b><small>Meer uitleg lezen.</small></li>
-          <li><b><span data-icon="friendsBtn" aria-hidden="true"></span></b><small>Delen met vrienden, helemaal bovenaan.</small></li>
-          <li><b><span data-icon="settingsBtn" aria-hidden="true"></span></b><small>Instellingen, helemaal bovenaan.</small></li>
-        </ul>
-      </section>
-      <section class="wl-slide" data-wl="woorden">
-        <p class="wl-kicker">De basis</p>
-        <h2>Woorden die je vaak ziet</h2>
-        <ul class="wl-tabs wl-stack">
-          <li><b>Routine</b><small>Je trainingsplan: welke oefeningen je doet en op welke dag.</small></li>
-          <li><b>Herhaling (rep)</b><small>De beweging één keer doen.</small></li>
-          <li><b>Set</b><small>Een aantal herhalingen na elkaar. Daarna rust je.</small></li>
-          <li><b>Record</b><small>Je beste prestatie op een oefening.</small></li>
-          <li><b><span translate="no">1RM</span></b><small>Het gewicht dat je één keer zou kunnen tillen. FPT schat het, je hoeft het niet te testen.</small></li>
-          <li><b>Deloadweek</b><small>Een lichtere week om te herstellen.</small></li>
-          <li><b><span translate="no">RPE, RIR</span></b><small>Hoe zwaar een set voelde. Dit staat uit tot je het zelf aanzet.</small></li>
-        </ul>
-      </section>
-      <section class="wl-slide" data-wl="leesbaar">
-        <p class="wl-kicker">De basis</p>
-        <h2>Beter leesbaar</h2>
-        <ul class="wl-tabs wl-stack">
-          <li><b>Licht of donker</b><small>Kies wat je het best leest, bij Instellingen → Weergave.</small></li>
-          <li><b>Grote cijfertoetsen</b><small>Zet bij Instellingen → Weergave het eigen cijfertoetsenbord aan. Zo vul je makkelijker je gewicht in.</small></li>
-          <li data-web><b>Inzoomen</b><small>Zet twee vingers op het scherm en beweeg ze uit elkaar. Naar elkaar toe maakt alles weer kleiner.</small></li>
-          <li data-web><b>Grotere letters</b><small>Open je FPT in je browser? In het menu van je browser maak je de pagina groter.</small></li>
-        </ul>
-      </section>
-      <section class="wl-slide" data-wl="eerste">
-        <p class="wl-kicker">Trainen</p>
-        <h2>Je eerste training, stap voor stap</h2>
-        <ol class="wl-steps">
-          <li><span>Open het tabblad Training en tik op Start training.</span></li>
-          <li><span>Je ziet één oefening. Tik op Voorbeeld en uitleg om de beweging te bekijken.</span></li>
-          <li><span>Doe je set. Tik daarna op de knop om je set op te slaan.</span></li>
-          <li><span>Rust tot de teller op nul staat en doe dan je volgende set.</span></li>
-          <li><span>Alle sets gedaan? Met › ga je naar de volgende oefening.</span></li>
-          <li><span>Klaar met trainen? Tik helemaal onderaan op Einde training.</span></li>
-        </ol>
-      </section>
-      <section class="wl-slide" data-wl="oefenset">
-        <p class="wl-kicker">Trainen</p>
-        <h2>Probeer het zelf</h2>
-        <p>Tik gerust: dit is een oefening en er wordt niets bewaard.</p>
-        <p class="wl-trysay" id="wlTrySay" aria-live="polite"></p>
-        <div class="wl-mock wl-try" id="wlTry"></div>
-      </section>
-      <section class="wl-slide" data-wl="zwaar">
-        <p class="wl-kicker">Trainen</p>
-        <h2>Hoe zwaar begin je?</h2>
-        <ul class="wl-list">
-          <li><span>Begin liever te licht dan te zwaar. Leer eerst de beweging.</span></li>
-          <li><span>Zit je goed? Dan had je na je set nog twee of drie herhalingen kunnen doen.</span></li>
-          <li><span>Lukken al je herhalingen vlot? Dan stelt FPT de volgende keer iets meer voor.</span></li>
-          <li><span>Blijf rustig ademen en hou je adem niet in.</span></li>
-        </ul>
-        <p class="note wl-need">Stop bij pijn op de borst, duizeligheid of een scherpe pijn. Heb je klachten of is het lang geleden dat je sportte? Vraag dan eerst raad aan je arts.</p>
-      </section>
-      <section class="wl-slide" data-wl="meldrust">
-        <p class="wl-kicker">Trainen</p>
-        <h2>Een seintje na je rust</h2>
-        <ul class="wl-list">
-          <li><span>Na elke set begint de rusttimer vanzelf te lopen.</span></li>
-          <li><span>Met +30 s rust je langer. Met Stop ga je meteen verder.</span></li>
-          <li><span>Tijdens je training blijft je scherm aan, zodat je de teller ziet.</span></li>
-          <li><span>Gebruik je intussen een andere app? Zet dan bij Training → Opties → Melding na je rust de melding aan.</span></li>
-          <li><span>Komt er geen melding? Kijk in de instellingen van je telefoon of FPT meldingen mag tonen.</span></li>
-        </ul>
-      </section>
-      <section class="wl-slide" data-wl="foutje">
-        <p class="wl-kicker">Trainen</p>
-        <h2>Foutje gemaakt?</h2>
-        <p>Geen zorgen: een foutje in je training herstel je zo.</p>
-        <ul class="wl-tabs wl-stack">
-          <li><b>Net iets verwijderd</b><small>Tik onderaan op Ongedaan maken. Die knop blijft enkele seconden staan.</small></li>
-          <li><b>Verkeerd gewicht opgeslagen</b><small>Tik onder je sets op Laatste set wissen en vul je set opnieuw in.</small></li>
-          <li><b>Later pas gezien</b><small>Open Data → Logboek, tik op je training en dan op Aanpassen.</small></li>
-          <li><b>De weg kwijt</b><small>Tik op Vandaag. Daar begin je altijd opnieuw.</small></li>
-        </ul>
-      </section>
-      <section class="wl-slide" data-wl="beginscherm">
-        <p class="wl-kicker">Hulp en gegevens</p>
-        <h2>Zet FPT op je beginscherm</h2>
-        <p>Dan open je FPT met één tik, zoals elke andere app.</p>
-        <ul class="wl-tabs wl-stack">
-          <li><b><span translate="no">iPhone, iPad</span></b><small>Op iPhone en iPad: tik in Safari op Deel (het vierkantje met de pijl) en kies Zet op beginscherm.</small></li>
-          <li><b><span translate="no">Android</span></b><small>Open FPT in Chrome. Tik in Instellingen op Installeren, of kies in het menu van Chrome Toevoegen aan startscherm.</small></li>
-        </ul>
-        <p class="note">Staat FPT al op je beginscherm? Dan hoef je niets te doen.</p>
-      </section>
-      <section class="wl-slide" data-wl="nieuw">
-        <p class="wl-kicker">Hulp en gegevens</p>
-        <h2>Een nieuwe telefoon?</h2>
-        <ul class="wl-tabs wl-stack">
-          <li><b>Je hebt een account</b><small>Log op je nieuwe telefoon in met hetzelfde account. Je trainingen verschijnen vanzelf.</small></li>
-          <li><b>Je hebt geen account</b><small>Tik op je oude telefoon bij Instellingen → Account en gegevens op Downloaden en bewaar het bestand. Kies het op je nieuwe telefoon met Terugzetten.</small></li>
-        </ul>
-        <p class="note">Met een gratis account hoef je hier niet aan te denken.</p>
-      </section>
-      <section class="wl-slide" data-wl="hulp">
-        <p class="wl-kicker">Hulp en gegevens</p>
-        <h2>Hulp nodig?</h2>
-        <ul class="wl-tabs wl-stack">
-          <li><b>Deze uitleg opnieuw</b><small>Tik in Instellingen op Uitleg opnieuw tonen. Je kan ook één hoofdstuk kiezen.</small></li>
-          <li><b>Kort overzicht</b><small>Tik in Instellingen op Samenvatting: alles in acht punten.</small></li>
-          <li><b>Er werkt iets niet</b><small>Tik bij Instellingen → Account en gegevens op Mail sturen. Je mailapp opent en je leest alles na voor je verstuurt.</small></li>
-        </ul>
-        <p>Dat was alles. Veel plezier met trainen!</p>
-      </section>
-      <section class="wl-slide" data-wl="inzicht">
-        <p class="wl-kicker">Inzicht</p>
-        <h2>Zie wat je bereikt</h2>
-        <div class="wl-bars" aria-hidden="true"><i style="--h:34%"></i><i style="--h:52%"></i><i style="--h:46%"></i><i style="--h:68%"></i><i style="--h:60%"></i><i style="--h:84%"></i><i style="--h:100%"></i></div>
-        <ul class="wl-list">
-          <li>Grafieken, records en een kalender</li>
-          <li>Spierkaart en herstel per spiergroep</li>
-          <li>Je profiel: BMI, energie en krachtniveau</li>
-        </ul>
-        <p class="note">Je gegevens zijn alleen voor jou en blijven op je eigen toestel of in je eigen account.</p>
-      </section>
       <section class="wl-slide wl-about" data-wl="about">
         <p class="wl-kicker">Over jou</p>
         <h2>Profiel</h2>
@@ -3170,18 +2849,6 @@ h1,h2,h3{overflow-wrap:anywhere}
           <label>Gewicht<span class="g-in"><input id="wWeight" inputmode="decimal" autocomplete="off" placeholder="78"><b id="wWUnit">kg</b></span></label>
         </div>
         <button class="save ob-go" type="button" id="obGo">Naar mijn eerste training</button>
-      </section>
-      <section class="wl-slide wl-goal" data-wl="goal">
-        <p class="wl-kicker">Je doel</p>
-        <h2>Waar train je voor?</h2>
-        <p>De app past herhalingen, rust en voorstellen aan je doel aan. Je kan het later wijzigen in Instellingen.</p>
-        <div class="goal-pick" id="wlGoals"></div>
-      </section>
-      <section class="wl-slide" data-wl="start">
-        <p class="wl-kicker">Start</p>
-        <h2>Kies je routine</h2>
-        <p id="welcomeStartNote">Je kan dit later altijd wijzigen of een eigen routine maken.</p>
-        <div class="wl-schemes" id="welcomeSchemes"></div>
       </section>
     </div></div>
     <div class="wl-nav">
@@ -3217,6 +2884,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=bc38b98861"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=f4df440c3f"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

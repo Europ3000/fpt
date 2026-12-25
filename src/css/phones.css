@@ -1,10 +1,10 @@
 /* ---------- Phones: every width from 320 px up; text, layout and tap targets ---------- */
 /* "+2,5" and "+30 s" keep their sign in front in right-to-left languages (Arabic) */
-.rstep,#restPlus{direction:ltr;unicode-bidi:isolate}
+.rstep,#restPlus,[data-id=restPlus]{direction:ltr;unicode-bidi:isolate}
 /* a long exercise name must not widen the page (the select's own minimum width is its longest option) */
-#chartEx{flex:1 1 0;min-width:0;text-overflow:ellipsis}
-#chartAllToggle{flex:none}
-#chartEx{font:inherit;font-weight:600;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;max-width:100%;min-height:42px}
+:is(#chartEx,[data-id="chartEx"]){flex:1 1 0;min-width:0;text-overflow:ellipsis}
+:is(#chartAllToggle,[data-id="chartAllToggle"]){flex:none}
+:is(#chartEx,[data-id="chartEx"]){font:inherit;font-weight:600;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;max-width:100%;min-height:42px}
 .mod-toggle{min-height:40px}
 h1,h2,h3{overflow-wrap:anywhere}
 .sub-toggle{padding-block:8px}

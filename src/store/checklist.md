@@ -9,7 +9,7 @@ Eisen die hieraan ten grondslag liggen (zelf nagekeken, niet uit geheugen):
 - Gezondheidsverklaring (en bij Health Connect-rechten ook de Health Connect-vragen): verplicht voor elke app ([Google](https://support.google.com/googleplay/android-developer/answer/14738291)).
 
 ## 0. Wat al klaar is (niets te doen, alleen weten)
-- `https://fptfit.app/manifest.webmanifest`: `id`, `categories` (health, fitness, sports), `icons` (192, 512, maskable 512), `screenshots` (3× smal 1080×1920, 2× breed 1920×1080) en `shortcuts` (Training, Vandaag, Voortgang, Planning; de app opent bij `?tab=…` op die pagina).
+- `https://fptfit.app/manifest.webmanifest`: `id`, `categories` (health, fitness, sports), `icons` (192, 512, maskable 512), `screenshots` (3× smal 1080×1920, 2× breed 1920×1080) en `shortcuts` (Training, Vandaag, Data, Planning; de app opent bij `?tab=…` op die pagina).
 - Pagina's: `/privacy.html` en `/delete-account.html` (nieuw, NL + EN, werkt zonder app of account).
 - `src/store/feature-graphic-1024x500.png` en `src/store/store-icon-512.png`.
 - Lighthouse: het PWA-onderdeel bestaat sinds Lighthouse 12 niet meer; controleer in Chrome DevTools → Application → Manifest dat er geen waarschuwingen staan en dat "Installability" groen is.

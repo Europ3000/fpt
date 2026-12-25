@@ -210,9 +210,15 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
   Upright screens get `src/img/welcome-tall.jpg`: the same photo with the track and its white line drawn on downwards
   (`py src/tools/make_welcome_tall.py ORIGINAL.jpg`); wide screens `welcome.jpg` fills. No blur, it does not move. After the film `filmEnd` brings it back (`filmScene`).
 - "Uitleg opnieuw tonen" (Instellingen and on top of the Samenvatting) asks which one (`tourChoice`): Welkomstdia's (`#welkom`, the 9 slides of
-  a new visitor) or Volledige uitleg (`#uitleg`): those same 9 plus `WL_MORE` (`src/js/welcome.js`), in five chapters (`WL_BOOK`, `src/js/tutorial.js`),
-  with larger letters (`.wl-full`), for people who are new to the app or to a phone. A new slide needs a place in `WL_BOOK` (`tests/tutorial.test.js`).
-  "Wat brengt je hier?" can be passed without an answer there; `oefenset` is a card to practise saving a set on (`renderTry`, logs nothing).
+  a new visitor) or Volledige uitleg (`#uitleg`): those same 9 plus `WL_MORE` (`src/js/tutorial.js`), in six chapters (`WL_BOOK`): Een training volgen,
+  Routines kiezen en maken, Data, Planning, Delen, Instellingen. Larger letters (`.wl-full`), for people who are new to the app or to a phone. The page only holds
+  the slides of a new visitor; those of `WL_MORE` (title, line, picture, list, note) are made by `moreSlide` when the full tour opens. A new slide needs a place in
+  `WL_BOOK`, and every block of Data and Planning needs a slide (`tests/tutorial.test.js`).
+- The pictures in it are never drawn by hand: `src/js/tour-shots.js` puts sample data in place of yours, lets the app draw itself, copies that piece (`SHOTS`: what to
+  open, what to copy, where to cut, what gets a number) and puts everything back. So they follow the app, its language and its style. A renamed id or class there
+  only shows up as a missing number: open `#uitleg` after changing a screen. The rules for ids in the css also name `[data-id="…"]`, because a copy has no ids.
+  A new top-level state variable that a page draws from belongs in the two lists of `withSample`.
+- "Wat brengt je hier?" can be passed without an answer in the full tour; `oefenset` is the app's own card to practise saving a set on (`renderTry`, logs nothing).
   `SUMMARY` (`src/js/share-strava.js`) holds the points of the Samenvatting. Slides `vbpush` (the overview of routines in small, `wlOverview`: a dot
   picks Push / Pull, tapping around sets nothing)/`vbkine` are examples. Keep tour and Samenvatting in line with the app when a tab, block or button changes.
 - `https://fptfit.app/#welkom` (Uitleg opnieuw tonen → Welkomstdia's) always opens the slides of a new visitor, `#uitleg` the full tour. With data on the device the head script swaps
