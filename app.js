@@ -826,57 +826,6 @@ $("chartNext").onclick = () => slideChart(chartPos.back - 1);
 $("chartNow").onclick = () => slideChart(0);
 $("chartRange").oninput = e => slideChart(e.target.max - e.target.value);
 
-// Sets per muscle group over the given days ([date, log entry]); also used by the slide in the tour (welcome.js).
-function muscleStats(days){
-  // Sets per muscle group, last 7 days: strongly worked = 1 set, less strongly = ½ set
-  // Per group also: sets from strong and from less strong work, per exercise and per part of the muscle.
-  const group = muscleGroup;
-  const mus = {}, musDet = {};
-  const det = g => musDet[g] = musDet[g] || { strong: 0, half: 0, ex: {}, parts: {}, days: new Set() };
-  days.forEach(([d, day]) => Object.values(day.ex).forEach(e => {
-    const m = MUSCLES[e.name]; if (!m || isStretch(e.name)) return;
-    const n = e.sets.filter(x => !x.warm).length; if (!n) return;
-    const strong = new Set(m[0].map(group));
-    const add = (g, v, s) => {
-      const o = det(g); mus[g] = (mus[g] || 0) + v; o[s ? "strong" : "half"] += n; o.days.add(d);
-      const x = o.ex[e.name] = o.ex[e.name] || { v: 0, strong: s }; x.v += v; x.strong = x.strong || s;
-    };
-    strong.forEach(g => add(g, n, true));
-    new Set(m[1].map(group)).forEach(g => { if (!strong.has(g)) add(g, n / 2, false); });
-    // parts: "Biceps (vooral lange kop)", "Brachialis (onder de biceps)", "Bovenkant borst" …
-    [[m[0], 1], [m[1], .5]].forEach(([list, f]) => list.forEach(raw => {
-      const g = group(raw), p = raw.replace(/\s*\((stabiliseren|tegen draaien)\)/, "");
-      const o = det(g); o.parts[p] = (o.parts[p] || 0) + n * f;
-    }));
-  }));
-  return { mus, musDet };
-}
-const musHalf = v => fmt(Math.round(v * 2) / 2);
-function muscleDetail({ mus, musDet }, g){
-  const half = musHalf, o = musDet[g], v = mus[g] || 0; if (!o) return "";
-  const ex = Object.entries(o.ex).sort((a, b) => b[1].v - a[1].v);
-  const parts = Object.entries(o.parts).sort((a, b) => b[1] - a[1]);
-  const tip = v < 10 ? `Nog ${half(10 - v)} sets tot de richtlijn van 10 per week.`
-    : v <= 20 ? "Binnen de richtlijn van 10–20 sets per week."
-    : `${half(v - 20)} sets boven de 20. Meer helpt meestal niet; let op je herstel.`;
-  return `<div class="mb-det">
-    <p class="mb-sum"><span>${o.strong} sterk</span><span>${o.half} minder sterk (× ½)</span><span>${o.days.size === 1 ? "1 trainingsdag" : `${o.days.size} trainingsdagen`}</span></p>
-    <p class="mb-tip">${tip}${v >= 10 && o.days.size === 1 ? " <span>Verdeel ze liever over 2 trainingen.</span>" : ""}</p>
-    ${parts.length > 1 || (parts[0] && parts[0][0] !== g) ? `<h4>Onderdelen</h4><ul class="mb-list">${parts.map(([p, n]) => `<li><span>${esc(p)}</span><b>${half(n)}</b></li>`).join("")}</ul>` : ""}
-    <h4>Oefeningen</h4><ul class="mb-list">${ex.map(([n, x]) => `<li><span>${esc(n)}</span><small>${x.strong ? "sterk" : "minder sterk"}</small><b>${half(x.v)}</b></li>`).join("")}</ul>
-  </div>`;
-}
-function muscleBars(st, open){
-  const musList = Object.entries(st.mus).filter(([, v]) => v >= 1).sort((a, b) => b[1] - a[1]);
-  const scaleMax = Math.max(20, ...musList.map(([, v]) => v)), half = musHalf;
-  return musList.length ? musList.map(([g, v]) => `
-    <button type="button" class="mb ${v > 20 ? "high" : v >= 10 ? "ok" : ""}${g === open ? " open" : ""}" data-g="${esc(g)}" aria-expanded="${g === open}"><span title="${esc(g)}">${esc(g)}</span>
-      <div class="mb-track"><div class="mb-fill" style="width:${v / scaleMax * 100}%"></div></div>
-      <b>${half(v)}</b></button>${g === open ? muscleDetail(st, g) : ""}`).join("")
-    + `<p class="note">Tik op een spiergroep voor de oefeningen en onderdelen.</p><p class="note">Groen = 10–20 sets, oranje = meer dan 20, grijs = minder dan 10.</p>`
-    : `<p class="note">Nog geen sets in de laatste 7 dagen.</p>`;
-}
-
 function renderStats(){
   const dates = Object.keys(log).sort().reverse();
   $("statsEmpty").hidden = dates.length > 0;
@@ -919,15 +868,57 @@ function renderStats(){
   }
 
 
-  const st = muscleStats(dates.filter(d => daysAgo(d) < 7).map(d => [d, log[d]])), mus = st.mus;
-  $("musBars").innerHTML = muscleBars(st, musOpen);
+  // Sets per muscle group, last 7 days: strongly worked = 1 set, less strongly = ½ set
+  // Per group also: sets from strong and from less strong work, per exercise and per part of the muscle.
+  const group = muscleGroup;
+  const mus = {}, musDet = {};
+  const det = g => musDet[g] = musDet[g] || { strong: 0, half: 0, ex: {}, parts: {}, days: new Set() };
+  dates.filter(d => daysAgo(d) < 7).forEach(d => Object.values(log[d].ex).forEach(e => {
+    const m = MUSCLES[e.name]; if (!m || isStretch(e.name)) return;
+    const n = e.sets.filter(x => !x.warm).length; if (!n) return;
+    const strong = new Set(m[0].map(group));
+    const add = (g, v, s) => {
+      const o = det(g); mus[g] = (mus[g] || 0) + v; o[s ? "strong" : "half"] += n; o.days.add(d);
+      const x = o.ex[e.name] = o.ex[e.name] || { v: 0, strong: s }; x.v += v; x.strong = x.strong || s;
+    };
+    strong.forEach(g => add(g, n, true));
+    new Set(m[1].map(group)).forEach(g => { if (!strong.has(g)) add(g, n / 2, false); });
+    // parts: "Biceps (vooral lange kop)", "Brachialis (onder de biceps)", "Bovenkant borst" …
+    [[m[0], 1], [m[1], .5]].forEach(([list, f]) => list.forEach(raw => {
+      const g = group(raw), p = raw.replace(/\s*\((stabiliseren|tegen draaien)\)/, "");
+      const o = det(g); o.parts[p] = (o.parts[p] || 0) + n * f;
+    }));
+  }));
+  const musList = Object.entries(mus).filter(([, v]) => v >= 1).sort((a, b) => b[1] - a[1]);
+  const scaleMax = Math.max(20, ...musList.map(([, v]) => v));
+  const half = v => fmt(Math.round(v * 2) / 2);
+  const musDetail = g => {
+    const o = musDet[g], v = mus[g] || 0; if (!o) return "";
+    const ex = Object.entries(o.ex).sort((a, b) => b[1].v - a[1].v);
+    const parts = Object.entries(o.parts).sort((a, b) => b[1] - a[1]);
+    const tip = v < 10 ? `Nog ${half(10 - v)} sets tot de richtlijn van 10 per week.`
+      : v <= 20 ? "Binnen de richtlijn van 10–20 sets per week."
+      : `${half(v - 20)} sets boven de 20. Meer helpt meestal niet; let op je herstel.`;
+    return `<div class="mb-det">
+      <p class="mb-sum"><span>${o.strong} sterk</span><span>${o.half} minder sterk (× ½)</span><span>${o.days.size === 1 ? "1 trainingsdag" : `${o.days.size} trainingsdagen`}</span></p>
+      <p class="mb-tip">${tip}${v >= 10 && o.days.size === 1 ? " <span>Verdeel ze liever over 2 trainingen.</span>" : ""}</p>
+      ${parts.length > 1 || (parts[0] && parts[0][0] !== g) ? `<h4>Onderdelen</h4><ul class="mb-list">${parts.map(([p, n]) => `<li><span>${esc(p)}</span><b>${half(n)}</b></li>`).join("")}</ul>` : ""}
+      <h4>Oefeningen</h4><ul class="mb-list">${ex.map(([n, x]) => `<li><span>${esc(n)}</span><small>${x.strong ? "sterk" : "minder sterk"}</small><b>${half(x.v)}</b></li>`).join("")}</ul>
+    </div>`;
+  };
+  $("musBars").innerHTML = musList.length ? musList.map(([g, v]) => `
+    <button type="button" class="mb ${v > 20 ? "high" : v >= 10 ? "ok" : ""}${g === musOpen ? " open" : ""}" data-g="${esc(g)}" aria-expanded="${g === musOpen}"><span title="${esc(g)}">${esc(g)}</span>
+      <div class="mb-track"><div class="mb-fill" style="width:${v / scaleMax * 100}%"></div></div>
+      <b>${half(v)}</b></button>${g === musOpen ? musDetail(g) : ""}`).join("")
+    + `<p class="note">Tik op een spiergroep voor de oefeningen en onderdelen.</p><p class="note">Groen = 10–20 sets, oranje = meer dan 20, grijs = minder dan 10.</p>`
+    : `<p class="note">Nog geen sets in de laatste 7 dagen.</p>`;
   $("bodyMap").innerHTML = bodyMapSvg(mus); wireBodyMap(mus);
   const pickMuscle = (g, fromMap) => {
     musOpen = musOpen === g && !fromMap ? "" : g;   // from the map, g is "" when the muscle was tapped again
     $("musBars").querySelectorAll(".mb").forEach(b => {
       const on = b.dataset.g === musOpen; b.classList.toggle("open", on); b.setAttribute("aria-expanded", on);
       const nx = b.nextElementSibling; if (nx && nx.classList.contains("mb-det")) nx.remove();
-      if (on) b.insertAdjacentHTML("afterend", muscleDetail(st, g));
+      if (on) b.insertAdjacentHTML("afterend", musDetail(g));
     });
     if (!fromMap) showMuscle(musOpen, mus);
   };
@@ -2961,11 +2952,11 @@ function markMuscle(map, g){
   map.classList.toggle("has-sel", hit.length > 0);
   map.dataset.sel = g || "";
 }
-function showMuscle(g, mus, map = $("bodyMap"), info = $("bmInfo")){
-  markMuscle(map, g);
-  if (!g){ info.textContent = "Tik op een spier voor het aantal sets."; return; }
+function showMuscle(g, mus){
+  markMuscle($("bodyMap"), g);
+  if (!g){ $("bmInfo").textContent = "Tik op een spier voor het aantal sets."; return; }
   const v = mus[g] || 0;
-  info.innerHTML = `<b>${esc(g)}</b>: ${fmt(Math.round(v * 2) / 2)} sets in de laatste 7 dagen${v >= 10 && v <= 20 ? " · goed" : v > 20 ? " · veel" : v ? " · mag meer" : ""}`;
+  $("bmInfo").innerHTML = `<b>${esc(g)}</b>: ${fmt(Math.round(v * 2) / 2)} sets in de laatste 7 dagen${v >= 10 && v <= 20 ? " · goed" : v > 20 ? " · veel" : v ? " · mag meer" : ""}`;
 }
 // Tap a muscle to select it, tap it again to let go.
 function wireBodyMap(mus){
@@ -3830,38 +3821,16 @@ function showWelcome(replay, ask){
   wlPictures();
   wlGo(0);
 }
-// The slide about muscles: an example week (Upper / Lower, 4 trainings), shown the way Data → Sets per spiergroep shows yours.
-function wlWeek(){
-  const days = findScheme("ul").days;
-  return days.map((day, i) => [String(i), { ex: Object.fromEntries(day.ex.map(e => [e[0], { name: e[0], sets: Array.from({ length: +e[1] }, () => ({})) }])) }]);
-}
-// The picture opens the overview; then a muscle on the map or in the list shows its sets, exercises and parts.
-function wlMuscles(){
-  const box = $("wlBody"), st = muscleStats(wlWeek());
-  let open = "";
-  box.classList.remove("open", "has-sel");
-  box.innerHTML = bodyMapSvg(st.mus).replace('id="bmInfo"', 'id="wlBmInfo"') + `<button type="button" class="ghost wl-musopen">Tik op de afbeelding voor het overzicht</button><div class="musbars" id="wlMusBars"></div>`;
-  const list = box.querySelector("#wlMusBars"), info = box.querySelector("#wlBmInfo");
-  const pick = g => {
-    open = g;
-    showMuscle(g, st.mus, box, info);
-    list.innerHTML = muscleBars(st, open);
-    list.querySelectorAll(".mb").forEach(b => b.onclick = e => { e.stopPropagation(); pick(open === b.dataset.g ? "" : b.dataset.g); });
-  };
-  box.onclick = e => {
-    const m = e.target.closest("svg [data-g]"), first = !box.classList.contains("open");
-    if (!first && !m) return;
-    box.classList.add("open");
-    pick(!m || (!first && m.dataset.g === open) ? "" : m.dataset.g);
-  };
-}
 // The pictures on the how-to slides: the first schemes and days as chips, and the muscle map of an example week.
+const WL_SAMPLE = { "Borst": 12, "Voorkant schouders": 11, "Zijkant schouders": 8, "Biceps": 14, "Triceps": 12, "Lats": 11, "Bovenrug": 9,
+  "Trapezius": 6, "Achterkant schouders": 7, "Onderarmen": 6, "Buikspieren": 5, "Quadriceps": 7, "Hamstrings": 4, "Billen": 4, "Kuiten": 2 };
 function wlPictures(){
   const chips = (names) => names.map((n, i) => `<span${i ? "" : ' class="on"'}>${esc(n)}</span>`).join("");
   const list = ["pp2", "ul", "ppl"].map(findScheme).filter(Boolean);
   $("wlPick").innerHTML = chips(list.map(s => s.name));
   $("wlPickDays").innerHTML = chips(list[0].days.map(d => d.name));
-  wlMuscles();
+  // the map and its colour key, without the "tap a muscle" line (that one has an id of the real map)
+  $("wlBody").innerHTML = bodyMapSvg(WL_SAMPLE).replace(/<p class="bm-info"[\s\S]*?<\/p>/, "");
 }
 // The slide about looks is shown in the dark retro style itself; leaving it puts your own choice back.
 let wlDemo = false;

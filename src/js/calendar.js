@@ -299,11 +299,11 @@ function markMuscle(map, g){
   map.classList.toggle("has-sel", hit.length > 0);
   map.dataset.sel = g || "";
 }
-function showMuscle(g, mus, map = $("bodyMap"), info = $("bmInfo")){
-  markMuscle(map, g);
-  if (!g){ info.textContent = "Tik op een spier voor het aantal sets."; return; }
+function showMuscle(g, mus){
+  markMuscle($("bodyMap"), g);
+  if (!g){ $("bmInfo").textContent = "Tik op een spier voor het aantal sets."; return; }
   const v = mus[g] || 0;
-  info.innerHTML = `<b>${esc(g)}</b>: ${fmt(Math.round(v * 2) / 2)} sets in de laatste 7 dagen${v >= 10 && v <= 20 ? " · goed" : v > 20 ? " · veel" : v ? " · mag meer" : ""}`;
+  $("bmInfo").innerHTML = `<b>${esc(g)}</b>: ${fmt(Math.round(v * 2) / 2)} sets in de laatste 7 dagen${v >= 10 && v <= 20 ? " · goed" : v > 20 ? " · veel" : v ? " · mag meer" : ""}`;
 }
 // Tap a muscle to select it, tap it again to let go.
 function wireBodyMap(mus){
