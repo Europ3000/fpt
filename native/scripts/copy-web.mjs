@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "..", ".."), www = resolve(here, "..", "www");
-const FILES = ["index.html", "app.js", "privacy.html", "manifest.webmanifest", "favicon-32.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"];
+const FILES = ["index.html", "app.js", "privacy.html", "manifest.webmanifest", "favicon-32.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "welcome.jpg"];
 const DIRS = ["i18n", "fonts"];
 
 for (const f of ["index.html", "app.js"]) if (!existsSync(join(root, f))) { console.error(`${f} ontbreekt in ${root}. Bouw eerst: py src/build.py`); process.exit(1); }

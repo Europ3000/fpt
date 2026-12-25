@@ -183,6 +183,15 @@ for size, name in [(32, "favicon-32.png"), (192, "icon-192.png"), (512, "icon-51
 Image.open(icons / "fpt-maskable.png").convert("RGBA").resize((512, 512), Image.LANCZOS).save(OUT / "icon-maskable-512.png", optimize=True)
 Image.open(icons / "fpt-apple.png").convert("RGB").resize((180, 180), Image.LANCZOS).save(OUT / "apple-touch-icon.png", optimize=True)
 
+# The photo behind the tour (src/css/welcome.css): at the root, with its hash, kept offline once seen.
+photo = (ROOT / "img" / "welcome.jpg").read_bytes()
+photo_src = f"welcome.jpg?v={hashlib.sha256(photo).hexdigest()[:10]}"
+(OUT / "welcome.jpg").write_bytes(photo)
+page_path = OUT / "index.html"
+page_text = page_path.read_text(encoding="utf-8")
+assert page_text.count("url(welcome.jpg)") == 1, "the photo of the opening screen"
+page_path.write_text(page_text.replace("url(welcome.jpg)", f"url({photo_src})"), encoding="utf-8")
+
 # The privacy policy (stores require a URL for it): a page of its own, no scripts.
 shutil.copyfile(ROOT / "privacy.html", OUT / "privacy.html")
 shutil.copyfile(ROOT / "terms.html", OUT / "terms.html")
@@ -200,7 +209,7 @@ if (ROOT / "store" / "assetlinks.json").exists():
 
 version = time.strftime("%Y%m%d%H%M%S")
 shell = ["./", app_src, "manifest.webmanifest", "favicon-32.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"]
-kept = [f"fonts/{n}" for n in font_files] + list(lang_files.values())
+kept = [f"fonts/{n}" for n in font_files] + list(lang_files.values()) + [photo_src]
 sw = """// Offline support. The app opens from the cache at once (also without network); a new version is fetched in
 // the background as soon as this file changes, and the app offers to reload into it.
 const CACHE = "fpt-%s", FILES = "fpt-files";

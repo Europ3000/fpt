@@ -205,8 +205,10 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
 - Opening screen of a new device (`#opening`, `src/css/welcome.css`): the script in the head sets `html.first` before the first paint, so
   Vandaag never shows before the tour; it stays behind the tour and fades out in `closeWelcome` (`openingDone`). Same green (`#15803d`) in
   the manifest, `capacitor.config.json`, the Android splash (`styles.xml`) and `native/scripts/icons.py`.
-  The picture (`.op-scene`, inline SVG 1600×900 in `training-log.html`): running track, hills and a path to the flag. A phone shows only x 590–1010.
-  `wlGo` sets `--p` (0–1, how far you are in the tour): the sun climbs and the layers shift. After the film `filmEnd` brings it back (`filmScene`).
+  The picture (`.op-photo`): a photo of two runners on a track, `src/img/welcome.jpg` (1600 px; original in `C:\Documents\Applicaties\Fitness Progress Tracker`).
+  Magnific (Freepik) free licence: the credit "Foto: magnific.com" (`.op-credit`) must stay. `build.py` copies it to the root and adds `?v=<hash>`.
+  Upright it lies at the bottom with both people in view (first slide: three language columns leave it free), wide screens fill.
+  `wlGo` sets `--p` (0–1, how far you are in the tour): the photo shifts a little. After the film `filmEnd` brings it back (`filmScene`).
 - `showWelcome(true)` ("Uitleg opnieuw tonen", in Instellingen and on top of the Samenvatting) is the full tour of 19 slides, from the
   welcome slide on; the first start (language, welcome slide with the four tabs and "Uitleg overslaan", 10 slides in all) skips those in `WL_MORE` (`src/js/welcome.js`). `SUMMARY` (`src/js/share-strava.js`)
   holds the points of the Samenvatting. Slides `vbpush` (the overview of routines in small, `wlOverview`: a dot picks Push / Pull, tapping around sets nothing)/`vbyoga`/`vbkine` are examples. Keep both in line with the app when a tab, block or button changes.
