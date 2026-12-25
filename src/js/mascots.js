@@ -87,7 +87,50 @@ function mcOwl(up, hi){
     + (up ? mcS("M54 59.500Q60 56 66 59.500L60 66Z", "#e8a33a", "#8a5a00", 1.8) + mcS("M56 66.500Q60 68 64 66.500Q63 72 60 72Q57 72 56 66.500Z", "#7f1d1d", D, 1.4) : mcS("M54 59.500Q60 56 66 59.500L60 70Z", "#e8a33a", "#8a5a00", 1.8));
 }
 const MASCOTS = { fox: { name: "Vinnie", kind: "Vos", draw: mcFox }, gorilla: { name: "Bruno", kind: "Gorilla", draw: mcGorilla }, crane: { name: "Kiki", kind: "Kraanvogel", draw: mcCrane }, owl: { name: "Otto", kind: "Uil", draw: mcOwl } };
+// How each one talks: Vinnie quick and playful, Bruno calm and strong, Kiki about balance and breath, Otto with his clipboard. The keys are the rules
+// of trainerSay (go2 = the other line for "on track", every other day); less and deload follow a sentence with the facts, which is the same for all.
+const MASCOT_SAY = {
+  fox: {
+    light: "Lichtere week: we lopen op halve kracht. Slimme vossen sparen hun poten.",
+    deload: "Even gas terug, dan kom je sneller vooruit.",
+    less: "Een dag minder die je wel haalt, is slimmer. Zullen we je week herschikken?",
+    done: "Week rond! Mijn staart staat niet stil. Rust nu maar lekker uit.",
+    late: "Een training gemist? Niet erg. Haal hem in op een vrije dag of pik gewoon de draad weer op.",
+    go: "Je ligt op schema. Mooi tempo, hou dit vast!",
+    go2: "Lekker bezig, je ligt op schema. Slim verdelen wint van te hard starten.",
+  },
+  gorilla: {
+    light: "Lichtere week. Ook de sterkste gorilla ligt graag in het gras.",
+    deload: "Sterk word je in de rust.",
+    less: "Liever minder dagen die staan als een rots. Zullen we je week aanpassen?",
+    done: "Week rond. Ik klop op mijn borst voor jou! Rust nu, dan word je sterker.",
+    late: "Een training gemist, geen ramp. Haal hem in op een vrije dag of ga rustig verder.",
+    go: "Je ligt op schema. Rustig en sterk, zo bouw je iets op.",
+    go2: "Je ligt op schema. Steen voor steen, dat is hoe bergen ontstaan.",
+  },
+  crane: {
+    light: "Dit is je lichtere week. Adem rustig en laat je lichaam bijkomen.",
+    deload: "Balans is ook op tijd vertragen.",
+    less: "Met een dag minder sta je steviger. Zullen we je week weer in balans brengen?",
+    done: "Je week is rond, mooi in balans. Strek je vleugels en geniet van je rust.",
+    late: "Je miste een training. Wiebelen mag: haal hem in op een vrije dag of ga gewoon verder.",
+    go: "Je ligt op schema. Mooi in evenwicht!",
+    go2: "Je ligt op schema. Rustig ademen en zo doorgaan.",
+  },
+  owl: {
+    light: "Op mijn klembord staat: lichtere week. Rustig aan, daar word je sterker van.",
+    deload: "Wie op tijd rust, haalt meer uit zijn training.",
+    less: "Mijn advies: een dag minder, maar wel een die je haalt. Zullen we je week aanpassen?",
+    done: "Alles afgevinkt, je week is rond! Rust hoort ook bij het plan.",
+    late: "Er staat nog een vakje open. Geen probleem: haal de training in op een vrije dag of ga gewoon verder.",
+    go: "Alles volgens plan: je ligt op schema.",
+    go2: "Ik heb het nagekeken: je ligt op schema. Oehoe!",
+  },
+};
 const mascotKey = () => Object.hasOwn(MASCOTS, prefs.mascot || "") ? prefs.mascot : "fox";
 function trainerSvg(mood, key = mascotKey()){
   return `<svg class="trainer-fig${mood === "hi" ? " hi" : ""}" viewBox="0 0 120 126" aria-hidden="true" focusable="false">${MASCOTS[key].draw(mood === "yay", mood === "hi")}</svg>`;
 }
+// One line in the voice of your mascot, already translated: trainerSay glues sentences together.
+const mascotSay = k => tr(MASCOT_SAY[mascotKey()][k]);
+const mascotHi = () => tr(`Hoi, ik ben ${MASCOTS[mascotKey()].name}, je FPT-trainer.`);

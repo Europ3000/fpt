@@ -4554,10 +4554,53 @@ function mcOwl(up, hi){
     + (up ? mcS("M54 59.500Q60 56 66 59.500L60 66Z", "#e8a33a", "#8a5a00", 1.8) + mcS("M56 66.500Q60 68 64 66.500Q63 72 60 72Q57 72 56 66.500Z", "#7f1d1d", D, 1.4) : mcS("M54 59.500Q60 56 66 59.500L60 70Z", "#e8a33a", "#8a5a00", 1.8));
 }
 const MASCOTS = { fox: { name: "Vinnie", kind: "Vos", draw: mcFox }, gorilla: { name: "Bruno", kind: "Gorilla", draw: mcGorilla }, crane: { name: "Kiki", kind: "Kraanvogel", draw: mcCrane }, owl: { name: "Otto", kind: "Uil", draw: mcOwl } };
+// How each one talks: Vinnie quick and playful, Bruno calm and strong, Kiki about balance and breath, Otto with his clipboard. The keys are the rules
+// of trainerSay (go2 = the other line for "on track", every other day); less and deload follow a sentence with the facts, which is the same for all.
+const MASCOT_SAY = {
+  fox: {
+    light: "Lichtere week: we lopen op halve kracht. Slimme vossen sparen hun poten.",
+    deload: "Even gas terug, dan kom je sneller vooruit.",
+    less: "Een dag minder die je wel haalt, is slimmer. Zullen we je week herschikken?",
+    done: "Week rond! Mijn staart staat niet stil. Rust nu maar lekker uit.",
+    late: "Een training gemist? Niet erg. Haal hem in op een vrije dag of pik gewoon de draad weer op.",
+    go: "Je ligt op schema. Mooi tempo, hou dit vast!",
+    go2: "Lekker bezig, je ligt op schema. Slim verdelen wint van te hard starten.",
+  },
+  gorilla: {
+    light: "Lichtere week. Ook de sterkste gorilla ligt graag in het gras.",
+    deload: "Sterk word je in de rust.",
+    less: "Liever minder dagen die staan als een rots. Zullen we je week aanpassen?",
+    done: "Week rond. Ik klop op mijn borst voor jou! Rust nu, dan word je sterker.",
+    late: "Een training gemist, geen ramp. Haal hem in op een vrije dag of ga rustig verder.",
+    go: "Je ligt op schema. Rustig en sterk, zo bouw je iets op.",
+    go2: "Je ligt op schema. Steen voor steen, dat is hoe bergen ontstaan.",
+  },
+  crane: {
+    light: "Dit is je lichtere week. Adem rustig en laat je lichaam bijkomen.",
+    deload: "Balans is ook op tijd vertragen.",
+    less: "Met een dag minder sta je steviger. Zullen we je week weer in balans brengen?",
+    done: "Je week is rond, mooi in balans. Strek je vleugels en geniet van je rust.",
+    late: "Je miste een training. Wiebelen mag: haal hem in op een vrije dag of ga gewoon verder.",
+    go: "Je ligt op schema. Mooi in evenwicht!",
+    go2: "Je ligt op schema. Rustig ademen en zo doorgaan.",
+  },
+  owl: {
+    light: "Op mijn klembord staat: lichtere week. Rustig aan, daar word je sterker van.",
+    deload: "Wie op tijd rust, haalt meer uit zijn training.",
+    less: "Mijn advies: een dag minder, maar wel een die je haalt. Zullen we je week aanpassen?",
+    done: "Alles afgevinkt, je week is rond! Rust hoort ook bij het plan.",
+    late: "Er staat nog een vakje open. Geen probleem: haal de training in op een vrije dag of ga gewoon verder.",
+    go: "Alles volgens plan: je ligt op schema.",
+    go2: "Ik heb het nagekeken: je ligt op schema. Oehoe!",
+  },
+};
 const mascotKey = () => Object.hasOwn(MASCOTS, prefs.mascot || "") ? prefs.mascot : "fox";
 function trainerSvg(mood, key = mascotKey()){
   return `<svg class="trainer-fig${mood === "hi" ? " hi" : ""}" viewBox="0 0 120 126" aria-hidden="true" focusable="false">${MASCOTS[key].draw(mood === "yay", mood === "hi")}</svg>`;
 }
+// One line in the voice of your mascot, already translated: trainerSay glues sentences together.
+const mascotSay = k => tr(MASCOT_SAY[mascotKey()][k]);
+const mascotHi = () => tr(`Hoi, ik ben ${MASCOTS[mascotKey()].name}, je FPT-trainer.`);
 // ---------- Your trainer: the figure that asks "Wat brengt je hier?" in the tour and follows your week in Planning ----------
 // Fixed rules on this device, no server and no AI service. trainerSay() looks at your plan and your log and picks one thing to say.
 // prefs.trainer = { on: the topics of your answer ("run,str"), at: the day you gave it, snooze: no remark on missed weeks until this date }.
@@ -4578,21 +4621,21 @@ function trainerSince(){
 // → { k: which rule, text, mood, btns: [[label, action]] }: the first rule that fits.
 function trainerSay(){
   const t = today(), mon = weekOf(t), tn = prefs.trainer || {}, w = trainerWeek(mon), ask = ["Vertel wat je wil", () => trainerAsk()];
-  if (!w.plan && !planCount()) return { k: "ask", mood: "hi", text: "Hoi, ik ben je FPT-trainer. Vertel me wat je wil bereiken, dan zet ik je week klaar.", btns: [ask] };
+  if (!w.plan && !planCount()) return { k: "ask", mood: "hi", text: `${mascotHi()} ${tr("Vertel me wat je wil bereiken, dan zet ik je week klaar.")}`, btns: [ask] };
   const other = ["Mijn doel is veranderd", ask[1]];
-  if (deloadActive()) return { k: "light", mood: "", text: "Dit is je lichtere week. Hou het rustig: hier word je sterker van.", btns: [other] };
+  if (deloadActive()) return { k: "light", mood: "", text: mascotSay("light"), btns: [other] };
   const why = deloadReason();
-  if (why) return { k: "deload", mood: "", text: `${tr(why)} ${tr("Ik stel een lichtere week voor.")}`, btns: [["Start deloadweek", () => $("deloadGo").click()], ["Nu niet", () => $("deloadLater").click()]] };
+  if (why) return { k: "deload", mood: "", text: `${tr(why)} ${tr("Ik stel een lichtere week voor.")} ${mascotSay("deload")}`, btns: [["Start deloadweek", () => $("deloadGo").click()], ["Nu niet", () => $("deloadLater").click()]] };
   const a = addDays(mon, -14), b = addDays(mon, -7);
   if (a >= trainerSince() && !(tn.snooze > t)){
     const p = trainerWeek(a), q = trainerWeek(b), plan = p.plan + q.plan, did = p.did + q.did;
-    if (plan >= 4 && did <= plan * .6) return { k: "less", mood: "", text: `De vorige twee weken deed je ${did} van de ${plan} trainingen. Een dag minder die je wel haalt, brengt je verder. Zullen we je week aanpassen?`,
+    if (plan >= 4 && did <= plan * .6) return { k: "less", mood: "", text: `${tr(`De vorige twee weken deed je ${did} van de ${plan} trainingen.`)} ${mascotSay("less")}`,
       btns: [["Pas mijn dagen aan", () => openTrainMod("week")], ["Laat zo", () => { prefs.trainer = Object.assign({}, prefs.trainer, { snooze: addDays(t, 14) }); savePrefs(); renderTrainer(); }]] };
   }
-  if (w.plan && w.did >= w.plan) return { k: "done", mood: "yay", text: "Je week is rond, knap gedaan! Rust telt ook mee.", btns: [other] };
+  if (w.plan && w.did >= w.plan) return { k: "done", mood: "yay", text: mascotSay("done"), btns: [other] };
   const nx = plannedSessions(addDays(t, 13), 1)[0], next = nx ? `${tr("Volgende training")}: ${tr(schemeTitle(nx.scheme))}, ${nx.date === t ? tr("vandaag") : WD_LONG(wdOf(nx.date))}.` : "";
-  if (w.late) return { k: "late", mood: "", text: `${tr("Je miste een training. Geen probleem: haal hem in op een vrije dag of ga gewoon verder met je week.")} ${next}`, btns: [other] };
-  return { k: "go", mood: "hi", text: `${tr("Je ligt op schema.")} ${next}`, btns: [other] };
+  if (w.late) return { k: "late", mood: "", text: `${mascotSay("late")} ${next}`, btns: [other] };
+  return { k: "go", mood: "hi", text: `${mascotSay(+t.slice(8) % 2 ? "go" : "go2")} ${next}`, btns: [other] };
 }
 // The question again, without the film: your planning only changes with the last button.
 function trainerAsk(){ showWelcome(false, true); $("wlWish").focus({ preventScroll: true }); }
@@ -4607,7 +4650,10 @@ function renderTrainer(){
   $("trainerBody").querySelectorAll("[data-i]").forEach(b => b.onclick = () => s.btns[+b.dataset.i][1]());
 }
 // The figures in the tour stand still in the markup of the slides.
-const drawTrainers = () => document.querySelectorAll("[data-trainer]").forEach(el => { el.innerHTML = trainerSvg(el.dataset.trainer); });
+function drawTrainers(){
+  document.querySelectorAll("[data-trainer]").forEach(el => { el.innerHTML = trainerSvg(el.dataset.trainer); });
+  document.querySelectorAll("[data-trainer-hi]").forEach(el => { el.textContent = `Hoi, ik ben ${MASCOTS[mascotKey()].name}, je FPT-trainer.`; });
+}
 drawTrainers();
 // Instellingen → Weergave: which mascot is your trainer. The chosen one waves.
 function renderMascots(){

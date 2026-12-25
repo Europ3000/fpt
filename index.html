@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-I3X51A8qpnxikd/2lw7UlUy5XpyfWbhlbxl/f5kQBw8=' 'sha256-sXTyLkKMrJLEGOZAQNBqGZEAcWQEEYiX4Q+J41o9roE=' 'sha256-gMQr3/j4q1PaFnf17rK+tyPsy8+qCegQ3vmDPNOXX+Y='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-I3X51A8qpnxikd/2lw7UlUy5XpyfWbhlbxl/f5kQBw8=' 'sha256-UCARhEeBKXtmouTKGVd8IP9VStkEZ/je9oyIc7pQgcA=' 'sha256-0JQCmiK+CqqaUgvdSakDk6zV1GCig2bYIHCcODlZ3W4='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=b9c3599575">
+<link rel="preload" as="script" href="app.js?v=3d1399143c">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi", "tr", "id", "ja"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=7586542cab", "fr": "i18n/fr.js?v=ab52dd13d7", "es": "i18n/es.js?v=6e40a2db47", "de": "i18n/de.js?v=e1d6047738", "it": "i18n/it.js?v=d0a6020192", "pt": "i18n/pt.js?v=fb317490d8", "ru": "i18n/ru.js?v=193234b2d5", "zh": "i18n/zh.js?v=88111bd691", "ar": "i18n/ar.js?v=4e1a33ed4d", "hi": "i18n/hi.js?v=385232422c", "tr": "i18n/tr.js?v=80368381d4", "id": "i18n/id.js?v=9f5434ffb5", "ja": "i18n/ja.js?v=9fa620660f"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=6f53b0b477", "fr": "i18n/fr.js?v=4e39fcecbc", "es": "i18n/es.js?v=e18d09dea1", "de": "i18n/de.js?v=9b27e5b654", "it": "i18n/it.js?v=5129b35b9e", "pt": "i18n/pt.js?v=301165e6e7", "ru": "i18n/ru.js?v=924188de2e", "zh": "i18n/zh.js?v=27097e6848", "ar": "i18n/ar.js?v=a30248dc9d", "hi": "i18n/hi.js?v=93feb6ff6b", "tr": "i18n/tr.js?v=e2ca11a508", "id": "i18n/id.js?v=e44b3cb328", "ja": "i18n/ja.js?v=7d8c81a0c8"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -2796,7 +2796,7 @@ h1,h2,h3{overflow-wrap:anywhere}
         <p class="note">Geen medisch advies. Straalt de pijn uit of verlies je kracht, ga dan eerst naar je arts.</p>
       </section>
       <section class="wl-slide wl-wish" data-wl="kies">
-        <div class="trainer-row"><span data-trainer="hi"></span><div class="trainer-say"><p>Hoi, ik ben je FPT-trainer.</p><h2>Wat brengt je hier?</h2></div></div>
+        <div class="trainer-row"><span data-trainer="hi"></span><div class="trainer-say"><p data-trainer-hi>Hoi, ik ben Vinnie, je FPT-trainer.</p><h2>Wat brengt je hier?</h2></div></div>
         <p>Vertel het in je eigen woorden. Ik kies je routines en zet ze in je week.</p>
         <div class="wl-wishbox"><textarea id="wlWish" rows="3" maxlength="300" enterkeyhint="done" aria-label="Wat wil je bereiken?" placeholder="Bv. ik wil mijn loopconditie verbeteren en combineren met wat kracht, core en stretchen."></textarea><button class="wl-wishx" type="button" id="wlWishClear" aria-label="Wissen" hidden>×</button></div>
         <div class="wl-wishpart" id="wlExBox"><p class="note">Of begin met een voorbeeld:</p><div class="wl-exs" id="wlExs" role="group" aria-label="Voorbeelden"></div></div>
@@ -3037,6 +3037,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=b9c3599575"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=3d1399143c"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

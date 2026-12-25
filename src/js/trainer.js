@@ -18,21 +18,21 @@ function trainerSince(){
 // → { k: which rule, text, mood, btns: [[label, action]] }: the first rule that fits.
 function trainerSay(){
   const t = today(), mon = weekOf(t), tn = prefs.trainer || {}, w = trainerWeek(mon), ask = ["Vertel wat je wil", () => trainerAsk()];
-  if (!w.plan && !planCount()) return { k: "ask", mood: "hi", text: "Hoi, ik ben je FPT-trainer. Vertel me wat je wil bereiken, dan zet ik je week klaar.", btns: [ask] };
+  if (!w.plan && !planCount()) return { k: "ask", mood: "hi", text: `${mascotHi()} ${tr("Vertel me wat je wil bereiken, dan zet ik je week klaar.")}`, btns: [ask] };
   const other = ["Mijn doel is veranderd", ask[1]];
-  if (deloadActive()) return { k: "light", mood: "", text: "Dit is je lichtere week. Hou het rustig: hier word je sterker van.", btns: [other] };
+  if (deloadActive()) return { k: "light", mood: "", text: mascotSay("light"), btns: [other] };
   const why = deloadReason();
-  if (why) return { k: "deload", mood: "", text: `${tr(why)} ${tr("Ik stel een lichtere week voor.")}`, btns: [["Start deloadweek", () => $("deloadGo").click()], ["Nu niet", () => $("deloadLater").click()]] };
+  if (why) return { k: "deload", mood: "", text: `${tr(why)} ${tr("Ik stel een lichtere week voor.")} ${mascotSay("deload")}`, btns: [["Start deloadweek", () => $("deloadGo").click()], ["Nu niet", () => $("deloadLater").click()]] };
   const a = addDays(mon, -14), b = addDays(mon, -7);
   if (a >= trainerSince() && !(tn.snooze > t)){
     const p = trainerWeek(a), q = trainerWeek(b), plan = p.plan + q.plan, did = p.did + q.did;
-    if (plan >= 4 && did <= plan * .6) return { k: "less", mood: "", text: `De vorige twee weken deed je ${did} van de ${plan} trainingen. Een dag minder die je wel haalt, brengt je verder. Zullen we je week aanpassen?`,
+    if (plan >= 4 && did <= plan * .6) return { k: "less", mood: "", text: `${tr(`De vorige twee weken deed je ${did} van de ${plan} trainingen.`)} ${mascotSay("less")}`,
       btns: [["Pas mijn dagen aan", () => openTrainMod("week")], ["Laat zo", () => { prefs.trainer = Object.assign({}, prefs.trainer, { snooze: addDays(t, 14) }); savePrefs(); renderTrainer(); }]] };
   }
-  if (w.plan && w.did >= w.plan) return { k: "done", mood: "yay", text: "Je week is rond, knap gedaan! Rust telt ook mee.", btns: [other] };
+  if (w.plan && w.did >= w.plan) return { k: "done", mood: "yay", text: mascotSay("done"), btns: [other] };
   const nx = plannedSessions(addDays(t, 13), 1)[0], next = nx ? `${tr("Volgende training")}: ${tr(schemeTitle(nx.scheme))}, ${nx.date === t ? tr("vandaag") : WD_LONG(wdOf(nx.date))}.` : "";
-  if (w.late) return { k: "late", mood: "", text: `${tr("Je miste een training. Geen probleem: haal hem in op een vrije dag of ga gewoon verder met je week.")} ${next}`, btns: [other] };
-  return { k: "go", mood: "hi", text: `${tr("Je ligt op schema.")} ${next}`, btns: [other] };
+  if (w.late) return { k: "late", mood: "", text: `${mascotSay("late")} ${next}`, btns: [other] };
+  return { k: "go", mood: "hi", text: `${mascotSay(+t.slice(8) % 2 ? "go" : "go2")} ${next}`, btns: [other] };
 }
 // The question again, without the film: your planning only changes with the last button.
 function trainerAsk(){ showWelcome(false, true); $("wlWish").focus({ preventScroll: true }); }
@@ -47,7 +47,10 @@ function renderTrainer(){
   $("trainerBody").querySelectorAll("[data-i]").forEach(b => b.onclick = () => s.btns[+b.dataset.i][1]());
 }
 // The figures in the tour stand still in the markup of the slides.
-const drawTrainers = () => document.querySelectorAll("[data-trainer]").forEach(el => { el.innerHTML = trainerSvg(el.dataset.trainer); });
+function drawTrainers(){
+  document.querySelectorAll("[data-trainer]").forEach(el => { el.innerHTML = trainerSvg(el.dataset.trainer); });
+  document.querySelectorAll("[data-trainer-hi]").forEach(el => { el.textContent = `Hoi, ik ben ${MASCOTS[mascotKey()].name}, je FPT-trainer.`; });
+}
 drawTrainers();
 // Instellingen → Weergave: which mascot is your trainer. The chosen one waves.
 function renderMascots(){

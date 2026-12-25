@@ -67,3 +67,17 @@ test("mascottes: de vos is de standaard, een onbekende keuze valt daarop terug, 
     s.forEach(x => { assert.match(x, />FPT<\/text>/); assert.doesNotMatch(x, /NaN|undefined/); });
   }
 });
+test("elke mascotte heeft eigen zinnen voor elke regel, vertaald in elke taal", async () => {
+  const a = await loadApp({}), say = JSON.parse(a.ev("JSON.stringify(MASCOT_SAY)")), rules = ["light", "deload", "less", "done", "late", "go", "go2"];
+  assert.deepEqual(Object.keys(say), JSON.parse(a.ev("JSON.stringify(Object.keys(MASCOTS))")));
+  Object.values(say).forEach(o => assert.deepEqual(Object.keys(o), rules));
+  assert.equal(new Set(Object.values(say).flatMap(o => Object.values(o))).size, 28);
+  const fs = require("node:fs"), rows = new Map(fs.readFileSync(require("node:path").join(__dirname, "../src/i18n/140-mascottes.tsv"), "utf8").split(/\r?\n/).filter(Boolean).map(l => [l.split("\t")[0], l.split("\t")]));
+  Object.values(say).flatMap(o => Object.values(o)).forEach(z => assert.equal((rows.get(z) || []).length, 14, z));
+});
+test("de trainer praat als de gekozen mascotte", async () => {
+  const a = await setup([...FULL, "2026-10-12", "2026-10-13", "2026-10-14"], { mascot: "owl" });
+  assert.match(a.ev("trainerSay().text"), /^Alles afgevinkt/);
+  a.ev("prefs.mascot = 'gorilla'"); assert.match(a.ev("trainerSay().text"), /^Week rond\. Ik klop/);
+  a.ev("prefs.weekMap = undefined; prefs.planDays = []; prefs.mascot = 'crane'"); assert.match(a.ev("trainerSay().text"), /^Hoi, ik ben Kiki/);
+});
