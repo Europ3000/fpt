@@ -2959,6 +2959,10 @@ function setupModulesIn(boxId, orderKey, closedKey){
   }
   // The tip of the day belongs at the bottom; once also for a Vandaag you arranged before.
   if (boxId === "todayMods" && prefs[orderKey] && !prefs.tipLast){ prefs[orderKey] = prefs[orderKey].filter(x => x !== "tip").concat(["tip"]); prefs.tipLast = true; savePrefs(); }
+  // The challenge of the month sits right above the tip; once also for an arranged Vandaag, and again when it was not there while you arranged.
+  if (boxId === "todayMods" && prefs[orderKey] && (!prefs.chalAboveTip || !prefs[orderKey].includes("chal"))){
+    const o = prefs[orderKey].filter(x => x !== "chal"), i = o.indexOf("tip"); o.splice(i < 0 ? o.length : i, 0, "chal"); prefs[orderKey] = o; prefs.chalAboveTip = true; savePrefs();
+  }
   // Trainingsdoel became a block of its own, right above Doelen; also in a Planning you arranged before.
   if (boxId === "planBody" && prefs[orderKey] && !prefs[orderKey].includes("traingoal")){
     const o = prefs[orderKey].slice(), i = o.indexOf("goals"); o.splice(i < 0 ? o.length : i, 0, "traingoal"); prefs[orderKey] = o; savePrefs();
@@ -6357,22 +6361,37 @@ function renderHype(){
   box.innerHTML = `${y ? yearCard(y) : ""}<h3>Challenge van de maand</h3>${chalList().map(chalCard).join("")}
     ${won.length ? `<p class="label">Je badges</p><div class="ch-won">${won.map(m => `<button type="button" data-won="${m}"><span aria-hidden="true">${chalInfo(m)[0]}</span><b>${esc(chalInfo(m)[1])}</b><small>${esc(chalMonth(m))}</small></button>`).join("")}</div>` : ""}`;
   wireYear(box); wireChal(box, () => { renderHype(); if (page === "today") renderToday(); });
+  // A tap on a challenge here puts it (back) on Vandaag, until you tap "Niet nu" there.
+  box.querySelectorAll("[data-chal]").forEach(card => card.addEventListener("click", e => {
+    const m = card.dataset.chal;
+    if (!(e.target.closest && e.target.closest('[data-ch="stop"]')) && (prefs.chalToday || {})[m] !== true) setChalToday(m, true);
+  }));
   box.querySelectorAll("[data-won]").forEach(b => b.onclick = () => openChalStory(b.dataset.won));
 }
-// Vandaag: your own challenge, the film until you saw it, and an invitation around the start of a month.
-function hypeToday(){
-  const y = yearReady(), day = +today().slice(8), mine = prefs.chal || {};
-  const ch = chalShown().filter(m => mine[m] || (prefs.chalNo !== m && (m !== monthOf(today()) || day <= 7)));
-  const block = (id, title, html) => `<section class="panel mod" data-mod="${id}">
+// Vandaag: the film until you saw it (on top), and above the tip your own challenge or an invitation around the start of a month.
+const todayBlock = (id, title, html) => `<section class="panel mod" data-mod="${id}">
         ${modHead(title)}
         <div class="mod-body">${html}</div>
       </section>`;
-  return (y && prefs.yearSeen !== y ? block("year", "Terugblik", yearCard(y)) : "")
-    + (ch.length ? block("chal", "Challenge van de maand", ch.map(m => chalCard(m) + (mine[m] ? "" : `<button class="reset ch-no" type="button" data-chno="${m}">Niet nu</button>`)).join("")) : "");
+function yearToday(){
+  const y = yearReady();
+  return y && prefs.yearSeen !== y ? todayBlock("year", "Terugblik", yearCard(y)) : "";
+}
+// prefs.chalToday[month]: true = you tapped it in Delen, false = "Niet nu"; without it the first days of the month decide.
+function chalOnToday(m){
+  if ((prefs.chal || {})[m]) return true;
+  const set = (prefs.chalToday || {})[m], day = +today().slice(8);
+  return set != null ? set : chalShown().includes(m) && prefs.chalNo !== m && (m !== monthOf(today()) || day <= 7);
+}
+function setChalToday(m, on){ prefs.chalToday = Object.assign({}, prefs.chalToday, { [m]: on }); savePrefs(); }
+function chalToday(){
+  const now = monthOf(today()), mine = prefs.chal || {};
+  const ch = [now, nextMonth(now)].filter(chalOnToday);
+  return ch.length ? todayBlock("chal", "Challenge van de maand", ch.map(m => chalCard(m) + (mine[m] ? "" : `<button class="reset ch-no" type="button" data-chno="${m}">Niet nu</button>`)).join("")) : "";
 }
 function wireHype(){
   const box = $("todayView"); wireYear(box); wireChal(box, renderToday);
-  box.querySelectorAll("[data-chno]").forEach(b => b.onclick = () => { prefs.chalNo = b.dataset.chno; savePrefs(); renderToday(); });
+  box.querySelectorAll("[data-chno]").forEach(b => b.onclick = () => { setChalToday(b.dataset.chno, false); renderToday(); });
 }
 // ---------- Tips: training, food and sleep, tuned to where you want to go ----------
 // They are worked out from your training goal, scheme, days per week, goals and weight each time you open them.
@@ -6619,7 +6638,7 @@ function renderToday(){
   $("todayView").innerHTML = `
     <div class="hello"><h2>${hello}</h2><p class="note">${esc(longDate(today()))}</p></div>
     <div class="mods" id="todayMods">
-      ${hypeToday()}
+      ${yearToday()}
       <section class="panel mod next-card" data-mod="next">
         ${modHead(inWorkout() ? "Huidige training" : "Volgende training")}
         <div class="mod-body">
@@ -6645,6 +6664,7 @@ function renderToday(){
         ${modHead(goalsTitle)}
         <div class="mod-body">${goalsToday.map(goalRow).join("")}</div>
       </section>` : ""}
+      ${chalToday()}
       ${dailyTipHtml(s, idx)}
     </div>
         <div class="entry-row"><button class="ghost wide sum-btn" type="button" id="toSummary">Samenvatting</button><button class="ghost wide tips-btn" type="button" id="toTips">Tips</button></div>`;

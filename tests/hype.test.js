@@ -67,3 +67,12 @@ test("hypes: elke tekst uit 132-hype.tsv is volledig", () => {
   const rows = fs.readFileSync(path.join(__dirname, "../src/i18n/132-hype.tsv"), "utf8").trim().split(/\r?\n/).map(l => l.split("\t"));
   assert.deepEqual(rows.filter(r => r.length !== 14 || r.some(c => !c)).map(r => r[0]), []);
 });
+
+test("challenge op Vandaag: Niet nu verbergt, aantikken in Delen zet terug", async () => {
+  const a = await at("2027-01-20", {}, {});
+  assert.equal(a.ev(`chalToday()`), "");
+  a.ev(`setChalToday("2027-01", true)`);
+  assert.match(a.ev(`chalToday()`), /data-mod="chal"[\s\S]*data-chno="2027-01"/);
+  a.ev(`setChalToday("2027-01", false)`);
+  assert.equal(a.ev(`chalToday()`), "");
+});

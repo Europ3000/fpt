@@ -33,7 +33,7 @@ function renderToday(){
   $("todayView").innerHTML = `
     <div class="hello"><h2>${hello}</h2><p class="note">${esc(longDate(today()))}</p></div>
     <div class="mods" id="todayMods">
-      ${hypeToday()}
+      ${yearToday()}
       <section class="panel mod next-card" data-mod="next">
         ${modHead(inWorkout() ? "Huidige training" : "Volgende training")}
         <div class="mod-body">
@@ -59,6 +59,7 @@ function renderToday(){
         ${modHead(goalsTitle)}
         <div class="mod-body">${goalsToday.map(goalRow).join("")}</div>
       </section>` : ""}
+      ${chalToday()}
       ${dailyTipHtml(s, idx)}
     </div>
         <div class="entry-row"><button class="ghost wide sum-btn" type="button" id="toSummary">Samenvatting</button><button class="ghost wide tips-btn" type="button" id="toTips">Tips</button></div>`;

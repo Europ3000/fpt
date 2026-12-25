@@ -36,6 +36,10 @@ function setupModulesIn(boxId, orderKey, closedKey){
   }
   // The tip of the day belongs at the bottom; once also for a Vandaag you arranged before.
   if (boxId === "todayMods" && prefs[orderKey] && !prefs.tipLast){ prefs[orderKey] = prefs[orderKey].filter(x => x !== "tip").concat(["tip"]); prefs.tipLast = true; savePrefs(); }
+  // The challenge of the month sits right above the tip; once also for an arranged Vandaag, and again when it was not there while you arranged.
+  if (boxId === "todayMods" && prefs[orderKey] && (!prefs.chalAboveTip || !prefs[orderKey].includes("chal"))){
+    const o = prefs[orderKey].filter(x => x !== "chal"), i = o.indexOf("tip"); o.splice(i < 0 ? o.length : i, 0, "chal"); prefs[orderKey] = o; prefs.chalAboveTip = true; savePrefs();
+  }
   // Trainingsdoel became a block of its own, right above Doelen; also in a Planning you arranged before.
   if (boxId === "planBody" && prefs[orderKey] && !prefs[orderKey].includes("traingoal")){
     const o = prefs[orderKey].slice(), i = o.indexOf("goals"); o.splice(i < 0 ? o.length : i, 0, "traingoal"); prefs[orderKey] = o; savePrefs();
