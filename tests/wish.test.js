@@ -135,3 +135,36 @@ test("een operatie, breuk of scheur geeft nooit zelf een kineprogramma", async (
   }
   assert.ok(!read(a, "أجريت عملية في الركبة", "ar").on.includes("run"));   // "أجريت" is geen "جري" (lopen)
 });
+
+test("weekdagen: afkortingen in een rij, Chinees, Japans, Russisch en Turks", async () => {
+  const a = await loadApp({});
+  for (const [lang, text, wd] of [["nl", "elke ma wo en vr naar de fitness", [0, 2, 4]], ["nl", "dinsdag en donderdagavond krachttraining", [1, 3]],
+    ["nl", "ik kan alleen 's zaterdags", [5]], ["en", "mon, wed, fri lifting", [0, 2, 4]], ["en", "tue/thu runs", [1, 3]], ["en", "gym on mondays and fridays", [0, 4]],
+    ["ru", "в среду и пятницу качаться", [2, 4]], ["zh", "周一和周四练力量", [0, 3]], ["zh", "周一、三、五跑步", [0, 2, 4]], ["zh", "星期天游泳", [6]],
+    ["ja", "月曜と木曜に筋トレ", [0, 3]], ["ja", "月水金にジム", [0, 2, 4]], ["tr", "pazartesi ve perşembe ağırlık", [0, 3]], ["tr", "cumartesi koşu", [5]],
+    ["id", "lari 3 kali per minggu", []], ["pt", "academia segunda e quinta", [0, 3]], ["fr", "muscu le lundi et le jeudi", [0, 3]],
+    ["nl", "ik wil zo snel mogelijk fit worden, dat doe ik graag", []], ["en", "what do i do to get fit", []], ["zh", "一周三次跑步", []], ["ja", "毎日歩く", []]])
+    assert.deepEqual(read(a, text, lang).wd, wd, text);
+});
+
+test("elke dag, twee keer in één woord en ontkenning achter het woord", async () => {
+  const a = await loadApp({});
+  for (const [lang, text] of [["nl", "elke dag wandelen"], ["nl", "dagelijks 10000 stappen zetten"], ["en", "every day, a short walk"], ["de", "jeden tag spazieren gehen"],
+    ["es", "caminar todos los días"], ["ru", "гулять каждый день"], ["zh", "每天走路"], ["ja", "毎日歩く"], ["tr", "her gün yürüyüş"]])
+    assert.equal(read(a, text, lang).n, 7, text);
+  assert.equal(read(a, "ik heb elke dag rugpijn").n, 0);
+  assert.equal(read(a, "elke dag, maar 3 keer lopen").n, 3);
+  assert.equal(read(a, "السباحة مرتين في الأسبوع", "ar").n, 2);
+  for (const [lang, text, on] of [["tr", "koşmak istemiyorum, bisiklet", "bike"], ["tr", "kardiyo yok, sadece ağırlık", "str"], ["ja", "走りたくない、自転車がいい", "bike"],
+    ["ja", "有酸素はなし、筋トレだけ", "str"], ["hi", "मैं दौड़ना नहीं चाहता, साइकिल चलाऊंगा", "bike"], ["hi", "कार्डियो नहीं, सिर्फ वेट", "str"]])
+    assert.deepEqual(read(a, text, lang).on.sort(), on.split(","), text);
+});
+
+test("Japans: een pols of enkel is geen nek; een breuk zonder bekend lichaamsdeel waarschuwt ook", async () => {
+  const a = await loadApp({});
+  assert.deepEqual(read(a, "足首が痛い", "ja").on, ["kine-ankle"]);
+  assert.deepEqual(read(a, "手首が痛い", "ja").on, []);
+  assert.deepEqual(read(a, "首が痛い", "ja").on, ["kine-neck"]);
+  assert.equal(read(a, "ik heb mijn pols gebroken").op, true);
+  assert.equal(read(a, "i'm broke so home workouts only", "en").op, false);
+});

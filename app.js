@@ -3928,7 +3928,8 @@ wlTrackEl.addEventListener("touchcancel", () => { if (wlDrag){ wlTrackEl.style.t
 
 // ---------- Words behind "Wat brengt je hier?" (tour): what a visitor types, in the 14 languages ----------
 // One cell per language in the order of LANGS (nl;en;fr;es;de;it;pt;ru;zh;ar;hi;tr;id;ja); a row without ";" counts everywhere.
-// Each word is the start of a word ("krachttrain" is found by "kracht"); "!" at the end = exactly that word.
+// Each word is the start of a word ("krachttrain" is found by "kracht"); "!" at the end = exactly that word;
+// "首<手足" = 首, but not right after 手 or 足 (手首 is a wrist, 足首 an ankle).
 const WISH_WORDS = {
   run: "loop|lopen!|hardlo|jog!|jogg|rennen!|marathon|hardlpe;run!|runs!|runn|jog!|jogg|marathon|runin;courir|cours a pied|course|coureu|jogg|footing|marathon;correr|corro!|corredor|carrera|running|trotar|marat;lauf|jogg|rennen!|marathon;correre|corro!|corsa|podis|running|maraton;correr|corro!|corrida|maraton;бег|пробеж|марафон;跑;الجري|ركض|ماراثون|جري!;दौड़|रनिंग|मैराथन|जॉगिंग;kosu!|kosuy|kosmak|kosma!|maraton;lari|berlari|maraton|jogging;走る|走り|ランニング|ランナー|マラソン|ジョギング",
   bike: "fiets|wielren|spinning|mountainbik;cycl|bike|biking|spinning|peloton;velo|cyclis|vtt!;bici|ciclis;rad!|radfahr|radeln|radsport|rennrad|fahrrad;bici|ciclis;bici|ciclis|pedalar;велос;骑|单车|自行车;دراج;साइकिल|साइकलिंग;bisiklet;sepeda|bersepeda;自転車|サイクリング",
@@ -3968,10 +3969,10 @@ const WISH_WORDS = {
 // Pain: only with one of these words next to a part of the body does FPT put a rehab program in the week.
 const WISH_PAIN = "pijn|last van|blessure|klacht|revalid|doet zeer|doen zeer|zere|verzwik|verstuik|hielspoor|tennisarm|ischias;pain|ache|hurt|injur|rehab|sore|sprain|twisted|bad knee|bad back|bad shoulder|bad hip|bad ankle|bad neck|sciatic|fasciitis|shin splint|tennis elbow;mal au|mal aux|mal de|mal a |douleur|bless;dolor|duele|lesion|molestia;schmerz|verletz|beschwerd|weh!;dolor|mal di|male a|infortun|fa male|fanno male;dor!|dores|lesao|doi!;боль|боли|болит|болят|травм;痛|疼|受伤;ألم|آلام|إصابة|وجع|تؤلم|يؤلم|يوجع|توجع|الم في;दर्द|चोट;agri|sakatl;nyeri|sakit|cedera;痛|ケガ|怪我";
 // After surgery, a fracture or a tear FPT does not pick a program itself: healing time and your physiotherapist come first.
-const WISH_OP = "operatie|geopereerd|breuk|gebroken|gescheurd|prothese|kruisband|meniscus|nieuwe heup|nieuwe knie|kunstheup|kunstknie|keizersnede|gekraakte;surger|operat|fractur|broken|torn!|replacement|broke!|tore!|acl!|cruciate|meniscus|rotator cuff|new hip|new knee|c-section|cesarean|caesarean;opere|operation|fractur|dechir|prothese|casse!|cesarienne;operac|operad|cirug|fractur|rotura|protesis|operaron|operar|rompi|roto!|rota!|cesarea;operation|operiert|bruch|gebrochen|gerissen|prothese|kreuzband|meniskus|banderri|sehnenri|muskelfaserri|kaiserschnitt|muskelri;operaz|operat|frattur|protesi|rotto|rotta;operac|operad|cirurg|fratur|rutura|protese|quebrei|quebrou|quebrad;операц|перелом|разрыв|протез|сломал|сломан;手术|骨折|撕裂;عملية|جراحة|كسر|تمزق|انكسر;ऑपरेशन|सर्जरी|फ्रैक्चर|टूट;ameliyat|kirik|yirtik|protez|kirild|kirdi;operasi|patah|robek;手術|骨折|断裂";
+const WISH_OP = "operatie|geopereerd|breuk|gebroken|gescheurd|prothese|kruisband|meniscus|nieuwe heup|nieuwe knie|kunstheup|kunstknie|keizersnede|gekraakte;surger|operat|fractur|broken|torn!|replacement|broke my|i broke|tore!|acl!|cruciate|meniscus|rotator cuff|new hip|new knee|c-section|cesarean|caesarean;opere|operation|fractur|dechir|prothese|casse!|cesarienne;operac|operad|cirug|fractur|rotura|protesis|operaron|operar|rompi|roto!|rota!|cesarea;operation|operiert|bruch|gebrochen|gerissen|prothese|kreuzband|meniskus|banderri|sehnenri|muskelfaserri|kaiserschnitt|muskelri;operaz|operat|frattur|protesi|rotto|rotta;operac|operad|cirurg|fratur|rutura|protese|quebrei|quebrou|quebrad;операц|перелом|разрыв|протез|сломал|сломан;手术|骨折|撕裂;عملية|جراحة|كسر|تمزق|انكسر;ऑपरेशन|सर्जरी|फ्रैक्चर|टूट;ameliyat|kirik|yirtik|protez|kirild|kirdi;operasi|patah|robek;手術|骨折|断裂";
 const WISH_PARTS = {
   "kine-lowback": "rug!|rugpijn|rugklacht|onderrug|hernia|ischias|keizersnede;back!|backache|backpain|lumbar|sciatic|c-section|cesarean|caesarean|sciatica;dos!|lombal|lombaire|lumbago;espalda|lumbar|lumbago;rucken|kreuzschmerz|bandscheib;schiena|lombar;costas|lombar|coluna;спин|поясниц|спину;腰|背;ظهر;कमर|पीठ;bel!|belim|bel agr|sirt;punggung|pinggang;腰|背中",
-  "kine-neck": "nek!|nekpijn|nekklacht;neck;nuque|cou!|cervical;cuello|cervical;nacken;collo!|cervical;pescoco|cervical;шея|шеи|шею|шее;颈|脖;رقب;गर्दन;boyun|boynu|boynum;leher;首",
+  "kine-neck": "nek!|nekpijn|nekklacht;neck;nuque|cou!|cervical;cuello|cervical;nacken;collo!|cervical;pescoco|cervical;шея|шеи|шею|шее;颈|脖;رقب;गर्दन;boyun|boynu|boynum;leher;首<手足",
   "kine-shoulder": "schouder;shoulder|rotator cuff;epaule;hombro;schulter;spalla|spalle;ombro;плеч;肩;كتف;कंध;omuz|omzu;bahu;肩",
   "kine-pfps": "knie|kruisband|meniscus;knee|acl!|cruciate|meniscus;genou;rodilla;knie|kreuzband|meniskus;ginocchi;joelho;колен;膝;ركبة|ركبت;घुटन;diz!|dizim|diz agr|dizler|dizimde|dizde;lutut;膝|ひざ",
   "kine-ankle": "enkel!|enkels|enkelpijn|verstuik;ankle|sprain;cheville;tobillo;knochel|sprunggelenk;caviglia;tornozelo;лодыж|голеностоп;踝;كاحل;टखन;ayak bileg;pergelangan kaki;足首",
@@ -3984,6 +3985,30 @@ const WISH_PARTS = {
 // "geen kracht", "zonder lopen": the word right before it takes it out again.
 const WISH_NOT = ["geen", "niet", "zonder", "no", "not", "without", "pas de", "sans", "sin", "kein", "keine", "nicht", "ohne", "senza", "non", "sem", "nao", "без", "не", "不想", "不", "بدون", "لا", "tanpa", "tidak",
   "haat", "hekel aan", "geen zin in", "don't want to", "dont want to", "don't like", "dont like", "not into", "hate", "hate the", "can't", "cant", "cannot", "veux pas", "veux pas de", "aime pas", "no quiero", "no me gusta", "odio", "non voglio", "non mi piace", "nao quero", "nao gosto de", "odeio", "не хочу", "не люблю", "ненавижу", "不做", "不要", "不用", "لا أريد", "لا اريد", "tidak mau", "tidak suka", "ga mau", "gak mau", "nggak mau"];
+// "Niet" achter het woord (Turks, Japans, Hindi): getest op wat er vlak na het woord staat.
+const WISH_NOT_AFTER = [
+  "^\\p{L}*\\s*(?:(?:yapmak|yapmayi|gitmek)\\s+)?(?:istemiyorum|istemem|istemiyoruz|sevmiyorum|yok(?!\\p{L})|olmasin)",
+  "^[ぁ-んァ-ヶー]{0,4}?(?:たくない|たくありません|はなし|なしで|は嫌|が嫌|は好きではない|は好きじゃない|はしない|はしたくない)",
+  "^[\\p{L}\\p{M}]*\\s*(?:(?:करना|बिल्कुल)\\s+)?नहीं(?=\\s*(?:चाहत|पसंद|करन|[,।.]|$))"
+];
+// The weekdays, Monday first: full names in every form that is typed, one row a day.
+const WISH_DAYS = [
+  "maandag|ma-avond;monday;lundi;lunes;montag;lunedi;segunda!|segunda-feira|segundas;понедельник;;الاثنين|الإثنين|الأثنين;सोमवार;pazartesi;senin!;月曜",
+  "dinsdag;tuesday;mardi;martes;dienstag;martedi;terca;вторник;;الثلاثاء;मंगलवार;sali!|sali gun;selasa;火曜",
+  "woensdag;wednesday;mercredi;miercoles;mittwoch;mercoledi;quarta!|quarta-feira|quartas;сред!|среда!|среду!|средам!;;الأربعاء|الاربعاء;बुधवार;carsamba;rabu!;水曜",
+  "donderdag;thursday;jeudi;jueves;donnerstag;giovedi;quinta!|quinta-feira|quintas;четверг;;الخميس;गुरुवार|गुरूवार|बृहस्पतिवार;persembe;kamis;木曜",
+  "vrijdag;friday;vendredi;viernes;freitag;venerdi;sexta!|sexta-feira|sextas;пятниц;;الجمعة;शुक्रवार;cuma!|cumalari|cuma gun;jumat|jum'at;金曜",
+  "zaterdag|'s zaterdags;saturday;samedi;sabado;samstag|sonnabend;sabato;sabado;суббот;;السبت;शनिवार;cumartesi;sabtu;土曜",
+  "zondag;sunday;dimanche;domingo;sonntag;domenica;domingo;воскресен;;الأحد|الاحد;रविवार|इतवार;pazar!|pazar gun|pazarlari;hari minggu|minggu pagi;日曜"
+];
+// Short forms only count in a list of at least two ("ma wo vr", "mon, wed, fri"): alone "do" or "zo" is just a word.
+const WISH_SHORT = [["ma", "di", "wo", "do", "vr", "za", "zo"], ["mon", "tue|tues", "wed", "thu|thur|thurs", "fri", "sat", "sun"], ["lun", "mar", "mer", "jeu", "ven", "sam", "dim"],
+  ["mo", "di", "mi", "do", "fr", "sa", "so"], ["пн", "вт", "ср", "чт", "пт", "сб", "вс"]];
+// Every day: seven times a week (not read from a sentence about pain: "elke dag pijn").
+const WISH_DAILY = "elke dag|iedere dag|dagelijks|elke ochtend|elke avond;every day|everyday|daily|every morning|every evening|every night;tous les jours|chaque jour|quotidien;todos los dias|cada dia|a diario;jeden tag|taglich;tutti i giorni|ogni giorno|quotidian;todos os dias|diariamente|cada dia;каждый день|ежедневно;每天|天天|每日;كل يوم|يوميا;रोज़|रोज|हर दिन|प्रतिदिन;her gun;setiap hari|tiap hari;毎日|毎朝|毎晩";
+// Twice, where that is one word.
+const WISH_TWICE = "مرتين|مرتان";
+
 // How often: "3 keer", "drie dagen", "2x". Numbers 1 to 6 as words, and what may follow them.
 const WISH_NUM = "een,twee,drie,vier,vijf,zes;one|once,two|twice,three|thrice,four,five,six;une|un,deux,trois,quatre,cinq,six;una|un,dos,tres,cuatro,cinco,seis;ein|einen,zwei,drei,vier,funf,sechs;una|un,due,tre,quattro,cinque,sei;uma|um,dois|duas,tres,quatro,cinco,seis;один,два,три,четыре,пять,шесть;一,两|二,三,四,五,六;واحدة,اثنين,ثلاثة|ثلاث,أربعة|أربع,خمسة|خمس,ستة|ست;एक,दो,तीन,चार,पाँच|पांच,छह;bir,iki,uc,dort,bes,alti;satu,dua,tiga,empat,lima,enam;一,二,三,四,五,六";
 const WISH_UNIT = "x!|keer|maal|dag|training|sessie;x!|times|day|session|workout|a week|per week;fois|jour|seance;veces|dia|sesion;x!|mal!|tag|einheit;volte|giorn|allenament;vezes|dia|treino;раз|дня|дней|день|трениров;次|天;مرات|أيام|ايام|يوم;बार|दिन;kez|kere|gun|defa;kali|hari;回|日";
@@ -4012,9 +4037,29 @@ const WISH_WEEK = { 1: [2], 2: [0, 3], 3: [0, 2, 4], 4: [0, 1, 3, 5], 5: [0, 1, 
 const wishCells = (row, langs) => { const c = row.split(";"); return c.length === 1 ? c : langs.map(l => c[LANGS.findIndex(x => x[0] === l)] || "").filter(Boolean); };
 const wishSafe = w => normSearch(w).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 // Latin and Cyrillic words count from their start; Chinese, Japanese, Arabic and Hindi are found anywhere.
-const wishStem = w => { const whole = w.endsWith("!"), x = wishSafe(whole ? w.slice(0, -1) : w); return (/^[\p{Script=Latin}\p{Script=Cyrillic}\d]/u.test(x) ? "(?<![\\p{L}\\p{M}])" : "") + x + (whole ? "(?![\\p{L}\\p{M}])" : ""); };
+const wishStem = word => { const [w, not] = word.split("<"), whole = w.endsWith("!"), x = wishSafe(whole ? w.slice(0, -1) : w);
+  return (not ? `(?<![${not}])` : "") + (/^[\p{Script=Latin}\p{Script=Cyrillic}\d]/u.test(x) ? "(?<![\\p{L}\\p{M}])" : "") + x + (whole ? "(?![\\p{L}\\p{M}])" : ""); };
 const wishRe = (row, langs) => new RegExp(wishCells(row, langs).flatMap(c => c.split("|")).filter(Boolean).map(wishStem).join("|") || "(?!)", "gu");
 const wishNot = new RegExp("(?:" + WISH_NOT.map(w => (/^[\p{Script=Latin}\p{Script=Cyrillic}]/u.test(w) ? "(?<![\\p{L}\\p{M}])" + wishSafe(w) + "\\s+" : wishSafe(w) + "\\s*")).join("|") + ")$", "u");
+const wishAfter = WISH_NOT_AFTER.map(x => new RegExp(x.normalize("NFD").replace(/[\u0300-\u036f]/g, ""), "u"));
+// Is the word from a to b taken out again, by what stands before or after it?
+const wishNo = (t, a, b) => wishNot.test(t.slice(0, a)) || wishAfter.some(re => re.test(t.slice(b)));
+// The weekdays in the answer (0 = Monday): full names, short forms in a list, and 周一、三 or 月水金.
+function wishWeekdays(t, langs){
+  const days = new Set();
+  WISH_DAYS.forEach((row, i) => { for (const m of t.matchAll(wishRe(row, langs))) if (!wishNo(t, m.index, m.index + m[0].length)) days.add(i); });
+  WISH_SHORT.forEach(names => {
+    const one = `(?<![\\p{L}\\p{M}'])(?:${names.join("|")})(?![\\p{L}\\p{M}'])`;
+    const list = new RegExp(`${one}(?:(?:\\s*[,/&+.-]\\s*|\\s+(?:en|and|et|und|и)\\s+|\\s+)${one})+`, "gu");
+    for (const m of t.matchAll(list)) for (const w of m[0].match(new RegExp(one, "gu"))) days.add(names.findIndex(n => n.split("|").includes(w)));
+  });
+  // 周三 is Wednesday, but 一周三次 is three times a week
+  for (const m of t.matchAll(/(?:周|星期|礼拜)[一二三四五六日天](?![次天个遍回])(?:[和、,，及跟]?(?:周|星期|礼拜)?[一二三四五六日天](?![次天个遍回]))*/gu))
+    for (const c of m[0].replace(/星期|礼拜|周/g, "").match(/[一二三四五六日天]/g)) days.add(Math.min(6, "一二三四五六日天".indexOf(c)));
+  for (const m of t.matchAll(/(?<![毎今先来])[月火水木金土日](?:曜日?)?(?:[・、と,\s]?[月火水木金土日](?:曜日?)?)+/gu))
+    if (/曜|[火水木金土]/.test(m[0])) for (const c of m[0].replace(/曜日?/g, "").match(/[月火水木金土日]/g)) days.add("月火水木金土日".indexOf(c));
+  return [...days].sort((a, b) => a - b);
+}
 
 function readWish(text){
   const t = normSearch(text).replace(/[’`´]/g, "'").slice(0, 400), near = [...new Set([lang, "en", "nl"])];
@@ -4023,7 +4068,7 @@ function readWish(text){
 }
 function wishRead(t, langs){
   const has = row => wishRe(row, langs).test(t), hits = {};   // topic → where it is first said
-  const find = (k, row) => { for (const m of t.matchAll(wishRe(row, langs))) if (!wishNot.test(t.slice(0, m.index))){ hits[k] = m.index; return; } };
+  const find = (k, row) => { for (const m of t.matchAll(wishRe(row, langs))) if (!wishNo(t, m.index, m.index + m[0].length)){ hits[k] = m.index; return; } };
   Object.keys(WISH_WORDS).forEach(k => find(k, WISH_WORDS[k]));
   const f = Object.fromEntries(WISH_FLAGS.map(k => [k, k in hits]));
   // pain may stand inside a word ("rugpijn"), so without the start of a word
@@ -4053,9 +4098,13 @@ function wishRead(t, langs){
     const k = on.find(k => hits[k] >= x.end - 1 && hits[k] <= stop && !want[k]);
     if (k && on.length > 1) want[k] = x.n; else n = Math.max(n, x.n);
   });
-  const wd = WD.map((_, i) => i).filter(i => langs.some(l => { const d = normSearch(new Date(2024, 0, 1 + i, 12).toLocaleDateString(LOCALES[l], { weekday: "long" })).split("-")[0]; return new RegExp(wishStem(d), "u").test(t); }));
+  const wd = wishWeekdays(t, langs);
   if (!wd.length && has(WISH_WEEKEND)) wd.push(5, 6);
-  return { on, n, wd, want, f, hurt, op: op && hurt, race: on.includes("run") && (has(WISH_RACE) || /\d\s*(?:km|k)(?![\p{L}])/u.test(t)) };
+  if (!n && !Object.keys(want).length && !wd.length){
+    if (has(WISH_TWICE)) n = 2;
+    else if (!sore && [...t.matchAll(wishRe(WISH_DAILY, langs))].some(m => !wishNo(t, m.index, m.index + m[0].length))) n = 7;
+  }
+  return { on, n, wd, want, f, hurt, op, race: on.includes("run") && (has(WISH_RACE) || /\d\s*(?:km|k)(?![\p{L}])/u.test(t)) };
 }
 // The weekdays FPT proposes: the ones you named, else as many as you asked, else what suits the number of topics.
 function wishDays(on, r){

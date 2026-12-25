@@ -12,9 +12,29 @@ const WISH_WEEK = { 1: [2], 2: [0, 3], 3: [0, 2, 4], 4: [0, 1, 3, 5], 5: [0, 1, 
 const wishCells = (row, langs) => { const c = row.split(";"); return c.length === 1 ? c : langs.map(l => c[LANGS.findIndex(x => x[0] === l)] || "").filter(Boolean); };
 const wishSafe = w => normSearch(w).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 // Latin and Cyrillic words count from their start; Chinese, Japanese, Arabic and Hindi are found anywhere.
-const wishStem = w => { const whole = w.endsWith("!"), x = wishSafe(whole ? w.slice(0, -1) : w); return (/^[\p{Script=Latin}\p{Script=Cyrillic}\d]/u.test(x) ? "(?<![\\p{L}\\p{M}])" : "") + x + (whole ? "(?![\\p{L}\\p{M}])" : ""); };
+const wishStem = word => { const [w, not] = word.split("<"), whole = w.endsWith("!"), x = wishSafe(whole ? w.slice(0, -1) : w);
+  return (not ? `(?<![${not}])` : "") + (/^[\p{Script=Latin}\p{Script=Cyrillic}\d]/u.test(x) ? "(?<![\\p{L}\\p{M}])" : "") + x + (whole ? "(?![\\p{L}\\p{M}])" : ""); };
 const wishRe = (row, langs) => new RegExp(wishCells(row, langs).flatMap(c => c.split("|")).filter(Boolean).map(wishStem).join("|") || "(?!)", "gu");
 const wishNot = new RegExp("(?:" + WISH_NOT.map(w => (/^[\p{Script=Latin}\p{Script=Cyrillic}]/u.test(w) ? "(?<![\\p{L}\\p{M}])" + wishSafe(w) + "\\s+" : wishSafe(w) + "\\s*")).join("|") + ")$", "u");
+const wishAfter = WISH_NOT_AFTER.map(x => new RegExp(x.normalize("NFD").replace(/[\u0300-\u036f]/g, ""), "u"));
+// Is the word from a to b taken out again, by what stands before or after it?
+const wishNo = (t, a, b) => wishNot.test(t.slice(0, a)) || wishAfter.some(re => re.test(t.slice(b)));
+// The weekdays in the answer (0 = Monday): full names, short forms in a list, and 周一、三 or 月水金.
+function wishWeekdays(t, langs){
+  const days = new Set();
+  WISH_DAYS.forEach((row, i) => { for (const m of t.matchAll(wishRe(row, langs))) if (!wishNo(t, m.index, m.index + m[0].length)) days.add(i); });
+  WISH_SHORT.forEach(names => {
+    const one = `(?<![\\p{L}\\p{M}'])(?:${names.join("|")})(?![\\p{L}\\p{M}'])`;
+    const list = new RegExp(`${one}(?:(?:\\s*[,/&+.-]\\s*|\\s+(?:en|and|et|und|и)\\s+|\\s+)${one})+`, "gu");
+    for (const m of t.matchAll(list)) for (const w of m[0].match(new RegExp(one, "gu"))) days.add(names.findIndex(n => n.split("|").includes(w)));
+  });
+  // 周三 is Wednesday, but 一周三次 is three times a week
+  for (const m of t.matchAll(/(?:周|星期|礼拜)[一二三四五六日天](?![次天个遍回])(?:[和、,，及跟]?(?:周|星期|礼拜)?[一二三四五六日天](?![次天个遍回]))*/gu))
+    for (const c of m[0].replace(/星期|礼拜|周/g, "").match(/[一二三四五六日天]/g)) days.add(Math.min(6, "一二三四五六日天".indexOf(c)));
+  for (const m of t.matchAll(/(?<![毎今先来])[月火水木金土日](?:曜日?)?(?:[・、と,\s]?[月火水木金土日](?:曜日?)?)+/gu))
+    if (/曜|[火水木金土]/.test(m[0])) for (const c of m[0].replace(/曜日?/g, "").match(/[月火水木金土日]/g)) days.add("月火水木金土日".indexOf(c));
+  return [...days].sort((a, b) => a - b);
+}
 
 function readWish(text){
   const t = normSearch(text).replace(/[’`´]/g, "'").slice(0, 400), near = [...new Set([lang, "en", "nl"])];
@@ -23,7 +43,7 @@ function readWish(text){
 }
 function wishRead(t, langs){
   const has = row => wishRe(row, langs).test(t), hits = {};   // topic → where it is first said
-  const find = (k, row) => { for (const m of t.matchAll(wishRe(row, langs))) if (!wishNot.test(t.slice(0, m.index))){ hits[k] = m.index; return; } };
+  const find = (k, row) => { for (const m of t.matchAll(wishRe(row, langs))) if (!wishNo(t, m.index, m.index + m[0].length)){ hits[k] = m.index; return; } };
   Object.keys(WISH_WORDS).forEach(k => find(k, WISH_WORDS[k]));
   const f = Object.fromEntries(WISH_FLAGS.map(k => [k, k in hits]));
   // pain may stand inside a word ("rugpijn"), so without the start of a word
@@ -53,9 +73,13 @@ function wishRead(t, langs){
     const k = on.find(k => hits[k] >= x.end - 1 && hits[k] <= stop && !want[k]);
     if (k && on.length > 1) want[k] = x.n; else n = Math.max(n, x.n);
   });
-  const wd = WD.map((_, i) => i).filter(i => langs.some(l => { const d = normSearch(new Date(2024, 0, 1 + i, 12).toLocaleDateString(LOCALES[l], { weekday: "long" })).split("-")[0]; return new RegExp(wishStem(d), "u").test(t); }));
+  const wd = wishWeekdays(t, langs);
   if (!wd.length && has(WISH_WEEKEND)) wd.push(5, 6);
-  return { on, n, wd, want, f, hurt, op: op && hurt, race: on.includes("run") && (has(WISH_RACE) || /\d\s*(?:km|k)(?![\p{L}])/u.test(t)) };
+  if (!n && !Object.keys(want).length && !wd.length){
+    if (has(WISH_TWICE)) n = 2;
+    else if (!sore && [...t.matchAll(wishRe(WISH_DAILY, langs))].some(m => !wishNo(t, m.index, m.index + m[0].length))) n = 7;
+  }
+  return { on, n, wd, want, f, hurt, op, race: on.includes("run") && (has(WISH_RACE) || /\d\s*(?:km|k)(?![\p{L}])/u.test(t)) };
 }
 // The weekdays FPT proposes: the ones you named, else as many as you asked, else what suits the number of topics.
 function wishDays(on, r){
