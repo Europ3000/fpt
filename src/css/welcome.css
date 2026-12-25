@@ -213,12 +213,10 @@
 .wl-demo .demo-key{display:none}
 .wl-slide .wl-how{font-size:.85rem}
 .wl-scheme[aria-pressed="true"]{border-color:var(--ember);background:var(--ember-soft)}
-/* an oval bar over the whole card, outlined like "Training beëindigen": rest chip and counter on top, then the name
-   with the Dutch one beside it (under it when there is no room) */
-.ex .ex-head{flex-wrap:wrap;justify-content:flex-end;align-items:center;row-gap:2px;border:2px solid var(--ink);border-radius:28px;padding:8px 16px 10px}
-.ex .ex-title{flex:1 0 100%;flex-direction:row;flex-wrap:wrap;align-items:baseline;justify-content:center;column-gap:8px;text-align:center}
-.ex .ex-head>.badge,.ex .ex-head>.rest-chip{order:-1;align-self:center}
-.ex .ex-head>.rest-chip{margin:0;margin-inline-end:auto}
+/* an oval bar over the whole card, outlined like "Training beëindigen": one line with the name on the left,
+   the Dutch one beside it (under it when there is no room), rest chip and counter on the right */
+.ex .ex-head{justify-content:flex-start;align-items:center;gap:10px;min-height:56px;border:2px solid var(--ink);border-radius:28px;padding:8px 18px}
+.ex .ex-title{flex:1;flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:8px;text-align:start}
 .ex .ex-nl{color:var(--blue)}
 /* plus and minus for kg and reps */
 .ex .pill{background:var(--blue-soft);border-color:transparent;color:var(--blue)}

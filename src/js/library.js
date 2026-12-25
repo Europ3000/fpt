@@ -99,24 +99,4 @@ LIB.forEach(([n, , , kg, , , , nl, desc, strong, less]) => {
   if (START_KG[n] == null && kg != null) START_KG[n] = kg;
 });
 
-// Bar weight for the plate calculator (kg). Exercises not listed use dumbbells, cables or machines.
-const BAR = { "Bench Press":20, "Close-Grip Bench Press":20, "Incline Barbell Bench Press":20, "Decline Bench Press":20, "Overhead Press":20,
-  "Barbell Row":20, "Deadlift":20, "Romanian Deadlift":20, "Sumo Deadlift":20, "Rack Pull":20, "Back Squat":20, "Front Squat":20,
-  "Hip Thrust":20, "Barbell Curl":20, "Skull Crusher":10, "Preacher Curl":10, "EZ-Bar Curl":10, "Upright Row":10, "Reverse Curl":10 };
-function platesText(name, kgW){
-  if (!BAR[name] || !(kgW > 0)) return "";
-  if (isLb()){
-    const barLb = BAR[name] === 20 ? 45 : 25, w = toU(kgW);
-    if (w < barLb) return `Lichter dan de stang (${barLb} lb).`;
-    let side = (w - barLb) / 2; const out = [];
-    for (const pl of [45, 35, 25, 10, 5, 2.5]) while (side >= pl - 1e-9){ out.push(pl); side -= pl; }
-    return `Per kant: ${out.length ? out.map(fmt).join(" + ") : "geen schijven"} · stang ${barLb} lb${side > 0.01 ? ` (+${fmt(Math.round(side * 100) / 100)} lb past niet exact)` : ""}`;
-  }
-  const bar = BAR[name], w = kgW;
-  if (w < bar) return `Lichter dan de stang (${bar} kg).`;
-  let side = (w - bar) / 2; const out = [];
-  for (const p of [25, 20, 15, 10, 5, 2.5, 1.25]) while (side >= p - 1e-9){ out.push(p); side -= p; }
-  const txt = out.length ? out.map(fmt).join(" + ") : "geen schijven";
-  return `Per kant: ${txt} · stang ${bar} kg${side > 0.01 ? ` (+${fmt(Math.round(side * 100) / 100)} kg past niet exact)` : ""}`;
-}
 

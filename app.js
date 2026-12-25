@@ -1658,7 +1658,6 @@ function renderExercisesNow(){
         ${skipped ? `${recHtml}<div class="entry-row"><button class="ghost wide" type="button" data-unskip>Toch doen</button></div>` : `
         ${extraOn("ss") && !editing && !finished && plain && i < items.length - 1 && items[i + 1][5] !== "cardio" ? `<button type="button" class="chip ss-btn" data-act="ss" aria-pressed="${ss}">${ss ? "Superset ✓" : "Superset met ↓"}</button>` : ""}
         <div class="sets">${rows}</div>
-        ${mode ? "" : `<div class="tools"><span class="plates" aria-live="polite"></span></div>`}
         ${recHtml}
         ${todaySets.length ? `<button class="undo" type="button" data-undo>↶ Laatste set wissen</button>` : ""}
         <div class="entry-row acts">
@@ -1717,10 +1716,6 @@ function renderExercisesNow(){
     const form = li.querySelector("form.sr");
     if (form){
       const input = form.querySelector(".field.weight input"), repsInput = form.querySelector(".field.reps input");
-      const plates = li.querySelector(".plates");
-      const showPlates = () => { if (plates) plates.textContent = platesText(name, fromU(parseFloat(String((input && input.value.trim()) || wHint).replace(",", ".")))); };
-      showPlates();
-      if (input) input.addEventListener("input", showPlates);
       const partnerDown = ss ? items[i + 1] : null, partnerUp = ssUp ? items[i - 1] : null;
       form.addEventListener("submit", e => {
         e.preventDefault();
@@ -1767,14 +1762,12 @@ function renderExercisesNow(){
       if (warmBox && input) warmBox.onchange = () => {
         const st = isLb() ? 5 : 2.5, full = parseFloat(String(wHint).replace(",", ".")) || 0;
         input.placeholder = warmBox.checked && full ? fmt(Math.round(full * 0.5 / st) * st) : wHint;
-        if (plates) plates.textContent = platesText(name, fromU(parseFloat(String(input.value.trim() || input.placeholder).replace(",", "."))));
       };
       const noDrop = li.querySelector("[data-nodrop]");
       if (noDrop) noDrop.onclick = () => { dropNext.delete(k); renderExercises(); };
       li.querySelectorAll("[data-step]").forEach(b => b.onclick = () => {
         const cur = parseFloat(String(input.value.trim() || input.placeholder).replace(",", ".")) || 0;
         input.value = fmt(Math.max(0, cur + parseFloat(b.dataset.step)));
-        showPlates();
       });
       li.querySelectorAll("[data-rstep]").forEach(b => b.onclick = () => {
         const cur = parseInt(repsInput.value.trim() || repsInput.placeholder, 10) || 0;
@@ -2133,26 +2126,6 @@ LIB.forEach(([n, , , kg, , , , nl, desc, strong, less]) => {
   if (START_KG[n] == null && kg != null) START_KG[n] = kg;
 });
 
-// Bar weight for the plate calculator (kg). Exercises not listed use dumbbells, cables or machines.
-const BAR = { "Bench Press":20, "Close-Grip Bench Press":20, "Incline Barbell Bench Press":20, "Decline Bench Press":20, "Overhead Press":20,
-  "Barbell Row":20, "Deadlift":20, "Romanian Deadlift":20, "Sumo Deadlift":20, "Rack Pull":20, "Back Squat":20, "Front Squat":20,
-  "Hip Thrust":20, "Barbell Curl":20, "Skull Crusher":10, "Preacher Curl":10, "EZ-Bar Curl":10, "Upright Row":10, "Reverse Curl":10 };
-function platesText(name, kgW){
-  if (!BAR[name] || !(kgW > 0)) return "";
-  if (isLb()){
-    const barLb = BAR[name] === 20 ? 45 : 25, w = toU(kgW);
-    if (w < barLb) return `Lichter dan de stang (${barLb} lb).`;
-    let side = (w - barLb) / 2; const out = [];
-    for (const pl of [45, 35, 25, 10, 5, 2.5]) while (side >= pl - 1e-9){ out.push(pl); side -= pl; }
-    return `Per kant: ${out.length ? out.map(fmt).join(" + ") : "geen schijven"} · stang ${barLb} lb${side > 0.01 ? ` (+${fmt(Math.round(side * 100) / 100)} lb past niet exact)` : ""}`;
-  }
-  const bar = BAR[name], w = kgW;
-  if (w < bar) return `Lichter dan de stang (${bar} kg).`;
-  let side = (w - bar) / 2; const out = [];
-  for (const p of [25, 20, 15, 10, 5, 2.5, 1.25]) while (side >= p - 1e-9){ out.push(p); side -= p; }
-  const txt = out.length ? out.map(fmt).join(" + ") : "geen schijven";
-  return `Per kant: ${txt} · stang ${bar} kg${side > 0.01 ? ` (+${fmt(Math.round(side * 100) / 100)} kg past niet exact)` : ""}`;
-}
 
 // ---------- Deload: a lighter week every 6–8 weeks or when progress stalls ----------
 const weekOf = date => { const d = new Date(date + "T12:00"); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d.toISOString().slice(0, 10); };

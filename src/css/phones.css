@@ -24,21 +24,29 @@ h1,h2,h3{overflow-wrap:anywhere}
 }
 @media (max-width:400px){
   body{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
-  .sr{grid-template-columns:1.6rem 3.1rem minmax(0,1fr) 3.2rem 2.7rem;gap:4px}
-  .sr.nw{grid-template-columns:1.6rem 3.1rem minmax(0,1fr) 2.7rem}
-  .sr-ck{width:2.7rem}
-  .sr-prev{font-size:.76rem}
+  .sr{grid-template-columns:1.4rem 3.4rem minmax(0,1fr) minmax(0,1fr) 2.2rem;gap:3px}
+  .sr.nw{grid-template-columns:1.4rem 3.4rem minmax(0,1fr) 2.2rem}
+  .sr-ck{width:2.2rem}
+  .sr-prev{font-size:.7rem}
   .chip{padding:9px 12px}
   .edit-toggle{padding:8px 12px}
   .ex-body > .entry-row .ghost{padding:0 10px}
-  .sr.act{grid-template-columns:1.6rem 3.1rem minmax(0,1fr) 2.7rem}
-  .set-steps{gap:6px}
-  .rstep .pill{width:2.3rem}
+  .sr.act{padding-inline:2px}
+  .rstep{gap:1px}
+  .rstep .pill{width:1.6rem;font-size:.66rem;letter-spacing:-.02em}
+  .sr.act .field input{font-size:1rem;padding-inline:0}
   .ex-body > .entry-row .save{padding:0 10px;white-space:nowrap}
   h1{font-size:1.2rem}
   :root[data-style] .view-btn{font-size:.8rem;padding:0 3px}
   :root[data-style="plain"] .view-btn{font-size:.68rem}
   :root[data-style="future"] .view-btn{font-size:.6rem;letter-spacing:.01em}
+}
+/* too narrow for one line (320 px): − kg + and − reps + go under the set number */
+@media (max-width:359px){
+  .set-steps{display:flex;gap:6px;grid-area:2/1/3/-1;min-width:0}
+  .set-steps .rstep{flex:1}
+  .sr.act>.sr-ck{grid-area:1/-2}
+  .rstep .pill{width:2rem}
 }
 /* PC and laptop (a mouse, a wide window): a somewhat wider column, so less empty space left and right */
 @media (min-width:1024px) and (hover:hover){.wrap,.rest-in{max-width:720px}}

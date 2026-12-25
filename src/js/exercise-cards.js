@@ -168,7 +168,6 @@ function renderExercisesNow(){
         ${skipped ? `${recHtml}<div class="entry-row"><button class="ghost wide" type="button" data-unskip>Toch doen</button></div>` : `
         ${extraOn("ss") && !editing && !finished && plain && i < items.length - 1 && items[i + 1][5] !== "cardio" ? `<button type="button" class="chip ss-btn" data-act="ss" aria-pressed="${ss}">${ss ? "Superset ✓" : "Superset met ↓"}</button>` : ""}
         <div class="sets">${rows}</div>
-        ${mode ? "" : `<div class="tools"><span class="plates" aria-live="polite"></span></div>`}
         ${recHtml}
         ${todaySets.length ? `<button class="undo" type="button" data-undo>↶ Laatste set wissen</button>` : ""}
         <div class="entry-row acts">
@@ -227,10 +226,6 @@ function renderExercisesNow(){
     const form = li.querySelector("form.sr");
     if (form){
       const input = form.querySelector(".field.weight input"), repsInput = form.querySelector(".field.reps input");
-      const plates = li.querySelector(".plates");
-      const showPlates = () => { if (plates) plates.textContent = platesText(name, fromU(parseFloat(String((input && input.value.trim()) || wHint).replace(",", ".")))); };
-      showPlates();
-      if (input) input.addEventListener("input", showPlates);
       const partnerDown = ss ? items[i + 1] : null, partnerUp = ssUp ? items[i - 1] : null;
       form.addEventListener("submit", e => {
         e.preventDefault();
@@ -277,14 +272,12 @@ function renderExercisesNow(){
       if (warmBox && input) warmBox.onchange = () => {
         const st = isLb() ? 5 : 2.5, full = parseFloat(String(wHint).replace(",", ".")) || 0;
         input.placeholder = warmBox.checked && full ? fmt(Math.round(full * 0.5 / st) * st) : wHint;
-        if (plates) plates.textContent = platesText(name, fromU(parseFloat(String(input.value.trim() || input.placeholder).replace(",", "."))));
       };
       const noDrop = li.querySelector("[data-nodrop]");
       if (noDrop) noDrop.onclick = () => { dropNext.delete(k); renderExercises(); };
       li.querySelectorAll("[data-step]").forEach(b => b.onclick = () => {
         const cur = parseFloat(String(input.value.trim() || input.placeholder).replace(",", ".")) || 0;
         input.value = fmt(Math.max(0, cur + parseFloat(b.dataset.step)));
-        showPlates();
       });
       li.querySelectorAll("[data-rstep]").forEach(b => b.onclick = () => {
         const cur = parseInt(repsInput.value.trim() || repsInput.placeholder, 10) || 0;

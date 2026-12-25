@@ -71,12 +71,12 @@ body.resting .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 
 /* Set rows (one row per set) */
 .sets{display:flex;flex-direction:column;gap:6px}
-.sr{display:grid;grid-template-columns:1.8rem 4.6rem minmax(0,1fr) 3.6rem 2.9rem;gap:6px;align-items:center;font-variant-numeric:tabular-nums;margin:0}
-.sr.nw{grid-template-columns:1.8rem 4.6rem minmax(0,1fr) 2.9rem}
-.sr.head{font-size:.66rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.sr{display:grid;grid-template-columns:1.6rem 4.8rem minmax(0,1fr) minmax(0,1fr) 2.9rem;gap:6px;align-items:center;font-variant-numeric:tabular-nums;margin:0}
+.sr.nw{grid-template-columns:1.6rem 4.8rem minmax(0,1fr) 2.9rem}
+.sr.head{font-size:.66rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
 .sr.head span:nth-child(n+3){text-align:center}
 .sr-n{font-weight:700;text-align:center;color:var(--blue)}
-.sr-prev{font-size:.82rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr-prev{font-size:.82rem;color:var(--muted);line-height:1.2;min-width:0}
 .sr-v{text-align:center;font-weight:600}
 .sr.did{background:var(--teal-soft);border-radius:10px;min-height:40px}
 /* kg in green: column title, weights and the label by the plus and minus */
@@ -85,15 +85,11 @@ body.resting .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .sr.todo .sr-v{color:var(--muted);opacity:.6;font-weight:500}
 .sr.act{background:var(--paper);border-radius:12px;padding:8px 0}
 .sr.act .field{background:var(--card)}
-/* the open row: set and check on top, under them − kg + and − reps + on one line */
-.sr.act{grid-template-columns:1.8rem 4.6rem minmax(0,1fr) 2.9rem;padding-inline:6px}
-.sr.act>.sr-n{grid-area:1/1}
-.sr.act>.sr-prev{grid-area:1/2}
-.sr.act>.sr-ck{grid-area:1/4}
-.set-steps{grid-area:2/1/3/-1;display:flex;gap:10px;min-width:0}
-.rstep{flex:1;display:flex;align-items:center;gap:3px;min-width:0}
-.rstep .field{flex:1;min-width:0}
-.rstep .pill{flex:none;width:2.5rem;height:46px;padding:0;font-size:.8rem}
+/* the open row is one line too: − kg + and − reps + take the kg and reps columns */
+.set-steps{display:contents}
+.rstep{display:flex;align-items:center;gap:2px;min-width:0}
+.rstep .field{flex:1;min-width:0;width:100%}
+.rstep .pill{flex:none;width:2.1rem;height:46px;padding:0;font-size:.75rem}
 .ex .rstep .pill[data-step]{color:var(--good);background:color-mix(in srgb,var(--good) 16%,transparent)}
 .sr.act .field{min-height:46px}
 .sr.act .field input{text-align:center;padding:8px 2px;font-size:1.1rem;font-weight:600}
@@ -103,9 +99,7 @@ body.resting .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 button.sr-ck{font:inherit;font-size:1.2rem;font-weight:700;padding:0;height:46px;border:2px solid var(--teal);background:none;color:var(--teal);cursor:pointer}
 button.sr-ck:active{background:var(--teal);color:var(--on-accent)}
 .tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.tools:has(.plates:empty){display:none}
 .pill{font:inherit;font-size:.85rem;font-weight:700;padding:7px 12px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer}
-.plates{font-size:.8rem;color:var(--muted);flex:1;min-width:10rem}
 
 /* Supersets */
 .ss-tag{display:inline-block;margin-top:3px;font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ember)}
@@ -207,7 +201,6 @@ body.focus .ex.focused{margin-top:0}
 .day-more .dm-label + button{border-top:0}
 .day-more > .dm-label{border-top:1px solid var(--line)}
 .sr-x,.sr-tags{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
-.sr.act>.sr-x{grid-row:3}
 .sr-x{padding:2px 4px 4px;font-size:.85rem}
 .sr-tags{justify-content:center;gap:2px 10px;padding-bottom:4px;font-size:.7rem;font-weight:700;color:var(--muted)}
 .sr.side{opacity:.85}
