@@ -114,7 +114,11 @@ $("friendsClose").onclick = closeFriends;
     const c = readChalLink(location.hash); try { history.replaceState(null, "", location.pathname + location.search); } catch {}
     await null;   // the files after this one must have run before Delen can open
     if (!c || c === "old") return void toast("Deze challenge is niet meer open.");
-    if ($("welcome").hidden) openFriends();
+    if ($("welcome").hidden){
+      openFriends();
+      // after the browser has put back an earlier scroll position
+      setTimeout(() => { const card = document.querySelector(`#frHype [data-chal="${c}"]`); if (card) card.scrollIntoView({ block: "center" }); }, 300);
+    }
     return void toast("Een vriend daagt je uit. Doe je mee?");
   }
   const m = /^#share=([A-Za-z0-9_-]{2,60000})$/.exec(location.hash); if (!m) { friendsBadge(); return; }

@@ -39,7 +39,10 @@ if (!obExisting){
   // a new device starts with Push / Pull, whether you watch the film or skip it
   if (localStorage.getItem(LS_VIEW) === null && findScheme(OB_SCHEME)){ view = { scheme: OB_SCHEME, day: 0 }; lsSet(LS_VIEW, view); }
   showWelcome();
-}
+  // The tour comes in once the opening screen has been there for a moment (a slow start has already shown it long enough).
+  document.documentElement.style.setProperty("--op-wait", Math.max(0, Math.round(1700 - performance.now())) + "ms");
+  document.documentElement.classList.add("first-go");
+} else openingDone(true);
 render();
 showPage(inWorkout() ? "train" : "today");
 setStore(false, "Opgeslagen op dit toestel.");

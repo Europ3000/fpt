@@ -2,7 +2,7 @@
   "appId": "app.fptfit",
   "appName": "FPT",
   "webDir": "www",
-  "backgroundColor": "#f3e8d2",
+  "backgroundColor": "#15803d",
   "server": {
     "androidScheme": "https",
     "iosScheme": "capacitor",
