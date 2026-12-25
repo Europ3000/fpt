@@ -12,7 +12,7 @@ const WISH_WORDS = {
   str: "kracht|spier|sterk|fitness|gewichthef|halter|dumbbell|gym!|squat|bankdruk|deadlift|bodybuild|powerlift|gewichten|optrek|opdruk|armen!|afgetraind;strength|strong|muscl|weights!|weightlift|lift|gym!|dumbbell|barbell|squat|deadlift|bodybuild|powerlift|strenght|pull up|pull-up|push up|push-up|jacked|shredded|ripped|tone up|toned|toning|tone my;force!|renforc|muscul|muscl|halter|salle de sport|plus fort|muscu;fuerza|fuerte|muscul|pesas|gimnasio|gym!;kraft|muskel|stark!|starker|staerker|hantel|fitnessstudio|gym!|gewichte!;forza|forte!|muscol|muscul|pesi!|palestra;forca|forte!|muscul|pesos!|ginasio|academia|hipertrof;силов|сила!|силу!|силы!|сильнее|мышц|тренажерн|штанг|гантел|желез|качать|качаться|качалк|накача|подкача|тренажер;力量|肌肉|增肌|健身|举重|哑铃|杠铃|举铁|撸铁;قوة|عضلات|العضل|أثقال|أقوى;ताकत|मांसपेश|मसल|स्ट्रेंथ|जिम|मज़बूत|वेट!|बॉडी बना;guc!|guclen|kuvvet|kas!|kaslar|agirlik cal|spor salonu|agirlik;otot|kekuatan|kuat|beban!|gym!;筋力|筋肉|筋トレ|ジム|ウエイト|ウェイト|強く",
   mus: "spiermassa|spieren op|spieren bij|spieropbouw|gespierd|bodybuild|massa kweken;build muscle|muscle mass|gain muscle|bigger|bulk|bodybuild|hypertroph|jacked;prendre du muscle|masse musc|muscler|gagner du muscle|developper mes muscles;ganar musculo|masa muscular|musculo;muskelaufbau|muskeln auf|muskelmasse;massa muscol|mettere su muscoli|aumentare i muscoli|sviluppare i muscoli|mettere massa;massa muscul|ganhar musculo|musculos|ganhar massa;нарастить|набрать масс|мышечн масс;增肌|练肌肉|长肌肉;بناء العضلات|كتلة عضلية;मांसपेशियाँ बनाना|मांसपेशियां बनाना|मसल बनाना|बॉडी बना;kas yap|kas kutle|kas kazan;membentuk otot|massa otot|menambah otot;筋肉をつけ|筋肉を増|筋肥大",
   core: "core!|coreoef|core-|buik|sixpack|romp!|rompstab|plank;core!|abs!|six pack|sixpack|belly|abdom|plank;gainage|abdo|ventre|core!;core!|abdom|barriga|plancha;core!|core-|rumpf|bauch|sixpack;core!|addom|pancia|plank;core!|abdom|barriga|prancha;кор!|кора!|пресс!|живот|планк;核心|腹肌|肚子;البطن|الجذع|الكور;कोर|पेट|एब्स|प्लैंक;core!|karin|gobek|plank;core!|perut|sixpack|plank|otot inti;体幹|腹筋|お腹|コア|プランク",
-  mob: "stretch|rekken!|rekoef|soepel|lenig|mobili|flexib|stijf|stijve;stretch|flexib|mobility|supple|stiff;etir|soupl|mobilite|raide|stretch|assoupl;estir|flexib|movilidad|elasticidad|rigid;dehn|stretch|bewegl|mobilitat|flexib|steif;allung|stretch|flessib|mobilita|rigid;along|flexib|mobilidade|rigid;растяж|растяг|гибк|гибче|мобильност|подвижн;拉伸|柔韧|柔软|伸展|僵硬;تمدد|إطالة|مرونة;स्ट्रेच|लचील|लचक;esne|germe|mobilite;peregangan|lentur|fleksib|mobilitas|kaku;ストレッチ|柔軟|柔らか",
+  mob: "stretch|rekken!|rekoef|soepel|lenig|mobili|flexib|stijf|stijve;stretch|flexib|mobility|supple|stiff;etir|soupl|mobilite|raide|stretch|assoupl;estir|flexib|movilidad|elasticidad|rigid;dehn|stretch|bewegl|mobilitat|flexib|steif;allung|stretch|flessib|mobilita|rigid;along|flexib|mobilidade|rigid;растяжк|растяжек|растяг|гибк|гибче|мобильност|подвижн;拉伸|柔韧|柔软|伸展|僵硬;تمدد|إطالة|مرونة;स्ट्रेच|लचील|लचक;esne|germe|mobilite;peregangan|lentur|fleksib|mobilitas|kaku;ストレッチ|柔軟|柔らか",
   yoga: "yoga|ioga!|йог|瑜伽|يوغا|योग|योगा|ヨガ",
   med: "mediter|meditat|mindful;meditat|mindful;medit|pleine conscience;medit|mindful;meditat|meditier|achtsam;medit|mindful;medit|mindful;медит;冥想|正念;التأمل|تأمل;मेडिटेशन|ध्यान लगा;medit|farkindalik;meditasi;瞑想|マインドフル",
   calm: "stress|ontspan|ademhal|slaap|slapen!|piekeren;stress|relax|breath|sleep|calm|anxi;stress|detend|detente|relax|respir|sommeil|dormir;estres|relaj|respir|dormir;stress|entspann|atem|atmung|schlaf;stress|rilass|respir|dormire|sonno;stress|estresse|relax|respir|dormir;стресс|рассла|дыха|сон!|спать;压力|放松|呼吸|睡眠|睡觉|减压;توتر|استرخاء|تنفس|النوم|أنام|انام;तनाव|स्ट्रेस|साँस|सांस|नींद;stres|rahatla|nefes|uyku|uyumak|uyuyam;stres|rileks|relaks|napas|pernapasan|tidur;ストレス|リラックス|呼吸|睡眠|眠り",
@@ -52,7 +52,7 @@ const WISH_PARTS = {
   "kine-tennis": "elleboog|tennisarm;elbow;coude!;codo!;ellbogen|ellenbogen|tennisarm;gomito;cotovelo;локоть|локте|локтя;肘;مرفق|كوع;कोहनी;dirsek|dirseg;siku;肘",
   "kine-heel": "hiel|hielspoor;heel|plantar;talon;talon!|plantar;ferse;tallone|plantar;calcanhar;пятк;脚跟|足底;كعب;एड़ी;topuk|topug;tumit;かかと",
   "kine-achilles": "achil|aquil|ахилл|跟腱|أخيل|एकिलीज|asil tendon|アキレス",
-  "kine-shin": "scheen|shin splint;shin!|shins!;periostite|tibia;periostitis|espinilla|tibia;schienbein;tibia|periostite;canela;голен;胫骨;قصبة الساق;पिंडली;kaval;tulang kering;すね|脛"
+  "kine-shin": "scheen|shin splint;shin!|shins!;periostite|tibia;periostitis|espinilla|tibia;schienbein;tibia|periostite;canela;голень|голени|голеней;胫骨;قصبة الساق;पिंडली;kaval;tulang kering;すね|脛"
 };
 // "geen kracht", "zonder lopen": the word right before it takes it out again.
 const WISH_NOT = ["geen", "niet", "zonder", "no", "not", "without", "pas de", "sans", "sin", "kein", "keine", "nicht", "ohne", "senza", "non", "sem", "nao", "без", "не", "不想", "不", "بدون", "لا", "tanpa", "tidak",
@@ -88,10 +88,15 @@ const WISH_WEEKEND = "weekend|week-end|wochenende|fin de semana|fines de semana|
 const WISH_RACE = "wedstrijd|marathon|race!;race!|marathon;course officielle|marathon;carrera popular|marat;wettkampf|marathon;gara!|maraton;prova!|maraton;марафон|забег;马拉松|比赛;ماراثون|سباق;मैराथन;maraton|yaris;maraton|lomba;マラソン|大会";
 // The examples on the slide: [symbol, short text, the sentence it types for you].
 const WISH_EX = [
-  ["🏃", "Beter lopen", "Ik wil mijn loopconditie verbeteren en combineren met enkele kracht-, core- en stretchoefeningen."],
-  ["⚖️", "Afvallen", "Ik wil afvallen en me fitter voelen, 3 dagen per week."],
   ["💪", "Spieren opbouwen", "Ik wil 4 dagen per week trainen om spieren op te bouwen."],
+  ["⚖️", "Afvallen", "Ik wil afvallen en me fitter voelen, 3 dagen per week."],
+  ["🏃", "Beter lopen", "Ik wil mijn loopconditie verbeteren en combineren met enkele kracht-, core- en stretchoefeningen."],
+  ["❤️", "Gezond blijven", "Ik wil gezond blijven met wandelen en kracht, 3 dagen per week."],
   ["🏠", "Thuis beginnen", "Ik ben beginner en wil thuis kracht trainen zonder materiaal, met wat core."],
   ["🧘", "Soepel en minder stress", "Ik wil soepeler worden met yoga en minder stress door ademhaling."],
-  ["🩹", "Van mijn rugpijn af", "Ik heb last van lage rugpijn en wil weer pijnvrij wandelen."]
+  // the last field: a complaint, under "Of revalideren van een klacht"
+  ["🩹", "Lage rugpijn", "Ik heb last van lage rugpijn en wil weer pijnvrij wandelen.", 1],
+  ["🦵", "Kniepijn", "Ik heb kniepijn en wil weer pijnvrij fietsen.", 1],
+  ["💻", "Nekpijn", "Ik heb nekpijn van het bureauwerk en wil ook stretchen.", 1],
+  ["🦶", "Enkelverstuiking", "Ik heb pijn aan mijn enkel na een verstuiking en wil weer kunnen sporten.", 1]
 ];
