@@ -23,7 +23,5 @@ body.kb-open .sheet{padding-bottom:calc(12px + var(--kb-h,0px))}
 .toast.show{opacity:1;transform:none}
 .toast.has-undo{pointer-events:auto;display:flex;align-items:center;gap:14px;text-align:left}
 .toast-undo{font:inherit;font-weight:700;color:var(--ember-soft);background:none;border:1.5px solid currentColor;border-radius:9px;padding:6px 10px;cursor:pointer;white-space:nowrap}
-.tool-group{display:flex;align-items:center;gap:6px}
-.tool-group small{font-size:.66rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 

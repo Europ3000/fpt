@@ -34,7 +34,7 @@ body::before{background:var(--paper)}
 .chip{border-color:color-mix(in srgb,var(--ink) 18%,transparent)}
 .chip[aria-pressed="true"]{background:var(--ember);border-color:var(--ember);color:#fff;box-shadow:2px 2px 0 var(--ink)}
 .tab[aria-selected="true"]{color:var(--ember);border-bottom-color:var(--ember)}
-.label,.tile small,.c-sum small,.rec small,.mus small,.tool-group small,.sr.head{letter-spacing:.11em}
+.label,.tile small,.c-sum small,.rec small,.mus small,.sr.head{letter-spacing:.11em}
 .tip-card{background:var(--mustard-soft);border-color:color-mix(in srgb,var(--mustard) 45%,transparent)}
 .tip-card .label{color:color-mix(in srgb,var(--mustard) 70%,var(--ink))}
 .tip-card p{color:var(--ink)}

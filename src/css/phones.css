@@ -1,6 +1,6 @@
 /* ---------- Phones: every width from 320 px up; text, layout and tap targets ---------- */
 /* "+2,5" and "+30 s" keep their sign in front in right-to-left languages (Arabic) */
-.tool-group .pill,#restPlus{direction:ltr;unicode-bidi:isolate}
+.rstep,#restPlus{direction:ltr;unicode-bidi:isolate}
 /* a long exercise name must not widen the page (the select's own minimum width is its longest option) */
 #chartEx{flex:1 1 0;min-width:0;text-overflow:ellipsis}
 #chartAllToggle{flex:none}
@@ -13,7 +13,7 @@ h1,h2,h3{overflow-wrap:anywhere}
 .goal-x{width:32px;height:32px;flex:none}
 .demo-play{width:36px;height:36px}
 @media (max-width:480px){
-  .tile small,.rec small,.tool-group small,.mus small,.tb-new,.dt-label{font-size:.72rem}
+  .tile small,.rec small,.mus small,.tb-new,.dt-label{font-size:.72rem}
   .panel,.add{padding:14px}
   .ex{padding:12px}
   :root[data-style="future"] .view-btn{font-size:.66rem}
@@ -31,8 +31,9 @@ h1,h2,h3{overflow-wrap:anywhere}
   .chip{padding:9px 12px}
   .edit-toggle{padding:8px 12px}
   .ex-body > .entry-row .ghost{padding:0 10px}
+  .sr.act{grid-template-columns:1.6rem 3.1rem minmax(0,1fr) 2.7rem}
   .rstep{gap:4px}
-  .rstep .pill{padding:7px 9px}
+  .rstep .pill{width:2.8rem}
   .ex-body > .entry-row .save{padding:0 10px;white-space:nowrap}
   h1{font-size:1.2rem}
   :root[data-style] .view-btn{font-size:.8rem;padding:0 3px}

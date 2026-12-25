@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-oeijs0dlzJ9krjxn+UXjGBcQAgDjBsy0697V6sKZkO8=' 'sha256-8XKVmOp726U6a8xYvPzUccm/3p4xjtzplX1n3T/TZsU=' 'sha256-bX97ch+C1twvdJW+CvYRBcNe3FPgj8Zy5sajUZ172bk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-oeijs0dlzJ9krjxn+UXjGBcQAgDjBsy0697V6sKZkO8=' 'sha256-8XKVmOp726U6a8xYvPzUccm/3p4xjtzplX1n3T/TZsU=' 'sha256-bNX3NQYXHmlRJdek/8D/bN++Mii0/5cs7q0FnozMMgI='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=eff35c403f">
+<link rel="preload" as="script" href="app.js?v=b3f71582e7">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
@@ -362,7 +362,11 @@ button.ex-head{cursor:pointer}
 /* the actions under a set: one button that stands out, the rest quiet text */
 .entry-row.acts{flex-wrap:wrap;justify-content:center;column-gap:28px;row-gap:2px}
 .ex-body > .entry-row.acts .save{order:-1;flex:1 0 100%}
-.ex-body > .entry-row.acts .ghost{border:0;min-height:40px;padding:0 8px;font-size:.9rem;color:color-mix(in srgb,var(--ember) 65%,var(--muted))}
+.ex-body > .entry-row.acts .ghost{border:0;min-height:40px;padding:0 8px;font-size:.9rem;color:var(--aqua)}
+/* Overslaan and Vervangen in sea green (turquoise), lighter in the dark */
+:root{--aqua:#0e8c8c}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--aqua:#3fd0c9}}
+:root[data-theme="dark"]{--aqua:#3fd0c9}
 .ex-body > .entry-row.acts .done-btn{color:var(--teal)}
 .how[open]{display:flex;flex-direction:column;gap:8px}
 .progress{display:flex;flex-direction:column;gap:6px}
@@ -404,13 +408,17 @@ body.resting .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .sr-v{text-align:center;font-weight:600}
 .sr.did{background:var(--teal-soft);border-radius:10px;min-height:40px}
 /* kg in green: column title, weights and the label by the plus and minus */
-.sr .kg,.sr.act .field.weight input,.sr.todo .sr-v.kg,.tool-group small.kg{color:var(--good)}
+.sr .kg,.sr.act .field.weight input,.sr.todo .sr-v.kg{color:var(--good)}
 .sr.todo{min-height:36px}
 .sr.todo .sr-v{color:var(--muted);opacity:.6;font-weight:500}
 .sr.act{background:var(--paper);border-radius:12px;padding:8px 0}
 .sr.act .field{background:var(--card)}
-.rstep{display:flex;justify-content:center;align-items:center;gap:12px;min-width:0}
-.rstep .field{flex:0 1 6rem;min-width:3.4rem}
+/* the open row: kg and reps under each other, each with − and + beside the field */
+.sr.act{grid-template-columns:1.8rem 4.6rem minmax(0,1fr) 2.9rem}
+.steps{display:flex;flex-direction:column;gap:6px;min-width:0}
+.rstep{display:flex;align-items:center;gap:6px;min-width:0}
+.rstep .field{flex:1;min-width:0}
+.rstep .pill{flex:none;width:3.1rem;height:46px;padding:0}
 .sr.act .field{min-height:46px}
 .sr.act .field input{text-align:center;padding:8px 4px;font-size:1.1rem;font-weight:600}
 .sr-ck{width:2.9rem;height:2.2rem;border-radius:10px;display:grid;place-items:center;color:var(--muted);font-weight:700}
@@ -419,6 +427,7 @@ body.resting .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 button.sr-ck{font:inherit;font-size:1.2rem;font-weight:700;padding:0;height:46px;border:2px solid var(--teal);background:none;color:var(--teal);cursor:pointer}
 button.sr-ck:active{background:var(--teal);color:var(--on-accent)}
 .tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tools:has(.plates:empty){display:none}
 .pill{font:inherit;font-size:.85rem;font-weight:700;padding:7px 12px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer}
 .plates{font-size:.8rem;color:var(--muted);flex:1;min-width:10rem}
 
@@ -1420,11 +1429,10 @@ body.rest-each #restBar{display:none}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--blue:#60a5fa;--blue-soft:#172a47;--on-blue:#0b1220}}
 :root[data-theme="dark"]{--blue:#60a5fa;--blue-soft:#172a47;--on-blue:#0b1220}
 .mus .mus-chip:not(.strong){border-color:transparent;background:var(--blue-soft);color:var(--blue)}
-/* two plain text links under each other, on a soft band */
-.hows{justify-content:space-between;border-top:0;border-radius:12px;padding:4px 14px;background:color-mix(in srgb,var(--blue) 7%,transparent)}
+/* two plain text links under each other */
+.hows{flex-direction:column;border-top:0;padding:0}
 .hows .how>summary{list-style:none;min-height:40px;display:flex;align-items:center;color:var(--blue)}
 .hows .how>summary::-webkit-details-marker{display:none}
-.hows{flex-direction:column}
 .hows .how[open]>summary{text-decoration:underline;text-underline-offset:4px}
 .field.reps.solo{flex:1}
 .finish{font:inherit;font-weight:700;font-size:1.05rem;min-height:56px;border-radius:12px;border:2px solid var(--ink);background:none;color:var(--ink);cursor:pointer}
@@ -1468,6 +1476,7 @@ body.rest-each #restBar{display:none}
 .ex .ex-head{flex-wrap:wrap;justify-content:flex-end;align-items:center;row-gap:8px}
 .ex .ex-title{flex:1 0 100%;align-items:center;justify-content:center;text-align:center;min-height:56px;border:2px solid var(--ink);border-radius:12px;padding:8px 16px}
 .ex .ex-head .rest-chip{margin-inline-end:auto}
+.ex .ex-nl{color:var(--blue)}
 /* plus and minus for kg and reps */
 .ex .pill{background:var(--blue-soft);border-color:transparent;color:var(--blue)}
 /* Animated example */
@@ -1619,8 +1628,6 @@ body.kb-open .sheet{padding-bottom:calc(12px + var(--kb-h,0px))}
 .toast.show{opacity:1;transform:none}
 .toast.has-undo{pointer-events:auto;display:flex;align-items:center;gap:14px;text-align:left}
 .toast-undo{font:inherit;font-weight:700;color:var(--ember-soft);background:none;border:1.5px solid currentColor;border-radius:9px;padding:6px 10px;cursor:pointer;white-space:nowrap}
-.tool-group{display:flex;align-items:center;gap:6px}
-.tool-group small{font-size:.66rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
 
 /* ---------- Retro skin ---------- */
@@ -1659,7 +1666,7 @@ body::before{background:var(--paper)}
 .chip{border-color:color-mix(in srgb,var(--ink) 18%,transparent)}
 .chip[aria-pressed="true"]{background:var(--ember);border-color:var(--ember);color:#fff;box-shadow:2px 2px 0 var(--ink)}
 .tab[aria-selected="true"]{color:var(--ember);border-bottom-color:var(--ember)}
-.label,.tile small,.c-sum small,.rec small,.mus small,.tool-group small,.sr.head{letter-spacing:.11em}
+.label,.tile small,.c-sum small,.rec small,.mus small,.sr.head{letter-spacing:.11em}
 .tip-card{background:var(--mustard-soft);border-color:color-mix(in srgb,var(--mustard) 45%,transparent)}
 .tip-card .label{color:color-mix(in srgb,var(--mustard) 70%,var(--ink))}
 .tip-card p{color:var(--ink)}
@@ -1911,7 +1918,7 @@ button.cal-d{font:inherit;font-size:.85rem;padding:5px 0;background:none;cursor:
 .acct-or{margin-top:6px !important}
 /* ---------- Phones: every width from 320 px up; text, layout and tap targets ---------- */
 /* "+2,5" and "+30 s" keep their sign in front in right-to-left languages (Arabic) */
-.tool-group .pill,#restPlus{direction:ltr;unicode-bidi:isolate}
+.rstep,#restPlus{direction:ltr;unicode-bidi:isolate}
 /* a long exercise name must not widen the page (the select's own minimum width is its longest option) */
 #chartEx{flex:1 1 0;min-width:0;text-overflow:ellipsis}
 #chartAllToggle{flex:none}
@@ -1924,7 +1931,7 @@ h1,h2,h3{overflow-wrap:anywhere}
 .goal-x{width:32px;height:32px;flex:none}
 .demo-play{width:36px;height:36px}
 @media (max-width:480px){
-  .tile small,.rec small,.tool-group small,.mus small,.tb-new,.dt-label{font-size:.72rem}
+  .tile small,.rec small,.mus small,.tb-new,.dt-label{font-size:.72rem}
   .panel,.add{padding:14px}
   .ex{padding:12px}
   :root[data-style="future"] .view-btn{font-size:.66rem}
@@ -1942,8 +1949,9 @@ h1,h2,h3{overflow-wrap:anywhere}
   .chip{padding:9px 12px}
   .edit-toggle{padding:8px 12px}
   .ex-body > .entry-row .ghost{padding:0 10px}
+  .sr.act{grid-template-columns:1.6rem 3.1rem minmax(0,1fr) 2.7rem}
   .rstep{gap:4px}
-  .rstep .pill{padding:7px 9px}
+  .rstep .pill{width:2.8rem}
   .ex-body > .entry-row .save{padding:0 10px;white-space:nowrap}
   h1{font-size:1.2rem}
   :root[data-style] .view-btn{font-size:.8rem;padding:0 3px}
@@ -2886,6 +2894,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=eff35c403f"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=b3f71582e7"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

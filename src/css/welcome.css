@@ -166,11 +166,10 @@
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--blue:#60a5fa;--blue-soft:#172a47;--on-blue:#0b1220}}
 :root[data-theme="dark"]{--blue:#60a5fa;--blue-soft:#172a47;--on-blue:#0b1220}
 .mus .mus-chip:not(.strong){border-color:transparent;background:var(--blue-soft);color:var(--blue)}
-/* two plain text links under each other, on a soft band */
-.hows{justify-content:space-between;border-top:0;border-radius:12px;padding:4px 14px;background:color-mix(in srgb,var(--blue) 7%,transparent)}
+/* two plain text links under each other */
+.hows{flex-direction:column;border-top:0;padding:0}
 .hows .how>summary{list-style:none;min-height:40px;display:flex;align-items:center;color:var(--blue)}
 .hows .how>summary::-webkit-details-marker{display:none}
-.hows{flex-direction:column}
 .hows .how[open]>summary{text-decoration:underline;text-underline-offset:4px}
 .field.reps.solo{flex:1}
 .finish{font:inherit;font-weight:700;font-size:1.05rem;min-height:56px;border-radius:12px;border:2px solid var(--ink);background:none;color:var(--ink);cursor:pointer}
@@ -214,5 +213,6 @@
 .ex .ex-head{flex-wrap:wrap;justify-content:flex-end;align-items:center;row-gap:8px}
 .ex .ex-title{flex:1 0 100%;align-items:center;justify-content:center;text-align:center;min-height:56px;border:2px solid var(--ink);border-radius:12px;padding:8px 16px}
 .ex .ex-head .rest-chip{margin-inline-end:auto}
+.ex .ex-nl{color:var(--blue)}
 /* plus and minus for kg and reps */
 .ex .pill{background:var(--blue-soft);border-color:transparent;color:var(--blue)}

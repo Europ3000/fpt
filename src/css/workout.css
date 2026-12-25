@@ -33,7 +33,11 @@ button.ex-head{cursor:pointer}
 /* the actions under a set: one button that stands out, the rest quiet text */
 .entry-row.acts{flex-wrap:wrap;justify-content:center;column-gap:28px;row-gap:2px}
 .ex-body > .entry-row.acts .save{order:-1;flex:1 0 100%}
-.ex-body > .entry-row.acts .ghost{border:0;min-height:40px;padding:0 8px;font-size:.9rem;color:color-mix(in srgb,var(--ember) 65%,var(--muted))}
+.ex-body > .entry-row.acts .ghost{border:0;min-height:40px;padding:0 8px;font-size:.9rem;color:var(--aqua)}
+/* Overslaan and Vervangen in sea green (turquoise), lighter in the dark */
+:root{--aqua:#0e8c8c}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--aqua:#3fd0c9}}
+:root[data-theme="dark"]{--aqua:#3fd0c9}
 .ex-body > .entry-row.acts .done-btn{color:var(--teal)}
 .how[open]{display:flex;flex-direction:column;gap:8px}
 .progress{display:flex;flex-direction:column;gap:6px}
@@ -75,13 +79,17 @@ body.resting .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .sr-v{text-align:center;font-weight:600}
 .sr.did{background:var(--teal-soft);border-radius:10px;min-height:40px}
 /* kg in green: column title, weights and the label by the plus and minus */
-.sr .kg,.sr.act .field.weight input,.sr.todo .sr-v.kg,.tool-group small.kg{color:var(--good)}
+.sr .kg,.sr.act .field.weight input,.sr.todo .sr-v.kg{color:var(--good)}
 .sr.todo{min-height:36px}
 .sr.todo .sr-v{color:var(--muted);opacity:.6;font-weight:500}
 .sr.act{background:var(--paper);border-radius:12px;padding:8px 0}
 .sr.act .field{background:var(--card)}
-.rstep{display:flex;justify-content:center;align-items:center;gap:12px;min-width:0}
-.rstep .field{flex:0 1 6rem;min-width:3.4rem}
+/* the open row: kg and reps under each other, each with − and + beside the field */
+.sr.act{grid-template-columns:1.8rem 4.6rem minmax(0,1fr) 2.9rem}
+.steps{display:flex;flex-direction:column;gap:6px;min-width:0}
+.rstep{display:flex;align-items:center;gap:6px;min-width:0}
+.rstep .field{flex:1;min-width:0}
+.rstep .pill{flex:none;width:3.1rem;height:46px;padding:0}
 .sr.act .field{min-height:46px}
 .sr.act .field input{text-align:center;padding:8px 4px;font-size:1.1rem;font-weight:600}
 .sr-ck{width:2.9rem;height:2.2rem;border-radius:10px;display:grid;place-items:center;color:var(--muted);font-weight:700}
@@ -90,6 +98,7 @@ body.resting .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 button.sr-ck{font:inherit;font-size:1.2rem;font-weight:700;padding:0;height:46px;border:2px solid var(--teal);background:none;color:var(--teal);cursor:pointer}
 button.sr-ck:active{background:var(--teal);color:var(--on-accent)}
 .tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tools:has(.plates:empty){display:none}
 .pill{font:inherit;font-size:.85rem;font-weight:700;padding:7px 12px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer}
 .plates{font-size:.8rem;color:var(--muted);flex:1;min-width:10rem}
 
