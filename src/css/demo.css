@@ -2,11 +2,11 @@
 /* A small gym: a wall lit from above and a floor that runs on under the caption */
 .demo-stage{--dm-wall:color-mix(in srgb,var(--teal-soft) 50%,var(--card));--dm-wall2:color-mix(in srgb,var(--ink) 6%,var(--paper));
   --dm-floor:color-mix(in srgb,var(--muted) 26%,var(--paper));--dm-edge:color-mix(in srgb,var(--muted) 55%,var(--paper));
-  --dm-face:#d9bfa9;--dm-out:#6b4a38;--dm-cloth:#2b3442;--dm-shoe:#33425a;--dm-hairc:#3a2c24;--dm-hot:#1d5fe0;
+  --dm-face:#d9bfa9;--dm-out:#6b4a38;--dm-cloth:#2b3442;--dm-shoe:#33425a;--dm-hairc:#3a2c24;--dm-hot:#ef5a12;
   --dm-rubber:#0f766e;--dm-iron:#39434b;--dm-steel:#a9b1b5;--dm-steel-d:#6f787d;--dm-steel-l:#eef1f2;--dm-pad:#4b5661;--dm-wood:#c79a68;--dm-shc:#2a1c12;
   position:relative;max-width:340px;width:100%;background:var(--dm-floor);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .demo-stage{--dm-face:#d3b8a2;--dm-out:#4a3226;--dm-cloth:#3f4b60;--dm-shoe:#4d6285;--dm-hairc:#6b584b;--dm-hot:#3b8cff;--dm-rubber:#1f9488;--dm-iron:#5d6a74;--dm-pad:#66727e;--dm-shc:#000}}
-:root[data-theme="dark"] .demo-stage{--dm-face:#d3b8a2;--dm-out:#4a3226;--dm-cloth:#3f4b60;--dm-shoe:#4d6285;--dm-hairc:#6b584b;--dm-hot:#3b8cff;--dm-rubber:#1f9488;--dm-iron:#5d6a74;--dm-pad:#66727e;--dm-shc:#000}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .demo-stage{--dm-face:#d3b8a2;--dm-out:#4a3226;--dm-cloth:#3f4b60;--dm-shoe:#4d6285;--dm-hairc:#6b584b;--dm-hot:#ff7633;--dm-rubber:#1f9488;--dm-iron:#5d6a74;--dm-pad:#66727e;--dm-shc:#000}}
+:root[data-theme="dark"] .demo-stage{--dm-face:#d3b8a2;--dm-out:#4a3226;--dm-cloth:#3f4b60;--dm-shoe:#4d6285;--dm-hairc:#6b584b;--dm-hot:#ff7633;--dm-rubber:#1f9488;--dm-iron:#5d6a74;--dm-pad:#66727e;--dm-shc:#000}
 .demo-stage svg{display:block;width:100%;height:auto;max-height:250px;overflow:hidden;
   background:radial-gradient(90% 60% at 50% 0,color-mix(in srgb,var(--card) 75%,transparent),transparent 70%),linear-gradient(var(--dm-wall),var(--dm-wall2))}
 .demo-cap{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px;padding:2px 8px 4px}
@@ -30,10 +30,10 @@
 .dm-shoe{fill:var(--dm-shoe);stroke:color-mix(in srgb,var(--dm-shoe) 70%,#000);stroke-width:.35;stroke-linejoin:round}
 .dm-lace{fill:none;stroke:color-mix(in srgb,#fff 75%,var(--dm-shoe));stroke-width:.55;stroke-linecap:round}
 .dm-sole{fill:#f4f1ec;stroke:#8f8a84;stroke-width:.3;stroke-linejoin:round}
-/* worked muscles: solid blue, lighter for the helpers, with their fibres */
-.dm-m1{fill:var(--dm-hot);stroke:color-mix(in srgb,var(--dm-hot) 65%,#00123a);stroke-width:.3}
-.dm-m2{fill:color-mix(in srgb,var(--dm-hot) 42%,#c3dbff);stroke:color-mix(in srgb,var(--dm-hot) 50%,var(--dm-out));stroke-width:.25}
-.dm-fib{fill:none;stroke:color-mix(in srgb,var(--dm-hot) 55%,#00154a);stroke-width:.28;opacity:.5;stroke-linecap:round}
+/* worked muscles: solid orange, lighter for the helpers, with their fibres */
+.dm-m1{fill:var(--dm-hot);stroke:color-mix(in srgb,var(--dm-hot) 65%,#3a0d00);stroke-width:.3}
+.dm-m2{fill:color-mix(in srgb,var(--dm-hot) 46%,var(--dm-face));stroke:color-mix(in srgb,var(--dm-hot) 50%,var(--dm-out));stroke-width:.25}
+.dm-fib{fill:none;stroke:color-mix(in srgb,var(--dm-hot) 55%,#4a1200);stroke-width:.28;opacity:.5;stroke-linecap:round}
 .dm-arrow{fill:var(--ember)}
 .dm-arrowl{stroke:var(--ember);stroke-width:1.8;stroke-linecap:round;fill:none}
 .dm-hair{stroke:var(--dm-hairc);stroke-linecap:round;stroke-linejoin:round;fill:none}
