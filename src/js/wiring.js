@@ -40,7 +40,7 @@ function saveBodyWeight(w){
   renderBodyWeight(); renderProfile(); toast("Gewicht opgeslagen: " + fw(w)); return true;
 }
 function saveWaist(cm){
-  if (!(cm >= 40 && cm <= 200)){ toast("Vul je tailleomtrek in, bv. 85 cm of 33,5 inch"); return false; }
+  if (!(cm >= 40 && cm <= 200)){ toast(isImp() ? "Vul je tailleomtrek in, bv. 33,5 inch" : "Vul je tailleomtrek in, bv. 85 cm of 33,5 inch"); return false; }
   prefs.waist = Object.assign({}, waistLog(), { [today()]: Math.round(cm * 10) / 10 }); clearProfileWaist(); savePrefs();
   renderBodyChart(); renderProfile(); demoRefit(); toast("Tailleomtrek opgeslagen: " + physFmt("tw", toWaist(cm))); return true;
 }

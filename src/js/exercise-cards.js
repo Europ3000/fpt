@@ -59,7 +59,7 @@ function renderExercisesNow(){
   if ($("moreBtn").hidden) setDayMore(false);
   $("schemeDelete").hidden = !(editing && isCustom(s));
   $("schemeDelete2").hidden = !(isCustom(s) && !editing);
-  if (deleteArmed !== s.id) delBtns().forEach(b => b.textContent = "Dit eigen schema verwijderen");
+  if (deleteArmed !== s.id) delBtns().forEach(b => b.textContent = "Deze eigen routine verwijderen");
   renderDeload();
   let doneCount = 0, skipCount = 0;
   if (!items.length){

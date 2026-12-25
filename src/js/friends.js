@@ -77,7 +77,7 @@ function addSharedScheme(x, from){
   prefs.custom = (prefs.custom || []).concat([{ id, name: `${x.n} (${from})`.slice(0, 60), note: x.note || `Gedeeld door ${from}.`,
     days: x.days.map(d => ({ name: d.n, focus: d.f, ex: d.ex.map(e => e.slice()) })) }]);
   savePrefs(); render();
-  toast(`${x.n} staat nu bij je schema's.`);
+  toast(`${x.n} staat nu bij je routines.`);
 }
 // Top of Delen: a slider between a logged workout, one of your routines and (15 Dec – 31 Jan) your year, then where it goes.
 let pickMode = "", pickLog = "", pickRoutine = "";
@@ -187,7 +187,7 @@ $("friendsClose").onclick = closeFriends;
   if (!data || (!data.s.length && !data.g.length)) return void toast("Deze gedeelde link kan niet gelezen worden.");
   prefs.fromFriends = [data].concat((prefs.fromFriends || []).filter(x => x.from !== data.from)).slice(0, 20); savePrefs();
   if ($("welcome").hidden) openFriends(); else friendsBadge();
-  toast(`${data.from} deelt schema's en doelen met je.`);
+  toast(`${data.from} deelt routines en doelen met je.`);
 })();
 openEventLink();
 openOwnLink();

@@ -50,6 +50,7 @@ function renderSettings(){
   seg("segStyle", styleNow());
   seg("segUnit", prefs.unit === "lb" ? "lb" : "kg");
   seg("segKb", kbOn() ? "on" : "off");
+  unitsRedraw();
   renderRestPick();
 }
 // Melding na je rust sits in Training → Opties.

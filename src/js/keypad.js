@@ -84,7 +84,7 @@ $("segKb").onclick = e => { const b = e.target.closest("button"); if (!b) return
 $("varyAuto").onclick = () => { prefs.varyBy = Object.assign({}, prefs.varyBy, { [scheme().id]: !varyOn() }); savePrefs(); render(); };
 $("segRestNote").onclick = e => { const b = e.target.closest("button"); if (b) setRestNote(b.dataset.v !== "off", b.dataset.v === "watch"); };
 $("csvFile").addEventListener("change", e => { const f = e.target.files[0]; if (f) importCsv(f); e.target.value = ""; });
-$("segUnit").onclick = e => { const b = e.target.closest("button"); if (!b) return; prefs.unit = b.dataset.v; delete prefs.waistUnit; savePrefs(); renderSettings(); renderProfile(); render(); if (page === "stats") renderStats(); toast("Gewichten in " + U()); };
+$("segUnit").onclick = e => { const b = e.target.closest("button"); if (!b) return; prefs.unit = b.dataset.v; delete prefs.waistUnit; savePrefs(); renderSettings(); renderProfile(); render(); if (page === "stats") renderStats(); if (page === "today") renderToday(); toast(isImp() ? "Imperiaal: lb, mi, ft en inch" : "Metrisch: kg, km en cm"); };
 $("gType").addEventListener("change", goalFormSync);
 $("goalForm").addEventListener("submit", e => {
   e.preventDefault();
@@ -95,6 +95,7 @@ $("goalForm").addEventListener("submit", e => {
   if (!(v > 0)){ toast("Vul een doel in."); return; }
   if (gt.unit2 && !(v2 > 0)){ toast(gt.unit2 === "min" ? "Vul ook de tijd in minuten in." : "Vul ook het aantal reps in."); return; }
   if (gt.unit === "w") v = fromU(v);
+  if (type === "dist" || type === "pace") v = unitStored(type === "pace" ? "km" : distUnit(name), v);
   if (type === "body" && !(v >= 30 && v <= 300)){ toast(`Vul een streefgewicht in ${U()} in.`); return; }
   const goal = { name, type, v, date: type === "freq" ? "" : $("gDate").value || addDays(today(), 84) };
   if (v2 != null) goal.v2 = v2;

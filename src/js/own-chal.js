@@ -29,7 +29,7 @@ const ownNewBtn = () => `<button type="button" class="save" data-ownnew aria-exp
 function ownBlock(withButton){
   const inn = ownWaiting();
   return `${inn ? `<div class="ch-card own-invite"><div class="ch-top"><span class="ch-ic" aria-hidden="true">🎯</span><div><b translate="no">${esc(inn.n)}</b><small><span translate="no">${esc(inn.who)}</span> <span>daagt je uit</span></small></div></div>
-      <p class="note">${esc(`${inn.v} ${inn.t === "km" ? "km" : "dagen"}`)} · ${esc(tr(OWN_TYPES[inn.t]))} · ${esc(shortDate(inn.from))} – ${esc(shortDate(inn.to))}</p>
+      <p class="note">${esc(`${inn.v} ${inn.t === "km" ? "km" : "dagen"}`)} · ${esc(tr(inn.t === "km" && isImp() ? "Mijlen cardio" : OWN_TYPES[inn.t]))} · ${esc(shortDate(inn.from))} – ${esc(shortDate(inn.to))}</p>
       <button class="save" type="button" data-ownin="join">Ik doe mee</button><button class="reset" type="button" data-ownin="no">Niet nu</button></div>` : ""}
     ${ownList().map(([id, c]) => ownCard(id, c)).join("")}
     ${withButton ? `<div class="own-new">${ownNewBtn()}</div>` : ""}
@@ -37,8 +37,8 @@ function ownBlock(withButton){
 }
 function ownFormHtml(){
   return ownForm ? `<form class="ev-form" id="ownForm"><label>Wat is je challenge?<input id="ownN" maxlength="40" required placeholder="Bv. elke dag wandelen"></label>
-      <label>Wat telt?<select id="ownT">${Object.entries(OWN_TYPES).map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join("")}</select></label>
-      <label>Doel (dagen of km)<input id="ownV" inputmode="numeric" maxlength="4" required></label>
+      <label>Wat telt?<select id="ownT">${Object.entries(OWN_TYPES).map(([k, t]) => `<option value="${k}">${esc(k === "km" && isImp() ? "Mijlen cardio" : t)}</option>`).join("")}</select></label>
+      <label>${isImp() ? "Doel (dagen of mijl)" : "Doel (dagen of km)"}<input id="ownV" inputmode="numeric" maxlength="4" required></label>
       <label>Hoe lang?<select id="ownL">${OWN_LEN.map(n => `<option value="${n}"${n === 30 ? " selected" : ""}>${n} dagen</option>`).join("")}</select></label>
       <button class="save" type="submit">Challenge starten</button></form>` : "";
 }
@@ -62,7 +62,7 @@ function addOwn(c){
 }
 // The invitation: what you dare them to, and the link that sets up the same challenge.
 async function ownInvite(c){
-  return tr("Ik daag je uit voor mijn challenge. Doe je mee?") + `\n${c.n}: ${c.v} ${tr(c.t === "km" ? "km" : "dagen")}, ${shortDate(c.from)} – ${shortDate(c.to)}\n` + SHARE_BASE + "#own=" + await packShare(ownPayload(c));
+  return tr("Ik daag je uit voor mijn challenge. Doe je mee?") + `\n${c.n}: ${c.t === "km" ? tr(`${c.v} km`) : `${c.v} ${tr("dagen")}`}, ${shortDate(c.from)} – ${shortDate(c.to)}\n` + SHARE_BASE + "#own=" + await packShare(ownPayload(c));
 }
 function ownStory(c){
   openDaysStory({ icon: "🎯", name: c.n, date: `${shortDate(c.from)} – ${shortDate(c.to)}`, days: ownDays(c), score: ownScore(c), done: ownGot(c) >= c.v, got: ownGot(c), of: c.v, key: c.from });
@@ -87,7 +87,7 @@ function wireOwn(box, redraw){
   on('[data-ownin="join"]', () => { const x = ownWaiting(); if (x) addOwn(x); lsSet(OWN_IN, null); redraw(); friendsBadge(); toast("Je doet mee. Daag nu je vrienden uit!"); });
   on('[data-ownin="no"]', () => { lsSet(OWN_IN, null); redraw(); friendsBadge(); });
   const form = box.querySelector("#ownForm");
-  if (form) form.onsubmit = ev => { ev.preventDefault(); const val = id => form.querySelector("#" + id).value; startOwn(val("ownN"), val("ownT"), val("ownV"), +val("ownL"), redraw); };
+  if (form) form.onsubmit = ev => { ev.preventDefault(); const val = id => form.querySelector("#" + id).value; startOwn(val("ownN"), val("ownT"), val("ownT") === "km" ? unitStored("km", parseFloat(val("ownV").replace(",", "."))) : val("ownV"), +val("ownL"), redraw); };
 }
 function startOwn(n, t, v, len, redraw){
   const c = cleanOwn({ v: 1, n, t, g: parseInt(v, 10), a: today(), b: addDays(today(), (OWN_LEN.includes(len) ? len : 30) - 1) });

@@ -27,8 +27,49 @@ function buildLang(){
   });
   trTpl.sort((a, b) => b.len - a.len);
 }
+// ---------- Units: everything is stored metric (kg, km, m, cm, °C); imperial only changes what you see and type ----------
+const bootImp = (() => { try { return JSON.parse(localStorage.getItem("ppl.prefs")).unit === "lb"; } catch { return false; } })();
+// (prefs is declared further down; until then the saved setting counts)
+const isImp = () => { try { return prefs.unit === "lb"; } catch { return bootImp; } };
+const MI = 1.609344, FT = 3.28084;
+const NUM = "\\d+(?:[.,]\\d+)?";
+// "4–5 km", "202 / 152 kg", "3 van 10 km": every number of a range is converted.
+const RANGE = `${NUM}(?:(?:\\s?[–-]\\s?| / | (?:van|of|sur|de|von|di|из|من|dari|tot|naar|to|à|bis|до) )${NUM})*`;
+const END = "(?![\\p{L}\\p{M}²³/])";
+// [unit as written (in any of the app's languages), factor, new unit]
+const IMP_UNITS = [
+  [`(?:km/(?:u|h|sa|jam|घंटा)|км/ч|公里/小时|كم/س|किमी/घं(?:टा)?)${END}`, 1 / MI, "mph"],
+  [`(?:(?:km|kilomet(?:er|ers|re|res)|kilómetros|chilometri|quil[ôó]metros|км|километр(?:ов|а)?|كم|किमी)${END}|公里|キロメートル)`, 1 / MI, "mi"],
+  [`(?:(?:m|met(?:er|ers|re|res|ros|ri)|Meter|mètres|м|метр(?:ов|а|ах)?|م|متر(?:ًا|ا)?|मी|मीटर)${END}|米|メートル)`, FT, "ft"],
+  [`(?:(?:kg|kilo(?:s|gram)?|chili|quilos|кг|كغ|किग्रा)${END}|公斤)`, 2.20462, "lb"],
+  [`(?:(?:cm|см|سم|सेमी)${END}|厘米|センチ)`, 1 / 2.54, "in"]
+].map(([u, f, to]) => [new RegExp(`(?<![\\d.,:/])(${RANGE})(\\s?)${u}`, "gu"), f, to]);
+// "5:30/km" and sentences with "per km" (in any language): every time in them is a pace.
+const PER_KM = /\/(?:km|км|公里|كم|किमी)(?![\p{L}\p{M}])|(?<![\p{L}])(?:per km|par km|por km|pro km|al km|на км|لكل كم|प्रति किमी|km başına)(?![\p{L}\p{M}])|每公里/gu;
+const IMP_ANY = /\d\s?(?:[kc]?m|k[gi]|quil|chili|met|mèt|Met|км|кг|см|м|公|米|厘|キ|メ|セ|ك|م|س|कि|मी|सेमी|°C)|\/(?:km|км|公里|كم|किमी)/u;
+function impNum(n, f, to){
+  const sep = /[.,]/.exec(n), v = parseFloat(/^\d{1,3}[.,]\d{3}$/.test(n) ? n.replace(/[.,]/, "") : n.replace(",", ".")) * f;
+  const d = (to === "ft" || to === "lb") && v >= 10 ? 1 : to === "mi" && v < 1 ? 100 : 10;
+  return String(Math.round(v * d) / d).replace(".", sep ? sep[0] : DEC());
+}
+const paceShift = t => { const [m, s] = t.split(":"), x = Math.round((+m * 60 + +s) * MI); return `${Math.floor(x / 60)}:${String(x % 60).padStart(2, "0")}`; };
+// Any text of the app, in any language, with its metric quantities in imperial ones.
+function impText(s){
+  if (!s || !isImp() || !IMP_ANY.test(s)) return s;
+  const perMile = s.replace(PER_KM, m => m.replace(/km|км|公里|كم|किमी/, "mi"));
+  if (perMile !== s) s = perMile.replace(/(?<![\d:])\d+:\d\d(?![\d:])/g, paceShift);
+  IMP_UNITS.forEach(([re, f, to]) => { s = s.replace(re, (_, range, sp) => range.replace(new RegExp(NUM, "g"), n => impNum(n, f, to)) + (sp || " ") + to); });
+  return s.replace(/(-?\d+(?:[.,]\d+)?)\s?°C/g, (_, n) => Math.round(parseFloat(n.replace(",", ".")) * 9 / 5 + 32) + " °F");
+}
+// Distances and speeds that are shown or typed without their unit next to them: k = "km", "m" or "speed".
+const unitF = k => !isImp() ? 1 : k === "km" || k === "speed" ? 1 / MI : k === "m" ? FT : 1;
+const unitShown = (k, v) => !isImp() || unitF(k) === 1 ? v : Math.round(v * unitF(k) * (k === "m" ? 1 : 100)) / (k === "m" ? 1 : 100);
+const unitStored = (k, v) => !isImp() || unitF(k) === 1 ? v : Math.round(v / unitF(k) * 1000) / 1000;
+const unitName = u => !isImp() ? u : u === "km" ? "mi" : u === "m" ? "ft" : u === "km/u" ? "mph" : u === "cm" ? "in" : u;
+
 const TR_DUTCH = /\b(je|de|het|een|en|van|op|naar|met|voor|niet|bij|tot|is|zijn|wordt|dit|deze|als|dan)\b/i;
-function tr(s, depth = 0){
+const tr = (s, depth = 0) => impText(trWords(s, depth));
+function trWords(s, depth = 0){
   if (lang === "nl" || !s) return s;
   const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s), core = m[2];
   if (!/[A-Za-zÀ-ÿ]/.test(core)) return s;
@@ -37,7 +78,7 @@ function tr(s, depth = 0){
     for (const p of trTpl){
       if (p.lit && !core.includes(p.lit)) continue;
       const r = p.re.exec(core); if (!r) continue;
-      if (p.weak && r.slice(1).some(v => TR_DUTCH.test(v) && tr(v, depth + 1) === v)) continue;
+      if (p.weak && r.slice(1).some(v => TR_DUTCH.test(v) && trWords(v, depth + 1) === v)) continue;
       t = p.t.replace(/\{(\d)\}/g, (_, d) => { const v = r[1 + p.idx.indexOf(+d)]; return v === undefined ? "" : tr(v, depth + 1); });
       break;
     }
@@ -51,16 +92,16 @@ function tr(s, depth = 0){
 }
 const trOrig = new WeakMap(), trDone = new WeakMap(), TR_ATTRS = ["placeholder", "aria-label", "title", "label", "alt"];
 function trText(n){
-  const p = n.parentNode; if (!p || p.nodeName === "SCRIPT" || p.nodeName === "STYLE" || (p.closest && p.closest('[translate="no"]'))) return;
+  const p = n.parentNode; if (!p || p.nodeName === "SCRIPT" || p.nodeName === "STYLE" || p.nodeName === "TEXTAREA" || (p.closest && p.closest('[translate="no"]'))) return;
   const cur = n.nodeValue, src = trDone.get(n) === cur && trOrig.has(n) ? trOrig.get(n) : cur;
-  const t = lang === "nl" ? src : tr(src);
+  const t = tr(src);
   trOrig.set(n, src); trDone.set(n, t);
   if (t !== cur) n.nodeValue = t;
 }
 function trAttr(el, a){
   const cur = el.getAttribute(a); if (cur == null) return;
   const st = trOrig.get(el) || {}; trOrig.set(el, st);
-  const src = st[a] && st[a][1] === cur ? st[a][0] : cur, t = lang === "nl" ? src : tr(src);
+  const src = st[a] && st[a][1] === cur ? st[a][0] : cur, t = tr(src);
   st[a] = [src, t];
   if (t !== cur) el.setAttribute(a, t);
 }
@@ -72,7 +113,7 @@ function trTree(root){
   TR_ATTRS.forEach(a => { if (root.hasAttribute && root.hasAttribute(a)) trAttr(root, a); root.querySelectorAll(`[${a}]`).forEach(el => trAttr(el, a)); });
 }
 const trObserver = new MutationObserver(muts => {
-  if (lang === "nl" && !trObserver.dirty) return;
+  if (lang === "nl" && !trObserver.dirty && !isImp()) return;
   muts.forEach(m => {
     if (m.type === "characterData") trText(m.target);
     else if (m.type === "attributes") trAttr(m.target, m.attributeName);
@@ -88,10 +129,13 @@ function applyLangAttrs(){
   });
 }
 buildLang(); applyLangAttrs();
-if (lang !== "nl") trTree(document.body);
+let impDrawn = isImp();
+if (lang !== "nl" || impDrawn) trTree(document.body);
+// After the unit setting changed (here or through the sync): redo the text that is already on the page.
+function unitsRedraw(){ if (impDrawn === isImp()) return; impDrawn = isImp(); trObserver.dirty = true; trTree(document.body); trObserver.dirty = false; }
 trObserver.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: TR_ATTRS });
 // Weights are stored in kg. With the lb setting they are shown and typed in pounds.
-const isLb = () => typeof prefs !== "undefined" && prefs.unit === "lb";
+const isLb = isImp;
 const U = () => isLb() ? "lb" : "kg";
 const toU = kg => isLb() ? Math.round(kg * 2.20462 * 2) / 2 : kg;
 const fromU = v => isLb() ? v / 2.20462 : v;

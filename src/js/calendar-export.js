@@ -38,8 +38,8 @@ function icsBuild(from, to){
     out.push("BEGIN:VEVENT", `UID:${uid}@fptfit.app`, `DTSTAMP:${stamp}`);
     if (allDay) out.push(`DTSTART;VALUE=DATE:${date.replace(/-/g, "")}`, `DTEND;VALUE=DATE:${addDays(date, 1).replace(/-/g, "")}`);
     else out.push(`DTSTART:${ts(localIso(date, t))}`, `DTEND:${ts(localIso(date, t, dur))}`);
-    out.push(fold("SUMMARY:" + esc2(summary)));
-    if (desc) out.push(fold("DESCRIPTION:" + esc2(desc)));
+    out.push(fold("SUMMARY:" + esc2(impText(summary))));
+    if (desc) out.push(fold("DESCRIPTION:" + esc2(impText(desc))));
     if (!allDay) out.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:FPT", "TRIGGER:-PT60M", "END:VALARM");
     out.push("END:VEVENT");
   };

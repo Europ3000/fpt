@@ -312,8 +312,49 @@ function buildLang(){
   });
   trTpl.sort((a, b) => b.len - a.len);
 }
+// ---------- Units: everything is stored metric (kg, km, m, cm, °C); imperial only changes what you see and type ----------
+const bootImp = (() => { try { return JSON.parse(localStorage.getItem("ppl.prefs")).unit === "lb"; } catch { return false; } })();
+// (prefs is declared further down; until then the saved setting counts)
+const isImp = () => { try { return prefs.unit === "lb"; } catch { return bootImp; } };
+const MI = 1.609344, FT = 3.28084;
+const NUM = "\\d+(?:[.,]\\d+)?";
+// "4–5 km", "202 / 152 kg", "3 van 10 km": every number of a range is converted.
+const RANGE = `${NUM}(?:(?:\\s?[–-]\\s?| / | (?:van|of|sur|de|von|di|из|من|dari|tot|naar|to|à|bis|до) )${NUM})*`;
+const END = "(?![\\p{L}\\p{M}²³/])";
+// [unit as written (in any of the app's languages), factor, new unit]
+const IMP_UNITS = [
+  [`(?:km/(?:u|h|sa|jam|घंटा)|км/ч|公里/小时|كم/س|किमी/घं(?:टा)?)${END}`, 1 / MI, "mph"],
+  [`(?:(?:km|kilomet(?:er|ers|re|res)|kilómetros|chilometri|quil[ôó]metros|км|километр(?:ов|а)?|كم|किमी)${END}|公里|キロメートル)`, 1 / MI, "mi"],
+  [`(?:(?:m|met(?:er|ers|re|res|ros|ri)|Meter|mètres|м|метр(?:ов|а|ах)?|م|متر(?:ًا|ا)?|मी|मीटर)${END}|米|メートル)`, FT, "ft"],
+  [`(?:(?:kg|kilo(?:s|gram)?|chili|quilos|кг|كغ|किग्रा)${END}|公斤)`, 2.20462, "lb"],
+  [`(?:(?:cm|см|سم|सेमी)${END}|厘米|センチ)`, 1 / 2.54, "in"]
+].map(([u, f, to]) => [new RegExp(`(?<![\\d.,:/])(${RANGE})(\\s?)${u}`, "gu"), f, to]);
+// "5:30/km" and sentences with "per km" (in any language): every time in them is a pace.
+const PER_KM = /\/(?:km|км|公里|كم|किमी)(?![\p{L}\p{M}])|(?<![\p{L}])(?:per km|par km|por km|pro km|al km|на км|لكل كم|प्रति किमी|km başına)(?![\p{L}\p{M}])|每公里/gu;
+const IMP_ANY = /\d\s?(?:[kc]?m|k[gi]|quil|chili|met|mèt|Met|км|кг|см|м|公|米|厘|キ|メ|セ|ك|م|س|कि|मी|सेमी|°C)|\/(?:km|км|公里|كم|किमी)/u;
+function impNum(n, f, to){
+  const sep = /[.,]/.exec(n), v = parseFloat(/^\d{1,3}[.,]\d{3}$/.test(n) ? n.replace(/[.,]/, "") : n.replace(",", ".")) * f;
+  const d = (to === "ft" || to === "lb") && v >= 10 ? 1 : to === "mi" && v < 1 ? 100 : 10;
+  return String(Math.round(v * d) / d).replace(".", sep ? sep[0] : DEC());
+}
+const paceShift = t => { const [m, s] = t.split(":"), x = Math.round((+m * 60 + +s) * MI); return `${Math.floor(x / 60)}:${String(x % 60).padStart(2, "0")}`; };
+// Any text of the app, in any language, with its metric quantities in imperial ones.
+function impText(s){
+  if (!s || !isImp() || !IMP_ANY.test(s)) return s;
+  const perMile = s.replace(PER_KM, m => m.replace(/km|км|公里|كم|किमी/, "mi"));
+  if (perMile !== s) s = perMile.replace(/(?<![\d:])\d+:\d\d(?![\d:])/g, paceShift);
+  IMP_UNITS.forEach(([re, f, to]) => { s = s.replace(re, (_, range, sp) => range.replace(new RegExp(NUM, "g"), n => impNum(n, f, to)) + (sp || " ") + to); });
+  return s.replace(/(-?\d+(?:[.,]\d+)?)\s?°C/g, (_, n) => Math.round(parseFloat(n.replace(",", ".")) * 9 / 5 + 32) + " °F");
+}
+// Distances and speeds that are shown or typed without their unit next to them: k = "km", "m" or "speed".
+const unitF = k => !isImp() ? 1 : k === "km" || k === "speed" ? 1 / MI : k === "m" ? FT : 1;
+const unitShown = (k, v) => !isImp() || unitF(k) === 1 ? v : Math.round(v * unitF(k) * (k === "m" ? 1 : 100)) / (k === "m" ? 1 : 100);
+const unitStored = (k, v) => !isImp() || unitF(k) === 1 ? v : Math.round(v / unitF(k) * 1000) / 1000;
+const unitName = u => !isImp() ? u : u === "km" ? "mi" : u === "m" ? "ft" : u === "km/u" ? "mph" : u === "cm" ? "in" : u;
+
 const TR_DUTCH = /\b(je|de|het|een|en|van|op|naar|met|voor|niet|bij|tot|is|zijn|wordt|dit|deze|als|dan)\b/i;
-function tr(s, depth = 0){
+const tr = (s, depth = 0) => impText(trWords(s, depth));
+function trWords(s, depth = 0){
   if (lang === "nl" || !s) return s;
   const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s), core = m[2];
   if (!/[A-Za-zÀ-ÿ]/.test(core)) return s;
@@ -322,7 +363,7 @@ function tr(s, depth = 0){
     for (const p of trTpl){
       if (p.lit && !core.includes(p.lit)) continue;
       const r = p.re.exec(core); if (!r) continue;
-      if (p.weak && r.slice(1).some(v => TR_DUTCH.test(v) && tr(v, depth + 1) === v)) continue;
+      if (p.weak && r.slice(1).some(v => TR_DUTCH.test(v) && trWords(v, depth + 1) === v)) continue;
       t = p.t.replace(/\{(\d)\}/g, (_, d) => { const v = r[1 + p.idx.indexOf(+d)]; return v === undefined ? "" : tr(v, depth + 1); });
       break;
     }
@@ -336,16 +377,16 @@ function tr(s, depth = 0){
 }
 const trOrig = new WeakMap(), trDone = new WeakMap(), TR_ATTRS = ["placeholder", "aria-label", "title", "label", "alt"];
 function trText(n){
-  const p = n.parentNode; if (!p || p.nodeName === "SCRIPT" || p.nodeName === "STYLE" || (p.closest && p.closest('[translate="no"]'))) return;
+  const p = n.parentNode; if (!p || p.nodeName === "SCRIPT" || p.nodeName === "STYLE" || p.nodeName === "TEXTAREA" || (p.closest && p.closest('[translate="no"]'))) return;
   const cur = n.nodeValue, src = trDone.get(n) === cur && trOrig.has(n) ? trOrig.get(n) : cur;
-  const t = lang === "nl" ? src : tr(src);
+  const t = tr(src);
   trOrig.set(n, src); trDone.set(n, t);
   if (t !== cur) n.nodeValue = t;
 }
 function trAttr(el, a){
   const cur = el.getAttribute(a); if (cur == null) return;
   const st = trOrig.get(el) || {}; trOrig.set(el, st);
-  const src = st[a] && st[a][1] === cur ? st[a][0] : cur, t = lang === "nl" ? src : tr(src);
+  const src = st[a] && st[a][1] === cur ? st[a][0] : cur, t = tr(src);
   st[a] = [src, t];
   if (t !== cur) el.setAttribute(a, t);
 }
@@ -357,7 +398,7 @@ function trTree(root){
   TR_ATTRS.forEach(a => { if (root.hasAttribute && root.hasAttribute(a)) trAttr(root, a); root.querySelectorAll(`[${a}]`).forEach(el => trAttr(el, a)); });
 }
 const trObserver = new MutationObserver(muts => {
-  if (lang === "nl" && !trObserver.dirty) return;
+  if (lang === "nl" && !trObserver.dirty && !isImp()) return;
   muts.forEach(m => {
     if (m.type === "characterData") trText(m.target);
     else if (m.type === "attributes") trAttr(m.target, m.attributeName);
@@ -373,10 +414,13 @@ function applyLangAttrs(){
   });
 }
 buildLang(); applyLangAttrs();
-if (lang !== "nl") trTree(document.body);
+let impDrawn = isImp();
+if (lang !== "nl" || impDrawn) trTree(document.body);
+// After the unit setting changed (here or through the sync): redo the text that is already on the page.
+function unitsRedraw(){ if (impDrawn === isImp()) return; impDrawn = isImp(); trObserver.dirty = true; trTree(document.body); trObserver.dirty = false; }
 trObserver.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: TR_ATTRS });
 // Weights are stored in kg. With the lb setting they are shown and typed in pounds.
-const isLb = () => typeof prefs !== "undefined" && prefs.unit === "lb";
+const isLb = isImp;
 const U = () => isLb() ? "lb" : "kg";
 const toU = kg => isLb() ? Math.round(kg * 2.20462 * 2) / 2 : kg;
 const fromU = v => isLb() ? v / 2.20462 : v;
@@ -535,7 +579,7 @@ function logEditor(date){
   const cardioRow = (c, ci) => {
     const t = cardioType(c.type), keys = (t ? t[3] : ["min", "km", "kcal"]).filter(k => k !== "split");
     return `<div class="le-cardio" data-ci="${ci}"><div class="le-ch"><b>${esc(c.type)}</b><button type="button" class="le-x" data-cdel aria-label="Cardio verwijderen">×</button></div>
-      <div class="le-cf">${keys.map(k => `<label class="le-f"><input inputmode="decimal" data-c="${k}" value="${c[k] != null && c[k] !== "" ? fmt(c[k]) : ""}" aria-label="${esc(tr(CARDIO_METRICS[k][0]))}"><b>${esc(CARDIO_METRICS[k][1] || tr(CARDIO_METRICS[k][0]))}</b></label>`).join("")}</div></div>`;
+      <div class="le-cf">${keys.map(k => `<label class="le-f"><input inputmode="decimal" data-c="${k}" value="${c[k] != null && c[k] !== "" ? fmt(unitShown(k, c[k])) : ""}" aria-label="${esc(tr(CARDIO_METRICS[k][0]))}"><b>${esc(unitName(CARDIO_METRICS[k][1]) || tr(CARDIO_METRICS[k][0]))}</b></label>`).join("")}</div></div>`;
   };
   return `<div class="log-edit">
     ${exs.map(([k, e]) => `<div class="le-ex"><b class="le-name">${esc(e.name)}</b>${e.sets.map((st, i) => setRow(k, st, i)).join("")}</div>`).join("")}
@@ -571,7 +615,7 @@ function wireLogEditor(root, date){
       const row = box.querySelector(`.le-cardio[data-ci="${ci}"]`);
       if (!row || row.dataset.removed) return null;
       const out = Object.assign({}, c);
-      row.querySelectorAll("[data-c]").forEach(inp => { const v = num(inp); if (v == null) delete out[inp.dataset.c]; else out[inp.dataset.c] = v; });
+      row.querySelectorAll("[data-c]").forEach(inp => { const v = num(inp), k = inp.dataset.c; if (v == null) delete out[k]; else if (inp.value !== inp.defaultValue) out[k] = unitStored(k, v); });   // untouched stays exact
       return out;
     }).filter(Boolean);
     const copy = Object.assign({}, log);
@@ -755,8 +799,8 @@ function renderProgress(p){
   const back = chartPos.back = Math.max(0, Math.min(chartPos.back, max));
   const pts = wins[max - back];
   const first = pts[0], best = Math.max(...pts.map(q => q.w)), last = pts[pts.length - 1];
-  const conv = q => p.unit === "kg" ? toU(q) : q;
-  const diff = conv(last.w) - conv(first.w), u = p.unit === "kg" ? U() : p.unit;
+  const conv = q => p.unit === "kg" ? toU(q) : unitShown(p.unit, q);
+  const diff = conv(last.w) - conv(first.w), u = p.unit === "kg" ? U() : unitName(p.unit);
   $("chartSummary").innerHTML = `
     <span><small>Start</small><b>${fmt(conv(first.w))} ${u}</b></span>
     <span><small>${back ? "Eind" : "Nu"}</small><b>${fmt(conv(last.w))} ${u}</b></span>
@@ -814,9 +858,9 @@ function renderStats(){
     // All exercises with a sparkline
     $("trends").innerHTML = "";
     keys.forEach(k => {
-      const q = prog[k], d = (q.unit === "kg" ? toU(q.pts[q.pts.length - 1].w) - toU(q.pts[0].w) : q.pts[q.pts.length - 1].w - q.pts[0].w);
+      const q = prog[k], conv = v => q.unit === "kg" ? toU(v) : unitShown(q.unit, v), d = conv(q.pts[q.pts.length - 1].w) - conv(q.pts[0].w);
       const b = document.createElement("button"); b.type = "button"; b.className = "trend" + (k === statsEx ? " on" : "");
-      b.innerHTML = `<span class="tr-name"></span>${sparkline(q.pts)}<span class="tr-val">${q.unit === "kg" ? fw(q.pts[q.pts.length - 1].w) : fmt(q.pts[q.pts.length - 1].w) + " " + q.unit}<small class="${d > 0 ? "up" : d < 0 ? "down" : ""}">${d > 0 ? "▲ +" : d < 0 ? "▼ " : "= "}${fmt(d)}</small></span>`;
+      b.innerHTML = `<span class="tr-name"></span>${sparkline(q.pts)}<span class="tr-val">${q.unit === "kg" ? fw(q.pts[q.pts.length - 1].w) : fmt(conv(q.pts[q.pts.length - 1].w)) + " " + unitName(q.unit)}<small class="${d > 0 ? "up" : d < 0 ? "down" : ""}">${d > 0 ? "▲ +" : d < 0 ? "▼ " : "= "}${fmt(d)}</small></span>`;
       b.querySelector(".tr-name").textContent = q.name;
       b.onclick = () => { statsEx = k; statsAll = false; renderStats(); $("chartPanel").scrollIntoView({ behavior: "smooth", block: "start" }); };
       $("trends").appendChild(b);
@@ -928,7 +972,7 @@ function renderStats(){
         <span class="h-count">${total ? total + " " + (total === 1 ? "set" : "sets") : ""}${total && cmin ? " · " : ""}${cmin ? Math.round(cmin) + " min cardio" : ""}</span>
       </summary>
       <p class="h-long">${esc(longDate(date))}${exs.length ? " · " + exs.length + (exs.length === 1 ? " oefening" : " oefeningen") : ""}${(s.cardio || []).length ? " · " + s.cardio.length + " cardio" : ""}</p>
-      <ul class="session-ex"></ul>
+      <ul class="session-ex"></ul>${dayNote(date) ? `<p class="h-note" translate="no">✎ ${esc(dayNote(date))}</p>` : ""}
       <div class="h-share"><button class="pill" type="button" data-edit-day>${editDate === date ? "Sluiten" : "Aanpassen"}</button><button class="pill" type="button" data-share-day>Delen</button></div>`;
     det.querySelector("[data-share-day]").onclick = () => openShareSheet(date);
     det.querySelector("[data-edit-day]").onclick = () => { editDate = editDate === date ? null : date; renderStats(); };
@@ -1089,7 +1133,7 @@ function renderAddScope(){
   const n = g ? s.days.filter(x => dayGroup(x) === g).length : 0, label = d.name.replace(/\s+[A-Z0-9]$/, "").trim();
   const cur = sel.value;
   sel.innerHTML = `<option value="day">Alleen deze dag</option>` + (n > 1 && n < s.days.length ? `<option value="group">Alleen de ${esc(label)}-dagen</option>` : "")
-    + (s.days.length > 2 ? `<option value="pick">Kies dagen…</option>` : "") + (s.days.length > 1 ? `<option value="all">Alle dagen van dit schema</option>` : "");
+    + (s.days.length > 2 ? `<option value="pick">Kies dagen…</option>` : "") + (s.days.length > 1 ? `<option value="all">Alle dagen van deze routine</option>` : "");
   sel.value = [...sel.options].some(o => o.value === cur) ? cur : "day";
   renderAddDays();
 }
@@ -1265,10 +1309,10 @@ function resetScheme(){
   // Days of the schemes this one replaced go too, or carryOverOldSchemes would bring your changes back.
   const ids = [s.id].concat(Object.keys(OLD_SCHEMES).filter(from => OLD_SCHEMES[from].to === s.id));
   const keys = Object.keys(layouts).filter(k => ids.some(id => k.startsWith(id + ":")));
-  if (!keys.length){ toast("Dit schema is al standaard"); return; }
+  if (!keys.length){ toast("Deze routine is al standaard"); return; }
   layouts = Object.assign({}, layouts); keys.forEach(k => delete layouts[k]);
   saveLayouts(); renderExercises();
-  undoToast("Schema staat terug op standaard", sn);
+  undoToast("Routine staat terug op standaard", sn);
 }
 $("resetScheme").onclick = resetScheme;
 // Fill the add form with the usual sets/reps when you pick a known exercise.
@@ -1370,7 +1414,7 @@ function renderPicker(){
   if (rest){
     const b = document.createElement("button");
     b.className = "pick-card pick-more"; b.type = "button"; b.textContent = `⋯ (${rest})`;
-    b.setAttribute("aria-label", `Nog ${rest} schema's tonen`);
+    b.setAttribute("aria-label", `Nog ${rest} routines tonen`);
     b.onclick = () => { moreOpen = true; renderPicker(); };
     box.appendChild(b);
   }
@@ -1393,7 +1437,7 @@ function renderSchemeOrder(){
   panel.hidden = !orderEditing;
   if (!orderEditing) return;
   const cat = orderCat, list = catSchemes(cat), more = schemeMore(), main = !cat;
-  panel.innerHTML = `<p class="label">${esc(CATS.find(c => c[0] === cat)[1])}</p><p class="note">${main ? "Zet je schema's in de volgorde die je wil. Wat niet op twee regels past, staat achter ⋯." : "Zet ze in de volgorde die je wil."}</p>` +
+  panel.innerHTML = `<p class="label">${esc(CATS.find(c => c[0] === cat)[1])}</p><p class="note">${main ? "Zet je routines in de volgorde die je wil. Wat niet op twee regels past, staat achter ⋯." : "Zet ze in de volgorde die je wil."}</p>` +
     list.map((s, i) => `<div class="ord-row${more.includes(s.id) ? " in-more" : ""}">
       <span class="ord-name">${esc(s.name.replace(/^Programma: /, ""))}${s.program ? ' <small>programma</small>' : ""}</span>
       <button type="button" data-o="up" data-i="${i}" ${i === 0 ? "disabled" : ""} aria-label="${esc(s.name)} omhoog">↑</button>
@@ -1549,7 +1593,7 @@ function renderExercisesNow(){
   if ($("moreBtn").hidden) setDayMore(false);
   $("schemeDelete").hidden = !(editing && isCustom(s));
   $("schemeDelete2").hidden = !(isCustom(s) && !editing);
-  if (deleteArmed !== s.id) delBtns().forEach(b => b.textContent = "Dit eigen schema verwijderen");
+  if (deleteArmed !== s.id) delBtns().forEach(b => b.textContent = "Deze eigen routine verwijderen");
   renderDeload();
   let doneCount = 0, skipCount = 0;
   if (!items.length){
@@ -3464,7 +3508,7 @@ document.querySelectorAll("[data-bm]").forEach(b => b.onclick = () => showMeasur
 
 // [form title, name example, (unused), default day name, note on the new scheme]
 const NS_KINDS = {
-  "": ["Eigen schema maken", "Bv. Mijn split", "", "Dag A", "Eigen schema. Voeg via Oefeningen aanpassen oefeningen toe."],
+  "": ["Eigen routine maken", "Bv. Mijn split", "", "Dag A", "Eigen routine. Voeg via Oefeningen aanpassen oefeningen toe."],
   crd: ["Eigen cardioprogramma maken", "Bv. Mijn loopschema", "", "Training A", "Eigen cardioprogramma. Voeg via Oefeningen aanpassen oefeningen toe."],
   cls: ["Eigen groepsles maken", "Bv. Mijn bootcamp", "", "Les A", "Eigen groepsles. Voeg via Oefeningen aanpassen oefeningen toe."],
   spt: ["Eigen sportschema maken", "Bv. Kracht voor klimmen", "", "Dag A", "Eigen sportschema. Voeg via Oefeningen aanpassen oefeningen toe."],
@@ -3529,7 +3573,7 @@ function nsStart(id){
 function nsRender(){
   $("nsSteps").querySelectorAll("li").forEach((li, i) => { if (i === nsAt) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current"); li.classList.toggle("done", i < nsAt); });
   $("nsCancel").textContent = nsAt ? "Terug" : "Annuleren";
-  $("nsNext").textContent = nsAt === 2 ? "Schema maken" : "Volgende";
+  $("nsNext").textContent = nsAt === 2 ? "Routine maken" : "Volgende";
   const box = $("nsBody");
   if (nsAt === 0){
     const copies = allSchemes().filter(s => inCat(s, newKind));
@@ -3539,13 +3583,13 @@ function nsRender(){
         <button type="button" class="chip" data-start="" aria-pressed="${!ns.start}">Leeg</button>
         ${newKind ? "" : NS_TEMPLATES.map(t => `<button type="button" class="chip" data-start="${t[0]}" aria-pressed="${ns.start === t[0]}">${esc(t[1])}</button>`).join("")}
       </div>
-      ${copies.length ? `<label>Of kopieer een schema dat je al hebt<select id="nsCopy"><option value="">Kies een schema…</option>${copies.map(s => `<option value="copy:${esc(s.id)}"${ns.start === "copy:" + s.id ? " selected" : ""}>${esc(s.name.replace(/^Programma: /, ""))}</option>`).join("")}</select></label>` : ""}
+      ${copies.length ? `<label>Of kopieer een routine die je al hebt<select id="nsCopy"><option value="">Kies een routine…</option>${copies.map(s => `<option value="copy:${esc(s.id)}"${ns.start === "copy:" + s.id ? " selected" : ""}>${esc(s.name.replace(/^Programma: /, ""))}</option>`).join("")}</select></label>` : ""}
       <p class="note">${ns.start ? esc(tr("Je kunt de dagen en oefeningen in de volgende stappen nog aanpassen.")) : esc(tr("Je kiest zelf de dagen en de oefeningen."))}</p>`;
     $("nsName").oninput = e => { ns.name = e.target.value; };
     box.querySelectorAll("[data-start]").forEach(b => b.onclick = () => { nsStart(b.dataset.start); nsRender(); });
     if ($("nsCopy")) $("nsCopy").onchange = e => { nsStart(e.target.value); nsRender(); };
   } else if (nsAt === 1){
-    box.innerHTML = `<p class="ns-q">Welke dagen heeft je schema?</p><p class="note">Tik op een naam om ze te wijzigen.</p>
+    box.innerHTML = `<p class="ns-q">Welke dagen heeft je routine?</p><p class="note">Tik op een naam om ze te wijzigen.</p>
       <div class="ns-days">${ns.days.map((d, i) => `<span class="ns-day"><input data-day="${i}" maxlength="30" value="${esc(d.name)}" aria-label="Naam van dag ${i + 1}">${ns.days.length > 1 ? `<button type="button" data-rm="${i}" aria-label="Dag verwijderen">×</button>` : ""}</span>`).join("")}
       ${ns.days.length < 7 ? `<button type="button" class="chip ns-add-day" id="nsAddDay">+ Dag</button>` : ""}</div>`;
     box.querySelectorAll("[data-day]").forEach(inp => inp.oninput = () => { ns.days[+inp.dataset.day].name = inp.value; });
@@ -3603,7 +3647,7 @@ function nsTop(){ const r = $("newScheme").getBoundingClientRect(); if (r.top < 
 function createScheme(e){
   e.preventDefault();
   if (nsAt === 0){
-    if (!ns.name.trim()){ toast("Geef je schema een naam."); $("nsName").focus(); return; }
+    if (!ns.name.trim()){ toast("Geef je routine een naam."); $("nsName").focus(); return; }
     nsAt = 1; nsRender(); nsTop(); return;
   }
   if (nsAt === 1){
@@ -3618,7 +3662,7 @@ function createScheme(e){
   $("newScheme").hidden = true; ns = null;
   view = { scheme: id, day: 0 }; lsSet(LS_VIEW, view);
   editing = false; showPage("train"); render();
-  toast("Schema gemaakt.");
+  toast("Routine gemaakt.");
   setTimeout(() => $("exercises").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }), 60);
 }
 
@@ -3627,11 +3671,11 @@ const delBtns = () => [$("schemeDelete"), $("schemeDelete2")];
 function deleteScheme(){
   const s = scheme(); if (!isCustom(s)) return;
   if (deleteArmed !== s.id){ deleteArmed = s.id; delBtns().forEach(b => b.textContent = "Zeker? Tik nog eens om \"" + s.name + "\" te verwijderen"); return; }
-  deleteArmed = ""; delBtns().forEach(b => b.textContent = "Dit eigen schema verwijderen");
+  deleteArmed = ""; delBtns().forEach(b => b.textContent = "Deze eigen routine verwijderen");
   prefs.custom = prefs.custom.filter(c => c.id !== s.id); savePrefs();
   layouts = Object.fromEntries(Object.entries(layouts).filter(([key]) => !key.startsWith(s.id + ":"))); saveLayouts();
   view = { scheme: SCHEMES[0].id, day: 0 }; lsSet(LS_VIEW, view); editing = false; render();
-  toast("Schema verwijderd. Je gelogde trainingen blijven bewaard.");
+  toast("Routine verwijderd. Je gelogde trainingen blijven bewaard.");
 }
 
 let wlAt = 0;
@@ -3705,7 +3749,7 @@ function welcomeSchemeList(){
   const rec = g === "endurance" ? "run" : g === "athletic" ? "ath"
     : ids.includes(SCHEME_FOR_DAYS[days]) ? SCHEME_FOR_DAYS[days] : days >= 4 && ids.includes("ul") ? "ul" : "prog-beginner";
   const list = ids.map(findScheme).filter(Boolean).sort((a, b) => (b.id === rec) - (a.id === rec));
-  $("welcomeStartNote").textContent = g === "endurance" ? "Wil je naar een 5 km, halve of hele marathon? Stel dat later in bij Doelen: dan maakt FPT een loopschema per week." : "Je kan dit later altijd wijzigen of een eigen schema maken.";
+  $("welcomeStartNote").textContent = g === "endurance" ? "Wil je naar een 5 km, halve of hele marathon? Stel dat later in bij Doelen: dan maakt FPT een loopschema per week." : "Je kan dit later altijd wijzigen of een eigen routine maken.";
   $("welcomeSchemes").innerHTML = list.map(s => `<button type="button" class="wl-scheme" data-s="${esc(s.id)}">${s.id === rec ? `<em class="wl-rec">Aanbevolen</em>` : ""}<b>${esc(s.name)}</b><small>${esc(s.days.map(d => d.name).join(" · "))}</small></button>`).join("");
   $("welcomeSchemes").querySelectorAll("[data-s]").forEach(b => b.onclick = () => {
     view = { scheme: b.dataset.s, day: 0 }; lsSet(LS_VIEW, view); closeWelcome(); showPage("train"); render(); window.scrollTo(0, 0);
@@ -3727,7 +3771,7 @@ function renderLangSlide(){
 // weekdays, sets, muscles, planning, looks and where to find this again), then your profile with the start button.
 // "Uitleg opnieuw tonen" (Instellingen, and on top of the Samenvatting) is the full tour: it opens on the same welcome slide (no
 // language choice) and has extra slides (WL_MORE) on the features and the planning tools. The first start stays short.
-const WL_SKIP = ["summary", "inzicht", "goal", "start"], WL_MORE = ["knoppen", "rust", "eigen", "oefening", "meer", "volgen", "kalender", "vast", "doelen", "gegevens"];
+const WL_SKIP = ["summary", "inzicht", "goal", "start"], WL_MORE = ["knoppen","eigen", "oefening", "meer", "volgen", "kalender", "vast", "doelen", "gegevens"];
 const WL_SKIP_FIRST = [...WL_SKIP, ...WL_MORE], WL_SKIP_REPLAY = ["lang", "kies", ...WL_SKIP];   // the replay leaves your scheme and planning alone
 let wlReplay = false;
 const wlSex = () => $("wSex").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === sexOf()));
@@ -3744,7 +3788,7 @@ function showWelcome(replay){
     view = { scheme: b.dataset.s, day: 0 }; lsSet(LS_VIEW, view); closeWelcome(); showPage("train"); render(); window.scrollTo(0, 0);
   });
   const pr = prefs.profile || {}, kg0 = latestBw();
-  birthShow("wBirth", pr.birth); $("wAgeNote").textContent = ageNote(pr); $("wHeight").value = heightShown(pr.height); $("wHUnit").textContent = isLb() ? "inch" : "cm"; $("wWeight").value = kg0 ? fmt(toU(kg0)) : ""; $("wWUnit").textContent = U(); wlSex();
+  birthShow("wBirth", pr.birth); $("wAgeNote").textContent = ageNote(pr); $("wHeight").value = heightShown(pr.height); $("wHeightIn").value = inchShown(pr.height); $("wHeightIn").parentElement.hidden = !isImp(); $("wHUnit").textContent = isImp() ? "ft" : "cm"; $("wHeight").placeholder = isImp() ? "5" : "178"; $("wWeight").value = kg0 ? fmt(toU(kg0)) : ""; $("wWUnit").textContent = U(); wlSex();
   $("obGo").hidden = wlReplay;   // the first open ends on the profile: start from there
   $("wlLogo").innerHTML = document.querySelector(".brand .logo").outerHTML;
   $("wlIntro").textContent = wlReplay ? "Dit is de volledige uitleg, met alle functies en planningstools." : "In een paar slides zie je hoe alles werkt. Liever meteen beginnen? Dat kan ook.";
@@ -3802,7 +3846,8 @@ function openingDone(now){
 }
 function closeWelcome(){ openingDone(); wlLook(false); $("welcome").hidden = true; wlApply(); if (!lsGet("ppl.welcomed", false) || !(prefs.dev || {})["ppl.welcomed"]) devSet("ppl.welcomed", true); }
 // "Over jou": the answers go through the same saving as the profile in Instellingen.
-[["wBirth", "pBirth"], ["wHeight", "pHeight"], ["wWeight", "pWeight"]].forEach(([w, p]) => $(w).addEventListener("change", () => { $(p).value = $(w).value; saveProfileField(p); if (w === "wBirth") $("wAgeNote").textContent = ageNote(prefs.profile || {}); }));
+$("wHeightIn").addEventListener("change", () => $("wHeight").dispatchEvent(new Event("change")));
+[["wBirth", "pBirth"], ["wHeight", "pHeight"], ["wWeight", "pWeight"]].forEach(([w, p]) => $(w).addEventListener("change", () => { $(p).value = $(w).value; if (w === "wHeight") $("pHeightIn").value = $("wHeightIn").value; saveProfileField(p); if (w === "wBirth") $("wAgeNote").textContent = ageNote(prefs.profile || {}); }));
 $("wlNext").onclick = () => { if (document.activeElement && document.activeElement.closest(".wl-fields")) document.activeElement.blur(); if (wlAt === wlSlides().length - 1) closeWelcome(); else wlGo(wlAt + 1); };
 $("wlBack").onclick = () => wlGo(wlAt - 1);
 $("wSex").onclick = e => { const b = e.target.closest("button"); if (!b) return; $("pSex").querySelector(`[data-v="${b.dataset.v}"]`).click(); wlSex(); };
@@ -3934,6 +3979,7 @@ function renderSettings(){
   seg("segStyle", styleNow());
   seg("segUnit", prefs.unit === "lb" ? "lb" : "kg");
   seg("segKb", kbOn() ? "on" : "off");
+  unitsRedraw();
   renderRestPick();
 }
 // Melding na je rust sits in Training → Opties.
@@ -4047,7 +4093,7 @@ function dayDetail(iso, noShare){
   } else if (d.state === "missed") body = `<p class="note">Niet getraind op deze geplande dag.</p>`;
   else body = `<p class="note">${iso < today() ? "Rustdag." : "Geen training gepland."}</p>`;
   if (iso >= today() && d.state !== "done"){
-    if (wmOn()) btns.push(`<button class="ghost-sm" type="button" data-dd="wm">Schema voor deze dag kiezen</button>`);
+    if (wmOn()) btns.push(`<button class="ghost-sm" type="button" data-dd="wm">Routine voor deze dag kiezen</button>`);
     else btns.push(`<button class="ghost-sm" type="button" data-dd="plan">${esc(isPlanDay ? `Geen trainingsdag meer op ${wdName}` : `Maak van ${wdName} een trainingsdag`)}</button>`);
   }
   const run = d.state !== "done" && runOn(iso);
@@ -4122,7 +4168,7 @@ let wmTab = null;   // the week of the cycle you are editing (null = the current
 const WD_LONG = i => new Date(addDays(weekOf(today()), i) + "T12:00").toLocaleDateString(LOC(), { weekday: "long" });
 let wmPlus = null;   // the day whose extra scheme was just opened ("week.weekday")
 function wmExtraOptions(v){
-  return `<option value="">Kies een schema</option>` + orderedSchemes().map(s => `<option value="${esc(s.id)}"${s.id === v ? " selected" : ""}>${esc(s.name.replace(/^Programma: /, ""))}</option>`).join("");
+  return `<option value="">Kies een routine</option>` + orderedSchemes().map(s => `<option value="${esc(s.id)}"${s.id === v ? " selected" : ""}>${esc(s.name.replace(/^Programma: /, ""))}</option>`).join("");
 }
 function wmOptions(v){
   const o = (val, txt) => `<option value="${esc(val)}"${val === v ? " selected" : ""}>${esc(txt)}</option>`;
@@ -4134,10 +4180,10 @@ function wmOptions(v){
     if (opts.some(x => x[0] === v)) known = true;
     return `<optgroup label="${esc(s.name.replace(/^Programma: /, ""))}">${opts.map(x => o(x[0], x[1])).join("")}</optgroup>`;
   }).join("");
-  return o("", "Rust") + (v === "*" ? o("*", `Volgende training (${mainPlanScheme().name.replace(/^Programma: /, "")})`) : "") + (known ? "" : o(v, "Schema bestaat niet meer")) + groups;
+  return o("", "Rust") + (v === "*" ? o("*", `Volgende training (${mainPlanScheme().name.replace(/^Programma: /, "")})`) : "") + (known ? "" : o(v, "Routine bestaat niet meer")) + groups;
 }
 function wmHtml(){
-  if (!wmOn()) return `<div class="wm">${calendarControls(`<button class="wm-go" type="button" id="wmOn" title="Koppel een schema aan een vaste dag, bijvoorbeeld Push op maandag en Pull op woensdag. Wil je om de paar weken iets anders, zoals core op zondag om de twee weken? Kies dan een cyclus van 2 tot 4 weken.">Vast schema instellen</button>`)}</div>`;
+  if (!wmOn()) return `<div class="wm">${calendarControls(`<button class="wm-go" type="button" id="wmOn" title="Koppel een routine aan een vaste dag, bijvoorbeeld Push op maandag en Pull op woensdag. Wil je om de paar weken iets anders, zoals core op zondag om de twee weken? Kies dan een cyclus van 2 tot 4 weken.">Vast schema instellen</button>`)}</div>`;
   const m = prefs.weekMap, now = wmWeek(today()), tab = wmTab != null && wmTab < m.n ? wmTab : now;
   return `<div class="wm"><p class="label">Vast schema per dag</p>
     <div class="wm-cycle"><span class="note">Herhaal elke</span><div class="seg" id="wmN">${[1, 2, 3, 4].map(n => `<button type="button" data-n="${n}" aria-pressed="${m.n === n}">${n === 1 ? "week" : `${n} weken`}</button>`).join("")}</div></div>
@@ -4145,7 +4191,7 @@ function wmHtml(){
     <p class="note wm-when">${tab === now ? `<span>Deze week is week ${now + 1} van je cyclus.</span>` : `<span>${esc(`Week ${tab + 1} begint op ${shortDate(addDays(weekOf(today()), ((tab - now + m.n) % m.n) * 7))}.`)}</span> <button type="button" class="link" id="wmNow">Maak dit de huidige week</button>`}</p>` : ""}
     <div class="wm-rows">${WD.map((_, i) => { const v = wmGet(tab, i), x = wmGet(tab, i + "+"), open = x || wmPlus === tab + "." + i;
       return `<div class="wm-row${v ? " on" : ""}"><span>${esc(WD_LONG(i))}</span><div class="wm-sel"><div class="wm-line"><select data-wd="${i}" aria-label="${esc(WD_LONG(i))}">${wmOptions(v)}</select>${v && !open ? `<button type="button" class="wm-plus" data-plus="${i}" aria-label="Nog een schema toevoegen" title="Nog een schema toevoegen">+</button>` : ""}</div>${v && open ? `<div class="wm-line"><span class="wm-and" aria-hidden="true">+</span><select data-wd="${i}+" aria-label="${esc(WD_LONG(i) + " +")}">${wmExtraOptions(x)}</select></div>` : ""}</div></div>`; }).join("")}</div>
-    <p class="note">"Volgende dag" loopt de dagen van een schema in volgorde af; een gekozen dag staat altijd vast.</p>
+    <p class="note">"Volgende dag" loopt de dagen van een routine in volgorde af; een gekozen dag staat altijd vast.</p>
     ${calendarControls(`<button class="wm-go off" type="button" id="wmOff">Vast schema uitzetten</button>`)}</div>`;
 }
 function wmSave(msg){ wmSync(); savePrefs(); renderPlanning(); if (page === "today") renderToday(); if (msg) toast(msg); }
@@ -5005,7 +5051,7 @@ function storyData(sm){
   const cardioMin = Math.round(sm.cardio.reduce((a, c) => a + (c.min || 0), 0));
   const tiles = [{ lab: tr("Duur"), v: sm.mins, unit: "min" },
     sm.sets ? { lab: tr("Sets"), v: sm.sets, unit: "" } : { lab: tr("Cardio"), v: cardioMin, unit: "min" },
-    sm.volume ? { lab: tr("Volume"), v: Math.round(toU(sm.volume)), unit: U() } : sm.km ? { lab: tr("Afstand"), v: Math.round(sm.km * 10) / 10, unit: "km", dec: true } : { lab: tr("Calorieën"), v: sm.kcal || 0, unit: "kcal" }];
+    sm.volume ? { lab: tr("Volume"), v: Math.round(toU(sm.volume)), unit: U() } : sm.km ? { lab: tr("Afstand"), v: Math.round(unitShown("km", sm.km) * 10) / 10, unit: unitName("km"), dec: true } : { lab: tr("Calorieën"), v: sm.kcal || 0, unit: "kcal" }];
   const rows = sm.exs.map(e => [e.name, tr(setText(topSet(e.sets))), tr(`${e.sets.length} ${e.sets.length === 1 ? "set" : "sets"}`)])
     .concat(sm.cardio.map(c => { const [n, v] = cardioParts(c); return [n, v, ""]; }));
   return { title: tr("Training klaar"), date: longDate(sm.date), sub: [sm.scheme, sm.title].filter(Boolean).join(" · "), tiles, rows,
@@ -6059,8 +6105,8 @@ function showStrava(out, sm, text){
 }
 // Summary: what the app does for you, with a shortcut to each part
 const SUMMARY = [
-  ["🏠", "Vandaag: alles voor deze dag", "Je volgende training, je loopje, je week, je doelen en een tip van de dag die past bij je profiel, schema en instellingen.", "Naar Vandaag", "today"],
-  ["🗂️", "Kies een schema of maak er zelf een", "Een kant-en-klaar schema of programma, groepsles, sportschema, cardio, kinetherapie in fases of meditatie. Zelf een schema maken kan in drie stappen, met ook je eigen oefeningen.", "Naar de programma's", "plan"],
+  ["🏠", "Vandaag: alles voor deze dag", "Je volgende training, je loopje, je week, je doelen en een tip van de dag die past bij je profiel, routine en instellingen.", "Naar Vandaag", "today"],
+  ["🗂️", "Kies een routine of maak er zelf een", "Een kant-en-klare routine of programma, groepsles, sportschema, cardio, kinetherapie in fases of meditatie. Zelf een routine maken kan in drie stappen, met ook je eigen oefeningen.", "Naar de programma's", "plan"],
   ["✅", "Log je sets in een paar seconden", "FPT stelt je volgende gewicht en herhalingen voor. Tik op ✓ en de rusttimer start vanzelf; je kan je sets ook op je horloge afvinken. In Opties zet je opwarmsets, dropsets, supersets, RPE en RIR aan.", "Naar Training", "train"],
   ["🧭", "De juiste oefening, goed uitgevoerd", "Elke oefening heeft een animatie, uitleg en de spiergroepen die je traint. Is het toestel bezet? Dan kies je een gelijkwaardig alternatief.", "Naar de oefeningen", "ex"],
   ["🗓️", "Plan je week", "Kies je trainingsdagen of een vast schema per weekdag, ook in een cyclus van meerdere weken. In de kalender zie je wat je deed en wat komt, met een jaaroverzicht en export naar je agenda.", "Naar Planning", "week"],
@@ -6146,7 +6192,7 @@ function yearStory(o){
   rows.push([tr("Langste reeks"), tr(`${o.streak} ${o.streak === 1 ? "week" : "weken"}`), ""]);
   rows.push([tr("Favoriete dag"), wdName(o.wd), ""]);
   rows.push([tr("Drukste maand"), moName(o.month), ""]);
-  if (o.km >= 1) rows.push([tr("Afstand"), fmt(o.km) + " km", ""]);
+  if (o.km >= 1) rows.push([tr("Afstand"), tr(fmt(o.km) + " km"), ""]);
   return { title: tr(`Mijn jaar ${o.y}`), date: yearSpan(o), sub: tr("Jouw FPT-jaar"), rows: rows.slice(0, o.prs ? 5 : 6),
     tiles: [{ lab: tr("Trainingen"), v: o.days, unit: "" }, { lab: tr("Tijd"), v: Math.max(1, Math.round(o.mins / 60)), unit: tr("uur") },
       o.volume ? { lab: tr("Volume"), v: Math.round(toU(o.volume)), unit: U() } : { lab: tr("Cardio"), v: o.cardio, unit: "min" }],
@@ -6199,8 +6245,8 @@ function yearFilm(o, fam){
   });
   if (o.km >= 5) scenes.push((x, t) => {
     rise(x, t, 0, () => line(x, tr("Zo ver bracht je conditie je"), 560, 56, L.mut));
-    big(x, t, o.km, 900, o.km < 100);
-    rise(x, t, .3, () => line(x, "km", 1020, 80, L.ink, L.num));
+    const far = Math.round(unitShown("km", o.km) * 10) / 10; big(x, t, far, 900, far < 100);
+    rise(x, t, .3, () => line(x, unitName("km"), 1020, 80, L.ink, L.num));
     const u = easeOut(phase(t, .4, 2.2)); x.lineCap = "round"; x.lineWidth = 16;
     [[L.off, 1], [L.c, u]].forEach(([col, to]) => { x.strokeStyle = col; x.beginPath(); for (let i = 0; i <= 80 * to; i++){ const px = 140 + i * 10, py = 1290 + Math.sin(i / 9) * 70; i ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke(); });
     rise(x, t, 1.4, () => line(x, tr(`${bigNum(o.cardio)} minuten cardio`), 1510, 52, L.ink));
@@ -6224,7 +6270,7 @@ function yearFilm(o, fam){
     logo(x, A, t, 330, 220);
     rise(x, t, .1, () => line(x, tr(`Mijn jaar ${o.y}`), 580, 110, L.ink, L.num));
     const cells = [[fmt(o.days), tr("trainingen")], [hoursText(o.mins), tr("getraind")], o.volume ? [`${bigNum(Math.round(toU(o.volume)))} ${U()}`, tr("getild")] : [bigNum(o.cardio), tr("minuten cardio")],
-      o.km >= 5 ? [bigNum(o.km) + " km", tr("afgelegd")] : [bigNum(o.sets), "sets"], [String(o.streak), tr(o.streak === 1 ? "week op rij" : "weken op rij")], [String(o.prs), tr(o.prs === 1 ? "record" : "records")]];
+      o.km >= 5 ? [bigNum(Math.round(unitShown("km", o.km) * 10) / 10) + " " + unitName("km"), tr("afgelegd")] : [bigNum(o.sets), "sets"], [String(o.streak), tr(o.streak === 1 ? "week op rij" : "weken op rij")], [String(o.prs), tr(o.prs === 1 ? "record" : "records")]];
     cells.forEach(([v, lab], i) => rise(x, t, .3 + i * .15, () => {
       const c = rtl ? 1 - i % 2 : i % 2, w = 440, bx = 85 + c * 470, y = 690 + (i >> 1) * 270; x.fillStyle = L.off; roundRect(x, bx, y, w, 240, 40); x.fill();
       x.textAlign = "center"; x.fillStyle = [L.a, L.b, L.c][i % 3]; fitFont(x, v, L.num, 104, w - 50); x.fillText(v, bx + w / 2, y + 135);
@@ -6858,7 +6904,7 @@ function goalTypesFor(name){
   return ["max", "e1rm", "wr"];
 }
 const distUnit = name => (cardioType(name) || [, , , []])[3].includes("km") ? "km" : "m";
-const unitText = (u, name) => u === "w" ? U() : u === "dist" ? distUnit(name) : u;
+const unitText = (u, name) => u === "w" ? U() : unitName(u === "dist" ? distUnit(name) : u);
 // Current value, target, progress and history of one goal.
 function goalEval(g){
   const type = g.type || "max", v = g.v != null ? g.v : g.kg, v2 = g.v2, k = keyOf(g.name);
@@ -7109,7 +7155,7 @@ function goalFormSync(){
   const ev = goalEval({ name, type: t, v: 1, v2: t === "wr" ? 1 : 30, date: "" });
   const sug = { max: ev.cur ? ev.cur + (isLb() ? 10 : 5) : "", e1rm: ev.cur ? Math.round(ev.cur * 1.1) : "", wr: ev.cur ? ev.cur + 2.5 : "", reps: ev.cur ? ev.cur + 5 : 20,
     addw: ev.cur ? ev.cur + 5 : 10, time: ev.cur ? ev.cur + 30 : 60, dist: ev.cur ? Math.round(ev.cur * 1.25) : 5, dur: ev.cur ? ev.cur + 10 : 30, pace: 5, body: latestBw() || 75, freq: 3 }[t];
-  $("gKg").placeholder = sug === "" ? "80" : String(t === "max" || t === "e1rm" || t === "wr" || t === "addw" || t === "body" ? fmt(toU(sug)) : fmt(sug));
+  $("gKg").placeholder = sug === "" ? "80" : String(t === "max" || t === "e1rm" || t === "wr" || t === "addw" || t === "body" ? fmt(toU(sug)) : fmt(t === "dist" ? unitShown(distUnit(name), sug) : sug));
   $("gV2").placeholder = t === "pace" ? "30" : "8";
   $("gDate").parentElement.hidden = t === "freq";
 }
@@ -7461,7 +7507,7 @@ function saveCardioEntry(name, form){
       return;
     }
     const v = parseFloat(raw.replace(",", "."));
-    if (isFinite(v) && v > 0){ entry[k] = v; any = true; }
+    if (isFinite(v) && v > 0){ entry[k] = unitStored(k, v); any = true; }
   });
   if (!entry.min && !entry.rounds){ toast("Vul minstens de duur in."); return false; }
   if (!entry.min && entry.rounds && entry.work) entry.min = Math.round(entry.rounds * ((entry.work || 0) + (entry.rest || 0)) / 6) / 10;
@@ -7493,7 +7539,7 @@ function cardioCard(item, i, items){
   const head = `<span class="ex-title"><span class="ex-name"></span><span class="ex-nl"></span></span>${badge}`;
   const fields = t[3].map(m => {
     const [label, unit, im] = CARDIO_METRICS[m];
-    return `<label class="cm"><small>${esc(label)}</small><span class="field"><input data-m="${m}" id="c-${k}-${m}" type="text" inputmode="${im}" autocomplete="off" placeholder="${sg.vals[m] != null ? esc(m === "split" ? paceText(sg.vals[m]) : fmt(sg.vals[m])) : ""}" aria-label="${esc(label)} ${esc(unit)}"><b>${esc(unit)}</b></span></label>`;
+    return `<label class="cm"><small>${esc(label)}</small><span class="field"><input data-m="${m}" id="c-${k}-${m}" type="text" inputmode="${im}" autocomplete="off" placeholder="${sg.vals[m] != null ? esc(m === "split" ? paceText(sg.vals[m]) : fmt(unitShown(m, sg.vals[m]))) : ""}" aria-label="${esc(label)} ${esc(unitName(unit))}"><b>${esc(unitName(unit))}</b></span></label>`;
   }).join("");
   li.innerHTML = (editing ? `
       <div class="edit-bar">
@@ -7639,7 +7685,26 @@ function longItems(items){
   return extra.length || tail.length ? items.concat(extra.map(e => e.slice()), tail) : items;
 }
 let durOpen = false;
+// A note per date (prefs.dayNotes), kept apart from the log: a note alone is not a training.
+let noteOpen = false, noteTimer;
+const dayNote = date => (prefs.dayNotes || {})[date] || "";
+function renderDayNote(){
+  const box = $("dayNoteText"), date = today(), shown = !editing && (noteOpen || !!dayNote(date));
+  $("dayNote").hidden = !shown;
+  $("noteBtn").hidden = editing;
+  $("noteBtn").setAttribute("aria-pressed", shown); $("noteBtn").setAttribute("aria-expanded", shown);
+  if (document.activeElement !== box || box.dataset.date !== date){ box.value = dayNote(date); box.dataset.date = date; }
+}
+function saveDayNote(){
+  clearTimeout(noteTimer);
+  const box = $("dayNoteText"), date = box.dataset.date || today(), text = box.value.trim();
+  if (text === dayNote(date)) return;
+  const notes = Object.assign({}, prefs.dayNotes);
+  if (text) notes[date] = text; else delete notes[date];
+  prefs.dayNotes = notes; savePrefs();
+}
 function renderDayTools(){
+  renderDayNote();
   const s = scheme(), all = exercisesFor(s, view.day), q = quickMin(), base = dayItemsBase();
   const sh = quickItems(base, 30), lg = longItems(base), cur = dayItems();
   // Cardio and classes: only "Volledig" when short would take just as long; same for long.
@@ -11035,16 +11100,24 @@ function birthPicked(id){
 }
 ["pBirth", "wBirth"].forEach(id => { birthFill(id); birthParts(id).forEach(s => s.addEventListener("change", () => birthPicked(id))); });
 // Height is kept in cm; imperial shows and takes inches.
-const heightShown = cm => !cm ? "" : String(isLb() ? Math.round(cm / 2.54 * 10) / 10 : Math.round(cm)).replace(".", ",");
+// Imperial: two fields, feet (heightShown) and inches (inchShown).
+const heightShown = cm => !cm ? "" : String(isImp() ? Math.floor(Math.round(cm / 2.54) / 12) : Math.round(cm));
+const inchShown = cm => !cm || !isImp() ? "" : String(Math.round(cm / 2.54) % 12);
+// What was typed, in cm. A first field above 8 can only be inches (70).
+function heightCm(first, inch){
+  const a = parseFloat(String(first).replace(",", ".")), b = parseFloat(String(inch).replace(",", "."));
+  if (!isImp()) return a;
+  return ((a > 8 ? a : a * 12) + (b > 0 ? b : 0)) * 2.54;
+}
 function renderProfile(){
   const pr = prefs.profile || {}, sex = sexOf(), kg = latestBw(), age = profileAge(pr), cm = pr.height;
   if (pr.age && !pr.ageSet){ pr.ageSet = today(); savePrefs(); }
   $("pWUnit").textContent = U();
-  $("pHUnit").textContent = isLb() ? "inch" : "cm"; $("pHeight").placeholder = isLb() ? "70" : "178"; $("pWeight").placeholder = isLb() ? "170" : "78";
+  $("pHUnit").textContent = isImp() ? "ft" : "cm"; $("pHeight").placeholder = isImp() ? "5" : "178"; $("pHeightIn").parentElement.hidden = !isImp(); $("pWeight").placeholder = isLb() ? "170" : "78";
   const setVal = (id, v) => { const el = $(id); if (document.activeElement !== el) el.value = v ? String(v).replace(".", ",") : ""; };
   birthShow("pBirth", pr.birth);
   $("pAgeNote").textContent = ageNote(pr);
-  setVal("pHeight", heightShown(cm)); setVal("pWeight", kg ? fmt(toU(kg)) : "");
+  setVal("pHeight", heightShown(cm)); setVal("pHeightIn", inchShown(cm)); setVal("pWeight", kg ? fmt(toU(kg)) : "");
   const waist = latestWaist();
   renderWaist();
   $("pSex").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === sex));
@@ -11159,8 +11232,8 @@ function saveProfileField(id){
     prefs.profile.birth = raw ? $(id).value : undefined; prefs.profile.age = undefined; prefs.profile.ageSet = undefined;
   }
   if (id === "pHeight"){
-    const h = isLb() ? v * 2.54 : v;
-    if (raw && !(h >= 100 && h <= 250)){ toast(isLb() ? "Vul je lengte in inch in (bv. 70)" : "Vul je lengte in cm in (bv. 178)"); return; }
+    const h = heightCm(raw, $("pHeightIn").value);
+    if (raw && !(h >= 100 && h <= 250)){ toast(isImp() ? "Vul je lengte in feet en inch in (bv. 5 en 10)" : "Vul je lengte in cm in (bv. 178)"); return; }
     prefs.profile.height = raw ? Math.round(h * 10) / 10 : undefined;
   }
   if (id === "pWeight"){
@@ -11171,6 +11244,7 @@ function saveProfileField(id){
   savePrefs(); renderProfile(); demoRefit();
 }
 ["pBirth", "pHeight", "pWeight"].forEach(id => $(id).addEventListener("change", () => saveProfileField(id)));
+$("pHeightIn").addEventListener("change", () => saveProfileField("pHeight"));
 $("waistForm").addEventListener("submit", e => {
   e.preventDefault();
   const v = parseFloat(String($("pWaist").value.trim() || $("pWaist").placeholder).replace(",", ".")), cm = waistUnit() === "in" ? v * 2.54 : v;
@@ -11539,8 +11613,8 @@ function icsBuild(from, to){
     out.push("BEGIN:VEVENT", `UID:${uid}@fptfit.app`, `DTSTAMP:${stamp}`);
     if (allDay) out.push(`DTSTART;VALUE=DATE:${date.replace(/-/g, "")}`, `DTEND;VALUE=DATE:${addDays(date, 1).replace(/-/g, "")}`);
     else out.push(`DTSTART:${ts(localIso(date, t))}`, `DTEND:${ts(localIso(date, t, dur))}`);
-    out.push(fold("SUMMARY:" + esc2(summary)));
-    if (desc) out.push(fold("DESCRIPTION:" + esc2(desc)));
+    out.push(fold("SUMMARY:" + esc2(impText(summary))));
+    if (desc) out.push(fold("DESCRIPTION:" + esc2(impText(desc))));
     if (!allDay) out.push("BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:FPT", "TRIGGER:-PT60M", "END:VALARM");
     out.push("END:VEVENT");
   };
@@ -11706,7 +11780,7 @@ function saveBodyWeight(w){
   renderBodyWeight(); renderProfile(); toast("Gewicht opgeslagen: " + fw(w)); return true;
 }
 function saveWaist(cm){
-  if (!(cm >= 40 && cm <= 200)){ toast("Vul je tailleomtrek in, bv. 85 cm of 33,5 inch"); return false; }
+  if (!(cm >= 40 && cm <= 200)){ toast(isImp() ? "Vul je tailleomtrek in, bv. 33,5 inch" : "Vul je tailleomtrek in, bv. 85 cm of 33,5 inch"); return false; }
   prefs.waist = Object.assign({}, waistLog(), { [today()]: Math.round(cm * 10) / 10 }); clearProfileWaist(); savePrefs();
   renderBodyChart(); renderProfile(); demoRefit(); toast("Tailleomtrek opgeslagen: " + physFmt("tw", toWaist(cm))); return true;
 }
@@ -11817,7 +11891,7 @@ $("segKb").onclick = e => { const b = e.target.closest("button"); if (!b) return
 $("varyAuto").onclick = () => { prefs.varyBy = Object.assign({}, prefs.varyBy, { [scheme().id]: !varyOn() }); savePrefs(); render(); };
 $("segRestNote").onclick = e => { const b = e.target.closest("button"); if (b) setRestNote(b.dataset.v !== "off", b.dataset.v === "watch"); };
 $("csvFile").addEventListener("change", e => { const f = e.target.files[0]; if (f) importCsv(f); e.target.value = ""; });
-$("segUnit").onclick = e => { const b = e.target.closest("button"); if (!b) return; prefs.unit = b.dataset.v; delete prefs.waistUnit; savePrefs(); renderSettings(); renderProfile(); render(); if (page === "stats") renderStats(); toast("Gewichten in " + U()); };
+$("segUnit").onclick = e => { const b = e.target.closest("button"); if (!b) return; prefs.unit = b.dataset.v; delete prefs.waistUnit; savePrefs(); renderSettings(); renderProfile(); render(); if (page === "stats") renderStats(); if (page === "today") renderToday(); toast(isImp() ? "Imperiaal: lb, mi, ft en inch" : "Metrisch: kg, km en cm"); };
 $("gType").addEventListener("change", goalFormSync);
 $("goalForm").addEventListener("submit", e => {
   e.preventDefault();
@@ -11828,6 +11902,7 @@ $("goalForm").addEventListener("submit", e => {
   if (!(v > 0)){ toast("Vul een doel in."); return; }
   if (gt.unit2 && !(v2 > 0)){ toast(gt.unit2 === "min" ? "Vul ook de tijd in minuten in." : "Vul ook het aantal reps in."); return; }
   if (gt.unit === "w") v = fromU(v);
+  if (type === "dist" || type === "pace") v = unitStored(type === "pace" ? "km" : distUnit(name), v);
   if (type === "body" && !(v >= 30 && v <= 300)){ toast(`Vul een streefgewicht in ${U()} in.`); return; }
   const goal = { name, type, v, date: type === "freq" ? "" : $("gDate").value || addDays(today(), 84) };
   if (v2 != null) goal.v2 = v2;
@@ -11949,6 +12024,15 @@ window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer
 $("editToggle").onclick =() => { editing = !editing; renderDayTools(); renderExercises(); };
 // Shuffle: a new random order for the exercises you have not done yet; what you already did stays on top.
 $("durBtn").onclick = () => { durOpen = !durOpen; renderDayTools(); };
+// Notitie: a written note stays in view; an empty field closes again.
+$("noteBtn").onclick = () => {
+  saveDayNote();
+  noteOpen = !!dayNote(today()) || $("dayNote").hidden;
+  renderDayNote();
+  if (noteOpen){ setDayMore(false); $("dayNoteText").focus(); }
+};
+$("dayNoteText").addEventListener("input", () => { clearTimeout(noteTimer); noteTimer = setTimeout(saveDayNote, 600); });
+$("dayNoteText").addEventListener("change", saveDayNote);
 $("moreBtn").onclick = () => setDayMore($("dayMore").hidden);
 $("extraToggle").onclick = () => setDayExtras($("dayExtras").hidden);
 $("restToggle").onclick = () => setDayRest($("dayRest").hidden);
@@ -12190,7 +12274,7 @@ function evStory(j){
   const month = Object.keys(log).filter(d => d > addDays(today(), -28) && (Object.keys(log[d].ex || {}).length || (log[d].cardio || []).length)).map(d => daySummary(d));
   const count = { lab: tr("Trainingen"), v: month.length, unit: "" };
   const story = { title: j.n, date: evDayText(j.d), sub: tr("Ik doe mee!"),
-    tiles: [{ lab: tr("Dagen"), v: Math.max(0, evDays(j.d)), unit: "" }, ...(j.km ? [{ lab: tr("Afstand"), v: j.km, unit: "km", dec: true }, count]
+    tiles: [{ lab: tr("Dagen"), v: Math.max(0, evDays(j.d)), unit: "" }, ...(j.km ? [{ lab: tr("Afstand"), v: unitShown("km", j.km), unit: unitName("km"), dec: true }, count]
       : [count, { lab: tr("Tijd"), v: Math.round(month.reduce((a, x) => a + x.mins, 0)), unit: "min" }])],
     rows: [[tr("Datum"), shortDate(j.d), ""], j.p ? [tr("Plaats"), j.p, ""] : null, [tr("Sport"), tr(EV_SPORTS[j.sp] || "Anders"), ""]].filter(Boolean),
     pr: "", prLabel: "", rtl: document.documentElement.dir === "rtl" };
@@ -12240,7 +12324,7 @@ function renderEvents(){
     <button type="button" class="ghost wide" data-evown aria-expanded="${evForm}">Eigen evenement toevoegen</button>
     ${evForm ? `<form class="ev-form" id="evForm"><label>Naam<input id="evN" maxlength="60" required></label><label>Datum<input id="evD" type="date" min="${today()}" required></label>
       <label>Plaats<input id="evP" maxlength="60"></label><label>Sport<select id="evS">${Object.entries(EV_SPORTS).map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join("")}</select></label>
-      <label>Afstand (km)<input id="evK" inputmode="decimal" maxlength="6"></label><button class="save" type="submit">Ik doe mee</button></form>` : ""}
+      <label>${isImp() ? "Afstand (mi)" : "Afstand (km)"}<input id="evK" inputmode="decimal" maxlength="6"></label><button class="save" type="submit">Ik doe mee</button></form>` : ""}
     <p class="note ev-legal">FPT heeft geen band met deze evenementen. Kijk altijd op de officiële site voor de datum en je inschrijving.</p><p class="note ev-legal">Datums nagekeken op ${esc(evDayText(EV_CHECKED))}.</p>`;
   box.querySelectorAll("[data-ev]").forEach(row => {
     const id = row.dataset.ev, key = id.slice(3), e = id.startsWith("in:") ? evAsEvent(inn) : evListed(key), ch = evChoices(e), btn = row.querySelector("[data-evj]");
@@ -12271,9 +12355,9 @@ function renderEvents(){
 }
 // Your own event goes through the same check as a link, so what you share is what a friend can open.
 function evAddOwn(n, d, p, sp, km){
-  const k = parseFloat(String(km || "").replace(",", ".")), x = cleanEvent({ v: 1, n, d, p, sp, km: k });
+  const k = unitStored("km", parseFloat(String(km || "").replace(",", "."))), x = cleanEvent({ v: 1, n, d, p, sp, km: k });
   if (!x || x.d < today()) return void toast("Vul een naam en een datum in de toekomst in.");
-  if (String(km || "").trim() && !x.km) return void toast("Vul een afstand in kilometer in, bv. 10.");
+  if (String(km || "").trim() && !x.km) return void toast(isImp() ? "Vul een afstand in mijl in, bv. 6." : "Vul een afstand in kilometer in, bv. 10.");
   evForm = false; evJoin(x.key, evAsEvent(x), { km: x.km, d: x.d });
 }
 // ---------- Your own challenge (Delen): you choose what counts, how much and how long, and dare your friends ----------
@@ -12307,7 +12391,7 @@ const ownNewBtn = () => `<button type="button" class="save" data-ownnew aria-exp
 function ownBlock(withButton){
   const inn = ownWaiting();
   return `${inn ? `<div class="ch-card own-invite"><div class="ch-top"><span class="ch-ic" aria-hidden="true">🎯</span><div><b translate="no">${esc(inn.n)}</b><small><span translate="no">${esc(inn.who)}</span> <span>daagt je uit</span></small></div></div>
-      <p class="note">${esc(`${inn.v} ${inn.t === "km" ? "km" : "dagen"}`)} · ${esc(tr(OWN_TYPES[inn.t]))} · ${esc(shortDate(inn.from))} – ${esc(shortDate(inn.to))}</p>
+      <p class="note">${esc(`${inn.v} ${inn.t === "km" ? "km" : "dagen"}`)} · ${esc(tr(inn.t === "km" && isImp() ? "Mijlen cardio" : OWN_TYPES[inn.t]))} · ${esc(shortDate(inn.from))} – ${esc(shortDate(inn.to))}</p>
       <button class="save" type="button" data-ownin="join">Ik doe mee</button><button class="reset" type="button" data-ownin="no">Niet nu</button></div>` : ""}
     ${ownList().map(([id, c]) => ownCard(id, c)).join("")}
     ${withButton ? `<div class="own-new">${ownNewBtn()}</div>` : ""}
@@ -12315,8 +12399,8 @@ function ownBlock(withButton){
 }
 function ownFormHtml(){
   return ownForm ? `<form class="ev-form" id="ownForm"><label>Wat is je challenge?<input id="ownN" maxlength="40" required placeholder="Bv. elke dag wandelen"></label>
-      <label>Wat telt?<select id="ownT">${Object.entries(OWN_TYPES).map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join("")}</select></label>
-      <label>Doel (dagen of km)<input id="ownV" inputmode="numeric" maxlength="4" required></label>
+      <label>Wat telt?<select id="ownT">${Object.entries(OWN_TYPES).map(([k, t]) => `<option value="${k}">${esc(k === "km" && isImp() ? "Mijlen cardio" : t)}</option>`).join("")}</select></label>
+      <label>${isImp() ? "Doel (dagen of mijl)" : "Doel (dagen of km)"}<input id="ownV" inputmode="numeric" maxlength="4" required></label>
       <label>Hoe lang?<select id="ownL">${OWN_LEN.map(n => `<option value="${n}"${n === 30 ? " selected" : ""}>${n} dagen</option>`).join("")}</select></label>
       <button class="save" type="submit">Challenge starten</button></form>` : "";
 }
@@ -12340,7 +12424,7 @@ function addOwn(c){
 }
 // The invitation: what you dare them to, and the link that sets up the same challenge.
 async function ownInvite(c){
-  return tr("Ik daag je uit voor mijn challenge. Doe je mee?") + `\n${c.n}: ${c.v} ${tr(c.t === "km" ? "km" : "dagen")}, ${shortDate(c.from)} – ${shortDate(c.to)}\n` + SHARE_BASE + "#own=" + await packShare(ownPayload(c));
+  return tr("Ik daag je uit voor mijn challenge. Doe je mee?") + `\n${c.n}: ${c.t === "km" ? tr(`${c.v} km`) : `${c.v} ${tr("dagen")}`}, ${shortDate(c.from)} – ${shortDate(c.to)}\n` + SHARE_BASE + "#own=" + await packShare(ownPayload(c));
 }
 function ownStory(c){
   openDaysStory({ icon: "🎯", name: c.n, date: `${shortDate(c.from)} – ${shortDate(c.to)}`, days: ownDays(c), score: ownScore(c), done: ownGot(c) >= c.v, got: ownGot(c), of: c.v, key: c.from });
@@ -12365,7 +12449,7 @@ function wireOwn(box, redraw){
   on('[data-ownin="join"]', () => { const x = ownWaiting(); if (x) addOwn(x); lsSet(OWN_IN, null); redraw(); friendsBadge(); toast("Je doet mee. Daag nu je vrienden uit!"); });
   on('[data-ownin="no"]', () => { lsSet(OWN_IN, null); redraw(); friendsBadge(); });
   const form = box.querySelector("#ownForm");
-  if (form) form.onsubmit = ev => { ev.preventDefault(); const val = id => form.querySelector("#" + id).value; startOwn(val("ownN"), val("ownT"), val("ownV"), +val("ownL"), redraw); };
+  if (form) form.onsubmit = ev => { ev.preventDefault(); const val = id => form.querySelector("#" + id).value; startOwn(val("ownN"), val("ownT"), val("ownT") === "km" ? unitStored("km", parseFloat(val("ownV").replace(",", "."))) : val("ownV"), +val("ownL"), redraw); };
 }
 function startOwn(n, t, v, len, redraw){
   const c = cleanOwn({ v: 1, n, t, g: parseInt(v, 10), a: today(), b: addDays(today(), (OWN_LEN.includes(len) ? len : 30) - 1) });
@@ -12464,7 +12548,7 @@ function addSharedScheme(x, from){
   prefs.custom = (prefs.custom || []).concat([{ id, name: `${x.n} (${from})`.slice(0, 60), note: x.note || `Gedeeld door ${from}.`,
     days: x.days.map(d => ({ name: d.n, focus: d.f, ex: d.ex.map(e => e.slice()) })) }]);
   savePrefs(); render();
-  toast(`${x.n} staat nu bij je schema's.`);
+  toast(`${x.n} staat nu bij je routines.`);
 }
 // Top of Delen: a slider between a logged workout, one of your routines and (15 Dec – 31 Jan) your year, then where it goes.
 let pickMode = "", pickLog = "", pickRoutine = "";
@@ -12574,7 +12658,7 @@ $("friendsClose").onclick = closeFriends;
   if (!data || (!data.s.length && !data.g.length)) return void toast("Deze gedeelde link kan niet gelezen worden.");
   prefs.fromFriends = [data].concat((prefs.fromFriends || []).filter(x => x.from !== data.from)).slice(0, 20); savePrefs();
   if ($("welcome").hidden) openFriends(); else friendsBadge();
-  toast(`${data.from} deelt schema's en doelen met je.`);
+  toast(`${data.from} deelt routines en doelen met je.`);
 })();
 openEventLink();
 openOwnLink();
@@ -13094,7 +13178,7 @@ function runCharts(c){
     if (hi - lo < 4){ lo -= 2; hi += 2; }
     const x = i => L + i / Math.max(1, v.length - 1) * (W - L - 4), y = n => { const f = (Math.max(lo, Math.min(hi, n)) - lo) / (hi - lo); return k === "p" ? top + f * (bot - top) : bot - f * (bot - top); };
     let d = "", pen = false; v.forEach((n, i) => { if (n == null){ pen = false; return; } d += (pen ? "L" : "M") + x(i).toFixed(1) + "," + y(n).toFixed(1); pen = true; });
-    const avg = { p: c.km && c.min ? c.min * 60 / c.km : null, h: c.hr, c: c.cad, w: (c.dyn || {}).w, pc: 0 }[k], short = n => k === "p" ? paceText(n / 60) : String(n);
+    const avg = { p: c.km && c.min ? c.min * 60 / c.km : null, h: c.hr, c: c.cad, w: (c.dyn || {}).w, pc: 0 }[k], short = n => k === "p" ? paceText(n / 60 * (isImp() ? MI : 1)) : String(n);
     const end = clockText(g.e), base = avg == null || avg < lo || avg > hi ? "" : `<line class="rd-avg" x1="${L}" x2="${W - 4}" y1="${y(avg).toFixed(1)}" y2="${y(avg).toFixed(1)}"/>`;
     return `<figure class="rd-fig"><figcaption><b>${esc(name)}</b><span class="rd-at" aria-hidden="true"></span></figcaption>
       <svg class="rd-svg" viewBox="0 0 ${W} ${H}" data-k="${k}" data-v="${g[k]}" data-d="${+g.d}" role="img" aria-label="${esc(tr(name))}: ${esc(text(k === "p" ? hi : lo))} – ${esc(text(k === "p" ? lo : hi))}">

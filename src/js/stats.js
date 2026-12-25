@@ -139,8 +139,8 @@ function renderProgress(p){
   const back = chartPos.back = Math.max(0, Math.min(chartPos.back, max));
   const pts = wins[max - back];
   const first = pts[0], best = Math.max(...pts.map(q => q.w)), last = pts[pts.length - 1];
-  const conv = q => p.unit === "kg" ? toU(q) : q;
-  const diff = conv(last.w) - conv(first.w), u = p.unit === "kg" ? U() : p.unit;
+  const conv = q => p.unit === "kg" ? toU(q) : unitShown(p.unit, q);
+  const diff = conv(last.w) - conv(first.w), u = p.unit === "kg" ? U() : unitName(p.unit);
   $("chartSummary").innerHTML = `
     <span><small>Start</small><b>${fmt(conv(first.w))} ${u}</b></span>
     <span><small>${back ? "Eind" : "Nu"}</small><b>${fmt(conv(last.w))} ${u}</b></span>
@@ -198,9 +198,9 @@ function renderStats(){
     // All exercises with a sparkline
     $("trends").innerHTML = "";
     keys.forEach(k => {
-      const q = prog[k], d = (q.unit === "kg" ? toU(q.pts[q.pts.length - 1].w) - toU(q.pts[0].w) : q.pts[q.pts.length - 1].w - q.pts[0].w);
+      const q = prog[k], conv = v => q.unit === "kg" ? toU(v) : unitShown(q.unit, v), d = conv(q.pts[q.pts.length - 1].w) - conv(q.pts[0].w);
       const b = document.createElement("button"); b.type = "button"; b.className = "trend" + (k === statsEx ? " on" : "");
-      b.innerHTML = `<span class="tr-name"></span>${sparkline(q.pts)}<span class="tr-val">${q.unit === "kg" ? fw(q.pts[q.pts.length - 1].w) : fmt(q.pts[q.pts.length - 1].w) + " " + q.unit}<small class="${d > 0 ? "up" : d < 0 ? "down" : ""}">${d > 0 ? "▲ +" : d < 0 ? "▼ " : "= "}${fmt(d)}</small></span>`;
+      b.innerHTML = `<span class="tr-name"></span>${sparkline(q.pts)}<span class="tr-val">${q.unit === "kg" ? fw(q.pts[q.pts.length - 1].w) : fmt(conv(q.pts[q.pts.length - 1].w)) + " " + unitName(q.unit)}<small class="${d > 0 ? "up" : d < 0 ? "down" : ""}">${d > 0 ? "▲ +" : d < 0 ? "▼ " : "= "}${fmt(d)}</small></span>`;
       b.querySelector(".tr-name").textContent = q.name;
       b.onclick = () => { statsEx = k; statsAll = false; renderStats(); $("chartPanel").scrollIntoView({ behavior: "smooth", block: "start" }); };
       $("trends").appendChild(b);
@@ -312,7 +312,7 @@ function renderStats(){
         <span class="h-count">${total ? total + " " + (total === 1 ? "set" : "sets") : ""}${total && cmin ? " · " : ""}${cmin ? Math.round(cmin) + " min cardio" : ""}</span>
       </summary>
       <p class="h-long">${esc(longDate(date))}${exs.length ? " · " + exs.length + (exs.length === 1 ? " oefening" : " oefeningen") : ""}${(s.cardio || []).length ? " · " + s.cardio.length + " cardio" : ""}</p>
-      <ul class="session-ex"></ul>
+      <ul class="session-ex"></ul>${dayNote(date) ? `<p class="h-note" translate="no">✎ ${esc(dayNote(date))}</p>` : ""}
       <div class="h-share"><button class="pill" type="button" data-edit-day>${editDate === date ? "Sluiten" : "Aanpassen"}</button><button class="pill" type="button" data-share-day>Delen</button></div>`;
     det.querySelector("[data-share-day]").onclick = () => openShareSheet(date);
     det.querySelector("[data-edit-day]").onclick = () => { editDate = editDate === date ? null : date; renderStats(); };

@@ -205,7 +205,7 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
 - Opening screen of a new device (`#opening`, `src/css/welcome.css`): the script in the head sets `html.first` before the first paint, so
   Vandaag never shows before the tour; it stays behind the tour and fades out in `closeWelcome` (`openingDone`). Same green (`#15803d`) in
   the manifest, `capacitor.config.json`, the Android splash (`styles.xml`) and `native/scripts/icons.py`.
-- `showWelcome(true)` ("Uitleg opnieuw tonen", in Instellingen and on top of the Samenvatting) is the full tour of 21 slides, from the
+- `showWelcome(true)` ("Uitleg opnieuw tonen", in Instellingen and on top of the Samenvatting) is the full tour of 20 slides, from the
   welcome slide on; the first start (language, welcome slide with "Uitleg overslaan", 13 slides in all) skips those in `WL_MORE` (`src/js/welcome.js`). `SUMMARY` (`src/js/share-strava.js`)
   holds the points of the Samenvatting.
   Slides `vbpush`/`vbyoga`/`vbkine` are examples; `kies` (first start only) picks Push / Pull, Yoga Yin or lage rugpijn plus two weekdays,

@@ -56,7 +56,7 @@ function yearStory(o){
   rows.push([tr("Langste reeks"), tr(`${o.streak} ${o.streak === 1 ? "week" : "weken"}`), ""]);
   rows.push([tr("Favoriete dag"), wdName(o.wd), ""]);
   rows.push([tr("Drukste maand"), moName(o.month), ""]);
-  if (o.km >= 1) rows.push([tr("Afstand"), fmt(o.km) + " km", ""]);
+  if (o.km >= 1) rows.push([tr("Afstand"), tr(fmt(o.km) + " km"), ""]);
   return { title: tr(`Mijn jaar ${o.y}`), date: yearSpan(o), sub: tr("Jouw FPT-jaar"), rows: rows.slice(0, o.prs ? 5 : 6),
     tiles: [{ lab: tr("Trainingen"), v: o.days, unit: "" }, { lab: tr("Tijd"), v: Math.max(1, Math.round(o.mins / 60)), unit: tr("uur") },
       o.volume ? { lab: tr("Volume"), v: Math.round(toU(o.volume)), unit: U() } : { lab: tr("Cardio"), v: o.cardio, unit: "min" }],
@@ -109,8 +109,8 @@ function yearFilm(o, fam){
   });
   if (o.km >= 5) scenes.push((x, t) => {
     rise(x, t, 0, () => line(x, tr("Zo ver bracht je conditie je"), 560, 56, L.mut));
-    big(x, t, o.km, 900, o.km < 100);
-    rise(x, t, .3, () => line(x, "km", 1020, 80, L.ink, L.num));
+    const far = Math.round(unitShown("km", o.km) * 10) / 10; big(x, t, far, 900, far < 100);
+    rise(x, t, .3, () => line(x, unitName("km"), 1020, 80, L.ink, L.num));
     const u = easeOut(phase(t, .4, 2.2)); x.lineCap = "round"; x.lineWidth = 16;
     [[L.off, 1], [L.c, u]].forEach(([col, to]) => { x.strokeStyle = col; x.beginPath(); for (let i = 0; i <= 80 * to; i++){ const px = 140 + i * 10, py = 1290 + Math.sin(i / 9) * 70; i ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke(); });
     rise(x, t, 1.4, () => line(x, tr(`${bigNum(o.cardio)} minuten cardio`), 1510, 52, L.ink));
@@ -134,7 +134,7 @@ function yearFilm(o, fam){
     logo(x, A, t, 330, 220);
     rise(x, t, .1, () => line(x, tr(`Mijn jaar ${o.y}`), 580, 110, L.ink, L.num));
     const cells = [[fmt(o.days), tr("trainingen")], [hoursText(o.mins), tr("getraind")], o.volume ? [`${bigNum(Math.round(toU(o.volume)))} ${U()}`, tr("getild")] : [bigNum(o.cardio), tr("minuten cardio")],
-      o.km >= 5 ? [bigNum(o.km) + " km", tr("afgelegd")] : [bigNum(o.sets), "sets"], [String(o.streak), tr(o.streak === 1 ? "week op rij" : "weken op rij")], [String(o.prs), tr(o.prs === 1 ? "record" : "records")]];
+      o.km >= 5 ? [bigNum(Math.round(unitShown("km", o.km) * 10) / 10) + " " + unitName("km"), tr("afgelegd")] : [bigNum(o.sets), "sets"], [String(o.streak), tr(o.streak === 1 ? "week op rij" : "weken op rij")], [String(o.prs), tr(o.prs === 1 ? "record" : "records")]];
     cells.forEach(([v, lab], i) => rise(x, t, .3 + i * .15, () => {
       const c = rtl ? 1 - i % 2 : i % 2, w = 440, bx = 85 + c * 470, y = 690 + (i >> 1) * 270; x.fillStyle = L.off; roundRect(x, bx, y, w, 240, 40); x.fill();
       x.textAlign = "center"; x.fillStyle = [L.a, L.b, L.c][i % 3]; fitFont(x, v, L.num, 104, w - 50); x.fillText(v, bx + w / 2, y + 135);

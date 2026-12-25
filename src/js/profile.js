@@ -129,16 +129,24 @@ function birthPicked(id){
 }
 ["pBirth", "wBirth"].forEach(id => { birthFill(id); birthParts(id).forEach(s => s.addEventListener("change", () => birthPicked(id))); });
 // Height is kept in cm; imperial shows and takes inches.
-const heightShown = cm => !cm ? "" : String(isLb() ? Math.round(cm / 2.54 * 10) / 10 : Math.round(cm)).replace(".", ",");
+// Imperial: two fields, feet (heightShown) and inches (inchShown).
+const heightShown = cm => !cm ? "" : String(isImp() ? Math.floor(Math.round(cm / 2.54) / 12) : Math.round(cm));
+const inchShown = cm => !cm || !isImp() ? "" : String(Math.round(cm / 2.54) % 12);
+// What was typed, in cm. A first field above 8 can only be inches (70).
+function heightCm(first, inch){
+  const a = parseFloat(String(first).replace(",", ".")), b = parseFloat(String(inch).replace(",", "."));
+  if (!isImp()) return a;
+  return ((a > 8 ? a : a * 12) + (b > 0 ? b : 0)) * 2.54;
+}
 function renderProfile(){
   const pr = prefs.profile || {}, sex = sexOf(), kg = latestBw(), age = profileAge(pr), cm = pr.height;
   if (pr.age && !pr.ageSet){ pr.ageSet = today(); savePrefs(); }
   $("pWUnit").textContent = U();
-  $("pHUnit").textContent = isLb() ? "inch" : "cm"; $("pHeight").placeholder = isLb() ? "70" : "178"; $("pWeight").placeholder = isLb() ? "170" : "78";
+  $("pHUnit").textContent = isImp() ? "ft" : "cm"; $("pHeight").placeholder = isImp() ? "5" : "178"; $("pHeightIn").parentElement.hidden = !isImp(); $("pWeight").placeholder = isLb() ? "170" : "78";
   const setVal = (id, v) => { const el = $(id); if (document.activeElement !== el) el.value = v ? String(v).replace(".", ",") : ""; };
   birthShow("pBirth", pr.birth);
   $("pAgeNote").textContent = ageNote(pr);
-  setVal("pHeight", heightShown(cm)); setVal("pWeight", kg ? fmt(toU(kg)) : "");
+  setVal("pHeight", heightShown(cm)); setVal("pHeightIn", inchShown(cm)); setVal("pWeight", kg ? fmt(toU(kg)) : "");
   const waist = latestWaist();
   renderWaist();
   $("pSex").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === sex));
@@ -253,8 +261,8 @@ function saveProfileField(id){
     prefs.profile.birth = raw ? $(id).value : undefined; prefs.profile.age = undefined; prefs.profile.ageSet = undefined;
   }
   if (id === "pHeight"){
-    const h = isLb() ? v * 2.54 : v;
-    if (raw && !(h >= 100 && h <= 250)){ toast(isLb() ? "Vul je lengte in inch in (bv. 70)" : "Vul je lengte in cm in (bv. 178)"); return; }
+    const h = heightCm(raw, $("pHeightIn").value);
+    if (raw && !(h >= 100 && h <= 250)){ toast(isImp() ? "Vul je lengte in feet en inch in (bv. 5 en 10)" : "Vul je lengte in cm in (bv. 178)"); return; }
     prefs.profile.height = raw ? Math.round(h * 10) / 10 : undefined;
   }
   if (id === "pWeight"){
@@ -265,6 +273,7 @@ function saveProfileField(id){
   savePrefs(); renderProfile(); demoRefit();
 }
 ["pBirth", "pHeight", "pWeight"].forEach(id => $(id).addEventListener("change", () => saveProfileField(id)));
+$("pHeightIn").addEventListener("change", () => saveProfileField("pHeight"));
 $("waistForm").addEventListener("submit", e => {
   e.preventDefault();
   const v = parseFloat(String($("pWaist").value.trim() || $("pWaist").placeholder).replace(",", ".")), cm = waistUnit() === "in" ? v * 2.54 : v;

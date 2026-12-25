@@ -12,7 +12,7 @@ function logEditor(date){
   const cardioRow = (c, ci) => {
     const t = cardioType(c.type), keys = (t ? t[3] : ["min", "km", "kcal"]).filter(k => k !== "split");
     return `<div class="le-cardio" data-ci="${ci}"><div class="le-ch"><b>${esc(c.type)}</b><button type="button" class="le-x" data-cdel aria-label="Cardio verwijderen">×</button></div>
-      <div class="le-cf">${keys.map(k => `<label class="le-f"><input inputmode="decimal" data-c="${k}" value="${c[k] != null && c[k] !== "" ? fmt(c[k]) : ""}" aria-label="${esc(tr(CARDIO_METRICS[k][0]))}"><b>${esc(CARDIO_METRICS[k][1] || tr(CARDIO_METRICS[k][0]))}</b></label>`).join("")}</div></div>`;
+      <div class="le-cf">${keys.map(k => `<label class="le-f"><input inputmode="decimal" data-c="${k}" value="${c[k] != null && c[k] !== "" ? fmt(unitShown(k, c[k])) : ""}" aria-label="${esc(tr(CARDIO_METRICS[k][0]))}"><b>${esc(unitName(CARDIO_METRICS[k][1]) || tr(CARDIO_METRICS[k][0]))}</b></label>`).join("")}</div></div>`;
   };
   return `<div class="log-edit">
     ${exs.map(([k, e]) => `<div class="le-ex"><b class="le-name">${esc(e.name)}</b>${e.sets.map((st, i) => setRow(k, st, i)).join("")}</div>`).join("")}
@@ -48,7 +48,7 @@ function wireLogEditor(root, date){
       const row = box.querySelector(`.le-cardio[data-ci="${ci}"]`);
       if (!row || row.dataset.removed) return null;
       const out = Object.assign({}, c);
-      row.querySelectorAll("[data-c]").forEach(inp => { const v = num(inp); if (v == null) delete out[inp.dataset.c]; else out[inp.dataset.c] = v; });
+      row.querySelectorAll("[data-c]").forEach(inp => { const v = num(inp), k = inp.dataset.c; if (v == null) delete out[k]; else if (inp.value !== inp.defaultValue) out[k] = unitStored(k, v); });   // untouched stays exact
       return out;
     }).filter(Boolean);
     const copy = Object.assign({}, log);

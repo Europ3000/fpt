@@ -117,7 +117,7 @@ function runCharts(c){
     if (hi - lo < 4){ lo -= 2; hi += 2; }
     const x = i => L + i / Math.max(1, v.length - 1) * (W - L - 4), y = n => { const f = (Math.max(lo, Math.min(hi, n)) - lo) / (hi - lo); return k === "p" ? top + f * (bot - top) : bot - f * (bot - top); };
     let d = "", pen = false; v.forEach((n, i) => { if (n == null){ pen = false; return; } d += (pen ? "L" : "M") + x(i).toFixed(1) + "," + y(n).toFixed(1); pen = true; });
-    const avg = { p: c.km && c.min ? c.min * 60 / c.km : null, h: c.hr, c: c.cad, w: (c.dyn || {}).w, pc: 0 }[k], short = n => k === "p" ? paceText(n / 60) : String(n);
+    const avg = { p: c.km && c.min ? c.min * 60 / c.km : null, h: c.hr, c: c.cad, w: (c.dyn || {}).w, pc: 0 }[k], short = n => k === "p" ? paceText(n / 60 * (isImp() ? MI : 1)) : String(n);
     const end = clockText(g.e), base = avg == null || avg < lo || avg > hi ? "" : `<line class="rd-avg" x1="${L}" x2="${W - 4}" y1="${y(avg).toFixed(1)}" y2="${y(avg).toFixed(1)}"/>`;
     return `<figure class="rd-fig"><figcaption><b>${esc(name)}</b><span class="rd-at" aria-hidden="true"></span></figcaption>
       <svg class="rd-svg" viewBox="0 0 ${W} ${H}" data-k="${k}" data-v="${g[k]}" data-d="${+g.d}" role="img" aria-label="${esc(tr(name))}: ${esc(text(k === "p" ? hi : lo))} – ${esc(text(k === "p" ? lo : hi))}">

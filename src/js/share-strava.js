@@ -73,8 +73,8 @@ function showStrava(out, sm, text){
 }
 // Summary: what the app does for you, with a shortcut to each part
 const SUMMARY = [
-  ["🏠", "Vandaag: alles voor deze dag", "Je volgende training, je loopje, je week, je doelen en een tip van de dag die past bij je profiel, schema en instellingen.", "Naar Vandaag", "today"],
-  ["🗂️", "Kies een schema of maak er zelf een", "Een kant-en-klaar schema of programma, groepsles, sportschema, cardio, kinetherapie in fases of meditatie. Zelf een schema maken kan in drie stappen, met ook je eigen oefeningen.", "Naar de programma's", "plan"],
+  ["🏠", "Vandaag: alles voor deze dag", "Je volgende training, je loopje, je week, je doelen en een tip van de dag die past bij je profiel, routine en instellingen.", "Naar Vandaag", "today"],
+  ["🗂️", "Kies een routine of maak er zelf een", "Een kant-en-klare routine of programma, groepsles, sportschema, cardio, kinetherapie in fases of meditatie. Zelf een routine maken kan in drie stappen, met ook je eigen oefeningen.", "Naar de programma's", "plan"],
   ["✅", "Log je sets in een paar seconden", "FPT stelt je volgende gewicht en herhalingen voor. Tik op ✓ en de rusttimer start vanzelf; je kan je sets ook op je horloge afvinken. In Opties zet je opwarmsets, dropsets, supersets, RPE en RIR aan.", "Naar Training", "train"],
   ["🧭", "De juiste oefening, goed uitgevoerd", "Elke oefening heeft een animatie, uitleg en de spiergroepen die je traint. Is het toestel bezet? Dan kies je een gelijkwaardig alternatief.", "Naar de oefeningen", "ex"],
   ["🗓️", "Plan je week", "Kies je trainingsdagen of een vast schema per weekdag, ook in een cyclus van meerdere weken. In de kalender zie je wat je deed en wat komt, met een jaaroverzicht en export naar je agenda.", "Naar Planning", "week"],

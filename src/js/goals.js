@@ -96,7 +96,7 @@ function goalTypesFor(name){
   return ["max", "e1rm", "wr"];
 }
 const distUnit = name => (cardioType(name) || [, , , []])[3].includes("km") ? "km" : "m";
-const unitText = (u, name) => u === "w" ? U() : u === "dist" ? distUnit(name) : u;
+const unitText = (u, name) => u === "w" ? U() : unitName(u === "dist" ? distUnit(name) : u);
 // Current value, target, progress and history of one goal.
 function goalEval(g){
   const type = g.type || "max", v = g.v != null ? g.v : g.kg, v2 = g.v2, k = keyOf(g.name);
@@ -347,7 +347,7 @@ function goalFormSync(){
   const ev = goalEval({ name, type: t, v: 1, v2: t === "wr" ? 1 : 30, date: "" });
   const sug = { max: ev.cur ? ev.cur + (isLb() ? 10 : 5) : "", e1rm: ev.cur ? Math.round(ev.cur * 1.1) : "", wr: ev.cur ? ev.cur + 2.5 : "", reps: ev.cur ? ev.cur + 5 : 20,
     addw: ev.cur ? ev.cur + 5 : 10, time: ev.cur ? ev.cur + 30 : 60, dist: ev.cur ? Math.round(ev.cur * 1.25) : 5, dur: ev.cur ? ev.cur + 10 : 30, pace: 5, body: latestBw() || 75, freq: 3 }[t];
-  $("gKg").placeholder = sug === "" ? "80" : String(t === "max" || t === "e1rm" || t === "wr" || t === "addw" || t === "body" ? fmt(toU(sug)) : fmt(sug));
+  $("gKg").placeholder = sug === "" ? "80" : String(t === "max" || t === "e1rm" || t === "wr" || t === "addw" || t === "body" ? fmt(toU(sug)) : fmt(t === "dist" ? unitShown(distUnit(name), sug) : sug));
   $("gV2").placeholder = t === "pace" ? "30" : "8";
   $("gDate").parentElement.hidden = t === "freq";
 }

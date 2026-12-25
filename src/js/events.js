@@ -141,7 +141,7 @@ function evStory(j){
   const month = Object.keys(log).filter(d => d > addDays(today(), -28) && (Object.keys(log[d].ex || {}).length || (log[d].cardio || []).length)).map(d => daySummary(d));
   const count = { lab: tr("Trainingen"), v: month.length, unit: "" };
   const story = { title: j.n, date: evDayText(j.d), sub: tr("Ik doe mee!"),
-    tiles: [{ lab: tr("Dagen"), v: Math.max(0, evDays(j.d)), unit: "" }, ...(j.km ? [{ lab: tr("Afstand"), v: j.km, unit: "km", dec: true }, count]
+    tiles: [{ lab: tr("Dagen"), v: Math.max(0, evDays(j.d)), unit: "" }, ...(j.km ? [{ lab: tr("Afstand"), v: unitShown("km", j.km), unit: unitName("km"), dec: true }, count]
       : [count, { lab: tr("Tijd"), v: Math.round(month.reduce((a, x) => a + x.mins, 0)), unit: "min" }])],
     rows: [[tr("Datum"), shortDate(j.d), ""], j.p ? [tr("Plaats"), j.p, ""] : null, [tr("Sport"), tr(EV_SPORTS[j.sp] || "Anders"), ""]].filter(Boolean),
     pr: "", prLabel: "", rtl: document.documentElement.dir === "rtl" };
@@ -191,7 +191,7 @@ function renderEvents(){
     <button type="button" class="ghost wide" data-evown aria-expanded="${evForm}">Eigen evenement toevoegen</button>
     ${evForm ? `<form class="ev-form" id="evForm"><label>Naam<input id="evN" maxlength="60" required></label><label>Datum<input id="evD" type="date" min="${today()}" required></label>
       <label>Plaats<input id="evP" maxlength="60"></label><label>Sport<select id="evS">${Object.entries(EV_SPORTS).map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join("")}</select></label>
-      <label>Afstand (km)<input id="evK" inputmode="decimal" maxlength="6"></label><button class="save" type="submit">Ik doe mee</button></form>` : ""}
+      <label>${isImp() ? "Afstand (mi)" : "Afstand (km)"}<input id="evK" inputmode="decimal" maxlength="6"></label><button class="save" type="submit">Ik doe mee</button></form>` : ""}
     <p class="note ev-legal">FPT heeft geen band met deze evenementen. Kijk altijd op de officiële site voor de datum en je inschrijving.</p><p class="note ev-legal">Datums nagekeken op ${esc(evDayText(EV_CHECKED))}.</p>`;
   box.querySelectorAll("[data-ev]").forEach(row => {
     const id = row.dataset.ev, key = id.slice(3), e = id.startsWith("in:") ? evAsEvent(inn) : evListed(key), ch = evChoices(e), btn = row.querySelector("[data-evj]");
@@ -222,8 +222,8 @@ function renderEvents(){
 }
 // Your own event goes through the same check as a link, so what you share is what a friend can open.
 function evAddOwn(n, d, p, sp, km){
-  const k = parseFloat(String(km || "").replace(",", ".")), x = cleanEvent({ v: 1, n, d, p, sp, km: k });
+  const k = unitStored("km", parseFloat(String(km || "").replace(",", "."))), x = cleanEvent({ v: 1, n, d, p, sp, km: k });
   if (!x || x.d < today()) return void toast("Vul een naam en een datum in de toekomst in.");
-  if (String(km || "").trim() && !x.km) return void toast("Vul een afstand in kilometer in, bv. 10.");
+  if (String(km || "").trim() && !x.km) return void toast(isImp() ? "Vul een afstand in mijl in, bv. 6." : "Vul een afstand in kilometer in, bv. 10.");
   evForm = false; evJoin(x.key, evAsEvent(x), { km: x.km, d: x.d });
 }

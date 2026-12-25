@@ -89,7 +89,26 @@ function longItems(items){
   return extra.length || tail.length ? items.concat(extra.map(e => e.slice()), tail) : items;
 }
 let durOpen = false;
+// A note per date (prefs.dayNotes), kept apart from the log: a note alone is not a training.
+let noteOpen = false, noteTimer;
+const dayNote = date => (prefs.dayNotes || {})[date] || "";
+function renderDayNote(){
+  const box = $("dayNoteText"), date = today(), shown = !editing && (noteOpen || !!dayNote(date));
+  $("dayNote").hidden = !shown;
+  $("noteBtn").hidden = editing;
+  $("noteBtn").setAttribute("aria-pressed", shown); $("noteBtn").setAttribute("aria-expanded", shown);
+  if (document.activeElement !== box || box.dataset.date !== date){ box.value = dayNote(date); box.dataset.date = date; }
+}
+function saveDayNote(){
+  clearTimeout(noteTimer);
+  const box = $("dayNoteText"), date = box.dataset.date || today(), text = box.value.trim();
+  if (text === dayNote(date)) return;
+  const notes = Object.assign({}, prefs.dayNotes);
+  if (text) notes[date] = text; else delete notes[date];
+  prefs.dayNotes = notes; savePrefs();
+}
 function renderDayTools(){
+  renderDayNote();
   const s = scheme(), all = exercisesFor(s, view.day), q = quickMin(), base = dayItemsBase();
   const sh = quickItems(base, 30), lg = longItems(base), cur = dayItems();
   // Cardio and classes: only "Volledig" when short would take just as long; same for long.

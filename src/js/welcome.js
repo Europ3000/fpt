@@ -2,7 +2,7 @@
 
 // [form title, name example, (unused), default day name, note on the new scheme]
 const NS_KINDS = {
-  "": ["Eigen schema maken", "Bv. Mijn split", "", "Dag A", "Eigen schema. Voeg via Oefeningen aanpassen oefeningen toe."],
+  "": ["Eigen routine maken", "Bv. Mijn split", "", "Dag A", "Eigen routine. Voeg via Oefeningen aanpassen oefeningen toe."],
   crd: ["Eigen cardioprogramma maken", "Bv. Mijn loopschema", "", "Training A", "Eigen cardioprogramma. Voeg via Oefeningen aanpassen oefeningen toe."],
   cls: ["Eigen groepsles maken", "Bv. Mijn bootcamp", "", "Les A", "Eigen groepsles. Voeg via Oefeningen aanpassen oefeningen toe."],
   spt: ["Eigen sportschema maken", "Bv. Kracht voor klimmen", "", "Dag A", "Eigen sportschema. Voeg via Oefeningen aanpassen oefeningen toe."],
@@ -67,7 +67,7 @@ function nsStart(id){
 function nsRender(){
   $("nsSteps").querySelectorAll("li").forEach((li, i) => { if (i === nsAt) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current"); li.classList.toggle("done", i < nsAt); });
   $("nsCancel").textContent = nsAt ? "Terug" : "Annuleren";
-  $("nsNext").textContent = nsAt === 2 ? "Schema maken" : "Volgende";
+  $("nsNext").textContent = nsAt === 2 ? "Routine maken" : "Volgende";
   const box = $("nsBody");
   if (nsAt === 0){
     const copies = allSchemes().filter(s => inCat(s, newKind));
@@ -77,13 +77,13 @@ function nsRender(){
         <button type="button" class="chip" data-start="" aria-pressed="${!ns.start}">Leeg</button>
         ${newKind ? "" : NS_TEMPLATES.map(t => `<button type="button" class="chip" data-start="${t[0]}" aria-pressed="${ns.start === t[0]}">${esc(t[1])}</button>`).join("")}
       </div>
-      ${copies.length ? `<label>Of kopieer een schema dat je al hebt<select id="nsCopy"><option value="">Kies een schema…</option>${copies.map(s => `<option value="copy:${esc(s.id)}"${ns.start === "copy:" + s.id ? " selected" : ""}>${esc(s.name.replace(/^Programma: /, ""))}</option>`).join("")}</select></label>` : ""}
+      ${copies.length ? `<label>Of kopieer een routine die je al hebt<select id="nsCopy"><option value="">Kies een routine…</option>${copies.map(s => `<option value="copy:${esc(s.id)}"${ns.start === "copy:" + s.id ? " selected" : ""}>${esc(s.name.replace(/^Programma: /, ""))}</option>`).join("")}</select></label>` : ""}
       <p class="note">${ns.start ? esc(tr("Je kunt de dagen en oefeningen in de volgende stappen nog aanpassen.")) : esc(tr("Je kiest zelf de dagen en de oefeningen."))}</p>`;
     $("nsName").oninput = e => { ns.name = e.target.value; };
     box.querySelectorAll("[data-start]").forEach(b => b.onclick = () => { nsStart(b.dataset.start); nsRender(); });
     if ($("nsCopy")) $("nsCopy").onchange = e => { nsStart(e.target.value); nsRender(); };
   } else if (nsAt === 1){
-    box.innerHTML = `<p class="ns-q">Welke dagen heeft je schema?</p><p class="note">Tik op een naam om ze te wijzigen.</p>
+    box.innerHTML = `<p class="ns-q">Welke dagen heeft je routine?</p><p class="note">Tik op een naam om ze te wijzigen.</p>
       <div class="ns-days">${ns.days.map((d, i) => `<span class="ns-day"><input data-day="${i}" maxlength="30" value="${esc(d.name)}" aria-label="Naam van dag ${i + 1}">${ns.days.length > 1 ? `<button type="button" data-rm="${i}" aria-label="Dag verwijderen">×</button>` : ""}</span>`).join("")}
       ${ns.days.length < 7 ? `<button type="button" class="chip ns-add-day" id="nsAddDay">+ Dag</button>` : ""}</div>`;
     box.querySelectorAll("[data-day]").forEach(inp => inp.oninput = () => { ns.days[+inp.dataset.day].name = inp.value; });
@@ -141,7 +141,7 @@ function nsTop(){ const r = $("newScheme").getBoundingClientRect(); if (r.top < 
 function createScheme(e){
   e.preventDefault();
   if (nsAt === 0){
-    if (!ns.name.trim()){ toast("Geef je schema een naam."); $("nsName").focus(); return; }
+    if (!ns.name.trim()){ toast("Geef je routine een naam."); $("nsName").focus(); return; }
     nsAt = 1; nsRender(); nsTop(); return;
   }
   if (nsAt === 1){
@@ -156,7 +156,7 @@ function createScheme(e){
   $("newScheme").hidden = true; ns = null;
   view = { scheme: id, day: 0 }; lsSet(LS_VIEW, view);
   editing = false; showPage("train"); render();
-  toast("Schema gemaakt.");
+  toast("Routine gemaakt.");
   setTimeout(() => $("exercises").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" }), 60);
 }
 
@@ -165,11 +165,11 @@ const delBtns = () => [$("schemeDelete"), $("schemeDelete2")];
 function deleteScheme(){
   const s = scheme(); if (!isCustom(s)) return;
   if (deleteArmed !== s.id){ deleteArmed = s.id; delBtns().forEach(b => b.textContent = "Zeker? Tik nog eens om \"" + s.name + "\" te verwijderen"); return; }
-  deleteArmed = ""; delBtns().forEach(b => b.textContent = "Dit eigen schema verwijderen");
+  deleteArmed = ""; delBtns().forEach(b => b.textContent = "Deze eigen routine verwijderen");
   prefs.custom = prefs.custom.filter(c => c.id !== s.id); savePrefs();
   layouts = Object.fromEntries(Object.entries(layouts).filter(([key]) => !key.startsWith(s.id + ":"))); saveLayouts();
   view = { scheme: SCHEMES[0].id, day: 0 }; lsSet(LS_VIEW, view); editing = false; render();
-  toast("Schema verwijderd. Je gelogde trainingen blijven bewaard.");
+  toast("Routine verwijderd. Je gelogde trainingen blijven bewaard.");
 }
 
 let wlAt = 0;
@@ -243,7 +243,7 @@ function welcomeSchemeList(){
   const rec = g === "endurance" ? "run" : g === "athletic" ? "ath"
     : ids.includes(SCHEME_FOR_DAYS[days]) ? SCHEME_FOR_DAYS[days] : days >= 4 && ids.includes("ul") ? "ul" : "prog-beginner";
   const list = ids.map(findScheme).filter(Boolean).sort((a, b) => (b.id === rec) - (a.id === rec));
-  $("welcomeStartNote").textContent = g === "endurance" ? "Wil je naar een 5 km, halve of hele marathon? Stel dat later in bij Doelen: dan maakt FPT een loopschema per week." : "Je kan dit later altijd wijzigen of een eigen schema maken.";
+  $("welcomeStartNote").textContent = g === "endurance" ? "Wil je naar een 5 km, halve of hele marathon? Stel dat later in bij Doelen: dan maakt FPT een loopschema per week." : "Je kan dit later altijd wijzigen of een eigen routine maken.";
   $("welcomeSchemes").innerHTML = list.map(s => `<button type="button" class="wl-scheme" data-s="${esc(s.id)}">${s.id === rec ? `<em class="wl-rec">Aanbevolen</em>` : ""}<b>${esc(s.name)}</b><small>${esc(s.days.map(d => d.name).join(" · "))}</small></button>`).join("");
   $("welcomeSchemes").querySelectorAll("[data-s]").forEach(b => b.onclick = () => {
     view = { scheme: b.dataset.s, day: 0 }; lsSet(LS_VIEW, view); closeWelcome(); showPage("train"); render(); window.scrollTo(0, 0);
@@ -265,7 +265,7 @@ function renderLangSlide(){
 // weekdays, sets, muscles, planning, looks and where to find this again), then your profile with the start button.
 // "Uitleg opnieuw tonen" (Instellingen, and on top of the Samenvatting) is the full tour: it opens on the same welcome slide (no
 // language choice) and has extra slides (WL_MORE) on the features and the planning tools. The first start stays short.
-const WL_SKIP = ["summary", "inzicht", "goal", "start"], WL_MORE = ["knoppen", "rust", "eigen", "oefening", "meer", "volgen", "kalender", "vast", "doelen", "gegevens"];
+const WL_SKIP = ["summary", "inzicht", "goal", "start"], WL_MORE = ["knoppen","eigen", "oefening", "meer", "volgen", "kalender", "vast", "doelen", "gegevens"];
 const WL_SKIP_FIRST = [...WL_SKIP, ...WL_MORE], WL_SKIP_REPLAY = ["lang", "kies", ...WL_SKIP];   // the replay leaves your scheme and planning alone
 let wlReplay = false;
 const wlSex = () => $("wSex").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === sexOf()));
@@ -282,7 +282,7 @@ function showWelcome(replay){
     view = { scheme: b.dataset.s, day: 0 }; lsSet(LS_VIEW, view); closeWelcome(); showPage("train"); render(); window.scrollTo(0, 0);
   });
   const pr = prefs.profile || {}, kg0 = latestBw();
-  birthShow("wBirth", pr.birth); $("wAgeNote").textContent = ageNote(pr); $("wHeight").value = heightShown(pr.height); $("wHUnit").textContent = isLb() ? "inch" : "cm"; $("wWeight").value = kg0 ? fmt(toU(kg0)) : ""; $("wWUnit").textContent = U(); wlSex();
+  birthShow("wBirth", pr.birth); $("wAgeNote").textContent = ageNote(pr); $("wHeight").value = heightShown(pr.height); $("wHeightIn").value = inchShown(pr.height); $("wHeightIn").parentElement.hidden = !isImp(); $("wHUnit").textContent = isImp() ? "ft" : "cm"; $("wHeight").placeholder = isImp() ? "5" : "178"; $("wWeight").value = kg0 ? fmt(toU(kg0)) : ""; $("wWUnit").textContent = U(); wlSex();
   $("obGo").hidden = wlReplay;   // the first open ends on the profile: start from there
   $("wlLogo").innerHTML = document.querySelector(".brand .logo").outerHTML;
   $("wlIntro").textContent = wlReplay ? "Dit is de volledige uitleg, met alle functies en planningstools." : "In een paar slides zie je hoe alles werkt. Liever meteen beginnen? Dat kan ook.";
@@ -340,7 +340,8 @@ function openingDone(now){
 }
 function closeWelcome(){ openingDone(); wlLook(false); $("welcome").hidden = true; wlApply(); if (!lsGet("ppl.welcomed", false) || !(prefs.dev || {})["ppl.welcomed"]) devSet("ppl.welcomed", true); }
 // "Over jou": the answers go through the same saving as the profile in Instellingen.
-[["wBirth", "pBirth"], ["wHeight", "pHeight"], ["wWeight", "pWeight"]].forEach(([w, p]) => $(w).addEventListener("change", () => { $(p).value = $(w).value; saveProfileField(p); if (w === "wBirth") $("wAgeNote").textContent = ageNote(prefs.profile || {}); }));
+$("wHeightIn").addEventListener("change", () => $("wHeight").dispatchEvent(new Event("change")));
+[["wBirth", "pBirth"], ["wHeight", "pHeight"], ["wWeight", "pWeight"]].forEach(([w, p]) => $(w).addEventListener("change", () => { $(p).value = $(w).value; if (w === "wHeight") $("pHeightIn").value = $("wHeightIn").value; saveProfileField(p); if (w === "wBirth") $("wAgeNote").textContent = ageNote(prefs.profile || {}); }));
 $("wlNext").onclick = () => { if (document.activeElement && document.activeElement.closest(".wl-fields")) document.activeElement.blur(); if (wlAt === wlSlides().length - 1) closeWelcome(); else wlGo(wlAt + 1); };
 $("wlBack").onclick = () => wlGo(wlAt - 1);
 $("wSex").onclick = e => { const b = e.target.closest("button"); if (!b) return; $("pSex").querySelector(`[data-v="${b.dataset.v}"]`).click(); wlSex(); };

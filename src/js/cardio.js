@@ -157,7 +157,7 @@ function saveCardioEntry(name, form){
       return;
     }
     const v = parseFloat(raw.replace(",", "."));
-    if (isFinite(v) && v > 0){ entry[k] = v; any = true; }
+    if (isFinite(v) && v > 0){ entry[k] = unitStored(k, v); any = true; }
   });
   if (!entry.min && !entry.rounds){ toast("Vul minstens de duur in."); return false; }
   if (!entry.min && entry.rounds && entry.work) entry.min = Math.round(entry.rounds * ((entry.work || 0) + (entry.rest || 0)) / 6) / 10;
@@ -189,7 +189,7 @@ function cardioCard(item, i, items){
   const head = `<span class="ex-title"><span class="ex-name"></span><span class="ex-nl"></span></span>${badge}`;
   const fields = t[3].map(m => {
     const [label, unit, im] = CARDIO_METRICS[m];
-    return `<label class="cm"><small>${esc(label)}</small><span class="field"><input data-m="${m}" id="c-${k}-${m}" type="text" inputmode="${im}" autocomplete="off" placeholder="${sg.vals[m] != null ? esc(m === "split" ? paceText(sg.vals[m]) : fmt(sg.vals[m])) : ""}" aria-label="${esc(label)} ${esc(unit)}"><b>${esc(unit)}</b></span></label>`;
+    return `<label class="cm"><small>${esc(label)}</small><span class="field"><input data-m="${m}" id="c-${k}-${m}" type="text" inputmode="${im}" autocomplete="off" placeholder="${sg.vals[m] != null ? esc(m === "split" ? paceText(sg.vals[m]) : fmt(unitShown(m, sg.vals[m]))) : ""}" aria-label="${esc(label)} ${esc(unitName(unit))}"><b>${esc(unitName(unit))}</b></span></label>`;
   }).join("");
   li.innerHTML = (editing ? `
       <div class="edit-bar">

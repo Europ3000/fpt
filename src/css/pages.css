@@ -211,6 +211,10 @@ body.rest-each #restBar{display:none}
 .dt{font:inherit;font-size:.85rem;font-weight:600;padding:7px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .dt.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .dt-note{width:100%;margin:0}
+.day-note{display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:.8rem;font-weight:700;color:var(--muted)}
+.day-note[hidden]{display:none}
+.day-note textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:72px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:1rem;font-weight:400}
+.h-note{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.9rem;color:var(--muted)}
 .dt-group{flex-wrap:nowrap;width:100%;flex-direction:column;align-items:stretch;gap:4px}
 .dt-seg{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:6px;width:100%}
 .dt-len{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;padding:8px 6px;border-radius:12px;white-space:nowrap}.dt-len b{font-weight:700}.dt-len small{font-weight:500;opacity:.75;font-size:.72rem}
@@ -448,6 +452,9 @@ body.rest-each #restBar{display:none}
 .goal-form .save{min-height:46px}
 .g-in{display:flex;align-items:center;gap:6px}
 .g-in b{color:var(--muted)}
+.g-in-2{display:contents}
+.g-in-2[hidden]{display:none}
+.g-in>input,.g-in-2>input{flex:1 1 0;width:0;min-width:0}
 .goal{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
 .goal-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between}
 .goal-top span{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}

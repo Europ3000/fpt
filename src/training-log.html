@@ -86,7 +86,7 @@
         <div class="set-row"><span>Taal</span><select id="langSel" class="lang-sel" aria-label="Taal van de app"></select></div>
         <div class="prof-grid" id="profForm">
           <div class="bd-field" title="Je leeftijd telt op je verjaardag vanzelf één jaar bij"><span class="bd-head">Geboortedatum <b id="pAgeNote"></b></span><span class="g-in bd-pick" id="pBirthPick"><select class="bd-d" aria-label="Dag"></select><select class="bd-m" aria-label="Maand"></select><select class="bd-y" aria-label="Jaar"></select><input id="pBirth" type="hidden"></span></div>
-          <label>Lengte<span class="g-in"><input id="pHeight" inputmode="decimal" autocomplete="off" placeholder="178"><b id="pHUnit">cm</b></span></label>
+          <label>Lengte<span class="g-in"><input id="pHeight" inputmode="decimal" autocomplete="off" placeholder="178"><b id="pHUnit">cm</b><span class="g-in-2" hidden><input id="pHeightIn" inputmode="decimal" autocomplete="off" placeholder="10" aria-label="Inch"><b>in</b></span></span></label>
           <label>Gewicht<span class="g-in"><input id="pWeight" inputmode="decimal" autocomplete="off" placeholder="78"><b id="pWUnit">kg</b></span></label>
         </div>
         <div class="set-row"><span>Geslacht</span><div class="seg" id="pSex"><button type="button" data-v="man" aria-pressed="true">Man</button><button type="button" data-v="vrouw" aria-pressed="false">Vrouw</button><button type="button" data-v="anders" aria-pressed="false">Anders</button></div></div>
@@ -99,7 +99,7 @@
         <div class="set-row"><span>Stijl</span><div class="seg" id="segStyle"><button type="button" data-v="retro">Retro</button><button type="button" data-v="plain">Standaard</button><button type="button" data-v="future">Future</button></div></div>
         <div class="set-row"><span>Licht of donker</span><div class="seg" id="segTheme"><button type="button" data-v="system">Systeem</button><button type="button" data-v="light">Licht</button><button type="button" data-v="dark">Donker</button></div></div>
         <div class="set-row"><span>Eenheden</span><div class="seg" id="segUnit"><button type="button" data-v="kg">Metrisch</button><button type="button" data-v="lb">Imperiaal</button></div></div>
-        <p class="note">Metrisch is kg en cm, imperiaal is lb en inch. Afstanden blijven in km.</p>
+        <p class="note">Metrisch is kg, km en cm. Imperiaal is lb, mi, ft en inch.</p>
         <div class="set-row"><span>Eigen cijfertoetsenbord</span><div class="seg" id="segKb"><button type="button" data-v="off">Uit</button><button type="button" data-v="on">Aan</button></div></div>
         <p class="note">Grote toetsen voor gewicht en herhalingen, in plaats van het toetsenbord van je toestel. Stijl, licht of donker en dit toetsenbord gelden alleen voor dit toestel.</p>
       </div>
@@ -458,11 +458,11 @@
         <button class="edit-toggle" id="ownScheme" type="button" title="Nieuw schema, groepsles, kinetherapieprogramma of meditatie">+ Nieuwe routine maken</button>
         <button class="edit-toggle" id="orderScheme" type="button" aria-expanded="false">⇅ Volgorde aanpassen</button>
       </div>
-      <button class="reset danger scheme-del" id="schemeDelete2" type="button" hidden>Dit eigen schema verwijderen</button>
+      <button class="reset danger scheme-del" id="schemeDelete2" type="button" hidden>Deze eigen routine verwijderen</button>
     </div>
 
     <form class="panel new-scheme" id="newScheme" hidden>
-      <h2>Eigen schema maken</h2>
+      <h2>Eigen routine maken</h2>
       <ol class="ns-steps" id="nsSteps" aria-label="Stappen"><li>Naam</li><li>Dagen</li><li>Oefeningen</li></ol>
       <div class="ns-body" id="nsBody"></div>
       <div class="entry-row"><button class="ghost wide" type="button" id="nsCancel">Annuleren</button><button class="save" type="submit" id="nsNext">Volgende</button></div>
@@ -478,6 +478,7 @@
       <p id="progressText"></p>
     </div>
     <div class="day-tools" id="dayTools" hidden></div>
+    <label class="day-note" id="dayNote" hidden><span>Notitie van vandaag</span><textarea id="dayNoteText" rows="3" maxlength="500" placeholder="Hoe ging het? Bv. linkerschouder wat stijf."></textarea></label>
     <div class="day-btns">
       <button class="edit-toggle start-btn" id="trainStart" type="button">Start training</button>
       <button class="edit-toggle" id="editToggle" type="button" aria-pressed="false">Oefeningen aanpassen</button>
@@ -508,6 +509,7 @@
       <button type="button" data-show="rstep" aria-pressed="true"><span aria-hidden="true">±</span> <span>Knoppen voor reps (±1)</span></button>
       <button type="button" data-show="step" aria-pressed="true"><span aria-hidden="true">±</span> <span id="stepLabel">Knoppen voor kg (±2,5)</span></button>
       <button id="durBtn" type="button" aria-pressed="false" aria-expanded="false"><span aria-hidden="true">◔</span> <span>Duur van de training</span></button>
+      <button id="noteBtn" type="button" aria-pressed="false" aria-expanded="false" aria-controls="dayNote"><span aria-hidden="true">✎</span> <span>Notitie</span></button>
       <p class="dm-label" id="routineLabel">Deze routine</p>
       <button id="varyBtn" type="button" aria-pressed="false"><span aria-hidden="true">⇄</span> <span>Oefening vervangen</span></button>
       <button id="varyAuto" type="button" aria-pressed="false"><span aria-hidden="true">⟳</span> <span>Vanzelf afwisselen</span></button>
@@ -549,7 +551,7 @@
         <select id="addPos"><option value="bottom">Onderaan</option><option value="top">Bovenaan (als eerste)</option></select>
       </label>
       <label>Aan welke dagen
-        <select id="addScope"><option value="day">Alleen deze dag</option><option value="all">Alle dagen van dit schema</option></select>
+        <select id="addScope"><option value="day">Alleen deze dag</option><option value="all">Alle dagen van deze routine</option></select>
       </label>
       <div class="add-days" id="addDays" role="group" aria-label="Kies de dagen" hidden></div>
       </div>
@@ -576,11 +578,11 @@
 
   <div class="edit-foot" id="editFoot" hidden>
     <button class="reset" id="resetDay" type="button">Standaardvolgorde van deze dag herstellen</button>
-    <button class="reset danger" id="schemeDelete" type="button" hidden>Dit eigen schema verwijderen</button>
+    <button class="reset danger" id="schemeDelete" type="button" hidden>Deze eigen routine verwijderen</button>
   </div>
 
   <div class="foot">
-    <div>Gewichten in kg; bij dumbbells het gewicht van één dumbbell. "Beste" gaat alleen omhoog, "Vorige" is je laatst opgeslagen set. Een oefening deelt haar record over alle schema's.</div>
+    <div>Gewichten in kg; bij dumbbells het gewicht van één dumbbell. "Beste" gaat alleen omhoog, "Vorige" is je laatst opgeslagen set. Een oefening deelt haar record over alle routines.</div>
   </div>
 
   </div>
@@ -608,7 +610,7 @@
       <section class="wl-slide wl-hero" data-wl="hero">
         <div class="wl-logo" id="wlLogo"></div>
         <h2 id="welcomeTitle">Welkom bij <span>Fitness Progress Tracker</span></h2>
-        <p>Eén app voor je hele training: kies een schema, leer de oefeningen, log je sets en stuur bij met je eigen data.</p>
+        <p>Eén app voor je hele training: kies een routine, leer de oefeningen, log je sets en stuur bij met je eigen data.</p>
         <p class="note" id="wlIntro"></p>
         <p class="wl-swipe" aria-hidden="true">Swipe naar links voor de volgende uitleg →</p>
         <button class="ghost wl-skip" type="button" id="wlSkipAll">Uitleg overslaan</button>
@@ -625,19 +627,19 @@
         <p class="note">Rechtsboven zitten Delen en Instellingen: taal, profiel, account en back-up.</p>
       </section>
       <section class="wl-slide" data-wl="schema">
-        <p class="wl-kicker">Schema kiezen</p>
-        <h2>Zo kies je je schema</h2>
-        <p>Open het tabblad <b>Training</b>. Bovenaan staat je schema. Tik op <b>Wissel</b> om een ander te kiezen.</p>
+        <p class="wl-kicker">Routine kiezen</p>
+        <h2>Zo kies je je routine</h2>
+        <p>Open het tabblad <b>Training</b>. Bovenaan staat je routine. Tik op <b>Wissel</b> om een ander te kiezen.</p>
         <div class="wl-mock" aria-hidden="true">
           <div class="wl-chips" id="wlPick"></div>
           <div class="wl-arrow">↓</div>
           <div class="wl-chips days" id="wlPickDays"></div>
         </div>
         <ul class="wl-list">
-          <li><span>Tik op een schema en daarna op de dag die je gaat doen.</span></li>
+          <li><span>Tik op een routine en daarna op de dag die je gaat doen.</span></li>
           <li><span>Heb je een vast weekschema? Dan kies je meteen op welke dagen het komt.</span></li>
-          <li><span>Tik op de i naast je schema om te lezen hoe vaak je het doet.</span></li>
-          <li><span>Met + Nieuwe routine maken stel je je eigen schema samen.</span></li>
+          <li><span>Tik op de i naast je routine om te lezen hoe vaak je ze doet.</span></li>
+          <li><span>Met + Nieuwe routine maken stel je je eigen routine samen.</span></li>
         </ul>
       </section>
       <section class="wl-slide wl-ex" data-wl="vbpush">
@@ -674,14 +676,14 @@
           <div class="wd-pick" id="wlWd" role="group"></div>
           <p class="note" id="wlPlanNote" aria-live="polite"></p>
         </div>
-        <p class="note wl-need" id="wlNeed" role="status" hidden>Kies een schema en twee dagen om verder te gaan. Liever niet? Tik bovenaan op Overslaan.</p>
+        <p class="note wl-need" id="wlNeed" role="status" hidden>Kies een routine en twee dagen om verder te gaan. Liever niet? Tik bovenaan op Overslaan.</p>
         <p class="note">Later wijzig je dit in Training en Planning.</p>
       </section>
       <section class="wl-slide" data-wl="sets">
         <p class="wl-kicker">Training</p>
         <h2>Zo log je je sets</h2>
         <div class="wl-mock" aria-hidden="true">
-          <div class="wl-chips"><span translate="no">80 kg</span><span translate="no">× 8</span><span class="on">✓</span></div>
+          <div class="wl-chips"><span>80 kg</span><span translate="no">× 8</span><span class="on">✓</span></div>
         </div>
         <ul class="wl-list">
           <li><span>Vul je gewicht en herhalingen in en tik op ‘Set opslaan’. Laat je de vakjes leeg, dan telt het grijze voorstel.</span></li>
@@ -695,41 +697,31 @@
         <p class="wl-kicker">Training</p>
         <h2>De knoppen boven je oefeningen</h2>
         <ul class="wl-tabs wl-btns">
-          <li><b>Wissel</b><small>Kies een ander schema, zoek er een of maak er zelf een.</small></li>
+          <li><b>Wissel</b><small>Kies een andere routine, zoek er een of maak er zelf een.</small></li>
           <li><b>Start training</b><small>Begin je training. Je ziet één oefening per keer; met Opties → Alles tonen zie je alles.</small></li>
           <li><b>Oefeningen aanpassen</b><small>Oefeningen toevoegen, verplaatsen of verwijderen.</small></li>
           <li><b>Opties</b><small>Extra bij je sets (opwarmsets, dropsets, supersets, RPE en RIR), alles tonen of één per keer, volgorde husselen, rusttimer bij elke oefening, duur van de training en een oefening vervangen.</small></li>
         </ul>
       </section>
-      <section class="wl-slide" data-wl="rust">
-        <p class="wl-kicker">Training</p>
-        <h2>Rust en je horloge</h2>
-        <p>Kies bij Training → Opties → Melding na je rust wat je wil:</p>
-        <ul class="wl-tabs wl-stack">
-          <li><b>Telefoon</b><small>Een melding als je rust voorbij is, ook als FPT op de achtergrond staat.</small></li>
-          <li><b>+ Horloge</b><small>Je ziet je volgende set op je horloge en vinkt ze daar af.</small></li>
-        </ul>
-        <p class="note">Tijdens je rust kan je ook +30 s toevoegen of stoppen, onderaan je scherm.</p>
-      </section>
       <section class="wl-slide" data-wl="eigen">
-        <p class="wl-kicker">Eigen schema</p>
-        <h2>Zo maak je zelf een schema</h2>
+        <p class="wl-kicker">Eigen routine</p>
+        <h2>Zo maak je zelf een routine</h2>
         <div class="wl-mock" aria-hidden="true">
           <div class="wl-chips days"><span class="on">Naam</span><span>Dagen</span><span>Oefeningen</span></div>
         </div>
         <ul class="wl-list">
           <li><span>Tik in Training op Wissel, kies een categorie en tik op + Nieuwe routine maken.</span></li>
-          <li><span>Geef het een naam en begin leeg, met een sjabloon of met een kopie van een schema dat je al hebt.</span></li>
+          <li><span>Geef ze een naam en begin leeg, met een sjabloon of met een kopie van een routine die je al hebt.</span></li>
           <li><span>Voeg dagen toe en tik per dag de oefeningen aan die je wil doen.</span></li>
         </ul>
-        <p class="note">Je eigen schema staat daarna gewoon tussen de andere. Wijzigen kan altijd met Oefeningen aanpassen.</p>
+        <p class="note">Je eigen routine staat daarna gewoon tussen de andere. Wijzigen kan altijd met Oefeningen aanpassen.</p>
       </section>
       <section class="wl-slide" data-wl="oefening">
         <p class="wl-kicker">Oefeningen</p>
         <h2>Zo voeg je oefeningen toe of maak je er zelf een</h2>
         <ul class="wl-list">
           <li><span>Kies je dag en tik boven je oefeningen op Oefeningen aanpassen.</span></li>
-          <li><span>Onder je schema zoek je een oefening, bv. op borst of curl, tik je op een spier of kies je een categorie. Tik op een oefening en ze staat meteen op je dag.</span></li>
+          <li><span>Onder je routine zoek je een oefening, bv. op borst of curl, tik je op een spier of kies je een categorie. Tik op een oefening en ze staat meteen op je dag.</span></li>
           <li><span>Staat ze er niet bij? Typ zelf een naam en voeg ze toe als eigen oefening.</span></li>
           <li><span>Bij Meer opties kies je sets, herhalingen, rust, hoe je meet (kg, reps, seconden) en op welke dagen ze komt.</span></li>
           <li><span>Met de pijlen wijzig je de volgorde, met Verwijder haal je een oefening weg.</span></li>
@@ -820,7 +812,7 @@
           <li><span>Geen account nodig. Met een gratis account staan je gegevens op al je toestellen.</span></li>
           <li><span>Zonder account download je best af en toe een back-up, bij Instellingen → Account en gegevens.</span></li>
           <li><span>Kom je van Hevy, Strong, FitNotes of JEFIT? Importeer daar ook je oude trainingen.</span></li>
-          <li><span>Met de deelknop rechtsboven deel je schema's en doelen met vrienden en koppel je andere sport-apps.</span></li>
+          <li><span>Met de deelknop rechtsboven deel je routines en doelen met vrienden en koppel je andere sport-apps.</span></li>
         </ul>
       </section>
       <section class="wl-slide" data-wl="weergave">
@@ -857,7 +849,7 @@
         <div class="wl-fields">
           <div class="bd-field"><span class="bd-head">Geboortedatum <b id="wAgeNote"></b></span><span class="g-in bd-pick" id="wBirthPick"><select class="bd-d" aria-label="Dag"></select><select class="bd-m" aria-label="Maand"></select><select class="bd-y" aria-label="Jaar"></select><input id="wBirth" type="hidden"></span></div>
           <div class="wl-field"><span>Geslacht</span><div class="seg" id="wSex"><button type="button" data-v="man" aria-pressed="true">Man</button><button type="button" data-v="vrouw" aria-pressed="false">Vrouw</button><button type="button" data-v="anders" aria-pressed="false">Anders</button></div></div>
-          <label>Lengte<span class="g-in"><input id="wHeight" inputmode="decimal" autocomplete="off" placeholder="178"><b id="wHUnit">cm</b></span></label>
+          <label>Lengte<span class="g-in"><input id="wHeight" inputmode="decimal" autocomplete="off" placeholder="178"><b id="wHUnit">cm</b><span class="g-in-2" hidden><input id="wHeightIn" inputmode="decimal" autocomplete="off" placeholder="10" aria-label="Inch"><b>in</b></span></span></label>
           <label>Gewicht<span class="g-in"><input id="wWeight" inputmode="decimal" autocomplete="off" placeholder="78"><b id="wWUnit">kg</b></span></label>
         </div>
         <button class="save ob-go" type="button" id="obGo">Naar mijn eerste training</button>
@@ -870,8 +862,8 @@
       </section>
       <section class="wl-slide" data-wl="start">
         <p class="wl-kicker">Start</p>
-        <h2>Kies je schema</h2>
-        <p id="welcomeStartNote">Je kan dit later altijd wijzigen of een eigen schema maken.</p>
+        <h2>Kies je routine</h2>
+        <p id="welcomeStartNote">Je kan dit later altijd wijzigen of een eigen routine maken.</p>
         <div class="wl-schemes" id="welcomeSchemes"></div>
       </section>
     </div></div>

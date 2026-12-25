@@ -47,7 +47,7 @@ function dayDetail(iso, noShare){
   } else if (d.state === "missed") body = `<p class="note">Niet getraind op deze geplande dag.</p>`;
   else body = `<p class="note">${iso < today() ? "Rustdag." : "Geen training gepland."}</p>`;
   if (iso >= today() && d.state !== "done"){
-    if (wmOn()) btns.push(`<button class="ghost-sm" type="button" data-dd="wm">Schema voor deze dag kiezen</button>`);
+    if (wmOn()) btns.push(`<button class="ghost-sm" type="button" data-dd="wm">Routine voor deze dag kiezen</button>`);
     else btns.push(`<button class="ghost-sm" type="button" data-dd="plan">${esc(isPlanDay ? `Geen trainingsdag meer op ${wdName}` : `Maak van ${wdName} een trainingsdag`)}</button>`);
   }
   const run = d.state !== "done" && runOn(iso);
@@ -122,7 +122,7 @@ let wmTab = null;   // the week of the cycle you are editing (null = the current
 const WD_LONG = i => new Date(addDays(weekOf(today()), i) + "T12:00").toLocaleDateString(LOC(), { weekday: "long" });
 let wmPlus = null;   // the day whose extra scheme was just opened ("week.weekday")
 function wmExtraOptions(v){
-  return `<option value="">Kies een schema</option>` + orderedSchemes().map(s => `<option value="${esc(s.id)}"${s.id === v ? " selected" : ""}>${esc(s.name.replace(/^Programma: /, ""))}</option>`).join("");
+  return `<option value="">Kies een routine</option>` + orderedSchemes().map(s => `<option value="${esc(s.id)}"${s.id === v ? " selected" : ""}>${esc(s.name.replace(/^Programma: /, ""))}</option>`).join("");
 }
 function wmOptions(v){
   const o = (val, txt) => `<option value="${esc(val)}"${val === v ? " selected" : ""}>${esc(txt)}</option>`;
@@ -134,10 +134,10 @@ function wmOptions(v){
     if (opts.some(x => x[0] === v)) known = true;
     return `<optgroup label="${esc(s.name.replace(/^Programma: /, ""))}">${opts.map(x => o(x[0], x[1])).join("")}</optgroup>`;
   }).join("");
-  return o("", "Rust") + (v === "*" ? o("*", `Volgende training (${mainPlanScheme().name.replace(/^Programma: /, "")})`) : "") + (known ? "" : o(v, "Schema bestaat niet meer")) + groups;
+  return o("", "Rust") + (v === "*" ? o("*", `Volgende training (${mainPlanScheme().name.replace(/^Programma: /, "")})`) : "") + (known ? "" : o(v, "Routine bestaat niet meer")) + groups;
 }
 function wmHtml(){
-  if (!wmOn()) return `<div class="wm">${calendarControls(`<button class="wm-go" type="button" id="wmOn" title="Koppel een schema aan een vaste dag, bijvoorbeeld Push op maandag en Pull op woensdag. Wil je om de paar weken iets anders, zoals core op zondag om de twee weken? Kies dan een cyclus van 2 tot 4 weken.">Vast schema instellen</button>`)}</div>`;
+  if (!wmOn()) return `<div class="wm">${calendarControls(`<button class="wm-go" type="button" id="wmOn" title="Koppel een routine aan een vaste dag, bijvoorbeeld Push op maandag en Pull op woensdag. Wil je om de paar weken iets anders, zoals core op zondag om de twee weken? Kies dan een cyclus van 2 tot 4 weken.">Vast schema instellen</button>`)}</div>`;
   const m = prefs.weekMap, now = wmWeek(today()), tab = wmTab != null && wmTab < m.n ? wmTab : now;
   return `<div class="wm"><p class="label">Vast schema per dag</p>
     <div class="wm-cycle"><span class="note">Herhaal elke</span><div class="seg" id="wmN">${[1, 2, 3, 4].map(n => `<button type="button" data-n="${n}" aria-pressed="${m.n === n}">${n === 1 ? "week" : `${n} weken`}</button>`).join("")}</div></div>
@@ -145,7 +145,7 @@ function wmHtml(){
     <p class="note wm-when">${tab === now ? `<span>Deze week is week ${now + 1} van je cyclus.</span>` : `<span>${esc(`Week ${tab + 1} begint op ${shortDate(addDays(weekOf(today()), ((tab - now + m.n) % m.n) * 7))}.`)}</span> <button type="button" class="link" id="wmNow">Maak dit de huidige week</button>`}</p>` : ""}
     <div class="wm-rows">${WD.map((_, i) => { const v = wmGet(tab, i), x = wmGet(tab, i + "+"), open = x || wmPlus === tab + "." + i;
       return `<div class="wm-row${v ? " on" : ""}"><span>${esc(WD_LONG(i))}</span><div class="wm-sel"><div class="wm-line"><select data-wd="${i}" aria-label="${esc(WD_LONG(i))}">${wmOptions(v)}</select>${v && !open ? `<button type="button" class="wm-plus" data-plus="${i}" aria-label="Nog een schema toevoegen" title="Nog een schema toevoegen">+</button>` : ""}</div>${v && open ? `<div class="wm-line"><span class="wm-and" aria-hidden="true">+</span><select data-wd="${i}+" aria-label="${esc(WD_LONG(i) + " +")}">${wmExtraOptions(x)}</select></div>` : ""}</div></div>`; }).join("")}</div>
-    <p class="note">"Volgende dag" loopt de dagen van een schema in volgorde af; een gekozen dag staat altijd vast.</p>
+    <p class="note">"Volgende dag" loopt de dagen van een routine in volgorde af; een gekozen dag staat altijd vast.</p>
     ${calendarControls(`<button class="wm-go off" type="button" id="wmOff">Vast schema uitzetten</button>`)}</div>`;
 }
 function wmSave(msg){ wmSync(); savePrefs(); renderPlanning(); if (page === "today") renderToday(); if (msg) toast(msg); }

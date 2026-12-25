@@ -99,6 +99,15 @@ window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer
 $("editToggle").onclick =() => { editing = !editing; renderDayTools(); renderExercises(); };
 // Shuffle: a new random order for the exercises you have not done yet; what you already did stays on top.
 $("durBtn").onclick = () => { durOpen = !durOpen; renderDayTools(); };
+// Notitie: a written note stays in view; an empty field closes again.
+$("noteBtn").onclick = () => {
+  saveDayNote();
+  noteOpen = !!dayNote(today()) || $("dayNote").hidden;
+  renderDayNote();
+  if (noteOpen){ setDayMore(false); $("dayNoteText").focus(); }
+};
+$("dayNoteText").addEventListener("input", () => { clearTimeout(noteTimer); noteTimer = setTimeout(saveDayNote, 600); });
+$("dayNoteText").addEventListener("change", saveDayNote);
 $("moreBtn").onclick = () => setDayMore($("dayMore").hidden);
 $("extraToggle").onclick = () => setDayExtras($("dayExtras").hidden);
 $("restToggle").onclick = () => setDayRest($("dayRest").hidden);

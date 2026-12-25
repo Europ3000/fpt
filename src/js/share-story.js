@@ -11,7 +11,7 @@ function storyData(sm){
   const cardioMin = Math.round(sm.cardio.reduce((a, c) => a + (c.min || 0), 0));
   const tiles = [{ lab: tr("Duur"), v: sm.mins, unit: "min" },
     sm.sets ? { lab: tr("Sets"), v: sm.sets, unit: "" } : { lab: tr("Cardio"), v: cardioMin, unit: "min" },
-    sm.volume ? { lab: tr("Volume"), v: Math.round(toU(sm.volume)), unit: U() } : sm.km ? { lab: tr("Afstand"), v: Math.round(sm.km * 10) / 10, unit: "km", dec: true } : { lab: tr("Calorieën"), v: sm.kcal || 0, unit: "kcal" }];
+    sm.volume ? { lab: tr("Volume"), v: Math.round(toU(sm.volume)), unit: U() } : sm.km ? { lab: tr("Afstand"), v: Math.round(unitShown("km", sm.km) * 10) / 10, unit: unitName("km"), dec: true } : { lab: tr("Calorieën"), v: sm.kcal || 0, unit: "kcal" }];
   const rows = sm.exs.map(e => [e.name, tr(setText(topSet(e.sets))), tr(`${e.sets.length} ${e.sets.length === 1 ? "set" : "sets"}`)])
     .concat(sm.cardio.map(c => { const [n, v] = cardioParts(c); return [n, v, ""]; }));
   return { title: tr("Training klaar"), date: longDate(sm.date), sub: [sm.scheme, sm.title].filter(Boolean).join(" · "), tiles, rows,

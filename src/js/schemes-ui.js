@@ -121,7 +121,7 @@ function renderAddScope(){
   const n = g ? s.days.filter(x => dayGroup(x) === g).length : 0, label = d.name.replace(/\s+[A-Z0-9]$/, "").trim();
   const cur = sel.value;
   sel.innerHTML = `<option value="day">Alleen deze dag</option>` + (n > 1 && n < s.days.length ? `<option value="group">Alleen de ${esc(label)}-dagen</option>` : "")
-    + (s.days.length > 2 ? `<option value="pick">Kies dagen…</option>` : "") + (s.days.length > 1 ? `<option value="all">Alle dagen van dit schema</option>` : "");
+    + (s.days.length > 2 ? `<option value="pick">Kies dagen…</option>` : "") + (s.days.length > 1 ? `<option value="all">Alle dagen van deze routine</option>` : "");
   sel.value = [...sel.options].some(o => o.value === cur) ? cur : "day";
   renderAddDays();
 }
@@ -297,10 +297,10 @@ function resetScheme(){
   // Days of the schemes this one replaced go too, or carryOverOldSchemes would bring your changes back.
   const ids = [s.id].concat(Object.keys(OLD_SCHEMES).filter(from => OLD_SCHEMES[from].to === s.id));
   const keys = Object.keys(layouts).filter(k => ids.some(id => k.startsWith(id + ":")));
-  if (!keys.length){ toast("Dit schema is al standaard"); return; }
+  if (!keys.length){ toast("Deze routine is al standaard"); return; }
   layouts = Object.assign({}, layouts); keys.forEach(k => delete layouts[k]);
   saveLayouts(); renderExercises();
-  undoToast("Schema staat terug op standaard", sn);
+  undoToast("Routine staat terug op standaard", sn);
 }
 $("resetScheme").onclick = resetScheme;
 // Fill the add form with the usual sets/reps when you pick a known exercise.
@@ -402,7 +402,7 @@ function renderPicker(){
   if (rest){
     const b = document.createElement("button");
     b.className = "pick-card pick-more"; b.type = "button"; b.textContent = `⋯ (${rest})`;
-    b.setAttribute("aria-label", `Nog ${rest} schema's tonen`);
+    b.setAttribute("aria-label", `Nog ${rest} routines tonen`);
     b.onclick = () => { moreOpen = true; renderPicker(); };
     box.appendChild(b);
   }
@@ -425,7 +425,7 @@ function renderSchemeOrder(){
   panel.hidden = !orderEditing;
   if (!orderEditing) return;
   const cat = orderCat, list = catSchemes(cat), more = schemeMore(), main = !cat;
-  panel.innerHTML = `<p class="label">${esc(CATS.find(c => c[0] === cat)[1])}</p><p class="note">${main ? "Zet je schema's in de volgorde die je wil. Wat niet op twee regels past, staat achter ⋯." : "Zet ze in de volgorde die je wil."}</p>` +
+  panel.innerHTML = `<p class="label">${esc(CATS.find(c => c[0] === cat)[1])}</p><p class="note">${main ? "Zet je routines in de volgorde die je wil. Wat niet op twee regels past, staat achter ⋯." : "Zet ze in de volgorde die je wil."}</p>` +
     list.map((s, i) => `<div class="ord-row${more.includes(s.id) ? " in-more" : ""}">
       <span class="ord-name">${esc(s.name.replace(/^Programma: /, ""))}${s.program ? ' <small>programma</small>' : ""}</span>
       <button type="button" data-o="up" data-i="${i}" ${i === 0 ? "disabled" : ""} aria-label="${esc(s.name)} omhoog">↑</button>
