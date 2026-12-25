@@ -69,13 +69,11 @@
 .dm-bold{stroke-width:1.1}
 .dm-towel{fill:none;stroke:color-mix(in srgb,var(--teal) 45%,var(--paper));stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
 .dm-stick{fill:none;stroke:#a9794a;stroke-width:2.6;stroke-linecap:round}
-.dm-hub2{fill:#a9794a;stroke:#6e4c2b;stroke-width:.5}
 .dm-blade{fill:color-mix(in srgb,var(--paper) 45%,transparent);stroke:var(--dm-out);stroke-width:.7;stroke-linejoin:round}
 .dm-handle{fill:var(--dm-iron)}
 .dm-pulley{fill:var(--dm-steel);stroke:var(--dm-steel-d);stroke-width:.4}
 .dm-cable{stroke:var(--dm-steel-d);stroke-width:.8;fill:none}
 .dm-thick{stroke:#4a4038;stroke-width:2.4;stroke-linecap:round}
-.dm-frame{stroke:var(--dm-steel);stroke-width:3;stroke-linecap:round}
 .dm-pad{fill:var(--dm-pad);stroke:color-mix(in srgb,var(--dm-pad) 65%,#000);stroke-width:.3;stroke-linejoin:round}
 .dm-cone{fill:#e8590c;stroke:#8f3305;stroke-width:.3;stroke-linejoin:round}
 .dm-cone-w{fill:#fff;opacity:.85}

@@ -13,7 +13,7 @@ h1,h2,h3{overflow-wrap:anywhere}
 .goal-x{width:32px;height:32px;flex:none}
 .demo-play{width:36px;height:36px}
 @media (max-width:480px){
-  .tile small,.rec small,.mus small,.tb-new,.dt-label{font-size:.72rem}
+  .tile small,.rec small,.mus small,.dt-label{font-size:.72rem}
   .panel,.add{padding:14px}
   .ex{padding:12px}
   :root[data-style="future"] .view-btn{font-size:.66rem}

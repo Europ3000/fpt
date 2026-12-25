@@ -9,7 +9,6 @@ function periodStats(inPeriod){
   dates.forEach(d => { Object.values(log[d].ex).forEach(e => e.sets.forEach(st => { sets++; volume += (st.w || 0) * (st.r || 0); })); (log[d].cardio || []).forEach(c => cardio += c.min); });
   return { trainings: dates.length, sets, volume, cardio: Math.round(cardio) };
 }
-const monthStats = m => periodStats(d => monthOf(d) === m);
 // The week, month or year the report shows, next to the one before it
 function renderReport(){
   const per = repPeriod, key = { w: repWeek, m: repMonth, y: repYear }[per];

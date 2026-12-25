@@ -6,4 +6,5 @@ exclude:
   - README.md
   - CLAUDE.md
   - tests
+  - supabase
   - package.json

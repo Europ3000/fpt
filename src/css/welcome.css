@@ -5,7 +5,6 @@
 .welcome-card{background:var(--card);border-radius:18px;padding:20px;max-width:440px;width:100%;display:flex;flex-direction:column;gap:12px}
 .welcome-card h2{font-family:var(--display);font-size:1.4rem;margin:0}
 .steps{margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:8px;font-size:.92rem}
-.welcome-schemes{display:flex;flex-wrap:wrap;gap:8px}
 /* Opening screen of a new device: covers the page from the first paint and stays behind the tour (html.first, set in the head).
    A photo of two runners resting on the track (src/img/welcome.jpg, free licence with credit), always the same, whatever the style or
    theme. The green only shows until it is loaded. first-go = the tour is ready, first-out = closing. */
@@ -87,12 +86,10 @@
 .wl-again i{font-style:normal;color:var(--muted)}
 .wl-list b{color:var(--ink)}
 .goal-pick{display:grid;gap:8px}
-.wl-rec{font-style:normal;font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ember)}
 .goal-opt{font:inherit;text-align:start;display:grid;gap:2px;padding:12px 14px;border-radius:12px;cursor:pointer;background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
 .goal-opt b{font-size:1rem}
 .goal-opt small{color:var(--muted);font-size:.8rem;line-height:1.35}
 .goal-opt[aria-pressed="true"]{border-color:var(--ember);background:var(--ember-soft)}
-.goal-seg button{padding-inline:8px}
 .wl-langgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;width:100%;overflow-y:auto;max-height:52vh;padding:2px 3px 4px}
 .wl-langbtn{font:inherit;font-weight:700;font-size:.95rem;padding:12px 10px;border-radius:12px;cursor:pointer;background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
 .wl-langbtn[aria-pressed="true"]{border-color:var(--ember);background:var(--ember-soft);box-shadow:2px 2px 0 var(--ember)}
@@ -221,7 +218,6 @@
 .hows .how[open]>summary::before{transform:rotate(90deg)}
 [dir=rtl] .hows .how:not([open])>summary::before{transform:scaleX(-1)}
 .hows .how[open]>summary{text-decoration:underline;text-underline-offset:4px}
-.field.reps.solo{flex:1}
 .finish{font:inherit;font-weight:700;font-size:1.05rem;min-height:56px;border-radius:12px;border:2px solid var(--ink);background:none;color:var(--ink);cursor:pointer}
 .finish:active{background:var(--line)}
 .finish-panel{border:2px solid var(--teal);scroll-margin-top:12px}
@@ -241,7 +237,6 @@
 
 .list{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none}
 .ex{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
-.ex-top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
 .ex-title{display:flex;flex-direction:column;align-items:flex-start;row-gap:1px;min-width:0}
 .ex-name{font-weight:600;font-size:1.05rem;margin:0}
 .ex-nl{margin:0;color:var(--muted);font-weight:500;font-size:.85rem}

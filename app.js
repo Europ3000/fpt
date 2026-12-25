@@ -7668,7 +7668,6 @@ function tipsChanges(){
   return [a.goal !== b.goal && "Trainingsdoel", a.scheme !== b.scheme && "Schema", a.days !== b.days && "Trainingsdagen",
     a.goals !== b.goals && "Doelen", a.kg && b.kg && Math.abs(a.kg - b.kg) >= 2 && "Gewicht"].filter(Boolean);
 }
-const tipsChanged = () => !prefs.tipsSeen || tipsChanges().length > 0;
 // Body weight change per week over the last weeks, or null with too few weigh-ins.
 function weightTrend(){
   const pts = Object.entries(prefs.body || {}).filter(([d]) => daysAgo(d) <= 35).sort((a, b) => a[0] < b[0] ? -1 : 1);
@@ -7966,7 +7965,6 @@ function periodStats(inPeriod){
   dates.forEach(d => { Object.values(log[d].ex).forEach(e => e.sets.forEach(st => { sets++; volume += (st.w || 0) * (st.r || 0); })); (log[d].cardio || []).forEach(c => cardio += c.min); });
   return { trainings: dates.length, sets, volume, cardio: Math.round(cardio) };
 }
-const monthStats = m => periodStats(d => monthOf(d) === m);
 // The week, month or year the report shows, next to the one before it
 function renderReport(){
   const per = repPeriod, key = { w: repWeek, m: repMonth, y: repYear }[per];
@@ -11169,7 +11167,6 @@ function dmHandPic(P, mus, side = "both", len = 95){
   return { svg, at, near, T2, hd };
 }
 const dmClose = (k, o, draw) => Object.assign({ k, front: true, hl: [], vb: "0 0 160 118", draw }, o);
-const dmMus0 = { p: new Set(), s: new Set() };
 const dmTable = (x1, x2, y) => DG.rect(x1, y, x2 - x1, 6);
 const FOOT0 = { a: [62, 82.5], f: 0, s: -92, toe: 0, arch: 0 };
 const HAND0 = { w: [80, 58], fa: 0, wr: 0, pm: 1, m: 8, p: 8, d: 5, th: [32, 14] };
@@ -11644,6 +11641,9 @@ function mountDemo(box, name, type){
   if (BREATH[name]) return mountBreath(box, BREATH[name]);
   const key = demoKey(name, type), pat = key && DEMOS[key];
   if (!pat){ box.hidden = true; return; }
+  // folded: draw it when it opens (every exercise card has one, and most stay folded)
+  const fold = box.closest("details");
+  if (fold && !fold.open) return void fold.addEventListener("toggle", () => mountDemo(box, name, type), { once: true });
   dmBodyFit();
   demoAll.forEach(d => { if (!d.el.isConnected || d.el === box) demoAll.delete(d); });
   const mus = dmMuscles(name, pat), st = typeof isStretch === "function" && isStretch(name);
@@ -13518,7 +13518,6 @@ const OWN_TYPES = { days: "Trainingsdagen", km: "Kilometers cardio", tick: "Zelf
 const OWN_LEN = [7, 14, 30, 60, 90];
 let ownForm = false;
 const ownList = () => Object.entries(prefs.own || {}).filter(([, c]) => c).sort((a, b) => a[1].to < b[1].to ? -1 : 1);
-const ownSpan = c => daysBetween(c.from, c.to) + 1;
 const ownDays = c => Object.keys(log).filter(d => d >= c.from && d <= c.to && (Object.keys(log[d].ex || {}).length || (log[d].cardio || []).length)).sort();
 function ownGot(c){
   if (c.t === "km") return Math.round(ownDays(c).reduce((a, d) => a + (log[d].cardio || []).reduce((b, x) => b + (x.km || 0), 0), 0) * 10) / 10;
@@ -15089,7 +15088,7 @@ function nativeUrl(url){
     const was = sbSession && sbSession.access_token;
     sbFromHash(); renderAccount();
     if (sbSession && sbSession.access_token !== was) connectStore();
-  } else if (/^#(share|event|move|chal)=/.test(u.hash)){ location.hash = u.hash; location.reload(); }
+  } else if (/^#(share|event|move|chal|own)=/.test(u.hash)){ location.hash = u.hash; location.reload(); }
 }
 if (NATIVE){
   document.documentElement.classList.add("native", "native-" + NATIVE_OS);

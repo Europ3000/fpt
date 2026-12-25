@@ -12,14 +12,12 @@
 .fr-top .goal-x{position:static;margin:0}
 .fr-av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--teal-soft);color:var(--teal);flex:none}
 .fr-card .label{margin:0}
-.fr-share .share-btn{min-height:42px;font-size:.88rem}
 .fr-in h3{margin:18px 0 0;font-size:1.05rem}
 .fr-sch{display:flex;align-items:center;gap:10px;justify-content:space-between}
 .fr-sch small{display:block;color:var(--muted)}
 .fr-sch .ghost{flex:none}
 .ghost.sum-btn{background:var(--teal);color:#fff;border-color:transparent;font-weight:700}
 .ghost.tips-btn{position:relative;background:var(--teal);color:#fff;border-color:transparent;font-weight:700}
-.tb-new{position:absolute;top:-9px;right:10px;font-size:.66rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:var(--ember);color:#fff}
 .tips-for{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
 .tips-for span{font-size:.8rem;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--teal-soft);color:var(--teal)}
 .tips-upd{background:var(--ember-soft);border-radius:12px;padding:10px 12px;margin:12px 0 0;font-size:.9rem;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -184,10 +182,7 @@
 .wp.free span{color:var(--muted);font-weight:500}
 /* Today has its own frame: blue would read as a run day. */
 .wp.now{outline:3px solid var(--ink);outline-offset:-3px}
-.cardio-form{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.cardio-form label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:600;color:var(--muted);min-width:0}
-.cardio-form input,.cardio-form select,.goal-form input,.goal-form select{font:inherit;font-size:1rem;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:9px 10px;min-width:0;width:100%}
-.cardio-form .save{grid-column:1/-1;min-height:48px}
+.goal-form input,.goal-form select{font:inherit;font-size:1rem;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:9px 10px;min-width:0;width:100%}
 
 /* Cardio cards */
 .tag.cardio{background:var(--teal-soft);color:var(--teal)}
@@ -234,7 +229,6 @@ body.rest-each #restBar{display:none}
 .sum-list b{font-size:.98rem}
 .sum-list p{margin:4px 0 8px;font-size:.88rem;color:var(--muted)}
 .sum-go{font:inherit;font-size:.82rem;font-weight:700;border:1.5px solid var(--teal);background:var(--card);color:var(--teal);border-radius:9px;padding:6px 10px;cursor:pointer}
-.tip-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
 .tip-cat{font-size:.78rem;font-weight:700;color:var(--muted);white-space:nowrap}
 .tip-more{font:inherit;font-size:.8rem;font-weight:700;margin-top:8px;padding:4px 0;background:none;border:0;color:var(--teal);cursor:pointer}
 .tip-more:hover{text-decoration:underline}
@@ -282,10 +276,6 @@ body.rest-each #restBar{display:none}
 .waist-how ol{margin:6px 0 0;padding-left:20px;display:grid;gap:4px}
 .combo{display:grid;gap:6px;margin:10px 0 12px}
 .combo:empty{display:none}
-.combo-row:not(:has(span)) .lang-sel{max-width:none;flex:1}
-.combo .combo-toggle{color:var(--ember);text-transform:none;letter-spacing:0;font-size:.85rem;font-weight:600}
-.combo-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.9rem;font-weight:600}
-.combo-row .lang-sel{max-width:62%}
 .combo .note{margin:0}
 .combo .ghost-sm{justify-self:start;font:inherit;font-size:.82rem;font-weight:600;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:7px 10px;cursor:pointer}
 .nc-combo{margin-top:-4px}
@@ -432,7 +422,6 @@ body.rest-each #restBar{display:none}
 .goal-form .g-hint{grid-column:1/-1;margin:0}
 .goal-form select{font:inherit;font-size:1rem;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:9px 10px;min-width:0}
 .share .ghost{min-height:46px;display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink)}
-.share-wa{color:var(--good)!important;border-color:var(--good)!important}
 .share-text{font:inherit;font-size:.85rem;width:100%;border:1.5px solid var(--line);border-radius:8px;padding:8px;background:var(--paper);color:var(--ink)}
 
 /* Goals, milestones, report */

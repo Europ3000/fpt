@@ -4,7 +4,6 @@
 .wk-title small{color:var(--muted);font-size:.78rem}
 .wk-title small span{white-space:nowrap}
 .wk-arrow{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:1.35rem;font-weight:700;line-height:1;cursor:pointer;flex:none}
-.wk-today{display:block;margin:0 auto 10px}
 .wk-days-note{margin-top:14px}
 button.wp{font:inherit;color:inherit;cursor:pointer;position:relative}
 .wp.done{background:var(--c1,var(--teal));border:1px solid transparent;text-shadow:0 1px 1px rgba(0,0,0,.25)}
@@ -35,7 +34,7 @@ button.cal-d{font:inherit;font-size:.85rem;padding:5px 0;background:none;cursor:
 .day-detail p{margin:0}
 .day-detail .label{margin:0 0 2px}
 .dd-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.dd-btns .ghost-sm,.wk-today{font:inherit;font-size:.82rem;font-weight:700;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:7px 12px;cursor:pointer}
+.dd-btns .ghost-sm{font:inherit;font-size:.82rem;font-weight:700;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:7px 12px;cursor:pointer}
 .dd-btns [data-dd="open"]{border-color:var(--c1,var(--teal));color:var(--teal)}
 .goal-plan{margin:-4px 0 14px}
 .pl-row.goal-row{--c1:var(--ember)}

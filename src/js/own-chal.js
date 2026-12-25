@@ -6,7 +6,6 @@ const OWN_TYPES = { days: "Trainingsdagen", km: "Kilometers cardio", tick: "Zelf
 const OWN_LEN = [7, 14, 30, 60, 90];
 let ownForm = false;
 const ownList = () => Object.entries(prefs.own || {}).filter(([, c]) => c).sort((a, b) => a[1].to < b[1].to ? -1 : 1);
-const ownSpan = c => daysBetween(c.from, c.to) + 1;
 const ownDays = c => Object.keys(log).filter(d => d >= c.from && d <= c.to && (Object.keys(log[d].ex || {}).length || (log[d].cardio || []).length)).sort();
 function ownGot(c){
   if (c.t === "km") return Math.round(ownDays(c).reduce((a, d) => a + (log[d].cardio || []).reduce((b, x) => b + (x.km || 0), 0), 0) * 10) / 10;

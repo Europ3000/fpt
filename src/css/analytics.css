@@ -63,7 +63,6 @@
 
 /* Body map */
 .bodymap svg{display:block;width:100%;max-width:340px;margin:0 auto;height:auto}
-.bm-n{fill:var(--paper);stroke:var(--line);stroke-width:1}
 .bm{stroke:var(--card);stroke-width:1.5}
 .bm.l0{fill:var(--line)}
 .bm.l1{fill:var(--teal);fill-opacity:.3}
@@ -90,8 +89,6 @@
 .bw-list:empty{display:none}
 
 /* Own scheme button: clearly visible under the scheme row */
-.label-row{display:flex;align-items:center;gap:8px;margin:0 0 8px}
-.label-row .label{margin:0}
 .plus-btn{font:inherit;font-size:1rem;font-weight:700;line-height:1;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);
   background:var(--card);color:var(--muted);cursor:pointer;display:grid;place-items:center;padding:0}
 .plus-btn:hover,.plus-btn:focus-visible{border-color:var(--ember);color:var(--ember)}

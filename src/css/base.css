@@ -29,7 +29,6 @@ body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:16;background:var(--paper)}
 .brand{display:flex;align-items:center;gap:10px}
 .logo{width:40px;height:40px;flex:none}
-.logo-bg{fill:var(--logo-green)}
 .logo-db{fill:var(--logo-white)}
 .logo-arrow,.logo-arrow-edge{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .logo-arrow{stroke:var(--logo-blue);stroke-width:2.4}
@@ -85,8 +84,6 @@ button.mb.open span{font-weight:700;text-decoration:none}
 .breath-n{color:var(--muted);font-variant-numeric:tabular-nums;min-height:1.2em}
 .sub-toggle{font:inherit;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:none;border:0;padding:4px 0;cursor:pointer;flex-basis:100%;text-align:start}
 .sub-toggle:hover{color:var(--ink)}
-.more-group{flex-basis:100%;padding-top:4px;border-top:1px dashed var(--line);align-items:center}
-.more-label{flex-basis:100%;font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .scheme-order{display:flex;flex-direction:column;gap:6px}
 .ord-row{display:grid;grid-template-columns:minmax(0,1fr) 38px 38px 6.5rem;gap:6px;align-items:center;padding:4px 0;border-top:1px solid var(--line)}
 .ord-row button{font:inherit;font-weight:700;height:36px;border-radius:9px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
@@ -198,7 +195,7 @@ button.mb.open span{font-weight:700;text-decoration:none}
 .view-btn[aria-selected="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
 .today{margin:0;font-size:.85rem;font-variant-numeric:tabular-nums;color:var(--teal);font-weight:600}
 .log{display:flex;flex-direction:column;gap:14px}
-.log-intro,.log-empty{margin:0;color:var(--muted);font-size:.9rem}
+.log-empty{margin:0;color:var(--muted);font-size:.9rem}
 .log-empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:16px}
 .log-list{display:flex;flex-direction:column;gap:12px}
 .log-list{gap:0}

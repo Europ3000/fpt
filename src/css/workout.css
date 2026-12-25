@@ -142,7 +142,6 @@ body.focus .ex.focused{margin-top:0}
 .empty-day{list-style:none;background:var(--card);border:1.5px dashed var(--line);border-radius:14px;padding:16px;color:var(--muted)}
 
 /* Own schemes and library */
-.add-chip{border-style:dashed;color:var(--ember)}
 .new-scheme{margin-top:12px}
 .new-scheme label,.add-prog{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:600;color:var(--muted)}
 .new-scheme input{font:inherit;font-size:1rem;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:9px 10px}

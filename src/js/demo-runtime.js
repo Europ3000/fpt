@@ -262,6 +262,9 @@ function mountDemo(box, name, type){
   if (BREATH[name]) return mountBreath(box, BREATH[name]);
   const key = demoKey(name, type), pat = key && DEMOS[key];
   if (!pat){ box.hidden = true; return; }
+  // folded: draw it when it opens (every exercise card has one, and most stay folded)
+  const fold = box.closest("details");
+  if (fold && !fold.open) return void fold.addEventListener("toggle", () => mountDemo(box, name, type), { once: true });
   dmBodyFit();
   demoAll.forEach(d => { if (!d.el.isConnected || d.el === box) demoAll.delete(d); });
   const mus = dmMuscles(name, pat), st = typeof isStretch === "function" && isStretch(name);

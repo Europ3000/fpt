@@ -84,7 +84,7 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
 - Privacy policy: `src/privacy.html` (Dutch + English, no scripts), copied to https://fptfit.app/privacy.html; linked
   under Account en gegevens. Contact privacy@fptfit.app (mail forwarding at the registrar). Keep it in line with what the
   app stores when you add features.
-- `supabase/limits.sql` (run once): key/value size limits and at most 20 000 rows per user.
+- `supabase/limits.sql` (run again after a change): key/value size limits, at most 20 000 rows and 40 MB per user. The 40 MB cap was added 2026-12-25.
 - The Strava function only answers the app's own origin (`https://europ3000.github.io`; optional secret
   `FPT_ORIGINS` to add more, comma-separated). Redeploy it after changing `index.ts`.
 - In the Supabase dashboard: Authentication → URL Configuration, Site URL and the only redirect URL
@@ -301,6 +301,7 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
 - An SVG figure per movement pattern, drawn anew for every frame. `demo-figure.js` solves the pose (`dmSolve`: angles or hand/foot targets with
   two-bone IK) and draws the body with depth and light; `demo-gear.js` holds the room, floor shadows and all equipment (`DG`); `demo-poses.js`
   the patterns (`DEMOS`) and which exercise uses which (`DEMO_OF`); `demo-kine.js` the rehab ones and close-ups; `demo-runtime.js` timing and playback.
+  In a folded `<details>` an animation is only drawn once it opens (`mountDemo`): that made `render()` about 15 times faster.
 - Depth is oblique: `dmZ(p, z)` shifts a point `z` units back (z < 0 = towards you). `az: 1/-1` on a pattern = seen a bit from the front/from behind.
   Walking and running are gait tables with IK (`dmGait`), a foot that steps is `dmStep`, a hop `dmHop`. Pose keys: top of `demo-figure.js`.
 - Hands are a small 3D model (`dmHand3`: palm, four fingers, thumb), turned by the forearm. How a pattern holds its gear: `sup` (palms up), `side` (thumbs up),

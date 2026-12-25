@@ -52,7 +52,6 @@ function dmHandPic(P, mus, side = "both", len = 95){
   return { svg, at, near, T2, hd };
 }
 const dmClose = (k, o, draw) => Object.assign({ k, front: true, hl: [], vb: "0 0 160 118", draw }, o);
-const dmMus0 = { p: new Set(), s: new Set() };
 const dmTable = (x1, x2, y) => DG.rect(x1, y, x2 - x1, 6);
 const FOOT0 = { a: [62, 82.5], f: 0, s: -92, toe: 0, arch: 0 };
 const HAND0 = { w: [80, 58], fa: 0, wr: 0, pm: 1, m: 8, p: 8, d: 5, th: [32, 14] };

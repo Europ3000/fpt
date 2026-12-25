@@ -11,7 +11,6 @@ function tipsChanges(){
   return [a.goal !== b.goal && "Trainingsdoel", a.scheme !== b.scheme && "Schema", a.days !== b.days && "Trainingsdagen",
     a.goals !== b.goals && "Doelen", a.kg && b.kg && Math.abs(a.kg - b.kg) >= 2 && "Gewicht"].filter(Boolean);
 }
-const tipsChanged = () => !prefs.tipsSeen || tipsChanges().length > 0;
 // Body weight change per week over the last weeks, or null with too few weigh-ins.
 function weightTrend(){
   const pts = Object.entries(prefs.body || {}).filter(([d]) => daysAgo(d) <= 35).sort((a, b) => a[0] < b[0] ? -1 : 1);
