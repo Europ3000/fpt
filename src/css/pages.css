@@ -271,7 +271,7 @@ body.rest-each #restBar{display:none}
 .combo .note{margin:0}
 .combo .ghost-sm{justify-self:start;font:inherit;font-size:.82rem;font-weight:600;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:7px 10px;cursor:pointer}
 .nc-combo{margin-top:-4px}
-.lang-sel{font:inherit;font-weight:600;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;max-width:60%}
+.lang-sel,.chat-sel{font:inherit;font-weight:600;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;max-width:60%}
 .pm-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .tile.pm strong{font-size:1.35rem}
 .tile.pm em{font-style:normal;font-size:.78rem;color:var(--muted)}
@@ -357,6 +357,9 @@ body.rest-each #restBar{display:none}
 .sb-ig{background:linear-gradient(135deg,#f58529,#dd2a7b 55%,#8134af);color:#fff;border-color:transparent}
 .sb-strava{background:#fc4c02;color:#fff;border-color:transparent}
 .sb-wa{background:#25d366;color:#08331a;border-color:transparent}
+.sb-tg{background:#2aabee;color:#06283a;border-color:transparent}
+.sb-me{background:linear-gradient(135deg,#0866ff,#a033ff);color:#fff;border-color:transparent}
+.sb-ln{background:#06c755;color:#052e16;border-color:transparent}
 .share-out{display:flex;flex-direction:column;gap:10px;background:var(--paper);border:1.5px dashed var(--line);border-radius:14px;padding:12px}
 .coach-row{display:grid;gap:4px;padding:8px 0;border-bottom:1px solid var(--line)}
 .coach-row:last-of-type{border-bottom:0}

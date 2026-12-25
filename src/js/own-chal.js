@@ -71,10 +71,9 @@ function wireOwn(box, redraw){
       const a = b.dataset.oc;
       if (a === "tick"){ prefs.own = Object.assign({}, prefs.own, { [id]: Object.assign({}, c, { ticks: Object.assign({}, c.ticks, { [today()]: !(c.ticks || {})[today()] }) }) }); savePrefs(); redraw(); }
       else if (a === "stop"){ const sn = takeSnapshot(); prefs.own = Object.assign({}, prefs.own); delete prefs.own[id]; savePrefs(); redraw(); undoToast("Challenge verwijderd", sn); }
-      else if (a === "wa"){
-        // the window opens at once, or the browser blocks it after the packing
-        const w = window.open("", "_blank"), url = "https://wa.me/?text=" + encodeURIComponent(await ownInvite(c));
-        if (w){ w.opener = null; w.location.href = url; } else window.open(url, "_blank", "noopener");
+      else if (a === "chat"){
+        const w = chatWindow(), text = await ownInvite(c);   // the window opens at once, or the browser blocks it after the packing
+        chatSend(text, text.slice(text.lastIndexOf("\n") + 1), w);
       }
       else { ownStory(c); copyInvite(await ownInvite(c)); }
     });

@@ -3962,6 +3962,7 @@ function renderSettings(){
   seg("segKb", kbOn() ? "on" : "off");
   seg("segVary", prefs.vary === true ? "on" : "off");
   seg("segRestNote", watchOn() ? "watch" : restNoteOn() ? "on" : "off");
+  renderChatPick();
 }
 
 // ---------- Recovery per muscle ----------
@@ -4876,6 +4877,58 @@ function setSwap(orig, alt){
   toast(alt ? `Vandaag: ${alt} in plaats van ${orig}` : `${orig} staat terug`);
 }
 
+// ---------- Share through the messaging app you picked (prefs.chat): WhatsApp, Telegram, Messenger, LINE or another ----------
+const CHATS = { wa: ["WhatsApp", "✆"], tg: ["Telegram", "➤"], me: ["Messenger", "✦"], ln: ["LINE", "❝"], other: ["Andere app", "⇪"] };
+// "Andere app" is the system's own share sheet (Signal, Viber, sms…): only where the device has one.
+const canShareSheet = () => NATIVE || typeof navigator.share === "function";
+const chatNow = () => CHATS[prefs.chat] && (prefs.chat !== "other" || canShareSheet()) ? prefs.chat : "wa";
+// The share button of the chosen app. attr = the data attribute the caller wires, e.g. 'data-sh="chat"'.
+const chatBtn = (attr, label) => `<button class="share-btn sb-${chatNow()}" type="button" ${attr}><span aria-hidden="true">${CHATS[chatNow()][1]}</span> ${label || CHATS[chatNow()][0]}</button>`;
+const chatOptions = () => Object.entries(CHATS).filter(([k]) => k !== "other" || canShareSheet()).map(([k, c]) => `<option value="${k}"${k === chatNow() ? " selected" : ""}>${c[0]}</option>`).join("");
+const onPhone = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "") || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent || ""));
+// Does this choice open a web address? Then a caller that has to wait for its link opens the window first.
+const chatWindow = () => ["wa", "tg"].includes(chatNow()) || (chatNow() === "ln" && onPhone()) ? window.open("", "_blank") : null;
+function openChatUrl(url, w){
+  if (w){ w.opener = null; w.location.href = url; } else window.open(url, "_blank", "noopener");
+}
+// For apps that take no text from a website: put it on the clipboard, so you can paste it.
+function chatCopy(text, app){
+  const no = () => prompt("Kopieer het bericht", text);
+  try { navigator.clipboard.writeText(text).then(() => toast(`Bericht gekopieerd. Plak het in ${app}.`), no); } catch { no(); }
+}
+function sheetShare(text, app){
+  const fail = e => { if (!/abort|cancel|dismiss/i.test(String(e && (e.name + " " + e.message) || e))) chatCopy(text, app); };
+  try { (NATIVE ? capCall("Share", "share", { text }) : navigator.share({ text })).catch(fail); } catch (e) { fail(e); }
+}
+// text = the whole message; link = the web address in it, if there is one.
+function chatSend(text, link, w){
+  const how = chatNow(), q = encodeURIComponent;
+  if (how === "wa") return openChatUrl("https://wa.me/?text=" + q(text), w);
+  // Telegram wants an address of its own and shows the text under it
+  if (how === "tg") return openChatUrl(`https://t.me/share/url?url=${q(link || APP_HOME)}&text=${q(link ? text.replace(link, "").trim() : text)}`, w);
+  if (how === "ln"){   // LINE takes a message from the phone app only
+    if (onPhone()) return openChatUrl("https://line.me/R/share?text=" + q(text), w);
+    return chatCopy(text, "LINE");
+  }
+  // Messenger takes no text from a website: on a phone you pick it in the share sheet, else paste it yourself
+  if (how === "me"){
+    if (onPhone() && canShareSheet()) return sheetShare(text, "Messenger");
+    chatCopy(text, "Messenger");
+    return openChatUrl("https://www.facebook.com/messages/");
+  }
+  sheetShare(text, "je berichtenapp");
+}
+// The two places where you pick the app: Instellingen and Delen.
+function renderChatPick(){
+  document.querySelectorAll(".chat-sel").forEach(sel => {
+    sel.innerHTML = chatOptions();
+    sel.onchange = () => {
+      prefs.chat = sel.value; savePrefs(); renderChatPick();
+      if (!$("friends").hidden) keepScroll(renderFriends);
+      if (page === "today") renderToday();
+    };
+  });
+}
 // ---------- Share a workout: text, Instagram image, Strava ----------
 // One summary per training day (or only the sets after `since` for a workout you just finished).
 function daySummary(date, o = {}){
@@ -4917,7 +4970,7 @@ function shareButtons(){
     <div class="share-row">
       <button class="share-btn sb-ig" type="button" data-sh="ig"><span aria-hidden="true">◎</span> Instagram</button>
       <button class="share-btn sb-strava" type="button" data-sh="strava"><span aria-hidden="true">▲</span> Strava</button>
-      <button class="share-btn sb-wa" type="button" data-sh="wa"><span aria-hidden="true">✆</span> WhatsApp</button>
+      ${chatBtn('data-sh="chat"')}
       <button class="share-btn" type="button" data-sh="copy"><span aria-hidden="true">⧉</span> Kopieer</button>
     </div>
     <div class="share-out" hidden></div>
@@ -4953,7 +5006,7 @@ function wireShare(root, sm){
   root.querySelectorAll("[data-sh]").forEach(b => b.onclick = async () => {
     const what = b.dataset.sh;
     if (what === "copy") return copyText(text, root);
-    if (what === "wa") return void window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
+    if (what === "chat") return void chatSend(text);
     if (what === "strava") return showStrava(out, sm, text);
     if (what === "ig") return shareStory(out, sm);
   });
@@ -6311,7 +6364,7 @@ function chalCard(m){
       <button class="save" type="button" data-ch="join">Ik doe mee</button>`}
   </div>`;
 }
-const chalButtons = attr => `<p class="label">Daag vrienden uit</p><div class="share-row"><button class="share-btn sb-wa" type="button" ${attr}="wa"><span aria-hidden="true">✆</span> WhatsApp</button><button class="share-btn sb-ig" type="button" ${attr}="story"><span aria-hidden="true">◎</span> Instagram</button></div>`;
+const chalButtons = attr => `<p class="label">Daag vrienden uit</p><div class="share-row">${chatBtn(`${attr}="chat"`)}<button class="share-btn sb-ig" type="button" ${attr}="story"><span aria-hidden="true">◎</span> Instagram</button></div>`;
 const chalPick = {};   // the number you tapped, or the one in a friend's link, until you join
 const chalBadges = () => Object.keys(prefs.chal || {}).filter(m => /^\d{4}-\d{2}$/.test(m) && m < monthOf(today()) && chalState(m).ok).sort().reverse();
 function wireChal(box, redraw){
@@ -6322,7 +6375,7 @@ function wireChal(box, redraw){
       const a = b.dataset.ch;
       if (a === "join"){ joinChal(m, chalPick[m] || 12); redraw(); toast("Je doet mee. Daag nu je vrienden uit!"); }
       else if (a === "stop"){ const c = Object.assign({}, prefs.chal); delete c[m]; prefs.chal = c; savePrefs(); redraw(); }
-      else if (a === "wa") window.open("https://wa.me/?text=" + encodeURIComponent(chalInvite(m)), "_blank", "noopener");
+      else if (a === "chat") chatSend(chalInvite(m), SHARE_BASE + `#chal=${m}.${prefs.chal[m].n}`);
       else { copyInvite(chalInvite(m)); openChalStory(m); }
     });
   });
@@ -12095,7 +12148,7 @@ async function openEventLink(){
 async function evShare(j, how){
   const link = await evLink(j);
   if (how === "copy"){ try { await navigator.clipboard.writeText(link); toast("Link gekopieerd."); } catch { prompt("Kopieer de link", link); } return; }
-  window.open("https://wa.me/?text=" + encodeURIComponent(tr("Ik doe mee aan dit evenement. Doe jij ook mee?") + `\n${j.n} · ${evDayText(j.d)}\n${link}`), "_blank", "noopener");
+  chatSend(tr("Ik doe mee aan dit evenement. Doe jij ook mee?") + `\n${j.n} · ${evDayText(j.d)}\n${link}`, link);
 }
 // ---------- The block ----------
 const evSite = url => url ? `<a class="link" href="${esc(url)}" target="_blank" rel="noopener">Officiële site</a>` : "";
@@ -12113,7 +12166,7 @@ function evCard(key, j){
   return `<div class="fr-card ev-card" data-evk="${esc(key)}"><div class="ev-top"><div><b translate="no">${esc(j.n)}</b>${evMeta({ d: j.d, p: j.p }, j.km ? evKm(j.km) : EV_SPORTS[j.sp] || "")}</div><strong class="ev-count">${esc(evCount(j.d))}</strong></div>
     ${j.sp === "run" && run ? `<div class="ev-plan"><span>Loopschema: ${esc(RACES[run.name].label)}</span><button type="button" class="ghost" data-evplan>Bekijk</button></div>` : ""}
     ${j.sp === "hyrox" ? `<div class="ev-plan"><span>Train met het Hyrox-schema: 8 × 1 km lopen en alle stations.</span><button type="button" class="ghost" data-evhyrox>Bekijk</button></div>` : ""}
-    <p class="label">Wie doet mee?</p><div class="share-row fr-share"><button class="share-btn sb-wa" type="button" data-evs="wa"><span aria-hidden="true">✆</span> WhatsApp</button><button class="share-btn" type="button" data-evs="copy"><span aria-hidden="true">⧉</span> Kopieer link</button></div>
+    <p class="label">Wie doet mee?</p><div class="share-row fr-share">${chatBtn('data-evs="chat"')}<button class="share-btn" type="button" data-evs="copy"><span aria-hidden="true">⧉</span> Kopieer link</button></div>
     <div class="ev-foot">${evSite(e && e.url)}<button type="button" class="link" data-evx>Toch niet</button></div></div>`;
 }
 function renderEvents(){
@@ -12233,10 +12286,9 @@ function wireOwn(box, redraw){
       const a = b.dataset.oc;
       if (a === "tick"){ prefs.own = Object.assign({}, prefs.own, { [id]: Object.assign({}, c, { ticks: Object.assign({}, c.ticks, { [today()]: !(c.ticks || {})[today()] }) }) }); savePrefs(); redraw(); }
       else if (a === "stop"){ const sn = takeSnapshot(); prefs.own = Object.assign({}, prefs.own); delete prefs.own[id]; savePrefs(); redraw(); undoToast("Challenge verwijderd", sn); }
-      else if (a === "wa"){
-        // the window opens at once, or the browser blocks it after the packing
-        const w = window.open("", "_blank"), url = "https://wa.me/?text=" + encodeURIComponent(await ownInvite(c));
-        if (w){ w.opener = null; w.location.href = url; } else window.open(url, "_blank", "noopener");
+      else if (a === "chat"){
+        const w = chatWindow(), text = await ownInvite(c);   // the window opens at once, or the browser blocks it after the packing
+        chatSend(text, text.slice(text.lastIndexOf("\n") + 1), w);
       }
       else { ownStory(c); copyInvite(await ownInvite(c)); }
     });
@@ -12267,7 +12319,7 @@ async function openOwnLink(){
   toast("Een vriend daagt je uit. Doe je mee?");
 }
 // ---------- Friends: share schemes and goals by link; per friend an eye decides what they see ----------
-// Nothing goes to a server: the shared data travels inside the link (after the #), in WhatsApp or a text message.
+// Nothing goes to a server: the shared data travels inside the link (after the #), in a message (chat.js).
 const SHARE_BASE = APP_HOME;
 const EYE_ON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`;
 const EYE_OFF = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 4.4-1.1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>`;
@@ -12321,19 +12373,19 @@ function cleanShare(o){
   return { from: S(o.from, 40).trim() || "Een vriend", d: day(o.d) || today(), s: sch, g: goals, seen: false };
 }
 function renderFriends(){
-  renderHype();
-  // your last workout, ready for Instagram, Strava or WhatsApp (top of Delen)
+  renderHype(); renderChatPick();
+  // your last workout, ready for Instagram, Strava or a message (top of Delen)
   const lastDone = Object.keys(log).sort().reverse().find(d => Object.keys(log[d].ex || {}).length || (log[d].cardio || []).length);
   $("frShare").innerHTML = lastDone ? `<section class="share-today"><p class="label">Deel je training</p><p class="note">${esc(longDate(lastDone))} · ${esc(daySummary(lastDone).title)}</p>
-    <div class="share-row"><button class="share-btn sb-ig" type="button" data-tsh="ig"><span aria-hidden="true">◎</span> Instagram</button><button class="share-btn sb-strava" type="button" data-tsh="strava"><span aria-hidden="true">▲</span> Strava</button><button class="share-btn sb-wa" type="button" data-tsh="wa"><span aria-hidden="true">✆</span> WhatsApp</button></div></section>` : "";
+    <div class="share-row"><button class="share-btn sb-ig" type="button" data-tsh="ig"><span aria-hidden="true">◎</span> Instagram</button><button class="share-btn sb-strava" type="button" data-tsh="strava"><span aria-hidden="true">▲</span> Strava</button>${chatBtn('data-tsh="chat"')}</div></section>` : "";
   $("frShare").querySelectorAll("[data-tsh]").forEach(b => b.onclick = () => { openShareSheet(lastDone); const go = $("shareSheet").querySelector(`[data-sh="${b.dataset.tsh}"]`); if (go) go.click(); });
-  // one choice for everyone; you pick the friend in WhatsApp itself
+  // one choice for everyone; you pick the friend in the messaging app itself
   const items = shareables(), f = { show: prefs.shareShow };
   $("frList").innerHTML = `<div class="fr-card">
       <p class="label">Zichtbaar voor je vrienden</p>
       ${items.length ? `<ul class="fr-items">${items.map(it => { const on = isShown(f, it); return `<li class="${on ? "" : "off"}"><button type="button" class="eye" data-k="${esc(it.k)}" aria-pressed="${on}" aria-label="${on ? "Zichtbaar: tik om te verbergen" : "Verborgen: tik om te tonen"}">${on ? EYE_ON : EYE_OFF}</button><small class="fr-kind">${it.kind === "s" ? "Schema" : "Doel"}</small><span>${esc(it.label)}</span></li>`; }).join("")}</ul>`
         : `<p class="note">Nog niets om te delen: kies een schema of maak een doel.</p>`}
-      <div class="share-row fr-share"><button class="share-btn sb-wa" type="button" data-frs="wa"><span aria-hidden="true">✆</span> WhatsApp</button><button class="share-btn" type="button" data-frs="copy"><span aria-hidden="true">⧉</span> Kopieer link</button></div>
+      <div class="share-row fr-share">${chatBtn('data-frs="chat"')}<button class="share-btn" type="button" data-frs="copy"><span aria-hidden="true">⧉</span> Kopieer link</button></div>
     </div>`;
   $("frList").querySelectorAll(".eye").forEach(b => b.onclick = () => { prefs.shareShow = Object.assign({}, prefs.shareShow, { [b.dataset.k]: b.getAttribute("aria-pressed") !== "true" }); savePrefs(); renderFriends(); });
   $("frList").querySelectorAll("[data-frs]").forEach(b => b.onclick = () => shareWithFriends(f, b.dataset.frs));
@@ -12366,8 +12418,8 @@ async function shareWithFriends(f, how){
   const link = SHARE_BASE + "#share=" + await packShare(data);
   const text = tr("Bekijk mijn schema's en doelen in Fitness Progress Tracker:") + "\n" + link;
   if (how === "copy"){ try { await navigator.clipboard.writeText(link); toast("Link gekopieerd."); } catch { prompt("Kopieer de link", link); } return; }
-  // no number: WhatsApp opens its own contact list
-  window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
+  // no number: the messaging app opens its own contact list
+  chatSend(text, link);
 }
 // The folding blocks in Delen: what you opened or closed stays (prefs.folds). An invitation opens its block.
 const FOLDS = { linksSec: false, hypeFold: true, evFold: false };

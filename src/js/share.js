@@ -39,7 +39,7 @@ function shareButtons(){
     <div class="share-row">
       <button class="share-btn sb-ig" type="button" data-sh="ig"><span aria-hidden="true">◎</span> Instagram</button>
       <button class="share-btn sb-strava" type="button" data-sh="strava"><span aria-hidden="true">▲</span> Strava</button>
-      <button class="share-btn sb-wa" type="button" data-sh="wa"><span aria-hidden="true">✆</span> WhatsApp</button>
+      ${chatBtn('data-sh="chat"')}
       <button class="share-btn" type="button" data-sh="copy"><span aria-hidden="true">⧉</span> Kopieer</button>
     </div>
     <div class="share-out" hidden></div>
@@ -75,7 +75,7 @@ function wireShare(root, sm){
   root.querySelectorAll("[data-sh]").forEach(b => b.onclick = async () => {
     const what = b.dataset.sh;
     if (what === "copy") return copyText(text, root);
-    if (what === "wa") return void window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
+    if (what === "chat") return void chatSend(text);
     if (what === "strava") return showStrava(out, sm, text);
     if (what === "ig") return shareStory(out, sm);
   });

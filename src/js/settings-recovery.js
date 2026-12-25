@@ -52,6 +52,7 @@ function renderSettings(){
   seg("segKb", kbOn() ? "on" : "off");
   seg("segVary", prefs.vary === true ? "on" : "off");
   seg("segRestNote", watchOn() ? "watch" : restNoteOn() ? "on" : "off");
+  renderChatPick();
 }
 
 // ---------- Recovery per muscle ----------

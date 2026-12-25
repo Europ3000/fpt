@@ -248,7 +248,7 @@ function chalCard(m){
       <button class="save" type="button" data-ch="join">Ik doe mee</button>`}
   </div>`;
 }
-const chalButtons = attr => `<p class="label">Daag vrienden uit</p><div class="share-row"><button class="share-btn sb-wa" type="button" ${attr}="wa"><span aria-hidden="true">✆</span> WhatsApp</button><button class="share-btn sb-ig" type="button" ${attr}="story"><span aria-hidden="true">◎</span> Instagram</button></div>`;
+const chalButtons = attr => `<p class="label">Daag vrienden uit</p><div class="share-row">${chatBtn(`${attr}="chat"`)}<button class="share-btn sb-ig" type="button" ${attr}="story"><span aria-hidden="true">◎</span> Instagram</button></div>`;
 const chalPick = {};   // the number you tapped, or the one in a friend's link, until you join
 const chalBadges = () => Object.keys(prefs.chal || {}).filter(m => /^\d{4}-\d{2}$/.test(m) && m < monthOf(today()) && chalState(m).ok).sort().reverse();
 function wireChal(box, redraw){
@@ -259,7 +259,7 @@ function wireChal(box, redraw){
       const a = b.dataset.ch;
       if (a === "join"){ joinChal(m, chalPick[m] || 12); redraw(); toast("Je doet mee. Daag nu je vrienden uit!"); }
       else if (a === "stop"){ const c = Object.assign({}, prefs.chal); delete c[m]; prefs.chal = c; savePrefs(); redraw(); }
-      else if (a === "wa") window.open("https://wa.me/?text=" + encodeURIComponent(chalInvite(m)), "_blank", "noopener");
+      else if (a === "chat") chatSend(chalInvite(m), SHARE_BASE + `#chal=${m}.${prefs.chal[m].n}`);
       else { copyInvite(chalInvite(m)); openChalStory(m); }
     });
   });

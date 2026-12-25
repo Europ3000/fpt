@@ -96,6 +96,7 @@
     </div>
     <div class="set-data">
       <h3>Trainen</h3>
+    <div class="set-row"><span>Berichten delen via</span><select class="chat-sel" aria-label="Berichten delen via"></select></div>
     <div class="set-row"><span>Gewicht in</span><div class="seg" id="segUnit"><button type="button" data-v="kg">kg</button><button type="button" data-v="lb">lb</button></div></div>
     <div class="set-row"><span>Melding na je rust</span><div class="seg" id="segRestNote"><button type="button" data-v="off">Uit</button><button type="button" data-v="on">Telefoon</button><button type="button" data-v="watch">+ Horloge</button></div></div>
     <p class="note" id="restNoteHelp">Tijdens je training blijft het scherm vanzelf aan en trilt je telefoon als de rusttijd om is. Met de melding weet je het ook als FPT op de achtergrond staat, bv. achter je muziekapp. Op iPhone en iPad kan dat alleen als FPT op je beginscherm staat, en iOS zet de timer stil zodra het scherm vergrendelt: houd FPT daar open.</p>
@@ -148,7 +149,8 @@
       <summary><h3>Evenementen</h3></summary>
       <div class="ev-sec" id="evSec"></div>
     </details>
-    <p class="note fr-intro">Deel je schema's en doelen met vrienden. Met het oogje kies je wat ze zien en wat niet. Tik op WhatsApp en kies daar met wie je deelt; er gaat niets naar een server.</p>
+    <p class="note fr-intro">Deel je schema's en doelen met vrienden. Met het oogje kies je wat ze zien en wat niet. Tik op de deelknop en kies daar met wie je deelt; er gaat niets naar een server.</p>
+    <div class="set-row"><span>Berichten delen via</span><select class="chat-sel" aria-label="Berichten delen via"></select></div>
     <div id="frList"></div>
     <div id="frInbox"></div>
     <div class="entry-row"><button class="save" type="button" id="friendsClose">Klaar</button></div>
@@ -924,6 +926,7 @@
 <script src="js/week.js"></script>
 <script src="js/running.js"></script>
 <script src="js/programs.js"></script>
+<script src="js/chat.js"></script>
 <script src="js/share.js"></script>
 <script src="js/share-story.js"></script>
 <script src="js/share-strava.js"></script>

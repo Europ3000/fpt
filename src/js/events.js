@@ -111,7 +111,7 @@ async function openEventLink(){
 async function evShare(j, how){
   const link = await evLink(j);
   if (how === "copy"){ try { await navigator.clipboard.writeText(link); toast("Link gekopieerd."); } catch { prompt("Kopieer de link", link); } return; }
-  window.open("https://wa.me/?text=" + encodeURIComponent(tr("Ik doe mee aan dit evenement. Doe jij ook mee?") + `\n${j.n} · ${evDayText(j.d)}\n${link}`), "_blank", "noopener");
+  chatSend(tr("Ik doe mee aan dit evenement. Doe jij ook mee?") + `\n${j.n} · ${evDayText(j.d)}\n${link}`, link);
 }
 // ---------- The block ----------
 const evSite = url => url ? `<a class="link" href="${esc(url)}" target="_blank" rel="noopener">Officiële site</a>` : "";
@@ -129,7 +129,7 @@ function evCard(key, j){
   return `<div class="fr-card ev-card" data-evk="${esc(key)}"><div class="ev-top"><div><b translate="no">${esc(j.n)}</b>${evMeta({ d: j.d, p: j.p }, j.km ? evKm(j.km) : EV_SPORTS[j.sp] || "")}</div><strong class="ev-count">${esc(evCount(j.d))}</strong></div>
     ${j.sp === "run" && run ? `<div class="ev-plan"><span>Loopschema: ${esc(RACES[run.name].label)}</span><button type="button" class="ghost" data-evplan>Bekijk</button></div>` : ""}
     ${j.sp === "hyrox" ? `<div class="ev-plan"><span>Train met het Hyrox-schema: 8 × 1 km lopen en alle stations.</span><button type="button" class="ghost" data-evhyrox>Bekijk</button></div>` : ""}
-    <p class="label">Wie doet mee?</p><div class="share-row fr-share"><button class="share-btn sb-wa" type="button" data-evs="wa"><span aria-hidden="true">✆</span> WhatsApp</button><button class="share-btn" type="button" data-evs="copy"><span aria-hidden="true">⧉</span> Kopieer link</button></div>
+    <p class="label">Wie doet mee?</p><div class="share-row fr-share">${chatBtn('data-evs="chat"')}<button class="share-btn" type="button" data-evs="copy"><span aria-hidden="true">⧉</span> Kopieer link</button></div>
     <div class="ev-foot">${evSite(e && e.url)}<button type="button" class="link" data-evx>Toch niet</button></div></div>`;
 }
 function renderEvents(){

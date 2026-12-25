@@ -1,5 +1,5 @@
 // ---------- Friends: share schemes and goals by link; per friend an eye decides what they see ----------
-// Nothing goes to a server: the shared data travels inside the link (after the #), in WhatsApp or a text message.
+// Nothing goes to a server: the shared data travels inside the link (after the #), in a message (chat.js).
 const SHARE_BASE = APP_HOME;
 const EYE_ON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`;
 const EYE_OFF = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 4.4-1.1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>`;
@@ -53,19 +53,19 @@ function cleanShare(o){
   return { from: S(o.from, 40).trim() || "Een vriend", d: day(o.d) || today(), s: sch, g: goals, seen: false };
 }
 function renderFriends(){
-  renderHype();
-  // your last workout, ready for Instagram, Strava or WhatsApp (top of Delen)
+  renderHype(); renderChatPick();
+  // your last workout, ready for Instagram, Strava or a message (top of Delen)
   const lastDone = Object.keys(log).sort().reverse().find(d => Object.keys(log[d].ex || {}).length || (log[d].cardio || []).length);
   $("frShare").innerHTML = lastDone ? `<section class="share-today"><p class="label">Deel je training</p><p class="note">${esc(longDate(lastDone))} · ${esc(daySummary(lastDone).title)}</p>
-    <div class="share-row"><button class="share-btn sb-ig" type="button" data-tsh="ig"><span aria-hidden="true">◎</span> Instagram</button><button class="share-btn sb-strava" type="button" data-tsh="strava"><span aria-hidden="true">▲</span> Strava</button><button class="share-btn sb-wa" type="button" data-tsh="wa"><span aria-hidden="true">✆</span> WhatsApp</button></div></section>` : "";
+    <div class="share-row"><button class="share-btn sb-ig" type="button" data-tsh="ig"><span aria-hidden="true">◎</span> Instagram</button><button class="share-btn sb-strava" type="button" data-tsh="strava"><span aria-hidden="true">▲</span> Strava</button>${chatBtn('data-tsh="chat"')}</div></section>` : "";
   $("frShare").querySelectorAll("[data-tsh]").forEach(b => b.onclick = () => { openShareSheet(lastDone); const go = $("shareSheet").querySelector(`[data-sh="${b.dataset.tsh}"]`); if (go) go.click(); });
-  // one choice for everyone; you pick the friend in WhatsApp itself
+  // one choice for everyone; you pick the friend in the messaging app itself
   const items = shareables(), f = { show: prefs.shareShow };
   $("frList").innerHTML = `<div class="fr-card">
       <p class="label">Zichtbaar voor je vrienden</p>
       ${items.length ? `<ul class="fr-items">${items.map(it => { const on = isShown(f, it); return `<li class="${on ? "" : "off"}"><button type="button" class="eye" data-k="${esc(it.k)}" aria-pressed="${on}" aria-label="${on ? "Zichtbaar: tik om te verbergen" : "Verborgen: tik om te tonen"}">${on ? EYE_ON : EYE_OFF}</button><small class="fr-kind">${it.kind === "s" ? "Schema" : "Doel"}</small><span>${esc(it.label)}</span></li>`; }).join("")}</ul>`
         : `<p class="note">Nog niets om te delen: kies een schema of maak een doel.</p>`}
-      <div class="share-row fr-share"><button class="share-btn sb-wa" type="button" data-frs="wa"><span aria-hidden="true">✆</span> WhatsApp</button><button class="share-btn" type="button" data-frs="copy"><span aria-hidden="true">⧉</span> Kopieer link</button></div>
+      <div class="share-row fr-share">${chatBtn('data-frs="chat"')}<button class="share-btn" type="button" data-frs="copy"><span aria-hidden="true">⧉</span> Kopieer link</button></div>
     </div>`;
   $("frList").querySelectorAll(".eye").forEach(b => b.onclick = () => { prefs.shareShow = Object.assign({}, prefs.shareShow, { [b.dataset.k]: b.getAttribute("aria-pressed") !== "true" }); savePrefs(); renderFriends(); });
   $("frList").querySelectorAll("[data-frs]").forEach(b => b.onclick = () => shareWithFriends(f, b.dataset.frs));
@@ -98,8 +98,8 @@ async function shareWithFriends(f, how){
   const link = SHARE_BASE + "#share=" + await packShare(data);
   const text = tr("Bekijk mijn schema's en doelen in Fitness Progress Tracker:") + "\n" + link;
   if (how === "copy"){ try { await navigator.clipboard.writeText(link); toast("Link gekopieerd."); } catch { prompt("Kopieer de link", link); } return; }
-  // no number: WhatsApp opens its own contact list
-  window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
+  // no number: the messaging app opens its own contact list
+  chatSend(text, link);
 }
 // The folding blocks in Delen: what you opened or closed stays (prefs.folds). An invitation opens its block.
 const FOLDS = { linksSec: false, hypeFold: true, evFold: false };
