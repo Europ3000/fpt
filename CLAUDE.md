@@ -206,7 +206,7 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
   Vandaag never shows before the tour; it stays behind the tour and fades out in `closeWelcome` (`openingDone`). Same green (`#15803d`) in
   the manifest, `capacitor.config.json`, the Android splash (`styles.xml`) and `native/scripts/icons.py`.
   The picture (`.op-photo`): a photo of two runners on a track, `src/img/welcome.jpg` (1600 px; original in `C:\Documents\Applicaties\Fitness Progress Tracker`).
-  Magnific (Freepik) free licence, which asks for a credit; the owner removed it from the screen. `build.py` copies it to the root and adds `?v=<hash>`.
+  Magnific (Freepik) free licence, which asks for a credit: keep the line at the bottom of Instellingen (not on the slides, owner's wish). `build.py` copies it to the root and adds `?v=<hash>`.
   Upright screens get `src/img/welcome-tall.jpg`: the same photo with the track and its white line drawn on downwards
   (`py src/tools/make_welcome_tall.py ORIGINAL.jpg`); wide screens `welcome.jpg` fills. No blur, it does not move. After the film `filmEnd` brings it back (`filmScene`).
 - `showWelcome(true)` ("Uitleg opnieuw tonen", in Instellingen and on top of the Samenvatting) is the full tour of 19 slides, from the
