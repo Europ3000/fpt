@@ -8,14 +8,13 @@
 .welcome-schemes{display:flex;flex-wrap:wrap;gap:8px}
 /* Opening screen of a new device: covers the page from the first paint and stays behind the tour (html.first, set in the head).
    A photo of two runners resting on the track (src/img/welcome.jpg, free licence with credit), always the same, whatever the style or
-   theme. Upright: the photo lies at the bottom, wide enough for both of them, and fades into the green above; wide screens: it fills.
-   --p (0 to 1, wlGo) is how far you are in the tour: the photo shifts a little. first-go = the tour is ready, first-out = closing. */
+   theme. It fills the screen; the green only shows until it is loaded. first-go = the tour is ready, first-out = closing. */
 .opening{display:none}
-.first .opening{position:fixed;inset:0;z-index:29;display:grid;place-items:center;overflow:hidden;color:#fdf3dc;background:#15803d linear-gradient(#0c4a26,#15803d 45%)}
-.op-photo{position:absolute;bottom:0;left:-9%;width:118%;aspect-ratio:3/2;background:url(welcome.jpg) center/cover no-repeat;
-  -webkit-mask-image:linear-gradient(transparent,#000 30%);mask-image:linear-gradient(transparent,#000 30%);
-  transform:translateX(calc((.5 - var(--p,0))*4%));transition:transform .9s cubic-bezier(.3,.7,.2,1);animation:op-show .6s both}
-@media (min-aspect-ratio:1/1){.op-photo{inset:0 -2%;width:auto;aspect-ratio:auto;-webkit-mask-image:none;mask-image:none}}
+.first .opening{position:fixed;inset:0;z-index:29;display:grid;place-items:center;overflow:hidden;color:#fdf3dc;background:#15803d}
+.op-photo{position:absolute;inset:0;background:url(welcome.jpg) 43% 50%/cover no-repeat;animation:op-show .6s both}
+/* an upright screen shows only part of the width: the photo slides slowly from one runner to the other and back */
+@media (max-aspect-ratio:1/1){.op-photo{animation:op-show .6s both,op-pan 14s 1s ease-in-out infinite alternate both}}
+@keyframes op-pan{from{background-position:17% 50%}to{background-position:76% 50%}}
 .op-credit{position:absolute;left:8px;bottom:max(2px,env(safe-area-inset-bottom,0px));font-size:.62rem;line-height:1.2;color:#fff;text-shadow:0 0 4px #000,0 0 2px #000}
 .op-mid{position:relative;display:flex;flex-direction:column;align-items:center;gap:22px;padding:24px;margin-bottom:6vh}
 .op-logo{width:min(58vw,250px);height:auto;filter:drop-shadow(0 10px 18px rgba(5,40,18,.35));animation:op-pop .6s cubic-bezier(.2,1.3,.4,1) both}
@@ -38,7 +37,7 @@
 @keyframes op-show{from{opacity:0}}
 @keyframes op-hide{to{opacity:0;visibility:hidden}}
 @keyframes op-card{from{opacity:0;visibility:hidden;transform:translateY(24px)}to{opacity:1;visibility:visible;transform:none}}
-@media (prefers-reduced-motion:reduce){.opening *{animation-duration:.01s!important;transition:none!important}.first-go .welcome{animation-name:op-show}}
+@media (prefers-reduced-motion:reduce){.opening .op-photo{animation:none}.opening *{animation-duration:.01s!important;transition:none!important}.first-go .welcome{animation-name:op-show}}
 /* Welcome presentation */
 .welcome{background:color-mix(in srgb,#1b1510 62%,transparent);backdrop-filter:blur(3px);grid-template-columns:minmax(0,440px);justify-content:center}
 .wl,.wl-view{min-width:0;width:100%}
@@ -277,6 +276,9 @@
 .first .wl.see .wl-langgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .first .wl.see .wl-langbtn{font-size:.85rem;padding:9px 4px;min-height:44px;overflow-wrap:anywhere;background:color-mix(in srgb,var(--card) 82%,transparent)}
 .first .wl.see .wl-langbtn[aria-pressed="true"]{background:var(--ember-soft)}
+/* the languages sit low, so the faces in the photo stay free */
+.first .wl.see .wl-langs{justify-content:flex-end;gap:8px}
+.first .wl.see .wl-globe{display:none}
 .first .wl.see .wl-nav{background:none}
 .first .wl.see .wl-nav::before{display:none}
 .first .wl.see :is(.note,.wl-count,h2 small){color:var(--ink)}
