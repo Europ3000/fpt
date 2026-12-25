@@ -896,9 +896,10 @@ function renderStats(){
     const o = musDet[g], v = mus[g] || 0; if (!o) return "";
     const ex = Object.entries(o.ex).sort((a, b) => b[1].v - a[1].v);
     const parts = Object.entries(o.parts).sort((a, b) => b[1] - a[1]);
-    const tip = v < 10 ? `Nog ${half(10 - v)} sets tot de richtlijn van 10 per week.`
+    const tip = v < 10 ? (half(10 - v) === "1" ? "Nog 1 set tot de richtlijn van 10 per week." : `Nog ${half(10 - v)} sets tot de richtlijn van 10 per week.`)
       : v <= 20 ? "Binnen de richtlijn van 10–20 sets per week."
-      : `${half(v - 20)} sets boven de 20. Meer helpt meestal niet; let op je herstel.`;
+      : half(v - 20) === "1" ? "1 set boven de 20. Meer helpt meestal niet; let op je herstel."
+    : `${half(v - 20)} sets boven de 20. Meer helpt meestal niet; let op je herstel.`;
     return `<div class="mb-det">
       <p class="mb-sum"><span>${o.strong} sterk</span><span>${o.half} minder sterk (× ½)</span><span>${o.days.size === 1 ? "1 trainingsdag" : `${o.days.size} trainingsdagen`}</span></p>
       <p class="mb-tip">${tip}${v >= 10 && o.days.size === 1 ? " <span>Verdeel ze liever over 2 trainingen.</span>" : ""}</p>
