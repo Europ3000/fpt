@@ -5,20 +5,19 @@ const EYE_ON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7
 const EYE_OFF = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.6 9.6 0 0 0 4.4-1.1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>`;
 const goalKey = g => [g.name, g.type, g.date || ""].join("|");
 const goalLabel = name => name === "__body" ? "Lichaamsgewicht" : name === "__freq" ? "Trainingen per week" : RACES[name] ? RACES[name].label : name;
-function shareables(){
-  const cur = scheme(), list = [{ k: "s:" + cur.id, kind: "s", label: cur.name, s: cur }];
-  (prefs.custom || []).forEach(c => { if (c.id !== cur.id) list.push({ k: "s:" + c.id, kind: "s", label: c.name, s: c }); });
-  (prefs.goals || []).forEach(g => list.push({ k: "g:" + goalKey(g), kind: "g", label: goalLabel(g.name), g }));
-  return list;
+// Your routines: the one you train now, those in your week schedule and your own.
+function myRoutines(){
+  const week = wmOn() ? Object.values(prefs.weekMap.s || {}).map(v => { const p = wmParse(v); return p && p.scheme; }) : [];
+  return [...new Map([scheme(), ...week, ...(prefs.custom || [])].filter(Boolean).map(sc => [sc.id, sc])).values()];
 }
-// Schemes are shared unless you close the eye; goals stay private until you open it.
-const isShown = (f, it) => f.show && it.k in f.show ? !!f.show[it.k] : it.kind === "s";
-function sharePayload(f){
-  const items = shareables().filter(it => isShown(f, it));
+const shareGoals = () => (prefs.goals || []).map(g => ({ k: "g:" + goalKey(g), label: goalLabel(g.name), g }));
+// Goals stay private until you open the eye.
+const goalShown = k => !!(prefs.shareShow || {})[k];
+function sharePayload(sc){
   return { v: 1, from: (prefs.myName || "").slice(0, 40), d: today(),
-    s: items.filter(it => it.kind === "s").map(({ s: sc }) => ({ id: sc.id, n: sc.name, note: (sc.note || "").slice(0, 200),
-      days: sc.days.map((d, i) => ({ n: d.name, f: (d.focus || "").slice(0, 140), ex: exercisesFor(sc, i).map(e => e.slice(0, 6)) })).filter(d => d.ex.length) })).filter(x => x.days.length),
-    g: items.filter(it => it.kind === "g").map(({ g }) => { const ev = goalEval(g); return { n: g.name, t: ev.type, c: ev.curText, tg: ev.targetText, p: ev.pct, d: g.date || "" }; }) };
+    s: [{ id: sc.id, n: sc.name, note: (sc.note || "").slice(0, 200),
+      days: sc.days.map((d, i) => ({ n: d.name, f: (d.focus || "").slice(0, 140), ex: exercisesFor(sc, i).map(e => e.slice(0, 6)) })).filter(d => d.ex.length) }].filter(x => x.days.length),
+    g: shareGoals().filter(it => goalShown(it.k)).map(({ g }) => { const ev = goalEval(g); return { n: g.name, t: ev.type, c: ev.curText, tg: ev.targetText, p: ev.pct, d: g.date || "" }; }) };
 }
 const b64u = bytes => { let t = ""; for (let i = 0; i < bytes.length; i += 0x8000) t += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(t).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
 const unb64u = str => { const t = atob(str.replace(/-/g, "+").replace(/_/g, "/")), b = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) b[i] = t.charCodeAt(i); return b; };
@@ -54,21 +53,7 @@ function cleanShare(o){
 }
 function renderFriends(){
   renderHype(); renderChatPick();
-  // your last workout, ready for Instagram, Strava or a message (top of Delen)
-  const lastDone = Object.keys(log).sort().reverse().find(d => Object.keys(log[d].ex || {}).length || (log[d].cardio || []).length);
-  $("frShare").innerHTML = lastDone ? `<section class="share-today"><p class="label">Deel je training</p><p class="note">${esc(longDate(lastDone))} · ${esc(daySummary(lastDone).title)}</p>
-    <div class="share-row"><button class="share-btn sb-ig" type="button" data-tsh="ig"><span aria-hidden="true">◎</span> Instagram</button><button class="share-btn sb-strava" type="button" data-tsh="strava"><span aria-hidden="true">▲</span> Strava</button>${chatBtn('data-tsh="chat"')}</div></section>` : "";
-  $("frShare").querySelectorAll("[data-tsh]").forEach(b => b.onclick = () => { openShareSheet(lastDone); const go = $("shareSheet").querySelector(`[data-sh="${b.dataset.tsh}"]`); if (go) go.click(); });
-  // one choice for everyone; you pick the friend in the messaging app itself
-  const items = shareables(), f = { show: prefs.shareShow };
-  $("frList").innerHTML = `<div class="fr-card">
-      <p class="label">Zichtbaar voor je vrienden</p>
-      ${items.length ? `<ul class="fr-items">${items.map(it => { const on = isShown(f, it); return `<li class="${on ? "" : "off"}"><button type="button" class="eye" data-k="${esc(it.k)}" aria-pressed="${on}" aria-label="${on ? "Zichtbaar: tik om te verbergen" : "Verborgen: tik om te tonen"}">${on ? EYE_ON : EYE_OFF}</button><small class="fr-kind">${it.kind === "s" ? "Schema" : "Doel"}</small><span>${esc(it.label)}</span></li>`; }).join("")}</ul>`
-        : `<p class="note">Nog niets om te delen: kies een schema of maak een doel.</p>`}
-      <div class="share-row fr-share">${chatBtn('data-frs="chat"')}<button class="share-btn" type="button" data-frs="copy"><span aria-hidden="true">⧉</span> Kopieer link</button></div>
-    </div>`;
-  $("frList").querySelectorAll(".eye").forEach(b => b.onclick = () => { prefs.shareShow = Object.assign({}, prefs.shareShow, { [b.dataset.k]: b.getAttribute("aria-pressed") !== "true" }); savePrefs(); renderFriends(); });
-  $("frList").querySelectorAll("[data-frs]").forEach(b => b.onclick = () => shareWithFriends(f, b.dataset.frs));
+  renderSharePick();
   renderEvents();
   const inbox = prefs.fromFriends || [];
   $("frInbox").innerHTML = inbox.length ? `<div class="fr-in"><h3>Gedeeld met jou</h3>${inbox.map((x, i) => `<div class="fr-card" data-ii="${i}">
@@ -92,14 +77,48 @@ function addSharedScheme(x, from){
   savePrefs(); render();
   toast(`${x.n} staat nu bij je schema's.`);
 }
-async function shareWithFriends(f, how){
-  const data = sharePayload(f);
-  if (!data.s.length && !data.g.length) return void toast("Zet minstens één oogje open om iets te delen.");
+// Top of Delen: pick a logged workout or one of your routines, then where it goes.
+let pickLog = "", pickRoutine = "";
+function renderSharePick(){
+  const dates = Object.keys(log).filter(d => Object.keys(log[d].ex || {}).length || (log[d].cardio || []).length).sort().reverse();
+  const routines = myRoutines(), goals = shareGoals();
+  if (!dates.includes(pickLog)) pickLog = dates[0] || "";
+  const sc = routines.find(r => r.id === pickRoutine) || routines[0]; pickRoutine = sc.id;
+  const opt = (v, label, cur) => `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(label)}</option>`;
+  const day = d => d.slice(0, 4) === today().slice(0, 4) ? shortDate(d) : `${shortDate(d)} ${d.slice(0, 4)}`;
+  const ig = attr => `<button class="share-btn sb-ig" type="button" ${attr}><span aria-hidden="true">◎</span> Instagram</button>`;
+  const box = $("frShare");
+  box.innerHTML = `<section class="share-today"><p class="label">Training of routine delen</p>
+    ${dates.length ? `<label class="sh-pick"><span>Training</span><select id="shLog">${dates.map(d => opt(d, `${day(d)} · ${tr(daySummary(d).title)}`, pickLog)).join("")}</select></label>
+    <div class="share-row">${chatBtn('data-tsh="chat"')}${ig('data-tsh="ig"')}<button class="share-btn sb-strava" type="button" data-tsh="strava"><span aria-hidden="true">▲</span> Strava</button></div>` : ""}
+    <label class="sh-pick"><span>Routine</span><select id="shRoutine">${routines.map(r => opt(r.id, tr(r.name), sc.id)).join("")}</select></label>
+    ${goals.length ? `<p class="label sh-goals">Doelen meesturen</p><ul class="fr-items">${goals.map(it => { const on = goalShown(it.k); return `<li class="${on ? "" : "off"}"><button type="button" class="eye" data-k="${esc(it.k)}" aria-pressed="${on}" aria-label="${on ? "Zichtbaar: tik om te verbergen" : "Verborgen: tik om te tonen"}">${on ? EYE_ON : EYE_OFF}</button><span>${esc(it.label)}</span></li>`; }).join("")}</ul>` : ""}
+    <div class="share-row fr-share">${chatBtn('data-frs="chat"')}${ig('data-frs="ig"')}<button class="share-btn" type="button" data-frs="copy"><span aria-hidden="true">⧉</span> Kopieer link</button></div>
+    <div class="share-out" hidden></div></section>`;
+  if (dates.length) $("shLog").onchange = e => { pickLog = e.target.value; };
+  $("shRoutine").onchange = e => { pickRoutine = e.target.value; box.querySelector(".share-out").hidden = true; };
+  box.querySelectorAll("[data-tsh]").forEach(b => b.onclick = () => { openShareSheet(pickLog); const go = $("shareSheet").querySelector(`[data-sh="${b.dataset.tsh}"]`); if (go) go.click(); });
+  box.querySelectorAll(".eye").forEach(b => b.onclick = () => { prefs.shareShow = Object.assign({}, prefs.shareShow, { [b.dataset.k]: b.getAttribute("aria-pressed") !== "true" }); savePrefs(); renderSharePick(); });
+  box.querySelectorAll("[data-frs]").forEach(b => b.onclick = () => shareRoutine(myRoutines().find(r => r.id === pickRoutine), b.dataset.frs));
+}
+async function shareRoutine(sc, how){
+  const data = sc && sharePayload(sc);
+  if (!data || !data.s.length) return void toast("Deze routine heeft nog geen oefeningen om te delen.");
+  const w = how === "chat" ? chatWindow() : null;   // the window opens at once, or the browser blocks it after the packing
+  if (how === "ig") openRoutineStory(data.s[0]);
   const link = SHARE_BASE + "#share=" + await packShare(data);
-  const text = tr("Bekijk mijn schema's en doelen in Fitness Progress Tracker:") + "\n" + link;
+  if (how === "ig") return void copyInvite(link);
   if (how === "copy"){ try { await navigator.clipboard.writeText(link); toast("Link gekopieerd."); } catch { prompt("Kopieer de link", link); } return; }
   // no number: the messaging app opens its own contact list
-  chatSend(text, link);
+  chatSend(tr("Bekijk mijn routine in Fitness Progress Tracker:") + "\n" + link, link, w);
+}
+// The story picture of a routine, for the twelve styles.
+function openRoutineStory(r){
+  const ex = r.days.flatMap(d => d.ex);
+  const story = { title: tr(r.n), date: tr("Mijn routine"), sub: r.days.map(d => tr(d.n)).join(" · "),
+    tiles: [{ lab: tr("Dagen"), v: r.days.length, unit: "" }, { lab: tr("Oefeningen"), v: ex.length, unit: "" }, { lab: tr("Sets"), v: ex.reduce((a, e) => a + (parseInt(e[1], 10) || 0), 0), unit: "" }],
+    rows: r.days.map(d => [tr(d.n), tr(`${d.ex.length} oefeningen`), ""]), pr: "", prLabel: "", rtl: document.documentElement.dir === "rtl" };
+  shareStory($("frShare").querySelector(".share-out"), { date: "routine", story });
 }
 // The folding blocks in Delen: what you opened or closed stays (prefs.folds). An invitation opens its block.
 const FOLDS = { linksSec: false, hypeFold: true, evFold: false };

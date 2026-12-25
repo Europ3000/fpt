@@ -213,7 +213,7 @@ Phone-first training app (Dutch source text, translated in the page to 13 more l
 - Own challenge (`src/js/own-chal.js`): you choose name, what counts (training days, cardio km, ticking it off yourself) and the length.
   `prefs.own[id] = {n, t, v, from, to, ticks}`. `#own=<packed>` is a friend's invitation with the same dates (`cleanOwn`, untrusted), waiting
   in `fpt.ownIn`. Invites: WhatsApp (text + link) or Instagram (story picture, link to the clipboard), also for the monthly one.
-- Delen folds (`<details class="fold">`, `setFolds`, `prefs.folds`): Gekoppelde apps (closed, right under Deel je training), Challenges
+- Delen folds (`<details class="fold">`, `setFolds`, `prefs.folds`): Gekoppelde apps (closed, right under Training of routine delen), Challenges
   (open), Evenementen (closed).
 
 ## Evenementen (Delen)

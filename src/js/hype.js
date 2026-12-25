@@ -306,7 +306,7 @@ const wireYear = box => box.querySelectorAll("[data-year]").forEach(b => b.oncli
 // Delen: everything there is now, plus the badges you earned.
 function renderHype(){
   const box = $("frHype"), y = yearReady(), won = chalBadges();
-  // "Zelf een challenge maken" sits beside the first "Ik doe mee"; joined every month already, it stays with your own ones.
+  // "Zelf challenge maken" sits beside the first "Ik doe mee"; joined every month already, it stays with your own ones.
   const months = chalList(), free = months.find(m => !chalState(m).joined);
   box.innerHTML = `${y ? yearCard(y) : ""}<h3>Challenge van de maand</h3>${months.map(m => chalCard(m, m === free ? ownNewBtn() : "")).join("")}
     ${ownBlock(!free)}

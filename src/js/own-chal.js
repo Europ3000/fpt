@@ -25,11 +25,10 @@ function ownCard(id, c){
     ${c.to < today() ? "" : chalButtons("data-oc")}
     <button class="reset" type="button" data-oc="stop">${c.to < today() ? "Verwijderen" : "Stoppen met deze challenge"}</button></div>`;
 }
-const ownNewBtn = () => `<button type="button" class="save" data-ownnew aria-expanded="${ownForm}">Zelf een challenge maken</button>`;
+const ownNewBtn = () => `<button type="button" class="save" data-ownnew aria-expanded="${ownForm}">Zelf challenge maken</button>`;
 function ownBlock(withButton){
   const inn = ownWaiting();
-  return `<h3>Eigen challenge</h3>
-    ${inn ? `<div class="ch-card own-invite"><div class="ch-top"><span class="ch-ic" aria-hidden="true">🎯</span><div><b translate="no">${esc(inn.n)}</b><small><span translate="no">${esc(inn.who)}</span> <span>daagt je uit</span></small></div></div>
+  return `${inn ? `<div class="ch-card own-invite"><div class="ch-top"><span class="ch-ic" aria-hidden="true">🎯</span><div><b translate="no">${esc(inn.n)}</b><small><span translate="no">${esc(inn.who)}</span> <span>daagt je uit</span></small></div></div>
       <p class="note">${esc(`${inn.v} ${inn.t === "km" ? "km" : "dagen"}`)} · ${esc(tr(OWN_TYPES[inn.t]))} · ${esc(shortDate(inn.from))} – ${esc(shortDate(inn.to))}</p>
       <button class="save" type="button" data-ownin="join">Ik doe mee</button><button class="reset" type="button" data-ownin="no">Niet nu</button></div>` : ""}
     ${ownList().map(([id, c]) => ownCard(id, c)).join("")}
