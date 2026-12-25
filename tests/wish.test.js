@@ -99,3 +99,39 @@ test("mobiliteit als tweede training past bij de eerste", async () => {
   const a = await loadApp({});
   assert.deepEqual(JSON.parse(a.ev(`JSON.stringify([["run", 0], ["pp2", 0], ["pp2", 1], ["ppl", 2]].map(([s, d]) => addonDay(findScheme("mobility"), findScheme(s), d)))`)), [2, 0, 1, 2]);
 });
+
+// Zinnen zoals nieuwe bezoekers ze typen: [taal, zin, onderwerpen].
+const SAID = [
+  ["nl", "geen cardio, alleen gewichten", "str"], ["nl", "ik haat lopen, liever fietsen", "bike"], ["nl", "hardlpen leren, 3 keer per week", "run"],
+  ["nl", "ik wil mijn eerste 10 kilometer lopen", "run"], ["nl", "een paar keer per week baantjes trekken", "swim"], ["nl", "ik wil kunnen optrekken", "str"],
+  ["nl", "om de dag een half uurtje bewegen", "fit"], ["nl", "droog trainen en sixpack krijgen", "str,core,walk"], ["nl", "ik wil zeer graag sterker worden, ook mijn rug", "str"],
+  ["nl", "niet lopen want mijn knieën doen zeer, wel zwemmen", "kine-pfps,swim"], ["nl", "ik heb zere schouders van het bureauwerk", "kine-shoulder"],
+  ["nl", "mijn enkel verzwikt bij het padellen", "kine-ankle,sp-racket"],
+  ["en", "i don't want to run, i like cycling", "bike"], ["en", "not into yoga but i need to stretch", "mob"], ["en", "start runing, never done it before", "run"],
+  ["en", "strenght training twice a week", "str"], ["en", "sore lower back from sitting all day", "kine-lowback"], ["en", "i've got a bad shoulder", "kine-shoulder"],
+  ["en", "sciatica is killing me", "kine-lowback"], ["en", "shin splints from running", "kine-shin,run"], ["en", "i play footy on sundays", "sp-football"],
+  ["en", "peloton and rowing machine", "bike,row"], ["en", "tone my legs without running", "str"],
+  ["fr", "muscu le lundi et le jeudi", "str"], ["fr", "je ne veux pas courir, plutôt du vélo", "bike"], ["es", "no quiero correr, prefiero la bici", "bike"],
+  ["de", "kein cardio, nur gewichte", "str"], ["it", "mi fa male il ginocchio", "kine-pfps"], ["pt", "jogo futebol", "sp-football"],
+  ["pt", "não quero correr, prefiro bicicleta", "bike"], ["ru", "без кардио, только железо", "str"], ["ru", "не хочу бегать, лучше велосипед", "bike"],
+  ["zh", "不做有氧，只举铁", "str"], ["ar", "لا أريد الجري، أفضل الدراجة", "bike"], ["ar", "ركبتي تؤلمني", "kine-pfps"], ["ar", "ابي انحف", "str,walk"],
+  ["hi", "पेट कम करना है", "core,str,walk"], ["tr", "dizlerim ağrıyor", "kine-pfps"], ["id", "ga mau lari, sepedaan aja", "bike"], ["id", "main bola", "sp-football"]
+];
+
+test("zinnen van nieuwe bezoekers geven de juiste onderwerpen", async () => {
+  const a = await loadApp({});
+  for (const [lang, text, on] of SAID) assert.deepEqual(read(a, text, lang).on.sort(), on.split(",").sort(), text);
+  assert.equal(read(a, "twice a week swimming", "en").n, 2);
+});
+
+test("een operatie, breuk of scheur geeft nooit zelf een kineprogramma", async () => {
+  const a = await loadApp({});
+  for (const [lang, text] of [["nl", "vorig jaar kruisband geopereerd, mijn knie doet nog pijn"], ["nl", "meniscus gescheurd"], ["nl", "nieuwe heup sinds maart"],
+    ["en", "had acl surgery in june and it still hurts"], ["en", "i broke my ankle last month"], ["en", "tore my rotator cuff"],
+    ["es", "me rompí el tobillo"], ["es", "me operaron la rodilla"], ["de", "kreuzbandriss letztes jahr"], ["de", "muskelriss im rücken"], ["ar", "أجريت عملية في الركبة"]]){
+    const r = read(a, text, lang);
+    assert.equal(r.op, true, text);
+    assert.deepEqual(r.on.filter(k => k.startsWith("kine-")), [], text);
+  }
+  assert.ok(!read(a, "أجريت عملية في الركبة", "ar").on.includes("run"));   // "أجريت" is geen "جري" (lopen)
+});
