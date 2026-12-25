@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-oeijs0dlzJ9krjxn+UXjGBcQAgDjBsy0697V6sKZkO8=' 'sha256-iaVox6+0fuV/YUbH5zaG7eslsbewnX79rCm7yIc+efU=' 'sha256-h1iqiTKwhmks5OCH0ShMxTaNZXqihtyIJQdfX3ivDVo='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-oeijs0dlzJ9krjxn+UXjGBcQAgDjBsy0697V6sKZkO8=' 'sha256-5sZkeuHreYQhKAUDNaMdVtLt0bdhpA/3V0w4X1srGCo=' 'sha256-r2KWXyekmzLHaqI9Ho/IXbVHlQBRDVCbvbVL4Wo879Y='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=80cf471c66">
+<link rel="preload" as="script" href="app.js?v=daba17c6a0">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi", "tr", "id", "ja"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=8e249d00e0", "fr": "i18n/fr.js?v=bebd74f28d", "es": "i18n/es.js?v=a342e2f0e5", "de": "i18n/de.js?v=fb58963cef", "it": "i18n/it.js?v=255609e614", "pt": "i18n/pt.js?v=c7e48e1dcf", "ru": "i18n/ru.js?v=d5d61d4c47", "zh": "i18n/zh.js?v=560006d5e1", "ar": "i18n/ar.js?v=464cf881d3", "hi": "i18n/hi.js?v=ea3cb269ce", "tr": "i18n/tr.js?v=903007ea13", "id": "i18n/id.js?v=2bf0b00141", "ja": "i18n/ja.js?v=425462fad0"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=d93c51e36f", "fr": "i18n/fr.js?v=97256edc1e", "es": "i18n/es.js?v=8a27dbb39c", "de": "i18n/de.js?v=bb2b7378cf", "it": "i18n/it.js?v=658f8ee5b0", "pt": "i18n/pt.js?v=f8395e6dbc", "ru": "i18n/ru.js?v=6560ea5c8e", "zh": "i18n/zh.js?v=3fdd2c8a34", "ar": "i18n/ar.js?v=b8653b67d8", "hi": "i18n/hi.js?v=7f003368ca", "tr": "i18n/tr.js?v=cf2c17317b", "id": "i18n/id.js?v=5c30a97a88", "ja": "i18n/ja.js?v=3c0edd06e2"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -1535,6 +1535,26 @@ body.rest-each #restBar{display:none}
 .ex .ex-nl{color:var(--blue)}
 /* plus and minus for kg and reps */
 .ex .pill{background:var(--blue-soft);border-color:transparent;color:var(--blue)}
+/* ---------- Your trainer: the figure with its speech balloon (tour and Planning), see js/trainer.js ---------- */
+.trainer-row{display:flex;align-items:center;gap:14px}
+.trainer-fig{flex:none;width:76px;height:76px;display:block;overflow:visible}
+.trainer-say{position:relative;flex:1;min-width:0;margin:0;padding:11px 14px;border-radius:14px;background:var(--paper);border:1.5px solid var(--line);color:var(--ink);font-size:.95rem;line-height:1.4}
+.trainer-say::before{content:"";position:absolute;top:50%;inset-inline-start:-7.5px;width:12px;height:12px;margin-top:-6px;background:inherit;border:inherit;border-width:0 0 1.5px 1.5px;transform:rotate(45deg)}
+[dir=rtl] .trainer-say::before{transform:rotate(-135deg)}
+.trainer-say>*{margin:0}
+.wl-slide .trainer-say h2{font-size:1.35rem}
+.wl-slide .trainer-say>*+*{margin-top:6px}
+.trainer-goal{margin:12px 0 0;font-size:.88rem;color:var(--muted)}
+.trainer-goal b{color:var(--ink)}
+.trainer-week{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-top:10px;color:var(--muted)}
+.trainer-dots{display:flex;gap:5px}
+.trainer-dots i{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--muted)}
+.trainer-dots i.on{background:#15803d;border-color:#15803d}
+.trainer-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.trainer-btns .ghost{min-height:44px}
+.trainer-arm{transform-origin:82px 58px}
+@media (prefers-reduced-motion:no-preference){.trainer-fig.hi .trainer-arm{animation:trainer-wave .5s ease-in-out 4 alternate}}
+@keyframes trainer-wave{to{transform:rotate(16deg)}}
 /* Animated example */
 /* A small gym: a wall lit from above and a floor that runs on under the caption */
 .demo-stage{--dm-wall:color-mix(in srgb,var(--teal-soft) 50%,var(--card));--dm-wall2:color-mix(in srgb,var(--ink) 6%,var(--paper));
@@ -2406,6 +2426,13 @@ h1,h2,h3{overflow-wrap:anywhere}
 
   <section class="log" id="planView" hidden>
     <div class="log" id="planBody">
+      <section class="panel mod" data-mod="trainer">
+        <div class="mod-head">
+          <button class="mod-toggle" type="button" aria-expanded="true"><h2>Je trainer</h2><span class="chev" aria-hidden="true">▾</span></button>
+          <span class="mod-order"><button class="mod-order-btn mod-order-toggle" type="button" aria-label="Volgorde aanpassen" title="Volgorde aanpassen"><span aria-hidden="true">⌃</span><span aria-hidden="true">⌄</span></button><button class="mod-order-btn mod-up" type="button" aria-label="Omhoog" title="Omhoog" hidden>▲</button><button class="mod-order-btn mod-down" type="button" aria-label="Omlaag" title="Omlaag" hidden>▼</button></span>
+        </div>
+        <div class="mod-body" id="trainerBody"></div>
+      </section>
       <section class="panel mod" data-mod="week">
         <div class="mod-head">
           <button class="mod-toggle" type="button" aria-expanded="true"><h2>Weekplanning</h2><span class="chev" aria-hidden="true">▾</span></button>
@@ -2729,9 +2756,8 @@ h1,h2,h3{overflow-wrap:anywhere}
         <p class="note">Geen medisch advies. Straalt de pijn uit of verlies je kracht, ga dan eerst naar je arts.</p>
       </section>
       <section class="wl-slide wl-wish" data-wl="kies">
-        <p class="wl-kicker">Jouw start</p>
-        <h2>Wat brengt je hier?</h2>
-        <p>Vertel het in je eigen woorden. FPT kiest je routines, zet ze in je week en toont je hoe.</p>
+        <div class="trainer-row"><span data-trainer="hi"></span><div class="trainer-say"><p>Hoi, ik ben je FPT-trainer.</p><h2>Wat brengt je hier?</h2></div></div>
+        <p>Vertel het in je eigen woorden. Ik kies je routines en zet ze in je week.</p>
         <div class="wl-wishbox"><textarea id="wlWish" rows="3" maxlength="300" enterkeyhint="done" aria-label="Wat wil je bereiken?" placeholder="Bv. ik wil mijn loopconditie verbeteren en combineren met wat kracht, core en stretchen."></textarea><button class="wl-wishx" type="button" id="wlWishClear" aria-label="Wissen" hidden>×</button></div>
         <div class="wl-wishpart" id="wlExBox"><p class="note">Of begin met een voorbeeld:</p><div class="wl-exs" id="wlExs" role="group" aria-label="Voorbeelden"></div></div>
         <div class="wl-wishpart" id="wlGot" hidden>
@@ -2743,13 +2769,13 @@ h1,h2,h3{overflow-wrap:anywhere}
         <p class="note wl-private">Je antwoord blijft op dit toestel.</p>
       </section>
       <section class="wl-slide wl-done" data-wl="klaar">
-        <p class="wl-kicker">Jouw start</p>
-        <h2>Je week staat klaar</h2>
+        <div class="trainer-row"><span data-trainer="yay"></span><div class="trainer-say"><h2>Je week staat klaar</h2><p>Je vindt me terug in Planning. Daar volg ik je week en stuur ik bij als het nodig is.</p></div></div>
         <div class="wd-pick" id="wlDoneWeek" aria-hidden="true"></div>
         <ul class="wl-donelist" id="wlDoneList"></ul>
         <p class="note" id="wlDoneNote"></p>
         <button class="ghost wl-film" type="button" id="wlFilm"><span aria-hidden="true">▶</span> <span>Toon het nog eens</span></button>
         <p class="note">Iets anders? Ga terug en pas je antwoord aan.</p>
+        <p class="note wl-need" id="wlSwap" hidden>Dit vervangt je huidige weekplanning. Je logboek blijft.</p>
       </section>
       <section class="wl-slide" data-wl="sets">
         <p class="wl-kicker">Training</p>
@@ -2972,6 +2998,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=80cf471c66"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=daba17c6a0"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

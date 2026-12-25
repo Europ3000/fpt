@@ -228,11 +228,11 @@ function renderLangSlide(){
 // language choice) and has extra slides (WL_MORE) on the features and the planning tools. The first start stays short.
 const WL_SKIP = ["summary", "inzicht", "goal", "start"], WL_MORE = ["schema", "planning", "knoppen", "eigen", "oefening", "meer", "volgen", "kalender", "vast", "doelen", "gegevens"];
 const WL_SKIP_FIRST = [...WL_SKIP, ...WL_MORE], WL_SKIP_REPLAY = ["lang", "kies", "klaar", ...WL_SKIP];   // the replay leaves your scheme and planning alone
-let wlReplay = false;
+let wlReplay = false, wlAsk = false;   // wlAsk: only the trainer's question again, opened from Planning (trainerAsk)
 const wlSex = () => $("wSex").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === sexOf()));
 const wlSlides = () => [...document.querySelectorAll(".wl-slide")].filter(sl => !sl.hidden);
-function showWelcome(replay){
-  wlReplay = !!replay;
+function showWelcome(replay, ask){
+  wlReplay = !!replay; wlAsk = !!ask;
   wlEmpty(); wlBase = null; $("wlWish").value = ""; renderWish(); wlExamples();
   $("wlGoals").innerHTML = goalButtons();
   showWelcome.wire();
@@ -248,7 +248,8 @@ function showWelcome(replay){
   $("wlLogo").innerHTML = document.querySelector(".brand .logo").outerHTML;
   $("wlIntro").textContent = wlReplay ? "Dit is de volledige uitleg, met alle functies en planningstools." : "Eerst zie je kort wat er kan. Daarna vertel je wat je wil bereiken en zet FPT je week klaar.";
   const skip = replay ? WL_SKIP_REPLAY : WL_SKIP_FIRST;
-  document.querySelectorAll(".wl-slide").forEach(sl => { sl.hidden = skip.includes(sl.dataset.wl); });
+  document.querySelectorAll(".wl-slide").forEach(sl => { sl.hidden = wlAsk ? !["kies", "klaar"].includes(sl.dataset.wl) : skip.includes(sl.dataset.wl); });
+  $("wlFilm").hidden = wlAsk; $("wlSwap").hidden = !wlAsk || !planCount();
   $("wlDots").innerHTML = wlSlides().length > 9 ? "" : wlSlides().map(() => "<i></i>").join("");   // the full tour: no room for dots on a phone, the count on top is enough
   $("welcome").hidden = false;
   wlPictures();
@@ -276,7 +277,7 @@ function wlGo(i){
   const slides = wlSlides(), n = slides.length;
   wlAt = Math.max(0, Math.min(n - 1, i));
   // Past "Wat brengt je hier?" only with an answer, and through the film (once per week it sets up); swiping and the arrow keys too.
-  const kies = slides.findIndex(sl => sl.dataset.wl === "kies"), film = !wlReplay && kies >= 0 && wlAt > kies && wlReady() && filmSeen !== wlSig();
+  const kies = slides.findIndex(sl => sl.dataset.wl === "kies"), film = !wlReplay && !wlAsk && kies >= 0 && wlAt > kies && wlReady() && filmSeen !== wlSig();
   if (!wlReplay && kies >= 0 && (film || !wlReady())) wlAt = Math.min(wlAt, kies);
   if (slides[wlAt].dataset.wl === "klaar") renderDone();
   if (slides[wlAt].dataset.wl === "start") welcomeSchemeList();   // follows the goal picked a few slides earlier
@@ -291,8 +292,9 @@ function wlGo(i){
   $("wlBack").hidden = !wlAt;
   const id = slides[wlAt].dataset.wl, last = wlAt === n - 1;
   $("welcomeSkip").style.visibility = id === "lang" || id === "hero" || (last && wlReplay) ? "hidden" : "";   // first pick a language; the welcome slide has its own skip button
-  $("wlNext").hidden = last && !wlReplay;   // the first open ends with its own start button
-  $("wlNext").textContent = last ? "Klaar" : id === "kies" ? "Stel mijn week in" : "Volgende";
+  $("welcomeSkip").textContent = wlAsk ? "Annuleren" : "Overslaan";
+  $("wlNext").hidden = last && !wlReplay && !wlAsk;   // the first open ends with its own start button
+  $("wlNext").textContent = last ? (wlAsk ? "Zet in mijn planning" : "Klaar") : id === "kies" && !wlAsk ? "Stel mijn week in" : "Volgende";
   wlGate();
   if (film) filmStart();
 }
@@ -302,15 +304,16 @@ function openingDone(now){
   if (now) return end();
   c.add("first-out"); setTimeout(end, 500);
 }
-function closeWelcome(){ openingDone(); wlLook(false); $("welcome").hidden = true; wlApply(); if (!lsGet("ppl.welcomed", false) || !(prefs.dev || {})["ppl.welcomed"]) devSet("ppl.welcomed", true); }
+// From Planning only the last button (done) puts the new week in place; every other way out leaves your planning as it was.
+function closeWelcome(done){ if (wlAsk && done !== true) wlEmpty(); wlAsk = false; openingDone(); wlLook(false); $("welcome").hidden = true; wlApply(); if (!lsGet("ppl.welcomed", false) || !(prefs.dev || {})["ppl.welcomed"]) devSet("ppl.welcomed", true); }
 // "Over jou": the answers go through the same saving as the profile in Instellingen.
 $("wHeightIn").addEventListener("change", () => $("wHeight").dispatchEvent(new Event("change")));
 [["wBirth", "pBirth"], ["wHeight", "pHeight"], ["wWeight", "pWeight"]].forEach(([w, p]) => $(w).addEventListener("change", () => { $(p).value = $(w).value; if (w === "wHeight") $("pHeightIn").value = $("wHeightIn").value; saveProfileField(p); if (w === "wBirth") $("wAgeNote").textContent = ageNote(prefs.profile || {}); }));
-$("wlNext").onclick = () => { if (document.activeElement && document.activeElement.closest(".wl-fields")) document.activeElement.blur(); if (wlAt === wlSlides().length - 1) closeWelcome(); else wlGo(wlAt + 1); };
+$("wlNext").onclick = () => { if (document.activeElement && document.activeElement.closest(".wl-fields")) document.activeElement.blur(); if (wlAt === wlSlides().length - 1) closeWelcome(true); else wlGo(wlAt + 1); };
 $("wlBack").onclick = () => wlGo(wlAt - 1);
 $("wSex").onclick = e => { const b = e.target.closest("button"); if (!b) return; $("pSex").querySelector(`[data-v="${b.dataset.v}"]`).click(); wlSex(); };
 // Overslaan: the first open still ends on Vandaag (with Push / Pull if nothing was chosen), the replay just closes.
-$("welcomeSkip").onclick = $("wlSkipAll").onclick = () => wlReplay ? closeWelcome() : obStart();
+$("welcomeSkip").onclick = $("wlSkipAll").onclick = () => wlReplay || wlAsk ? closeWelcome() : obStart();
 $("welcome").addEventListener("keydown", e => {
   const rtl = document.documentElement.dir === "rtl", typing = e.target.closest("input,textarea,select");
   if (typing && e.key.startsWith("Arrow")) return;

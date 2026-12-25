@@ -219,6 +219,15 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
   reduced motion every caption waits for Volgende. Then slide `klaar`. The tour does not go past `kies` without an answer, only Overslaan does.
   `wlApply` puts the week in place when the tour closes; finishing or skipping ends on Vandaag (`obStart`).
 
+## Trainer (`src/js/trainer.js`, `src/css/trainer.css`)
+
+- The figure (`trainerSvg(mood)`) asks "Wat brengt je hier?" in the tour (`[data-trainer]` in the slides `kies` and `klaar`) and has the first block of Planning
+  (`data-mod="trainer"`). `trainerSay` picks one remark with fixed rules, first match wins: no plan, lighter week, deload (`deloadReason`), two weeks with at most
+  60% of the plan done, week complete, missed training, on track. Weeks before the plan or the last answer never count (`trainerSince`).
+- "Mijn doel is veranderd" (`trainerAsk`) = `showWelcome(false, true)`: only `kies` and `klaar`, without the film; only the last button changes the planning (`wlAsk`).
+- `prefs.trainer = {on, at, snooze}`: topics of the answer (never the typed text), its day, "Laat zo" until. `trainerOk()` is the one place for a later paid
+  version; whether someone paid must then come from the server, never from `prefs`. Tests: `tests/trainer.test.js`.
+
 ## Hypes: jaaroverzicht en challenge (`src/js/hype.js`)
 
 - "Jouw FPT-jaar" (`openYear`): from 15 December to 31 January (`yearNow`), with at least `YEAR_MIN` trainings. `yearData` counts, `yearFilm(o, fam)`

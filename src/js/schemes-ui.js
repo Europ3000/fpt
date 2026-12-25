@@ -14,7 +14,7 @@ function showPage(p){
 }
 
 // Planning: week plan, calendar and goals
-function renderPlanning(){ placeRunDays(); renderWeek(); renderCalendar(); renderGoals(); renderProfile(); }
+function renderPlanning(){ placeRunDays(); renderTrainer(); renderWeek(); renderCalendar(); renderGoals(); renderProfile(); }
 function scheme(){ const all = allSchemes(); return all.find(s => s.id === view.scheme) || all[0]; }
 
 // Exercises you added to an old scheme's days (e.g. pull-ups first) move onto the new days:

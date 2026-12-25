@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="css/pages.css">
 <link rel="stylesheet" href="css/run-data.css">
 <link rel="stylesheet" href="css/welcome.css">
+<link rel="stylesheet" href="css/trainer.css">
 <link rel="stylesheet" href="css/demo.css">
 <link rel="stylesheet" href="css/keypad.css">
 <link rel="stylesheet" href="css/style-retro.css">
@@ -354,6 +355,13 @@
 
   <section class="log" id="planView" hidden>
     <div class="log" id="planBody">
+      <section class="panel mod" data-mod="trainer">
+        <div class="mod-head">
+          <button class="mod-toggle" type="button" aria-expanded="true"><h2>Je trainer</h2><span class="chev" aria-hidden="true">▾</span></button>
+          <span class="mod-order"><button class="mod-order-btn mod-order-toggle" type="button" aria-label="Volgorde aanpassen" title="Volgorde aanpassen"><span aria-hidden="true">⌃</span><span aria-hidden="true">⌄</span></button><button class="mod-order-btn mod-up" type="button" aria-label="Omhoog" title="Omhoog" hidden>▲</button><button class="mod-order-btn mod-down" type="button" aria-label="Omlaag" title="Omlaag" hidden>▼</button></span>
+        </div>
+        <div class="mod-body" id="trainerBody"></div>
+      </section>
       <section class="panel mod" data-mod="week">
         <div class="mod-head">
           <button class="mod-toggle" type="button" aria-expanded="true"><h2>Weekplanning</h2><span class="chev" aria-hidden="true">▾</span></button>
@@ -677,9 +685,8 @@
         <p class="note">Geen medisch advies. Straalt de pijn uit of verlies je kracht, ga dan eerst naar je arts.</p>
       </section>
       <section class="wl-slide wl-wish" data-wl="kies">
-        <p class="wl-kicker">Jouw start</p>
-        <h2>Wat brengt je hier?</h2>
-        <p>Vertel het in je eigen woorden. FPT kiest je routines, zet ze in je week en toont je hoe.</p>
+        <div class="trainer-row"><span data-trainer="hi"></span><div class="trainer-say"><p>Hoi, ik ben je FPT-trainer.</p><h2>Wat brengt je hier?</h2></div></div>
+        <p>Vertel het in je eigen woorden. Ik kies je routines en zet ze in je week.</p>
         <div class="wl-wishbox"><textarea id="wlWish" rows="3" maxlength="300" enterkeyhint="done" aria-label="Wat wil je bereiken?" placeholder="Bv. ik wil mijn loopconditie verbeteren en combineren met wat kracht, core en stretchen."></textarea><button class="wl-wishx" type="button" id="wlWishClear" aria-label="Wissen" hidden>×</button></div>
         <div class="wl-wishpart" id="wlExBox"><p class="note">Of begin met een voorbeeld:</p><div class="wl-exs" id="wlExs" role="group" aria-label="Voorbeelden"></div></div>
         <div class="wl-wishpart" id="wlGot" hidden>
@@ -691,13 +698,13 @@
         <p class="note wl-private">Je antwoord blijft op dit toestel.</p>
       </section>
       <section class="wl-slide wl-done" data-wl="klaar">
-        <p class="wl-kicker">Jouw start</p>
-        <h2>Je week staat klaar</h2>
+        <div class="trainer-row"><span data-trainer="yay"></span><div class="trainer-say"><h2>Je week staat klaar</h2><p>Je vindt me terug in Planning. Daar volg ik je week en stuur ik bij als het nodig is.</p></div></div>
         <div class="wd-pick" id="wlDoneWeek" aria-hidden="true"></div>
         <ul class="wl-donelist" id="wlDoneList"></ul>
         <p class="note" id="wlDoneNote"></p>
         <button class="ghost wl-film" type="button" id="wlFilm"><span aria-hidden="true">▶</span> <span>Toon het nog eens</span></button>
         <p class="note">Iets anders? Ga terug en pas je antwoord aan.</p>
+        <p class="note wl-need" id="wlSwap" hidden>Dit vervangt je huidige weekplanning. Je logboek blijft.</p>
       </section>
       <section class="wl-slide" data-wl="sets">
         <p class="wl-kicker">Training</p>
@@ -942,6 +949,7 @@
 <script src="js/wish-data.js"></script>
 <script src="js/wish.js"></script>
 <script src="js/tour-film.js"></script>
+<script src="js/trainer.js"></script>
 <script src="js/settings-recovery.js"></script>
 <script src="js/week.js"></script>
 <script src="js/running.js"></script>
