@@ -333,7 +333,10 @@ function openingDone(now){
   c.add("first-out"); setTimeout(end, 500);
 }
 // From Planning only the last button (done) puts the new week in place; every other way out leaves your planning as it was.
-function closeWelcome(done){ if (wlAsk && done !== true) wlEmpty(); wlAsk = false; openingDone(); wlLook(false); $("welcome").hidden = true; wlApply(); if (!lsGet("ppl.welcomed", false) || !(prefs.dev || {})["ppl.welcomed"]) devSet("ppl.welcomed", true); }
+function closeWelcome(done){
+  if (location.hash === "#welkom") try { history.replaceState(null, "", location.pathname + location.search); } catch {}
+  if (window.FPT_TOUR) return location.reload();   // the slides from the link #welkom: back to your own app and data
+  if (wlAsk && done !== true) wlEmpty(); wlAsk = false; openingDone(); wlLook(false); $("welcome").hidden = true; wlApply(); if (!lsGet("ppl.welcomed", false) || !(prefs.dev || {})["ppl.welcomed"]) devSet("ppl.welcomed", true); }
 // "Over jou": the answers go through the same saving as the profile in Instellingen.
 $("wHeightIn").addEventListener("change", () => $("wHeight").dispatchEvent(new Event("change")));
 [["wBirth", "pBirth"], ["wHeight", "pHeight"], ["wWeight", "pWeight"]].forEach(([w, p]) => $(w).addEventListener("change", () => { $(p).value = $(w).value; if (w === "wHeight") $("pHeightIn").value = $("wHeightIn").value; saveProfileField(p); if (w === "wBirth") $("wAgeNote").textContent = ageNote(prefs.profile || {}); }));
@@ -341,6 +344,9 @@ $("wlNext").onclick = () => { if (document.activeElement && document.activeEleme
 $("wlBack").onclick = () => wlGo(wlAt - 1);
 $("wSex").onclick = e => { const b = e.target.closest("button"); if (!b) return; $("pSex").querySelector(`[data-v="${b.dataset.v}"]`).click(); wlSex(); };
 // Overslaan: the first open still ends on Vandaag (with Push / Pull if nothing was chosen), the replay just closes.
+// fptfit.app/#welkom, also from Instellingen: the slides of a new visitor (the script in the head keeps your data out of it)
+addEventListener("hashchange", () => { if (location.hash === "#welkom") location.reload(); });
+$("showFirstBtn").onclick = () => { location.hash = "welkom"; };
 $("welcomeSkip").onclick = $("wlSkipAll").onclick = () => wlReplay || wlAsk ? closeWelcome() : obStart();
 $("welcome").addEventListener("keydown", e => {
   const rtl = document.documentElement.dir === "rtl", typing = e.target.closest("input,textarea,select");

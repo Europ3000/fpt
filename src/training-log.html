@@ -6,7 +6,16 @@
   h.setAttribute("data-style", ["retro", "plain", "future"].includes(s) ? s : "plain");
   if (t !== "system") h.setAttribute("data-theme", t);
   // A new device: the FPT opening screen (#opening) from the first paint on, until the tour closes (move.js decides for good).
-  try { if (!["ppl.welcomed", "ppl.log", "ppl.records", "fpt.sb"].some(k => (localStorage.getItem(k) || "").length > 2)
+  const known = () => ["ppl.welcomed", "ppl.log", "ppl.records", "fpt.sb"].some(k => (localStorage.getItem(k) || "").length > 2);
+  // #welkom: the welcome slides as a new visitor sees them. The whole page then runs on an empty storage in memory, so your own data,
+  // login and planning are neither read nor written; closing the tour loads your own app again (closeWelcome).
+  try { if (location.hash === "#welkom" && known()) {
+    const lang = localStorage.getItem("ppl.lang"), mem = () => { const m = new Map(); return { getItem: k => m.has(String(k)) ? m.get(String(k)) : null, setItem: (k, v) => { m.set(String(k), String(v)); }, removeItem: k => { m.delete(String(k)); }, clear: () => m.clear(), key: i => [...m.keys()][i] ?? null, get length() { return m.size; } }; };
+    for (const n of ["sessionStorage", "localStorage"]) Object.defineProperty(window, n, { value: mem(), configurable: true });
+    if (lang) localStorage.setItem("ppl.lang", lang);
+    window.FPT_TOUR = true; h.setAttribute("data-style", "plain"); h.removeAttribute("data-theme");
+  } } catch {}
+  try { if (!known()
     && !/^#(move=|(.*&)?(access_token|error|error_description)=)/.test(location.hash)) h.classList.add("first"); } catch {} })();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -148,6 +157,7 @@
       <div class="set-row" id="installRow" hidden><span>App installeren</span><button class="save" type="button" id="installBtn" hidden>Installeren</button></div>
       <p class="note" id="installNote" hidden></p>
       <div class="entry-row"><button class="ghost wide sum-btn" type="button" id="settingsSummary">Samenvatting</button><button class="ghost wide sum-btn" type="button" id="showWelcomeBtn">Uitleg opnieuw tonen</button></div>
+      <div class="entry-row"><button class="ghost wide sum-btn" type="button" id="showFirstBtn">Welkomstdia's bekijken</button></div>
     </div>
     <div class="entry-row"><button class="save" type="button" id="settingsClose">Klaar</button></div>
   </section>
