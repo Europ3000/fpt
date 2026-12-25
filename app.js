@@ -4086,6 +4086,14 @@ const WISH_WORDS = {
   "sp-combat": "boks|box!|boxe|boxing|boxeo|kickbox|vechtsport|martial|marciales|marziali|kampfsport|judo|karate|mma!|jiu|taekwondo|бокс!|боксом|единоборств|дзюдо|拳击|格斗|武术|ملاكمة|القتالية|बॉक्सिंग|मुक्केबाज़ी|dovus|tinju|bela diri|ボクシング|格闘技|空手|柔道",
   "sp-ski": "ski!|skien|skier|skiing|skifahr|skilauf|skivakantie|skireis|snowboard|esqui|sciare|лыж|сноуборд|滑雪|تزلج|स्कीइंग|kayak!|スキー|スノーボード"
 };
+// What you want to reach, shown next to the routines that serve it (WISH_GOALS in wish.js); "cond" also puts cardio in the week.
+const WISH_WHY = {
+  cond: "conditie|loopconditie|uithouding|cardio;stamina|endurance|cardio|conditioning;endurance|cardio|condition physique;resistencia|cardio|condicion fisica;ausdauer|cardio|kondition;resistenza|cardio|fiato;resistencia|cardio|condicao fisica;вынослив|кардио;体能|耐力|有氧|体力;تحمل|كارديو;स्टैमिना|कार्डियो;dayanikl|kondisyon|kardiyo;stamina|kardio|kebugaran;体力|持久力|有酸素",
+  stress: "stress|ontspan|piekeren;stress|relax|calm|anxi;stress|detend|detente|relax;estres|relaj;stress|entspann;stress|rilass;stress|estresse|relax;стресс|рассла;压力|放松|减压;توتر|استرخاء;तनाव|स्ट्रेस;stres|rahatla;stres|rileks|relaks;ストレス|リラックス",
+  sleep: "slaap|slapen!;sleep;sommeil|dormir;dormir;schlaf;dormire|sonno;dormir;сон!|спать;睡眠|睡觉;النوم|أنام|انام;नींद;uyku|uyumak|uyuyam;tidur;睡眠|眠り",
+  supple: "soepel|lenig|stijf|stijve;supple|stiff|flexib;soupl|assoupl|raide;flexib|elasticidad|rigid;bewegl|flexib|steif;flessib|rigid;flexib|rigid;гибк|гибче;柔韧|柔软|僵硬;مرونة;लचील|लचक;esne;lentur|fleksib|kaku;柔軟|柔らか",
+  health: "gezond;health;sante;salud;gesund;salute;saude;здоров;健康;صحتي|صحة;सेहत|स्वास्थ्य;saglik;sehat;健康"
+};
 // Pain: only with one of these words next to a part of the body does FPT put a rehab program in the week.
 const WISH_PAIN = "pijn|last van|blessure|klacht|revalid|doet zeer|doen zeer|zere|verzwik|verstuik|hielspoor|tennisarm|ischias;pain|ache|hurt|injur|rehab|sore|sprain|twisted|bad knee|bad back|bad shoulder|bad hip|bad ankle|bad neck|sciatic|fasciitis|shin splint|tennis elbow;mal au|mal aux|mal de|mal a |douleur|bless;dolor|duele|lesion|molestia;schmerz|verletz|beschwerd|weh!;dolor|mal di|male a|infortun|fa male|fanno male;dor!|dores|lesao|doi!;боль|боли|болит|болят|травм;痛|疼|受伤;ألم|آلام|إصابة|وجع|تؤلم|يؤلم|يوجع|توجع|الم في;दर्द|चोट;agri|sakatl;nyeri|sakit|cedera;痛|ケガ|怪我";
 // After surgery, a fracture or a tear FPT does not pick a program itself: healing time and your physiotherapist come first.
@@ -4153,6 +4161,20 @@ const WISH_LABEL = { run: "Lopen", bike: "Fietsen", swim: "Zwemmen", walk: "Wand
 const WISH_ID = { mob: "mobility", calm: "mind-breath", med: "mind-med", fit: "ath" };
 const WISH_BASIC = ["str", "run", "walk", "bike", "core", "mob", "yoga", "fit"];   // always there to tap
 const WISH_EXTRA = ["core", "mob", "calm", "med"], WISH_CARDIO = ["run", "bike", "swim", "walk", "row"], WISH_FLAGS = ["mus", "fat", "begin", "home", "out", "tri"];
+// Your goals in words: [key, label, does this topic serve it]. The key is a row of WISH_WHY, a flag (fat, mus) or "pain".
+const WISH_SWEAT = ["zumba", "bootcamp", "crossfit", "hyrox"], isKine = k => /^kine-/.test(k);
+const WISH_GOALS = [
+  ["pain", "Minder pijn", isKine],
+  ["fat", "Afvallen", k => k === "str" || WISH_CARDIO.includes(k) || WISH_SWEAT.includes(k)],
+  ["mus", "Spieren opbouwen", k => k === "str"],
+  ["cond", "Betere conditie", k => k === "fit" || WISH_CARDIO.includes(k) || WISH_SWEAT.includes(k)],
+  ["stress", "Minder stress", k => ["calm", "med", "yoga"].includes(k)],
+  ["sleep", "Beter slapen", k => ["calm", "med", "yoga"].includes(k)],
+  ["supple", "Soepeler worden", k => ["mob", "yoga"].includes(k)],
+  ["health", "Gezond blijven", k => !WISH_EXTRA.includes(k) && !isKine(k)]
+];
+// The goals in the answer that a chosen topic serves: [[label, topics]].
+const wishGoals = (on, r) => WISH_GOALS.filter(g => (r.goals || []).includes(g[0])).map(([, label, fits]) => [label, on.filter(fits)]).filter(g => g[1].length);
 const wishLabel = k => WISH_LABEL[k] || schemeTitle(findScheme(k));
 const WISH_WEEK = { 1: [2], 2: [0, 3], 3: [0, 2, 4], 4: [0, 1, 3, 5], 5: [0, 1, 3, 4, 5], 6: [0, 1, 2, 3, 4, 5], 7: [0, 1, 2, 3, 4, 5, 6] };
 // The cells of the languages that count: yours, English and Dutch (all of them when that finds nothing).
@@ -4189,8 +4211,9 @@ function readWish(text){
   return r.on.length || !t.trim() ? r : wishRead(t, LANGS.map(l => l[0]));
 }
 function wishRead(t, langs){
-  const has = row => wishRe(row, langs).test(t), hits = {};   // topic → where it is first said
-  const find = (k, row) => { for (const m of t.matchAll(wishRe(row, langs))) if (!wishNo(t, m.index, m.index + m[0].length)){ hits[k] = m.index; return; } };
+  const has = row => wishRe(row, langs).test(t), hits = {}, why = {};   // topic (or goal) → where it is first said
+  const find = (k, row, to = hits) => { for (const m of t.matchAll(wishRe(row, langs))) if (!wishNo(t, m.index, m.index + m[0].length)){ to[k] = m.index; return; } };
+  Object.keys(WISH_WHY).forEach(k => find(k, WISH_WHY[k], why));
   Object.keys(WISH_WORDS).forEach(k => find(k, WISH_WORDS[k]));
   const f = Object.fromEntries(WISH_FLAGS.map(k => [k, k in hits]));
   // pain may stand inside a word ("rugpijn"), so without the start of a word
@@ -4207,6 +4230,12 @@ function wishRead(t, langs){
   if (on.includes("med")) drop("calm");
   if ((f.mus || f.home || f.out) && !strong() && (f.mus || !mains().length)) on.unshift("str");
   if (f.fat){ if (!strong()) on.push("str"); if (!cardio()) on.push("walk"); }
+  // A better condition next to something else: cardio you did not say no to, gentle with pain or as a beginner, off a sore leg.
+  if ("cond" in why && !op && mains().length && !cardio() && !on.some(k => WISH_SWEAT.includes(k))){
+    const leg = on.some(k => isKine(k) && !["kine-lowback", "kine-neck", "kine-shoulder", "kine-tennis"].includes(k));
+    const k = (leg ? ["bike", "swim"] : on.some(isKine) || f.begin ? ["walk", "bike"] : ["run", "bike", "walk"]).find(k => !has(WISH_WORDS[k]));
+    if (k){ hits[k] = why.cond; on.push(k); on.sort((a, b) => (hits[a] ?? -1) - (hits[b] ?? -1)); }
+  }
   if (mains().length) drop("fit");
   if (!on.length && !op && (f.begin || Object.keys(parts).length)) on.push("str");
   // "3 dagen per week" = the whole week; "2 keer lopen en 1 keer kracht" = per topic
@@ -4226,7 +4255,8 @@ function wishRead(t, langs){
     if (has(WISH_TWICE)) n = 2;
     else if (!sore && [...t.matchAll(wishRe(WISH_DAILY, langs))].some(m => !wishNo(t, m.index, m.index + m[0].length))) n = 7;
   }
-  return { on, n, wd, want, f, hurt, op, race: on.includes("run") && (has(WISH_RACE) || /\d\s*(?:km|k)(?![\p{L}])/u.test(t)) };
+  const goals = [...Object.keys(why), ...["fat", "mus"].filter(k => f[k]), ...(hurt && !op ? ["pain"] : [])];
+  return { on, n, wd, want, f, goals, hurt, op, race: on.includes("run") && (has(WISH_RACE) || /\d\s*(?:km|k)(?![\p{L}])/u.test(t)) };
 }
 // The weekdays FPT proposes: the ones you named, else as many as you asked, else what suits the number of topics.
 function wishDays(on, r){
@@ -4290,7 +4320,7 @@ function wishPlan(on, r, days){
 // ---------- The slide itself: the answer, the topics FPT read in it, the weekdays, and "Je week staat klaar" after the film ----------
 // The chosen weekdays in the order they come, from today on: your first training is the first of them.
 const wlOrder = days => { const t = wdOf(today()); return [...days].sort((a, b) => (a - t + 7) % 7 - (b - t + 7) % 7); };
-const wishNone = () => ({ on: [], n: 0, wd: [], want: {}, f: {}, hurt: false, op: false, race: false });
+const wishNone = () => ({ on: [], n: 0, wd: [], want: {}, f: {}, goals: [], hurt: false, op: false, race: false });
 // on = topics that are switched on, off = topics that were read or tapped but switched off again, own = you changed the days yourself
 let wlPlan = { r: wishNone(), on: [], off: [], days: [], own: false }, wlBase = null;
 const wlEmpty = () => { wlPlan = { r: wishNone(), on: [], off: [], days: [], own: false }; };
@@ -4330,6 +4360,9 @@ function renderWish(){
     renderWish();
     const again = $("wlTopics").querySelector(`[data-k="${k}"]`); if (again) again.focus({ preventScroll: true });
   });
+  const goals = wishGoals(on, wlPlan.r);
+  $("wlWhy").hidden = !goals.length;
+  $("wlWhy").innerHTML = goals.map(([g, ks]) => `<li><b>${esc(g)}</b> <i aria-hidden="true">→</i> ${ks.map(k => `<span>${esc(wishLabel(k))}</span>`).join(" + ")}</li>`).join("");
   $("wlDays").hidden = !on.length;
   $("wlWd").innerHTML = wlDayCells("button");
   $("wlWd").querySelectorAll("[data-i]").forEach(b => b.onclick = () => {
@@ -4353,10 +4386,10 @@ const wlDayNames = days => wlJoin([...days].sort().map(WD_LONG));
 // After the film: the week, each routine with its days, and what is good to know.
 function renderDone(){
   if (!wlReady()) return;
-  const { r } = wlPlan, p = wlWeekOf();
+  const { r } = wlPlan, p = wlWeekOf(), goals = wishGoals(wlPlan.on, r);
   $("wlDoneWeek").innerHTML = wlDayCells("span");
   $("wlDoneList").innerHTML = p.list.map(x => { const s = findScheme(x.id);
-    return `<li><i style="background:${TRAIN_KINDS[kindOf(s)][1]}" aria-hidden="true"></i><span><b>${esc(schemeTitle(s))}</b><small>${esc(x.extra ? `${wlDayNames(x.days)}, na je eerste training` : wlDayNames(x.days))}</small></span></li>`; }).join("");
+    return `<li><i style="background:${TRAIN_KINDS[kindOf(s)][1]}" aria-hidden="true"></i><span>${goals.some(g => g[1].includes(x.k)) ? `<em>${goals.filter(g => g[1].includes(x.k)).map(g => `<span>${esc(g[0])}</span>`).join(" · ")}</em>` : ""}<b>${esc(schemeTitle(s))}</b><small>${esc(x.extra ? `${wlDayNames(x.days)}, na je eerste training` : wlDayNames(x.days))}</small></span></li>`; }).join("");
   const kine = p.list.some(x => findScheme(x.id).kine);
   $("wlDoneNote").textContent = kine ? "Geen medisch advies. Straalt de pijn uit, verlies je kracht of gaat het niet over? Ga dan eerst naar je arts of kinesitherapeut."
     : r.race ? "Loop je een wedstrijd? Zet ze bij Doelen: dan maakt FPT een loopschema per week." : "Later wijzig je dit in Training en Planning.";

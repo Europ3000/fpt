@@ -222,6 +222,8 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
   `wishPlan` turns them into slots of `prefs.weekMap`: main trainings in turn over the days, core/stretching/breathing as the second training of a day.
   Every routine gets `:n` (its days in turn); the week editor shows the day it stands for (`wmTurnDays`: Push, Pull), and a skipped training moves on.
   Only strength or muscle and nothing else said: Push / Pull, 2 days.
+  `WISH_WHY`/`WISH_GOALS` name the goal behind a routine ("Minder stress → Ademhaling", `wishGoals`), shown on `kies` and `klaar`; "conditie" next to
+  something else always adds cardio (walking with back pain, cycling with a sore leg, nothing you said no to).
   Pain + part of the body = a rehab program (with home strength, no heavy lifts beside it); surgery, a fracture or a tear never gets one automatically.
   A new routine worth finding here: a row in `WISH_WORDS`. The examples must give the same topics in all 14 languages: `tests/wish.test.js`.
 - The film (`src/js/tour-film.js`): "Stel mijn week in" hides the tour card and taps the app's own buttons (Wissel, category, routine, weekdays, Klaar, Planning,

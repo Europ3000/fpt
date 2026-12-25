@@ -119,6 +119,24 @@ test("mobiliteit als tweede training past bij de eerste", async () => {
   assert.deepEqual(JSON.parse(a.ev(`JSON.stringify([["run", 0], ["pp2", 0], ["pp2", 1], ["ppl", 2]].map(([s, d]) => addonDay(findScheme("mobility"), findScheme(s), d)))`)), [2, 0, 1, 2]);
 });
 
+test("conditie telt altijd mee, en elk doel staat bij zijn routine", async () => {
+  const a = await loadApp({});
+  const goals = (t, lang = "nl") => { const r = read(a, t, lang); return JSON.parse(a.ev(`JSON.stringify(wishGoals(${JSON.stringify(r.on)}, ${JSON.stringify(r)}))`)); };
+  assert.deepEqual(goals("lage rugpijn, minder stress, conditie verbeteren"), [["Minder pijn", ["kine-lowback"]], ["Betere conditie", ["walk"]], ["Minder stress", ["calm"]]]);
+  assert.deepEqual(goals("low back pain, less stress, better stamina", "en").map(g => g[1]), [["kine-lowback"], ["walk"], ["calm"]]);
+  assert.deepEqual(read(a, "kracht en conditie").on, ["str", "run"]);
+  assert.deepEqual(read(a, "conditie en kracht, maar niet lopen").on, ["bike", "str"]);
+  assert.deepEqual(read(a, "pijn aan mijn knie, conditie verbeteren").on, ["kine-pfps", "bike"]);
+  assert.deepEqual(read(a, "conditie verbeteren met zwemmen").on, ["swim"]);
+  assert.deepEqual(read(a, "conditie verbeteren").on, ["fit"]);
+  assert.deepEqual(goals("conditie verbeteren"), [["Betere conditie", ["fit"]]]);
+  assert.deepEqual(read(a, "geen cardio, alleen gewichten").on, ["str"]);
+  assert.ok(!read(a, "knie geopereerd, kracht en conditie").on.includes("bike"));
+  assert.deepEqual(goals("beter slapen"), [["Beter slapen", ["calm"]]]);
+  assert.deepEqual(goals("lopen"), []);
+  assert.deepEqual(JSON.parse(a.ev(`JSON.stringify(Object.keys(WISH_WHY).filter(k => WISH_WHY[k].split(";").length !== LANGS.length || !WISH_GOALS.some(g => g[0] === k)))`)), []);
+});
+
 // Zinnen zoals nieuwe bezoekers ze typen: [taal, zin, onderwerpen].
 const SAID = [
   ["nl", "geen cardio, alleen gewichten", "str"], ["nl", "ik haat lopen, liever fietsen", "bike"], ["nl", "hardlpen leren, 3 keer per week", "run"],

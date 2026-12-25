@@ -38,6 +38,14 @@ const WISH_WORDS = {
   "sp-combat": "boks|box!|boxe|boxing|boxeo|kickbox|vechtsport|martial|marciales|marziali|kampfsport|judo|karate|mma!|jiu|taekwondo|бокс!|боксом|единоборств|дзюдо|拳击|格斗|武术|ملاكمة|القتالية|बॉक्सिंग|मुक्केबाज़ी|dovus|tinju|bela diri|ボクシング|格闘技|空手|柔道",
   "sp-ski": "ski!|skien|skier|skiing|skifahr|skilauf|skivakantie|skireis|snowboard|esqui|sciare|лыж|сноуборд|滑雪|تزلج|स्कीइंग|kayak!|スキー|スノーボード"
 };
+// What you want to reach, shown next to the routines that serve it (WISH_GOALS in wish.js); "cond" also puts cardio in the week.
+const WISH_WHY = {
+  cond: "conditie|loopconditie|uithouding|cardio;stamina|endurance|cardio|conditioning;endurance|cardio|condition physique;resistencia|cardio|condicion fisica;ausdauer|cardio|kondition;resistenza|cardio|fiato;resistencia|cardio|condicao fisica;вынослив|кардио;体能|耐力|有氧|体力;تحمل|كارديو;स्टैमिना|कार्डियो;dayanikl|kondisyon|kardiyo;stamina|kardio|kebugaran;体力|持久力|有酸素",
+  stress: "stress|ontspan|piekeren;stress|relax|calm|anxi;stress|detend|detente|relax;estres|relaj;stress|entspann;stress|rilass;stress|estresse|relax;стресс|рассла;压力|放松|减压;توتر|استرخاء;तनाव|स्ट्रेस;stres|rahatla;stres|rileks|relaks;ストレス|リラックス",
+  sleep: "slaap|slapen!;sleep;sommeil|dormir;dormir;schlaf;dormire|sonno;dormir;сон!|спать;睡眠|睡觉;النوم|أنام|انام;नींद;uyku|uyumak|uyuyam;tidur;睡眠|眠り",
+  supple: "soepel|lenig|stijf|stijve;supple|stiff|flexib;soupl|assoupl|raide;flexib|elasticidad|rigid;bewegl|flexib|steif;flessib|rigid;flexib|rigid;гибк|гибче;柔韧|柔软|僵硬;مرونة;लचील|लचक;esne;lentur|fleksib|kaku;柔軟|柔らか",
+  health: "gezond;health;sante;salud;gesund;salute;saude;здоров;健康;صحتي|صحة;सेहत|स्वास्थ्य;saglik;sehat;健康"
+};
 // Pain: only with one of these words next to a part of the body does FPT put a rehab program in the week.
 const WISH_PAIN = "pijn|last van|blessure|klacht|revalid|doet zeer|doen zeer|zere|verzwik|verstuik|hielspoor|tennisarm|ischias;pain|ache|hurt|injur|rehab|sore|sprain|twisted|bad knee|bad back|bad shoulder|bad hip|bad ankle|bad neck|sciatic|fasciitis|shin splint|tennis elbow;mal au|mal aux|mal de|mal a |douleur|bless;dolor|duele|lesion|molestia;schmerz|verletz|beschwerd|weh!;dolor|mal di|male a|infortun|fa male|fanno male;dor!|dores|lesao|doi!;боль|боли|болит|болят|травм;痛|疼|受伤;ألم|آلام|إصابة|وجع|تؤلم|يؤلم|يوجع|توجع|الم في;दर्द|चोट;agri|sakatl;nyeri|sakit|cedera;痛|ケガ|怪我";
 // After surgery, a fracture or a tear FPT does not pick a program itself: healing time and your physiotherapist come first.

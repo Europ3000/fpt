@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-chBS5ekIkgKsHHMA5Bup6kiXt58ljc+xHoH55lvC3oM=' 'sha256-0sMKKVUGuplm6/28bpQx4J+G41YwvLHjYJHjKgJViKo=' 'sha256-oVPRpci54kl1aMV1C71C0NvDoH3NtbkQ0c3Q24jZMtk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-chBS5ekIkgKsHHMA5Bup6kiXt58ljc+xHoH55lvC3oM=' 'sha256-waT/ewApQ6Fq+2y6ivGo1cHreHYLr6IYkPl7sEJDMjo=' 'sha256-oV1BN42bpsdodaVCTntoDjgkI+LSKK6vvsfKNmi2GjA='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=dc144c9dd2">
+<link rel="preload" as="script" href="app.js?v=bc38b98861">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi", "tr", "id", "ja"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=2c87658bbf", "fr": "i18n/fr.js?v=ac3857545d", "es": "i18n/es.js?v=c28d874229", "de": "i18n/de.js?v=cc58911adb", "it": "i18n/it.js?v=1b33e6d5cb", "pt": "i18n/pt.js?v=cce59ce274", "ru": "i18n/ru.js?v=f332ee96aa", "zh": "i18n/zh.js?v=90f2ea95c3", "ar": "i18n/ar.js?v=dfe0360c81", "hi": "i18n/hi.js?v=3c338749ee", "tr": "i18n/tr.js?v=dea48e9f09", "id": "i18n/id.js?v=2ea70fefa7", "ja": "i18n/ja.js?v=ae420bf50d"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=8d8ff49d09", "fr": "i18n/fr.js?v=5710c7ee28", "es": "i18n/es.js?v=effdc991c6", "de": "i18n/de.js?v=c8d6462b9c", "it": "i18n/it.js?v=8096429e92", "pt": "i18n/pt.js?v=cc6b66fd2a", "ru": "i18n/ru.js?v=91cbffc710", "zh": "i18n/zh.js?v=1f6c424b67", "ar": "i18n/ar.js?v=9de1113563", "hi": "i18n/hi.js?v=4ed32941b9", "tr": "i18n/tr.js?v=77775cf7cc", "id": "i18n/id.js?v=3e31703b7e", "ja": "i18n/ja.js?v=bc77910475"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -1434,6 +1434,11 @@ body.rest-each #restBar{display:none}
 .wl-donelist{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}
 .wl-donelist li{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;background:var(--paper);border:1.5px solid var(--line)}
 .wl-donelist i{flex:none;width:12px;height:12px;border-radius:50%}
+.wl-donelist em{display:block;font-style:normal;font-size:.76rem;font-weight:700;line-height:1.35;color:var(--ember)}
+.wl-why{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px;font-size:.86rem;line-height:1.35}
+.wl-why[hidden]{display:none}
+.wl-why i{display:inline-block;font-style:normal;color:var(--ember)}
+[dir=rtl] .wl-why i{transform:scaleX(-1)}
 .wl-donelist b{display:block;font-size:.95rem;line-height:1.25}
 .wl-donelist small{display:block;color:var(--muted);font-size:.8rem;line-height:1.35}
 .wl-film{align-self:flex-start;min-height:44px}
@@ -2839,6 +2844,7 @@ h1,h2,h3{overflow-wrap:anywhere}
         <div class="wl-wishpart" id="wlGot" hidden>
           <p class="wl-got" id="wlGotT" aria-live="polite"></p>
           <div class="wl-exs" id="wlTopics" role="group" aria-label="Wat wil je doen?"></div>
+          <ul class="wl-why" id="wlWhy" aria-label="Jouw doel" hidden></ul>
           <div class="wl-wishpart" id="wlDays"><p class="wl-got">Op deze dagen</p><div class="wd-pick" id="wlWd" role="group" aria-label="Op deze dagen"></div></div>
         </div>
         <p class="note wl-need" id="wlNeed" role="status" hidden></p>
@@ -3208,6 +3214,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=dc144c9dd2"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=bc38b98861"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>
