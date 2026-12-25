@@ -129,7 +129,14 @@ function wishPlan(on, r, days){
     list.push({ k, id, days: mine, extra: true });
   });
   const s = {};
-  order.forEach(wd => { s["0." + wd] = slotOf(findScheme(idOf(at[wd]))); if (second[wd]) s["0." + wd + "+"] = second[wd]; });
+  // A routine whose days fit its weekdays exactly gets one day per weekday (Push, Pull); else "om de beurt" takes them in turn.
+  const nth = {};
+  order.forEach(wd => {
+    const sc = findScheme(idOf(at[wd])), len = sc.days.length, fit = !sc.stay && len > 1 && order.filter(x => at[x] === at[wd]).length % len === 0;
+    nth[sc.id] = (nth[sc.id] || 0) + 1;
+    s["0." + wd] = fit ? sc.id + ":" + ((nth[sc.id] - 1) % len) : slotOf(sc);
+    if (second[wd]) s["0." + wd + "+"] = second[wd];
+  });
   const goal = r.f.fat ? "fat" : r.f.mus ? "muscle" : WISH_CARDIO.includes(main[0]) ? "endurance" : main[0] === "fit" ? "athletic" : on.includes("str") && main[0] === "str" ? "muscle" : "";
   return { list, s, goal, left: lost };
 }

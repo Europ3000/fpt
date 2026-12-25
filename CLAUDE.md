@@ -217,6 +217,7 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
 - "Wat brengt je hier?" (slide `kies`, first start only, `src/js/wish.js`): the visitor types a wish or taps an example (`WISH_EX`). `readWish(text)` finds
   topics, times per week, weekdays and pain with the word lists of `src/js/wish-data.js` (one cell per language, on the device, no server or AI);
   `wishPlan` turns them into slots of `prefs.weekMap`: main trainings in turn over the days, core/stretching/breathing as the second training of a day.
+  A routine whose days fit its weekdays gets fixed days (`ppl:0`, `ppl:1`), else `:n` ("om de beurt").
   Pain + part of the body = a rehab program (with home strength, no heavy lifts beside it); surgery, a fracture or a tear never gets one automatically.
   A new routine worth finding here: a row in `WISH_WORDS`. The examples must give the same topics in all 14 languages: `tests/wish.test.js`.
 - The film (`src/js/tour-film.js`): "Stel mijn week in" hides the tour card and taps the app's own buttons (Wissel, category, routine, weekdays, Klaar, Planning,

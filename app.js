@@ -4193,7 +4193,14 @@ function wishPlan(on, r, days){
     list.push({ k, id, days: mine, extra: true });
   });
   const s = {};
-  order.forEach(wd => { s["0." + wd] = slotOf(findScheme(idOf(at[wd]))); if (second[wd]) s["0." + wd + "+"] = second[wd]; });
+  // A routine whose days fit its weekdays exactly gets one day per weekday (Push, Pull); else "om de beurt" takes them in turn.
+  const nth = {};
+  order.forEach(wd => {
+    const sc = findScheme(idOf(at[wd])), len = sc.days.length, fit = !sc.stay && len > 1 && order.filter(x => at[x] === at[wd]).length % len === 0;
+    nth[sc.id] = (nth[sc.id] || 0) + 1;
+    s["0." + wd] = fit ? sc.id + ":" + ((nth[sc.id] - 1) % len) : slotOf(sc);
+    if (second[wd]) s["0." + wd + "+"] = second[wd];
+  });
   const goal = r.f.fat ? "fat" : r.f.mus ? "muscle" : WISH_CARDIO.includes(main[0]) ? "endurance" : main[0] === "fit" ? "athletic" : on.includes("str") && main[0] === "str" ? "muscle" : "";
   return { list, s, goal, left: lost };
 }
@@ -4760,9 +4767,9 @@ function wmOptions(v){
   const o = (val, txt) => `<option value="${esc(val)}"${val === v ? " selected" : ""}>${esc(txt)}</option>`;
   let known = v === "" || v === "*";
   const groups = orderedSchemes().map(s => {
-    // The scheme name in each option, so a closed select still says what it is ("Core · volgende dag").
+    // The scheme name in each option, so a closed select still says what it is ("Core · om de beurt").
     const nm = s.name.replace(/^Programma: /, "");
-    const opts = (s.days.length > 1 ? [[s.id + ":n", `${nm} · volgende dag`]] : []).concat(s.days.map((d, i) => [s.id + ":" + i, `${nm} · ${d.name}`]));
+    const opts = (s.days.length > 1 ? [[s.id + ":n", `${nm} · om de beurt`]] : []).concat(s.days.map((d, i) => [s.id + ":" + i, `${nm} · ${d.name}`]));
     if (opts.some(x => x[0] === v)) known = true;
     return `<optgroup label="${esc(s.name.replace(/^Programma: /, ""))}">${opts.map(x => o(x[0], x[1])).join("")}</optgroup>`;
   }).join("");
@@ -4777,7 +4784,7 @@ function wmHtml(){
     <p class="note wm-when">${tab === now ? `<span>Deze week is week ${now + 1} van je cyclus.</span>` : `<span>${esc(`Week ${tab + 1} begint op ${shortDate(addDays(weekOf(today()), ((tab - now + m.n) % m.n) * 7))}.`)}</span> <button type="button" class="link" id="wmNow">Maak dit de huidige week</button>`}</p>` : ""}
     <div class="wm-rows">${WD.map((_, i) => { const v = wmGet(tab, i), x = wmGet(tab, i + "+"), open = x || wmPlus === tab + "." + i;
       return `<div class="wm-row${v ? " on" : ""}"><span>${esc(WD_LONG(i))}</span><div class="wm-sel"><div class="wm-line"><select data-wd="${i}" aria-label="${esc(WD_LONG(i))}">${wmOptions(v)}</select>${v && !open ? `<button type="button" class="wm-plus" data-plus="${i}" aria-label="Nog een schema toevoegen" title="Nog een schema toevoegen">+</button>` : ""}</div>${v && open ? `<div class="wm-line"><span class="wm-and" aria-hidden="true">+</span><select data-wd="${i}+" aria-label="${esc(WD_LONG(i) + " +")}">${wmExtraOptions(x)}</select></div>` : ""}</div></div>`; }).join("")}</div>
-    <p class="note">"Volgende dag" loopt de dagen van een routine in volgorde af; een gekozen dag staat altijd vast.</p>
+    <p class="note">"Om de beurt" neemt telkens de dag van je routine die aan de beurt is; een gekozen dag staat altijd vast.</p>
     ${calendarControls(`<button class="wm-go off" type="button" id="wmOff">Vast schema uitzetten</button>`)}</div>`;
 }
 function wmSave(msg){ wmSync(); savePrefs(); renderPlanning(); if (page === "today") renderToday(); if (msg) toast(msg); }
@@ -4869,7 +4876,7 @@ function wmPickDays(sc){
   return WD.map((_, i) => {
     const v = (prefs.weekMap.s || {})["0." + i] || "";
     if (slotId(v) !== sc.id) return "";
-    const opts = [[sc.id + ":n", "volgende dag"]].concat(sc.days.map((d, k) => [sc.id + ":" + k, d.name]));
+    const opts = [[sc.id + ":n", "om de beurt"]].concat(sc.days.map((d, k) => [sc.id + ":" + k, d.name]));
     return `<div class="wm-row on"><span>${esc(WD_LONG(i))}</span><div class="wm-sel"><select data-pick="${i}" aria-label="${esc(WD_LONG(i))}">${opts.map(([val, txt]) => `<option value="${esc(val)}"${val === v ? " selected" : ""}>${esc(txt)}</option>`).join("")}</select></div></div>`;
   }).join("");
 }

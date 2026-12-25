@@ -32,6 +32,16 @@ test("aantal keren, weekdagen, ontkenning en lege antwoorden", async () => {
   assert.deepEqual(read(a, "triatlon").on, ["swim", "bike", "run"]);
 });
 
+test("vaste dagen als het aantal weekdagen past, anders volgende dag", async () => {
+  const a = await loadApp({});
+  const slots = (days) => JSON.parse(a.ev(`(() => { const p = wishPlan(["str"], wishNone(), ${JSON.stringify(days)});
+    return JSON.stringify(wlOrder(${JSON.stringify(days)}).map(d => p.s["0." + d])); })()`));
+  const four = slots([0, 1, 3, 4]), id = four[0].split(":")[0], len = a.ev(`findScheme("${id}").days.length`);
+  assert.deepEqual(four, [0, 1, 2, 3].map(k => id + ":" + (k % len)));
+  assert.ok(slots([0]).every(v => !/:[1-9]/.test(v)));
+  assert.deepEqual(JSON.parse(a.ev(`(() => { wishPlan(["run"], wishNone(), [0]); return JSON.stringify(wishPlan(["run"], wishNone(), [0]).s["0.0"]); })()`)), a.ev(`slotOf(findScheme("run"))`));
+});
+
 test("pijn geeft een kineprogramma, een operatie niet", async () => {
   const a = await loadApp({});
   assert.deepEqual(plan(a, "ik heb last van mijn knie en wil sterker worden").list.map(x => x.id), ["kine-pfps", "home"]);   // geen zware halters ernaast
