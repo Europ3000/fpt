@@ -1,5 +1,5 @@
-// ---------- Hypes: your year as a film (Jouw FPT-jaar) and the challenge of the month ----------
-// Nothing goes to a server: both are worked out from the log on this device; the challenge link only holds month and number.
+// ---------- Hypes: your year as a film (Jouw FPT-jaar) and the challenges of the month ----------
+// Nothing goes to a server: both are worked out from the log on this device; the challenge link only holds month, kind and number.
 
 // ----- Your year -----
 // From 15 December the running year, in January the past one; outside those weeks there is none.
@@ -214,81 +214,149 @@ async function openYear(y){
   body.querySelector('[data-yr="more"]').onclick = e => { e.target.hidden = true; shareStory(body.querySelector(".share-out"), { date: y, story: yearStory(o) }); };
 }
 
-// ----- Challenge of the month: train on so many days -----
-// prefs.chal = { "2027-01": { n: 12, at: "2026-12-25" } }; what you did comes from the log, so nothing else is kept.
+// ----- Challenges of the month: nine kinds, each counting something else -----
+// prefs.chal = { "2027-01": { n: 12, at }, "2027-01:km": { n: 50, at }, "2027-01:tick": { n: 15, at, ticks } }: the bare month is
+// the training days challenge, the others carry their kind. What you did comes from the log; only "tick" keeps your own ticks.
 const CHAL = [["🚀", "Frisse start"], ["❤️", "Hart voor sport"], ["🌱", "Lentekracht"], ["🐇", "Voorjaarssprint"], ["☀️", "Buitenmaand"], ["🌊", "Halfweg"],
   ["🔥", "Zomervuur"], ["🏖️", "Zomerritme"], ["🎒", "Terug in vorm"], ["🍂", "Gouden oktober"], ["🛡️", "IJzeren november"], ["🎄", "Eindspurt"]];
-const CHAL_N = [[8, "Rustig"], [12, "Stevig"], [16, "Pittig"]];
-const chalInfo = m => CHAL[+m.slice(5) - 1];
+const CHAL_LV = ["Rustig", "Stevig", "Pittig"];
+// ic, name (days: the theme of the month), n = the three levels, u = what is counted, b = the unit on the level buttons.
+// Never rename a key or change a level: links and prefs.chal use them.
+const CHAL_K = {
+  days: { n: [8, 12, 16], u: "trainingen", note: "Hoeveel dagen wil je trainen? Elke training telt, ook cardio, yoga of een rustige sessie." },
+  km: { ic: "👟", name: "Lange adem", n: [25, 50, 100], u: "km", b: " km", note: "Verzamel kilometers met al je cardio: wandelen, lopen, fietsen, zwemmen of roeien." },
+  vol: { ic: "🏋️", name: "Tonnenjager", n: [10000, 25000, 50000], u: "kg", b: " kg", note: "Til samen zoveel gewicht: van elke set tellen de kilo's maal de reps." },
+  prs: { ic: "🏆", name: "Recordjager", n: [3, 6, 10], u: "records", note: "Verbeter je geschatte 1RM. Elke oefening waarop je beter doet dan ooit, telt als record." },
+  vari: { ic: "🧭", name: "Ontdekker", n: [15, 25, 40], u: "verschillende oefeningen", b: "", note: "Breng afwisseling in je maand. Elke oefening en elke cardiosport telt één keer." },
+  wknd: { ic: "🛋️", name: "Weekendheld", n: [3, 5, 7], u: "weekenddagen", note: "Kom van de zetel. Elke zaterdag of zondag met een training telt." },
+  early: { ic: "🐓", name: "Vroege vogel", n: [4, 8, 12], u: "vroege trainingen", note: "Begin je dag goed. Elke training die je voor 9 uur begint, telt." },
+  legs: { ic: "🦵", name: "Sla geen beendag over", n: [4, 6, 8], u: "beendagen", note: "Elke dag met minstens 3 sets voor je bovenbenen of billen telt." },
+  tick: { ic: "🤸", name: "Soepel blijven", n: [10, 15, 20], u: "dagen stretchen", note: "Stretch 5 minuten op een dag en vink het hier zelf af." }
+};
+const chalKind = id => id.slice(8) || "days", chalId = (m, k) => k === "days" ? m : `${m}:${k}`;
+const chalInfo = id => { const k = CHAL_K[chalKind(id)]; return k.name ? [k.ic, k.name] : CHAL[+id.slice(5, 7) - 1]; };
 const nextMonth = m => { const y = +m.slice(0, 4), i = +m.slice(5); return i === 12 ? `${y + 1}-01` : `${y}-${String(i + 1).padStart(2, "0")}`; };
-const chalMonth = m => new Date(+m.slice(0, 4), +m.slice(5) - 1, 1, 12).toLocaleDateString(LOC(), { month: "long", year: "numeric" });
-const chalDays = m => Object.keys(log).filter(d => monthOf(d) === m && (Object.keys(log[d].ex || {}).length || (log[d].cardio || []).length)).sort();
+const chalMonth = id => new Date(+id.slice(0, 4), +id.slice(5, 7) - 1, 1, 12).toLocaleDateString(LOC(), { month: "long", year: "numeric" });
 const daysBetween = (a, b) => Math.round((new Date(b + "T12:00") - new Date(a + "T12:00")) / 864e5);
-function chalState(m){
-  const c = (prefs.chal || {})[m], got = chalDays(m).length, n = c ? c.n : 0, now = monthOf(today());
-  return { m, joined: !!c, n, got, ok: !!c && got >= n, wait: m > now ? daysBetween(today(), m + "-01") : 0, left: m === now ? daysBetween(today(), nextMonth(m) + "-01") : 0 };
+// The challenges you take part in; one of a kind this version does not know is left alone.
+const chalMine = () => Object.keys(prefs.chal || {}).filter(id => prefs.chal[id] && /^\d{4}-(0[1-9]|1[0-2])(:[a-z]+)?$/.test(id) && Object.prototype.hasOwnProperty.call(CHAL_K, chalKind(id)));
+const LEG_GROUPS = new Set(["Quadriceps", "Hamstrings", "Billen"]);
+// How far you are and on which days it counted: { got, days }.
+function chalCount(id){
+  const m = id.slice(0, 7), k = chalKind(id);
+  if (k === "tick"){ const t = ((prefs.chal || {})[id] || {}).ticks || {}, days = Object.keys(t).filter(d => t[d] && monthOf(d) === m).sort(); return { got: days.length, days }; }
+  const all = Object.keys(log).filter(d => monthOf(d) === m && (Object.keys(log[d].ex || {}).length || (log[d].cardio || []).length)).sort();
+  const only = f => { const days = all.filter(f); return { got: days.length, days }; };
+  const sum = f => { let got = 0; const days = all.filter(d => { const v = f(d); got += v; return v > 0; }); return { got, days }; };
+  const exs = d => Object.entries(log[d].ex || {});
+  if (k === "km"){ const r = sum(d => (log[d].cardio || []).reduce((a, c) => a + (c.km || (c.m ? c.m / 1000 : 0)), 0)); r.got = Math.round(r.got * 10) / 10; return r; }
+  if (k === "vol"){ const r = sum(d => exs(d).reduce((a, [, e]) => a + e.sets.reduce((b, x) => b + (x.w || 0) * (x.r || 0), 0), 0)); r.got = Math.round(r.got); return r; }
+  if (k === "wknd") return only(d => [0, 6].includes(new Date(d + "T12:00").getDay()));
+  // sets you fill in on another day carry the time of that day: those do not count. Cardio carries its end time.
+  if (k === "early") return only(d => exs(d).flatMap(([, e]) => e.sets).concat(log[d].cardio || []).some(x => { const t = new Date(x.t); return !isNaN(t) && dayOf(t) === d && new Date(t - (x.type ? x.min || 0 : 0) * 60000).getHours() < 9; }));
+  if (k === "legs") return only(d => exs(d).reduce((a, [, e]) => a + (!isStretch(e.name) && ((MUSCLES[e.name] || [[]])[0]).some(x => LEG_GROUPS.has(muscleGroup(x))) ? workSets(e.sets).length : 0), 0) >= 3);
+  if (k === "vari"){ const seen = new Set(); return sum(d => { const was = seen.size; exs(d).forEach(([x]) => seen.add(x)); (log[d].cardio || []).forEach(c => seen.add("c:" + c.type)); return seen.size - was; }); }
+  if (k === "prs"){
+    const kine = new Set(KINE_EX.map(e => keyOf(e[0]))), best = {};
+    const day = d => exs(d).reduce((a, [x, e]) => {
+      const v = kine.has(x) ? 0 : Math.max(0, ...workSets(e.sets).map(s => s.w > 0 ? e1rm(s) : 0)), old = best[x] || 0;
+      best[x] = Math.max(old, v); return a + (old && v > old ? 1 : 0);
+    }, 0);
+    Object.keys(log).filter(d => d < m).forEach(day);
+    return sum(day);
+  }
+  return only(() => true);
 }
-const chalScore = s => s.got > s.n ? `${s.got} trainingen` : `${s.got} van ${s.n} trainingen`;
-// The running month while you can still make it (or when you take part), the next one from the 21st on.
+function chalState(id){
+  const c = (prefs.chal || {})[id], m = id.slice(0, 7), { got, days } = chalCount(id), n = c ? c.n : 0, now = monthOf(today());
+  return { m: id, joined: !!c, n, got, days, ok: !!c && got >= n, wait: m > now ? daysBetween(today(), m + "-01") : 0, left: m === now ? daysBetween(today(), nextMonth(m) + "-01") : 0 };
+}
+const chalGoal = (id, n) => `${fmt(n)} ${CHAL_K[chalKind(id)].u}`;
+const chalScore = s => s.got > s.n ? chalGoal(s.m, s.got) : `${fmt(s.got)} van ${chalGoal(s.m, s.n)}`;
+// Months you can still join: the running one while you can make it, the next one from the 21st on, and the one of a friend's link.
+const chalOpen = m => { const now = monthOf(today()), late = +today().slice(8) > 20; return m === now ? !late || chalLinked.slice(0, 7) === m : m === nextMonth(now) && (late || chalLinked.slice(0, 7) === m); };
+const chalJoined = m => chalMine().filter(id => id.slice(0, 7) === m).sort((a, b) => Object.keys(CHAL_K).indexOf(chalKind(a)) - Object.keys(CHAL_K).indexOf(chalKind(b)));
 function chalShown(){
-  const m = monthOf(today()), day = +today().slice(8), nx = nextMonth(m), mine = prefs.chal || {};
-  return [mine[m] || day <= 20 ? m : "", mine[nx] || day > 20 ? nx : ""].filter(Boolean);
+  const m = monthOf(today()), nx = nextMonth(m);
+  return [m, nx].filter(x => chalOpen(x) || chalJoined(x).length);
 }
-function chalCard(m, extra = "", share = true){   // share: invite buttons before you joined (not on Vandaag)
-  const s = chalState(m), [icon, name] = chalInfo(m), pick = CHAL_N.some(x => x[0] === chalPick[m]) ? chalPick[m] : 12;
+// The kinds you did not join yet. Lifting heavier is no goal under 18 or in rehab.
+function chalFree(m){
+  const s = scheme(), age = profileAge(prefs.profile || {}), no = s.kine ? ["vol", "prs", "legs"] : tipMinor(s, age) ? ["vol", "prs"] : [];
+  return Object.keys(CHAL_K).filter(k => !(prefs.chal || {})[chalId(m, k)] && (!no.includes(k) || chalLinked === chalId(m, k)));
+}
+const chalSel = {};   // the kind you look at, per month
+function chalOffer(m){
+  const free = chalFree(m), was = (prefs.chalToday || {})[m], k = [chalSel[m], was, free[0]].find(x => free.includes(x));
+  return k ? chalId(m, k) : "";
+}
+function chalCard(id, extra = "", inDelen = true){
+  const s = chalState(id), k = chalKind(id), K = CHAL_K[k], [icon, name] = chalInfo(id), m = id.slice(0, 7), pick = K.n.includes(chalPick[id]) ? chalPick[id] : K.n[1];
   const when = s.wait ? (s.wait === 1 ? "Start morgen" : `Start over ${s.wait} dagen`) : s.left === 1 ? "Laatste dag" : `Nog ${s.left} dagen`;
-  return `<div class="ch-card${s.ok ? " ok" : ""}" data-chal="${m}">
-    <div class="ch-top"><span class="ch-ic" aria-hidden="true">${icon}</span><div><b>${esc(name)}</b><small><span>${esc(chalMonth(m))}</span> · <span>${esc(when)}</span></small></div></div>
-    ${s.joined ? `<div class="ch-dots" role="img" aria-label="${esc(chalScore(s))}">${Array.from({ length: s.n }, (_, i) => `<i class="${i < s.got ? "on" : ""}"></i>`).join("")}</div>
+  const ticked = s.days.includes(today());
+  return `<div class="ch-card${s.ok ? " ok" : ""}" data-chal="${id}">
+    ${s.joined || !inDelen ? "" : `<div class="ch-pick" role="group" aria-label="Kies je challenge">${chalFree(m).map(x => { const [i, n] = chalInfo(chalId(m, x)); return `<button type="button" data-chk="${x}" aria-pressed="${x === k}"><span aria-hidden="true">${i}</span><b>${esc(n)}</b></button>`; }).join("")}</div>`}
+    <div class="ch-top"><span class="ch-ic" aria-hidden="true">${icon}</span><div><b>${esc(name)}</b><small><span>${esc(chalMonth(id))}</span> · <span>${esc(when)}</span></small></div></div>
+    ${s.joined ? `${s.n <= 20 ? `<div class="ch-dots" role="img" aria-label="${esc(chalScore(s))}">${Array.from({ length: s.n }, (_, i) => `<i class="${i < s.got ? "on" : ""}"></i>`).join("")}</div>`
+        : `<div class="mb-track"><div class="mb-fill" style="width:${Math.min(100, Math.floor(s.got / s.n * 100))}%"></div></div>`}
       <p class="ch-n">${s.ok ? "Challenge gehaald!" : esc(chalScore(s))}</p>
+      ${k === "days" ? "" : `<p class="note">${esc(K.note)}</p>`}
+      ${k === "tick" && s.left ? `<button class="${ticked ? "ghost" : "save"}" type="button" data-ch="tick" aria-pressed="${ticked}">${ticked ? "✓ Vandaag gedaan" : "Vandaag afvinken"}</button>` : ""}
       ${chalButtons("data-ch")}
       ${s.ok ? "" : `<button class="reset" type="button" data-ch="stop">Stoppen met deze challenge</button>`}`
-    : `<p class="note">Hoeveel dagen wil je trainen? Elke training telt, ook cardio, yoga of een rustige sessie.</p>
-      <div class="seg" aria-label="Kies je aantal">${CHAL_N.map(([n, l]) => `<button type="button" data-chn="${n}" aria-pressed="${n === pick}"><span>${l}</span> <span>${n}×</span></button>`).join("")}</div>
+    : `<p class="note">${esc(K.note)}</p>
+      <div class="seg" aria-label="Kies je aantal">${K.n.map((n, i) => `<button type="button" data-chn="${n}" aria-pressed="${n === pick}"><span>${CHAL_LV[i]}</span> <span>${n}${K.b == null ? "×" : K.b}</span></button>`).join("")}</div>
       <div class="ch-join"><button class="save" type="button" data-ch="join">Ik doe mee</button>${extra}</div>
-      ${share ? chalButtons("data-ch") : ""}`}
+      ${inDelen ? "" : `<button class="ghost wide" type="button" data-ch="all">Andere challenges bekijken</button>`}`}
   </div>`;
 }
 // The same three buttons everywhere in Delen: your messaging app, a picture for Instagram and a copy.
 const shareTrio = (attr, ig = "story", copy = "Kopieer link") => `<div class="share-row share-trio">${chatBtn(`${attr}="chat"`)}<button class="share-btn sb-ig" type="button" ${attr}="${ig}"><span aria-hidden="true">◎</span> Instagram</button><button class="share-btn sb-link" type="button" ${attr}="copy"><span aria-hidden="true">⧉</span> <span>${copy}</span></button></div>`;
 const chalButtons = attr => `<p class="label">Daag vrienden uit</p>${shareTrio(attr)}`;
 const chalPick = {};   // the number you tapped, or the one in a friend's link, until you join
-const chalBadges = () => Object.keys(prefs.chal || {}).filter(m => /^\d{4}-\d{2}$/.test(m) && m < monthOf(today()) && chalState(m).ok).sort().reverse();
+const chalBadges = () => chalMine().filter(id => id.slice(0, 7) < monthOf(today()) && chalState(id).ok).sort().reverse();
 function wireChal(box, redraw){
   box.querySelectorAll("[data-chal]").forEach(card => {
-    const m = card.dataset.chal;
-    card.querySelectorAll("[data-chn]").forEach(b => b.onclick = () => { chalPick[m] = +b.dataset.chn; card.querySelectorAll("[data-chn]").forEach(o => o.setAttribute("aria-pressed", o === b)); });
+    const id = card.dataset.chal, m = id.slice(0, 7);
+    card.querySelectorAll("[data-chk]").forEach(b => b.onclick = () => {
+      chalSel[m] = b.dataset.chk; redraw();
+      const again = box.querySelector(`[data-chal="${chalId(m, b.dataset.chk)}"] [data-chk="${b.dataset.chk}"]`); if (again) again.focus({ preventScroll: true });
+    });
+    card.querySelectorAll("[data-chn]").forEach(b => b.onclick = () => { chalPick[id] = +b.dataset.chn; card.querySelectorAll("[data-chn]").forEach(o => o.setAttribute("aria-pressed", o === b)); });
     card.querySelectorAll("[data-ch]").forEach(b => b.onclick = () => {
-      const a = b.dataset.ch, n = chalState(m).n || chalPick[m] || 12;   // not joined yet: the number you tapped
-      if (a === "join"){ joinChal(m, chalPick[m] || 12); redraw(); toast("Je doet mee. Daag nu je vrienden uit!"); }
-      else if (a === "stop"){ const c = Object.assign({}, prefs.chal); delete c[m]; prefs.chal = c; savePrefs(); redraw(); }
-      else if (a === "chat") chatSend(chalInvite(m, n), chalLink(m, n));
-      else if (a === "copy") copyLink(chalLink(m, n));
-      else { copyInvite(chalInvite(m, n)); openChalStory(m, n); }
+      const a = b.dataset.ch, n = chalState(id).n;
+      if (a === "join"){ joinChal(id, chalPick[id] || CHAL_K[chalKind(id)].n[1]); redraw(); toast("Je doet mee. Daag nu je vrienden uit!"); }
+      else if (a === "stop"){ const sn = takeSnapshot(), c = Object.assign({}, prefs.chal); delete c[id]; prefs.chal = c; savePrefs(); redraw(); const after = takeSnapshot(); toast("Challenge verwijderd", () => { restoreSnapshot(sn, after); redraw(); toast("Ongedaan gemaakt"); }); }
+      else if (a === "tick") { tickChal(id); redraw(); }
+      else if (a === "all"){ openFriends(); $("hypeFold").open = true; setTimeout(() => $("hypeFold").scrollIntoView({ block: "start" }), 50); }
+      else if (a === "chat") chatSend(chalInvite(id, n), chalLink(id, n));
+      else if (a === "copy") copyLink(chalLink(id, n));
+      else { copyInvite(chalInvite(id, n)); openChalStory(id); }
     });
   });
 }
-function joinChal(m, n){ prefs.chal = Object.assign({}, prefs.chal, { [m]: { n, at: today() } }); savePrefs(); }
-const chalLink = (m, n) => SHARE_BASE + `#chal=${m}.${n}`;
-function chalInvite(m, n = chalState(m).n){
-  const who = chalState(m).joined ? `Ik doe mee aan de challenge ${chalInfo(m)[1]}: ${n} trainingen in ${chalMonth(m)}. Doe je mee?`
-    : `Ik daag je uit voor de challenge ${chalInfo(m)[1]}: ${n} trainingen in ${chalMonth(m)}. Doe je mee?`;
-  return tr(who) + "\n" + chalLink(m, n);
+function joinChal(id, n){ prefs.chal = Object.assign({}, prefs.chal, { [id]: { n, at: today() } }); savePrefs(); }
+function tickChal(id){
+  const c = prefs.chal[id], t = c.ticks || {};
+  prefs.chal = Object.assign({}, prefs.chal, { [id]: Object.assign({}, c, { ticks: Object.assign({}, t, { [today()]: !t[today()] }) }) }); savePrefs();
 }
+const chalLink = (id, n) => SHARE_BASE + `#chal=${id.replace(":", ".")}.${n}`;
+const chalInvite = (id, n = chalState(id).n) => tr(`Ik doe mee aan de challenge ${chalInfo(id)[1]}: ${chalGoal(id, n)} in ${chalMonth(id)}. Doe je mee?`) + "\n" + chalLink(id, n);
 // Instagram takes no text along: the invitation goes to the clipboard, for a link sticker on your story.
 function copyInvite(text){
   const link = text.slice(text.lastIndexOf("\n") + 1);
   try { navigator.clipboard.writeText(link).then(() => toast("Link gekopieerd. Plak ze als linksticker in je verhaal."), () => {}); } catch {}
 }
-function openChalStory(m, n){
-  const st = chalState(m), s = st.joined ? st : Object.assign(st, { n }), [icon, name] = chalInfo(m);
-  openDaysStory({ icon, name: tr(name), date: chalMonth(m), days: chalDays(m), score: chalScore(s), done: s.ok, got: s.got, of: s.n, key: m });
+function openChalStory(id){
+  const s = chalState(id), [icon, name] = chalInfo(id), k = chalKind(id);
+  const v = k === "vol" ? x => Math.round(toU(x)) : k === "km" ? x => unitShown("km", x) : x => x;
+  openDaysStory({ icon, name: tr(name), date: chalMonth(id), days: s.days, score: chalScore(s), done: s.ok, got: v(s.got), of: v(s.n), unit: k === "vol" ? U() : k === "km" ? unitName("km") : "", key: id.slice(0, 7) });
 }
 // The story picture of a challenge, for the twelve styles.
 function openDaysStory(o){
   const sum = o.days.map(d => daySummary(d));
   const story = { title: tr(o.done ? "Challenge gehaald" : "Doe je mee?"), date: o.date, sub: `${o.name} · ${tr(o.score)}`,
-    tiles: [{ lab: tr("Doel"), v: o.of, unit: "" }, { lab: tr("Stand"), v: o.got, unit: "/ " + o.of }, { lab: tr("Tijd"), v: Math.round(sum.reduce((a, x) => a + x.mins, 0)), unit: "min" }],
+    tiles: [{ lab: tr("Doel"), v: o.of, unit: o.unit || "" }, { lab: tr("Stand"), v: o.got, unit: "/ " + o.of }, { lab: tr("Tijd"), v: Math.round(sum.reduce((a, x) => a + x.mins, 0)), unit: "min" }],
     // the training day names can name an injury: only the dates go along
     rows: sum.slice().reverse().map(x => [shortDate(x.date), tr(`${x.mins} min`), ""]), pr: o.done ? o.name : "", prLabel: tr("Badge"), rtl: document.documentElement.dir === "rtl" };
   openStorySheet("Challenge delen", o.icon, o.name, o.score, { date: o.key, story });
@@ -300,16 +368,16 @@ function openStorySheet(label, icon, name, note, sm){
   sh.hidden = false;
   shareStory(sh.querySelector(".share-out"), sm);
 }
-// A friend's challenge link (#chal=2027-01.12): shows the challenge with their number; you decide whether to join.
+// A friend's challenge link (#chal=2027-01.12, #chal=2027-01.km.50): shows that challenge with their number; you decide whether to join.
 function readChalLink(hash){
-  const h = /^#chal=(\d{4})-(0[1-9]|1[0-2])\.(8|12|16)$/.exec(hash); if (!h) return "";
-  const m = `${h[1]}-${h[2]}`, now = monthOf(today());
+  const h = /^#chal=(\d{4})-(0[1-9]|1[0-2])(?:\.([a-z]+))?\.(\d{1,5})$/.exec(hash); if (!h) return "";
+  const m = `${h[1]}-${h[2]}`, k = h[3] || "days", now = monthOf(today());
+  if (!Object.prototype.hasOwnProperty.call(CHAL_K, k) || !CHAL_K[k].n.includes(+h[4])) return "";
   if (m !== now && m !== nextMonth(now)) return "old";
-  chalPick[m] = +h[3]; chalLinked = m;
-  return m;
+  const id = chalId(m, k); chalPick[id] = +h[4]; chalSel[m] = k; chalLinked = id;
+  return id;
 }
 let chalLinked = "";
-const chalList = () => [...new Set(chalShown().concat(chalLinked || []))].sort();
 const yearCard = (y, share = "") => `<div class="yr-card"><span class="ch-ic" aria-hidden="true">🎬</span><div><b>${esc(`Jouw FPT-jaar ${y}`)}</b><p class="note">Je trainingen, records en reeksen in een korte film om te delen.</p></div><button class="save" type="button" data-year="${y}">Bekijk je jaar</button>${share}</div>`;
 const yearReady = () => { const y = yearNow(); return y && Object.keys(log).filter(d => d.slice(0, 4) === y).length >= YEAR_MIN ? y : ""; };
 const wireYear = box => box.querySelectorAll("[data-year]").forEach(b => b.onclick = () => openYear(b.dataset.year));
@@ -327,17 +395,18 @@ async function shareYear(y, how){
 // Delen: everything there is now, plus the badges you earned.
 function renderHype(){
   const box = $("frHype"), won = chalBadges();
-  // "Zelf challenge maken" sits beside the first "Ik doe mee"; joined every month already, it stays with your own ones.
-  const months = chalList(), free = months.find(m => !chalState(m).joined);
-  box.innerHTML = `<h3>Challenge van de maand</h3>${months.map(m => chalCard(m, m === free ? ownNewBtn() : "")).join("")}
-    ${ownBlock(!free)}
+  const months = chalShown(), offers = months.filter(chalOpen).map(chalOffer).filter(Boolean);
+  // The ones you joined first, then the chooser; "Zelf challenge maken" sits beside the first "Ik doe mee", else with your own ones.
+  box.innerHTML = `<h3>Challenges van de maand</h3>${months.map(m => { const o = offers.find(x => x.slice(0, 7) === m); return chalJoined(m).map(id => chalCard(id)).join("") + (o ? chalCard(o, o === offers[0] ? ownNewBtn() : "") : ""); }).join("")}
+    ${ownBlock(!offers.length)}
     ${won.length ? `<p class="label">Je badges</p><div class="ch-won">${won.map(m => `<button type="button" data-won="${m}"><span aria-hidden="true">${chalInfo(m)[0]}</span><b>${esc(chalInfo(m)[1])}</b><small>${esc(chalMonth(m))}</small></button>`).join("")}</div>` : ""}`;
   const redraw = () => { renderHype(); if (page === "today") renderToday(); };
   wireChal(box, redraw); wireOwn(box, redraw);
-  // A tap on a challenge here puts it (back) on Vandaag, until you tap "Niet nu" there.
+  // A tap on an offered challenge puts that one (back) on Vandaag, until you tap "Niet nu" there; the ones you joined are always there.
   box.querySelectorAll("[data-chal]").forEach(card => card.addEventListener("click", e => {
-    const m = card.dataset.chal;
-    if (!(e.target.closest && e.target.closest('[data-ch="stop"], [data-ownnew]')) && (prefs.chalToday || {})[m] !== true) setChalToday(m, true);
+    const id = card.dataset.chal, m = id.slice(0, 7), t = e.target.closest ? e.target.closest("[data-chk]") : null, k = t ? t.dataset.chk : chalKind(id);
+    if ((prefs.chal || {})[id] || (e.target.closest && e.target.closest('[data-ch="stop"], [data-ownnew]')) || (prefs.chalToday || {})[m] === k) return;
+    setChalToday(m, k); if (page === "today") renderToday();
   }));
   box.querySelectorAll("[data-won]").forEach(b => b.onclick = () => openChalStory(b.dataset.won));
 }
@@ -350,21 +419,22 @@ function yearToday(){
   const y = yearReady();
   return y && prefs.yearSeen !== y ? todayBlock("year", "Terugblik", yearCard(y)) : "";
 }
-// prefs.chalToday[month]: true = you tapped it in Delen, false = "Niet nu"; without it the first days of the month decide.
+// Whether Vandaag invites you for that month (not once you joined one of it).
+// prefs.chalToday[month]: the kind you tapped in Delen (true in older versions), false = "Niet nu"; without it the first days of the month decide.
 function chalOnToday(m){
-  if ((prefs.chal || {})[m]) return true;
+  if (chalJoined(m).length || !chalOffer(m)) return false;
   const set = (prefs.chalToday || {})[m], day = +today().slice(8);
-  return set != null ? set : chalShown().includes(m) && prefs.chalNo !== m && (m !== monthOf(today()) || day <= 7);
+  return set != null ? !!set : chalOpen(m) && prefs.chalNo !== m && (m !== monthOf(today()) || day <= 7);
 }
 function setChalToday(m, on){ prefs.chalToday = Object.assign({}, prefs.chalToday, { [m]: on }); savePrefs(); }
 function chalToday(){
-  const now = monthOf(today()), mine = prefs.chal || {};
-  const ch = [now, nextMonth(now)].filter(chalOnToday);
+  const now = monthOf(today()), ch = [now, nextMonth(now)], free = ch.filter(chalOnToday);
+  const joined = ch.flatMap(chalJoined);
   // "Zelf challenge maken" sits where it does in Delen: beside the first "Ik doe mee", else under the cards.
-  const free = ch.find(m => !mine[m]);
-  const cards = ch.map(m => chalCard(m, m === free ? ownNewBtn() : "", false) + (mine[m] ? "" : `<button class="reset ch-no" type="button" data-chno="${m}">Niet nu</button>`)).join("")
+  const cards = joined.map(id => chalCard(id, "", false)).join("")
+    + free.map((m, i) => chalCard(chalOffer(m), i ? "" : ownNewBtn(), false) + `<button class="reset ch-no" type="button" data-chno="${m}">Niet nu</button>`).join("")
     + ownList().filter(([, c]) => c.from <= today() && c.to >= today()).map(([id, c]) => ownCard(id, c)).join("");
-  return cards ? todayBlock("chal", ch.length ? "Challenge van de maand" : "Je challenge", cards + (free ? "" : `<div class="own-new">${ownNewBtn()}</div>`) + ownFormHtml()) : "";
+  return cards ? todayBlock("chal", joined.length + free.length ? "Challenge van de maand" : "Je challenge", cards + (free.length ? "" : `<div class="own-new">${ownNewBtn()}</div>`) + ownFormHtml()) : "";
 }
 function wireHype(){
   const box = $("todayView"); wireYear(box); wireChal(box, renderToday); wireOwn(box, renderToday);

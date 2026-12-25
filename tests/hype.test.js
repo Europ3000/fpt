@@ -59,12 +59,12 @@ test("challenge-link: alleen geldige maanden en aantallen, nooit vanzelf meedoen
 test("challenge-link: wordt bij het starten gelezen en kiest het aantal van je vriend", async () => {
   const month = (await loadApp()).ev("monthOf(today())"), a = await loadApp({ hash: `#chal=${month}.16` });
   assert.equal(a.ev("chalLinked"), month);
-  assert.ok(a.ev("chalList()").includes(month));
+  assert.ok(a.ev("chalShown()").includes(month));
   assert.match(a.ev(`chalCard("${month}")`), /data-chn="16" aria-pressed="true"/);
 });
 
-test("hypes: elke tekst uit 132-hype.tsv is volledig", () => {
-  const rows = fs.readFileSync(path.join(__dirname, "../src/i18n/132-hype.tsv"), "utf8").trim().split(/\r?\n/).map(l => l.split("\t"));
+test("hypes: elke tekst uit 132-hype.tsv en 139-challenges.tsv is volledig", () => {
+  const rows = fs.readFileSync(path.join(__dirname, "../src/i18n/132-hype.tsv"), "utf8").concat(fs.readFileSync(path.join(__dirname, "../src/i18n/139-challenges.tsv"), "utf8")).trim().split(/\r?\n/).map(l => l.split("\t"));
   assert.deepEqual(rows.filter(r => r.length !== 14 || r.some(c => !c)).map(r => r[0]), []);
 });
 
@@ -92,4 +92,42 @@ test("evenementen: elke plaats heeft coordinaten en dichtbij komt eerst", async 
   const a = await at("2027-01-05", {}, {});
   assert.deepEqual(J(a, `EVENTS.filter(e => !EV_AT[e.p]).map(e => e.p)`), []);
   assert.equal(a.ev(`evByDist(evUpcoming(), { lat: 51, lon: 4.5 })[0].p`), "Mechelen");
+});
+
+test("negen challenges: elk telt iets anders", async () => {
+  const set = (d, h, w, r = 10) => ({ w, r, t: new Date(`${d}T${h}:00`).toISOString() });
+  const ex = (name, sets) => ({ [name]: { name, order: 0, sets } });
+  const log = {
+    "2026-12-20": { days: [], cardio: [], ex: ex("Bench Press", [set("2026-12-20", "18:00", 60)]) },
+    "2027-01-02": { days: [], cardio: [{ type: "Lopen", km: 5.2, min: 30, t: new Date("2027-01-02T09:15:00").toISOString() }], ex: {} },   // Saturday, began at 8:45
+    "2027-01-04": { days: [], cardio: [], ex: ex("Bench Press", [set("2027-01-04", "18:00", 70), set("2027-01-04", "18:05", 70)]) },
+    "2027-01-05": { days: [], cardio: [], ex: ex("Back Squat", [0, 1, 2].map(i => set("2027-01-05", `07:0${i}`, 100))) }
+  };
+  const chal = { "2027-01:tick": { n: 10, at: "2027-01-01", ticks: { "2027-01-02": true, "2027-01-03": false } }, "2027-01:later": { n: 3 } };
+  const a = await at("2027-01-05", log, { chal });
+  assert.equal(a.ev("Object.keys(CHAL_K).length"), 9);
+  const got = J(a, `Object.fromEntries(Object.keys(CHAL_K).map(k => [k, chalCount(chalId("2027-01", k)).got]))`);
+  assert.deepEqual(got, { days: 3, km: 5.2, vol: 4400, prs: 1, vari: 3, wknd: 1, early: 2, legs: 1, tick: 1 });
+  assert.deepEqual(J(a, "chalMine()"), ["2027-01:tick"]);
+  a.ev(`tickChal("2027-01:tick")`);
+  assert.equal(a.ev(`chalState("2027-01:tick").got`), 2);
+});
+
+test("vrienden uitdagen kan pas als je zelf meedoet", async () => {
+  const a = await at("2026-12-25");
+  for (const id of J(a, `Object.keys(CHAL_K).map(k => chalId("2027-01", k))`)){
+    assert.doesNotMatch(a.ev(`chalCard("${id}")`), /share-trio/);
+    a.ev(`joinChal("${id}", CHAL_K[chalKind("${id}")].n[0])`);
+    assert.match(a.ev(`chalCard("${id}")`), /share-trio/);
+    const link = a.ev(`chalLink("${id}", chalState("${id}").n)`);
+    assert.equal(a.ev(`readChalLink(${JSON.stringify(link.slice(link.indexOf("#")))})`), id);
+  }
+  assert.equal(a.ev(`chalOffer("2027-01")`), "");
+  for (const h of ["#chal=2027-01.km.51", "#chal=2027-01.constructor.8", "#chal=2027-01.days.99"]) assert.equal(a.ev(`readChalLink("${h}")`), "");
+});
+
+test("onder 18: geen challenge voor kilo's of records", async () => {
+  const a = await at("2026-12-25", {}, { profile: { birth: "2012-01-01", age: 14 } });
+  if (a.ev("profileAge(prefs.profile)") < 18) assert.deepEqual(J(a, `chalFree("2027-01").filter(k => k === "vol" || k === "prs")`), []);
+  else assert.fail("leeftijd niet gelezen");
 });

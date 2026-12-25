@@ -501,6 +501,11 @@ body.rest-each #restBar{display:none}
 .ch-dots{display:flex;flex-wrap:wrap;gap:6px}
 .ch-dots i{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);box-sizing:border-box}
 .ch-dots i.on{background:var(--teal);border-color:var(--teal)}
+.ch-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.ch-pick button{font:inherit;color:var(--ink);display:grid;justify-items:center;align-content:start;gap:4px;min-width:0;padding:10px 2px;border:1.5px solid var(--line);border-radius:12px;background:none;cursor:pointer}
+.ch-pick button[aria-pressed="true"]{border-color:var(--ember);background:color-mix(in srgb,var(--ember) 14%,var(--card))}
+.ch-pick span{font-size:1.5rem;line-height:1.1}
+.ch-pick b{font-size:.74rem;line-height:1.2;text-align:center;max-width:100%;overflow-wrap:anywhere;hyphens:auto}
 .ch-no{margin-top:6px}
 .ch-card .label{margin:0}
 .ch-join{display:flex;gap:8px}
