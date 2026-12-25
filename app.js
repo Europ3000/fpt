@@ -3726,7 +3726,6 @@ let wlOvCat = "", wlOvId = "", wlOvAll = false, wlOvT = 0;
 function wlOverview(){
   $("wlOvCats").innerHTML = PICK_CATS.map(([k, label]) => `<button type="button" class="chip" data-c="${k}" aria-pressed="${k === wlOvCat}">${esc(label)}</button>`).join("");
   const more = schemeMore(), all = catSchemes(wlOvCat).filter(s => !(prefs.custom || []).some(c => c.id === s.id)), list = all.slice().sort((a, b) => (b.id === "pp2") - (a.id === "pp2") || more.includes(a.id) - more.includes(b.id));
-  if (list.length > 2 && list[0].id === "pp2") list.splice(2, 0, list.shift());   // in the middle of the overview, not on top
   const shown = wlOvAll || list.length <= 6 ? list : list.slice(0, 5), rest = list.length - shown.length;
   $("wlOv").innerHTML = shown.map(s => `<button type="button" class="pick-card" data-id="${esc(s.id)}" aria-pressed="${s.id === wlOvId}"><b>${esc(schemeTitle(s))}</b><small>${s.days.length === 1 ? "1 dag" : `${s.days.length} ${s.kine ? "fases" : "dagen"}`}</small></button>`).join("")
     + (rest ? `<button type="button" class="pick-card pick-more" aria-label="Nog ${rest} routines tonen">⋯ (${rest})</button>` : "");
@@ -4137,7 +4136,7 @@ const WISH_WEEKEND = "weekend|week-end|wochenende|fin de semana|fines de semana|
 const WISH_RACE = "wedstrijd|marathon|race!;race!|marathon;course officielle|marathon;carrera popular|marat;wettkampf|marathon;gara!|maraton;prova!|maraton;марафон|забег;马拉松|比赛;ماراثون|سباق;मैराथन;maraton|yaris;maraton|lomba;マラソン|大会";
 // The examples on the slide: [symbol, short text, the sentence it types for you].
 const WISH_EX = [
-  ["💪", "Spieren opbouwen", "Ik wil 4 dagen per week trainen om spieren op te bouwen."],
+  ["💪", "Spieren opbouwen", "Ik wil trainen om spieren op te bouwen."],
   ["⚖️", "Afvallen", "Ik wil afvallen en me fitter voelen, 3 dagen per week."],
   ["🏃", "Beter lopen", "Ik wil mijn loopconditie verbeteren en combineren met enkele kracht-, core- en stretchoefeningen."],
   ["🏅", "Marathontraining", "Ik train voor een marathon en wil 4 dagen per week lopen, met wat kracht."],
@@ -4235,6 +4234,8 @@ function wishDays(on, r){
   const asked = main.some(k => r.want[k]) ? Math.min(7, main.reduce((a, k) => a + (r.want[k] || 1), 0)) : 0;
   let n = r.n || asked || (m === 1 ? (/^sp-/.test(main[0]) ? 2 : 3) : Math.min(6, m + 2));
   if (r.f.begin && !r.n && !asked) n = Math.min(n, Math.max(3, m));
+  // only strength or muscle, nothing else said: Push / Pull, twice a week
+  if (!r.n && !asked && !r.wd.length && !r.f.begin && !r.f.home && !r.f.out && main.length === 1 && main[0] === "str") n = 2;
   if (!r.wd.length) return WISH_WEEK[n].slice();
   const more = WISH_WEEK[Math.max(n, 1)].concat(WISH_WEEK[7]).filter((d, i, a) => !r.wd.includes(d) && a.indexOf(d) === i);
   return r.wd.concat(r.n > r.wd.length ? more.slice(0, r.n - r.wd.length) : []).sort();

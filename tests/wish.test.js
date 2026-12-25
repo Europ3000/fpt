@@ -42,6 +42,15 @@ test("vaste dagen als het aantal weekdagen past, anders volgende dag", async () 
   assert.deepEqual(JSON.parse(a.ev(`(() => { wishPlan(["run"], wishNone(), [0]); return JSON.stringify(wishPlan(["run"], wishNone(), [0]).s["0.0"]); })()`)), a.ev(`slotOf(findScheme("run"))`));
 });
 
+test("alleen spieren of kracht: Push / Pull, 2 dagen, tenzij je iets anders vraagt", async () => {
+  const a = await loadApp({});
+  const got = t => plan(a, t).list.map(x => [x.id, x.days.length]);
+  assert.deepEqual(got("Ik wil trainen om spieren op te bouwen."), [["pp2", 2]]);
+  assert.deepEqual(got("meer kracht"), [["pp2", 2]]);
+  assert.deepEqual(got("spieren opbouwen, 4 dagen per week"), [["ul", 4]]);
+  assert.deepEqual(got("thuis kracht trainen"), [["home", 3]]);
+});
+
 test("pijn geeft een kineprogramma, een operatie niet", async () => {
   const a = await loadApp({});
   assert.deepEqual(plan(a, "ik heb last van mijn knie en wil sterker worden").list.map(x => x.id), ["kine-pfps", "home"]);   // geen zware halters ernaast

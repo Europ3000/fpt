@@ -188,7 +188,6 @@ let wlOvCat = "", wlOvId = "", wlOvAll = false, wlOvT = 0;
 function wlOverview(){
   $("wlOvCats").innerHTML = PICK_CATS.map(([k, label]) => `<button type="button" class="chip" data-c="${k}" aria-pressed="${k === wlOvCat}">${esc(label)}</button>`).join("");
   const more = schemeMore(), all = catSchemes(wlOvCat).filter(s => !(prefs.custom || []).some(c => c.id === s.id)), list = all.slice().sort((a, b) => (b.id === "pp2") - (a.id === "pp2") || more.includes(a.id) - more.includes(b.id));
-  if (list.length > 2 && list[0].id === "pp2") list.splice(2, 0, list.shift());   // in the middle of the overview, not on top
   const shown = wlOvAll || list.length <= 6 ? list : list.slice(0, 5), rest = list.length - shown.length;
   $("wlOv").innerHTML = shown.map(s => `<button type="button" class="pick-card" data-id="${esc(s.id)}" aria-pressed="${s.id === wlOvId}"><b>${esc(schemeTitle(s))}</b><small>${s.days.length === 1 ? "1 dag" : `${s.days.length} ${s.kine ? "fases" : "dagen"}`}</small></button>`).join("")
     + (rest ? `<button type="button" class="pick-card pick-more" aria-label="Nog ${rest} routines tonen">⋯ (${rest})</button>` : "");

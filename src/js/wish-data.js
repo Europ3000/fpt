@@ -88,7 +88,7 @@ const WISH_WEEKEND = "weekend|week-end|wochenende|fin de semana|fines de semana|
 const WISH_RACE = "wedstrijd|marathon|race!;race!|marathon;course officielle|marathon;carrera popular|marat;wettkampf|marathon;gara!|maraton;prova!|maraton;марафон|забег;马拉松|比赛;ماراثون|سباق;मैराथन;maraton|yaris;maraton|lomba;マラソン|大会";
 // The examples on the slide: [symbol, short text, the sentence it types for you].
 const WISH_EX = [
-  ["💪", "Spieren opbouwen", "Ik wil 4 dagen per week trainen om spieren op te bouwen."],
+  ["💪", "Spieren opbouwen", "Ik wil trainen om spieren op te bouwen."],
   ["⚖️", "Afvallen", "Ik wil afvallen en me fitter voelen, 3 dagen per week."],
   ["🏃", "Beter lopen", "Ik wil mijn loopconditie verbeteren en combineren met enkele kracht-, core- en stretchoefeningen."],
   ["🏅", "Marathontraining", "Ik train voor een marathon en wil 4 dagen per week lopen, met wat kracht."],

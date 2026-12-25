@@ -87,6 +87,8 @@ function wishDays(on, r){
   const asked = main.some(k => r.want[k]) ? Math.min(7, main.reduce((a, k) => a + (r.want[k] || 1), 0)) : 0;
   let n = r.n || asked || (m === 1 ? (/^sp-/.test(main[0]) ? 2 : 3) : Math.min(6, m + 2));
   if (r.f.begin && !r.n && !asked) n = Math.min(n, Math.max(3, m));
+  // only strength or muscle, nothing else said: Push / Pull, twice a week
+  if (!r.n && !asked && !r.wd.length && !r.f.begin && !r.f.home && !r.f.out && main.length === 1 && main[0] === "str") n = 2;
   if (!r.wd.length) return WISH_WEEK[n].slice();
   const more = WISH_WEEK[Math.max(n, 1)].concat(WISH_WEEK[7]).filter((d, i, a) => !r.wd.includes(d) && a.indexOf(d) === i);
   return r.wd.concat(r.n > r.wd.length ? more.slice(0, r.n - r.wd.length) : []).sort();
