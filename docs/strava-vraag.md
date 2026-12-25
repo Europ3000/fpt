@@ -1,13 +1,13 @@
 # Vraag aan Strava over Crews
 
-Nog niet verstuurd. Naar: developers@strava.com. Vul de twee velden tussen [ ] in.
+Verstuurd op 25 december 2026 naar developers@strava.com. Wacht op antwoord; tot dan blijven de Strava-sleutels uit.
 
 **Onderwerp:** API Agreement question: small private groups in a training log app
 
 ```
 Hello,
 
-I develop FPT (https://fptfit.app/), a free training log for strength training, running and yoga. I would like to offer an optional Strava connection, and I want to check two things with you before I switch it on. My API client ID is [client ID, or "not created yet"].
+I develop FPT (https://fptfit.app/), a free training log for strength training, running and yoga. I would like to offer an optional Strava connection, and I want to check two things with you before I switch it on.
 
 1. Private groups
 I am designing a feature called Crews: invitation-only groups of 2 to 10 people with a shared weekly goal (number of workouts or minutes). Members see each other's display name, weekly number of workouts and weekly minutes, and can send one of five preset reactions. Later, a group could set a shared goal over one to four weeks. There is no chat, no public group, no ranking, no segments, no routes and no maps.
@@ -24,8 +24,8 @@ Question: is this allowed under sections 5.4 and 6.2 of the API Policy (no combi
 I will keep the Strava connection off until I have your answer. A written reply to both questions would help me a lot.
 
 Kind regards,
-[your name]
-FPT, https://fptfit.app/
+FPT
+https://fptfit.app/
 ```
 
 ## Na het antwoord

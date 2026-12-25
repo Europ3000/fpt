@@ -789,7 +789,7 @@ Na de proef verder als: minstens de helft van de proefleden na 4 weken nog wekel
 
 | # | Keuze | Mijn voorstel |
 |---|---|---|
-| 1 | **Strava of Crews?** Strava verbiedt apps die zijn functies nabootsen of ermee concurreren, en heeft zelf clubs en challenges. Strava beslist daar zelf over. Mogelijk: (a) vooraf schriftelijk vragen aan developers@strava.com, (b) Crews zonder Strava-koppeling, (c) het risico nemen. | (a) vragen; komt er geen duidelijk antwoord, dan (b). De Strava-sleutels staan nog niet aan, dus je verliest er nu niets mee. **Beslist op 25 december 2026: eerst vragen.** De mail staat klaar in [strava-vraag.md](strava-vraag.md). |
+| 1 | **Strava of Crews?** Strava verbiedt apps die zijn functies nabootsen of ermee concurreren, en heeft zelf clubs en challenges. Strava beslist daar zelf over. Mogelijk: (a) vooraf schriftelijk vragen aan developers@strava.com, (b) Crews zonder Strava-koppeling, (c) het risico nemen. | (a) vragen; komt er geen duidelijk antwoord, dan (b). De Strava-sleutels staan nog niet aan, dus je verliest er nu niets mee. **Beslist op 25 december 2026: eerst vragen.** De mail is dezelfde dag verstuurd: [strava-vraag.md](strava-vraag.md). |
 | 2 | **Leeftijd voor crews:** 13+ of 16+? De gebruiksvoorwaarden vragen onder 16 al toestemming van een ouder, en die kan FPT niet controleren. In België ligt de grens voor toestemming online op 13, in andere landen tot 16. | 16+ in de eerste versie. |
 | 3 | **Wat meetelt:** alleen zelf gelogd, of later ook eigen bestanden en intervals.icu? | Alleen zelf gelogd. Nadeel: wie met een Garmin loopt, ziet die loop niet in de crew. |
 | 4 | **Schermnaam:** vrij getypt of ook uit een lijst? | Vrij getypt, anders herken je elkaar niet. Een lijst zou modereren bijna overbodig maken. |
