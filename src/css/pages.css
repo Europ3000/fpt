@@ -229,6 +229,7 @@ body.rest-each #restBar{display:none}
 .sum-list{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px}
 .sum-list li{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;padding:12px;border-radius:12px;background:color-mix(in srgb,var(--teal) 8%,var(--card));border:1px solid var(--line)}
 .sum-tour{margin-top:10px}
+.tour-pick{padding:16px}.tour-pick b{font-size:1.1rem}.tour-pick small{font-size:.92rem;line-height:1.4}
 .sum-n{font-size:1.5rem;line-height:1}
 .sum-list b{font-size:.98rem}
 .sum-list p{margin:4px 0 8px;font-size:.88rem;color:var(--muted)}

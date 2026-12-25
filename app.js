@@ -3885,9 +3885,19 @@ $("wlNext").onclick = () => { if (document.activeElement && document.activeEleme
 $("wlBack").onclick = () => wlGo(wlAt - 1);
 $("wSex").onclick = e => { const b = e.target.closest("button"); if (!b) return; $("pSex").querySelector(`[data-v="${b.dataset.v}"]`).click(); wlSex(); };
 // Overslaan: the first open still ends on Vandaag (with Push / Pull if nothing was chosen), the replay just closes.
-// fptfit.app/#welkom, also from Instellingen: the slides of a new visitor (the script in the head keeps your data out of it)
+// fptfit.app/#welkom, also from tourChoice: the slides of a new visitor (the script in the head keeps your data out of it)
 addEventListener("hashchange", () => { if (location.hash === "#welkom") location.reload(); });
-$("showFirstBtn").onclick = () => { location.hash = "welkom"; };
+// "Uitleg opnieuw tonen": first choose which one, the slides of a new visitor or the full tour.
+function tourChoice(){
+  const sh = $("shareSheet");
+  sh.setAttribute("aria-label", "Uitleg opnieuw tonen");
+  sh.querySelector(".ss-body").innerHTML = `<h2>Welke uitleg wil je zien?</h2>
+    <button type="button" class="wl-scheme tour-pick" data-short><b>Welkomstdia's</b><small>Kort: wat je ziet als je FPT voor het eerst opent. Je eigen gegevens en planning veranderen niet.</small></button>
+    <button type="button" class="wl-scheme tour-pick" data-full><b>Volledige uitleg</b><small>Langer: alle functies en planningstools, stap voor stap.</small></button>`;
+  sh.hidden = false;
+  sh.querySelector("[data-short]").onclick = () => { location.hash = "welkom"; };
+  sh.querySelector("[data-full]").onclick = () => { sh.hidden = true; $("settingsClose").click(); showWelcome(true); };
+}
 $("welcomeSkip").onclick = () => wlReplay || wlAsk ? closeWelcome() : obStart();
 $("welcome").addEventListener("keydown", e => {
   const rtl = document.documentElement.dir === "rtl", typing = e.target.closest("input,textarea,select");
@@ -6805,7 +6815,7 @@ function openSummary(){
     <ol class="sum-list">${SUMMARY.map(([icon, title, text, btn, go], i) => `<li><span class="sum-n" aria-hidden="true">${icon}</span><div><b><span>${i + 1}.</span> ${esc(title)}</b><p>${esc(text)}</p>
       <button type="button" class="ghost-sm sum-go" data-go="${go}">${esc(btn)}</button></div></li>`).join("")}</ol>`;
   sh.hidden = false;
-  sh.querySelector("[data-tour]").onclick = () => { sh.hidden = true; $("settingsClose").click(); showWelcome(true); };
+  sh.querySelector("[data-tour]").onclick = () => tourChoice();
   sh.querySelectorAll("[data-go]").forEach(b => b.onclick = () => {
     sh.hidden = true; $("settingsClose").click();
     const go = b.dataset.go;
@@ -12554,7 +12564,7 @@ $("viewToday").onclick = () => tabTo("today");
 $("settingsBtn").onclick = () => { const st = $("settings"); closeFriends(); st.hidden = !st.hidden; $("settingsBtn").setAttribute("aria-expanded", !st.hidden); setFolds(); renderSettings(); renderProfile(); if (!st.hidden) window.scrollTo(0, 0); };
 $("settingsClose").onclick = () => { $("settings").hidden = true; $("settingsBtn").setAttribute("aria-expanded", false); };
 $("settingsSummary").onclick = () => openSummary();
-$("showWelcomeBtn").onclick = () => { $("settings").hidden = true; showWelcome(true); };
+$("showWelcomeBtn").onclick = () => tourChoice();
 $("segStyle").onclick = e => { const b = e.target.closest("button"); if (!b) return; devSet(LS_STYLE, b.dataset.v); applyTheme(); renderSettings(); };
 $("segTheme").onclick = e => { const b = e.target.closest("button"); if (!b) return; devSet(LS_THEME, b.dataset.v); applyTheme(); renderSettings(); };
 

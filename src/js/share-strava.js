@@ -90,7 +90,7 @@ function openSummary(){
     <ol class="sum-list">${SUMMARY.map(([icon, title, text, btn, go], i) => `<li><span class="sum-n" aria-hidden="true">${icon}</span><div><b><span>${i + 1}.</span> ${esc(title)}</b><p>${esc(text)}</p>
       <button type="button" class="ghost-sm sum-go" data-go="${go}">${esc(btn)}</button></div></li>`).join("")}</ol>`;
   sh.hidden = false;
-  sh.querySelector("[data-tour]").onclick = () => { sh.hidden = true; $("settingsClose").click(); showWelcome(true); };
+  sh.querySelector("[data-tour]").onclick = () => tourChoice();
   sh.querySelectorAll("[data-go]").forEach(b => b.onclick = () => {
     sh.hidden = true; $("settingsClose").click();
     const go = b.dataset.go;
