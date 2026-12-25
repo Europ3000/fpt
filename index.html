@@ -1395,7 +1395,19 @@ body.rest-each #restBar{display:none}
 .mus small{font-size:.68rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
 .mus-list{display:flex;flex-wrap:wrap;gap:6px}
 .mus-chip{font-size:.85rem;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:var(--paper)}
-.mus-chip.strong{background:var(--ember-soft);border-color:transparent;color:var(--ember);font-weight:600}
+.mus-chip.strong{background:var(--blue);border-color:transparent;color:var(--on-blue);font-weight:600}
+/* a bit of colour under the sets: "Voorbeeld en uitleg" in the accent, the muscle groups in blue */
+:root{--blue:#1d4ed8;--blue-soft:#dde8ff;--on-blue:#fff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--blue:#60a5fa;--blue-soft:#172a47;--on-blue:#0b1220}}
+:root[data-theme="dark"]{--blue:#60a5fa;--blue-soft:#172a47;--on-blue:#0b1220}
+.mus .mus-chip:not(.strong){border-color:transparent;background:var(--blue-soft);color:var(--blue)}
+.hows{justify-content:flex-start;column-gap:8px;padding-top:8px}
+.hows .how>summary{display:inline-flex;align-items:center;gap:7px;list-style:none;min-height:38px;padding:6px 14px;border-radius:999px;background:var(--ember-soft);color:var(--ink)}
+.hows .how>summary::-webkit-details-marker{display:none}
+.hows .how>summary::before{content:"▶";font-size:.7em;color:var(--ember)}
+.hows .muscles>summary{background:var(--blue-soft);color:var(--blue)}
+.hows .muscles>summary::before{content:"●";color:var(--blue)}
+.hows .how[open]>summary{align-self:flex-start;box-shadow:inset 0 0 0 1.5px currentColor}
 .field.reps.solo{flex:1}
 .finish{font:inherit;font-weight:700;font-size:1.05rem;min-height:56px;border-radius:12px;border:2px solid var(--ink);background:none;color:var(--ink);cursor:pointer}
 .finish:active{background:var(--line)}
@@ -1654,17 +1666,19 @@ body::before{background:var(--paper)}
 @keyframes retro-bob{0%,100%{transform:rotate(0) translateY(0)}25%{transform:rotate(-6deg) translateY(-1px)}50%{transform:rotate(0) translateY(-2px)}75%{transform:rotate(6deg) translateY(-1px)}}
 /* ---------- Style: Standaard (modern and clear) ---------- */
 :root[data-style="plain"]{
-  --paper:#eef2f6; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#dde3ea;
+  --paper:#ebf1fc; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#d9e1ef;
   --ember:#ff4d17; --ember-soft:#ffe5db; --teal:#1d64f2; --teal-soft:#dde8ff; --mustard:#ffb800; --mustard-soft:#fff3cc; --on-accent:#fff;
   --good:#16a34a; --shadow:rgba(15,23,42,.08); --display:"Barlow Condensed","Inter",system-ui,sans-serif}
 @media (prefers-color-scheme: dark){:root[data-style="plain"]:not([data-theme="light"]){
-  --paper:#0b0e13; --card:#161b23; --ink:#f1f5f9; --muted:#94a3b8; --line:#252c37;
+  --paper:#0a0f1a; --card:#161b23; --ink:#f1f5f9; --muted:#94a3b8; --line:#252c37;
   --ember:#c8ff2e; --ember-soft:#263011; --teal:#3ea6ff; --teal-soft:#12263a; --mustard:#ffcf3a; --mustard-soft:#2e2610; --on-accent:#0b0e13; --good:#4ade80; --shadow:rgba(0,0,0,.45)}}
 :root[data-style="plain"][data-theme="dark"]{
-  --paper:#0b0e13; --card:#161b23; --ink:#f1f5f9; --muted:#94a3b8; --line:#252c37;
+  --paper:#0a0f1a; --card:#161b23; --ink:#f1f5f9; --muted:#94a3b8; --line:#252c37;
   --ember:#c8ff2e; --ember-soft:#263011; --teal:#3ea6ff; --teal-soft:#12263a; --mustard:#ffcf3a; --mustard-soft:#2e2610; --on-accent:#0b0e13; --good:#4ade80; --shadow:rgba(0,0,0,.45)}
-:root[data-style="plain"] body{background-image:radial-gradient(900px 380px at 50% -120px,color-mix(in srgb,var(--ember) 14%,transparent),transparent 70%);background-attachment:fixed}
-:root[data-style="plain"] .top{background-image:none;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(10px)}
+/* the soft colour wash behind everything; the top bar paints the same one, so it blends in */
+:root[data-style="plain"]{--wash:radial-gradient(760px 420px at 0% -80px,color-mix(in srgb,var(--ember) 13%,transparent),transparent 70%),radial-gradient(820px 520px at 100% 20%,color-mix(in srgb,var(--teal) 14%,transparent),transparent 70%),radial-gradient(900px 500px at 30% 108%,color-mix(in srgb,var(--ember) 8%,transparent),transparent 70%)}
+:root[data-style="plain"] body{background-image:var(--wash);background-attachment:fixed}
+:root[data-style="plain"] .top{background:var(--paper);background-image:var(--wash);background-attachment:fixed}
 :root[data-style="plain"] .top::after{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--ember),var(--teal))}
 :root[data-style="plain"] :is(h1,h2,h3,.hello h2,.welcome-card h2,.wl-slide h2,.panel h2){font-family:var(--display);font-style:italic;font-weight:800;text-transform:uppercase;letter-spacing:.01em;font-variation-settings:normal}
 :root[data-style="plain"] h1{font-size:1.55rem}
@@ -1945,7 +1959,7 @@ h1,h2,h3{overflow-wrap:anywhere}
 @media (max-width:760px){
   :root[data-style]{--tabbar:64px}
   :root[data-style] .top{backdrop-filter:none;-webkit-backdrop-filter:none}
-  :root[data-style="plain"] .top{background:var(--paper)}
+  :root[data-style="plain"] .top{border-bottom-color:transparent}
   :root[data-style] body{padding-bottom:calc(var(--tabbar) + 36px + env(safe-area-inset-bottom,0px))}
   :root[data-style] .top .views{position:fixed;left:0;right:0;bottom:0;z-index:19;height:auto;gap:2px;border-radius:0;
     padding:6px max(10px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));

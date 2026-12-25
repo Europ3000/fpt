@@ -1,16 +1,18 @@
 /* ---------- Style: Standaard (modern and clear) ---------- */
 :root[data-style="plain"]{
-  --paper:#eef2f6; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#dde3ea;
+  --paper:#ebf1fc; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#d9e1ef;
   --ember:#ff4d17; --ember-soft:#ffe5db; --teal:#1d64f2; --teal-soft:#dde8ff; --mustard:#ffb800; --mustard-soft:#fff3cc; --on-accent:#fff;
   --good:#16a34a; --shadow:rgba(15,23,42,.08); --display:"Barlow Condensed","Inter",system-ui,sans-serif}
 @media (prefers-color-scheme: dark){:root[data-style="plain"]:not([data-theme="light"]){
-  --paper:#0b0e13; --card:#161b23; --ink:#f1f5f9; --muted:#94a3b8; --line:#252c37;
+  --paper:#0a0f1a; --card:#161b23; --ink:#f1f5f9; --muted:#94a3b8; --line:#252c37;
   --ember:#c8ff2e; --ember-soft:#263011; --teal:#3ea6ff; --teal-soft:#12263a; --mustard:#ffcf3a; --mustard-soft:#2e2610; --on-accent:#0b0e13; --good:#4ade80; --shadow:rgba(0,0,0,.45)}}
 :root[data-style="plain"][data-theme="dark"]{
-  --paper:#0b0e13; --card:#161b23; --ink:#f1f5f9; --muted:#94a3b8; --line:#252c37;
+  --paper:#0a0f1a; --card:#161b23; --ink:#f1f5f9; --muted:#94a3b8; --line:#252c37;
   --ember:#c8ff2e; --ember-soft:#263011; --teal:#3ea6ff; --teal-soft:#12263a; --mustard:#ffcf3a; --mustard-soft:#2e2610; --on-accent:#0b0e13; --good:#4ade80; --shadow:rgba(0,0,0,.45)}
-:root[data-style="plain"] body{background-image:radial-gradient(900px 380px at 50% -120px,color-mix(in srgb,var(--ember) 14%,transparent),transparent 70%);background-attachment:fixed}
-:root[data-style="plain"] .top{background-image:none;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(10px)}
+/* the soft colour wash behind everything; the top bar paints the same one, so it blends in */
+:root[data-style="plain"]{--wash:radial-gradient(760px 420px at 0% -80px,color-mix(in srgb,var(--ember) 13%,transparent),transparent 70%),radial-gradient(820px 520px at 100% 20%,color-mix(in srgb,var(--teal) 14%,transparent),transparent 70%),radial-gradient(900px 500px at 30% 108%,color-mix(in srgb,var(--ember) 8%,transparent),transparent 70%)}
+:root[data-style="plain"] body{background-image:var(--wash);background-attachment:fixed}
+:root[data-style="plain"] .top{background:var(--paper);background-image:var(--wash);background-attachment:fixed}
 :root[data-style="plain"] .top::after{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--ember),var(--teal))}
 :root[data-style="plain"] :is(h1,h2,h3,.hello h2,.welcome-card h2,.wl-slide h2,.panel h2){font-family:var(--display);font-style:italic;font-weight:800;text-transform:uppercase;letter-spacing:.01em;font-variation-settings:normal}
 :root[data-style="plain"] h1{font-size:1.55rem}

@@ -160,7 +160,19 @@
 .mus small{font-size:.68rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
 .mus-list{display:flex;flex-wrap:wrap;gap:6px}
 .mus-chip{font-size:.85rem;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:var(--paper)}
-.mus-chip.strong{background:var(--ember-soft);border-color:transparent;color:var(--ember);font-weight:600}
+.mus-chip.strong{background:var(--blue);border-color:transparent;color:var(--on-blue);font-weight:600}
+/* a bit of colour under the sets: "Voorbeeld en uitleg" in the accent, the muscle groups in blue */
+:root{--blue:#1d4ed8;--blue-soft:#dde8ff;--on-blue:#fff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--blue:#60a5fa;--blue-soft:#172a47;--on-blue:#0b1220}}
+:root[data-theme="dark"]{--blue:#60a5fa;--blue-soft:#172a47;--on-blue:#0b1220}
+.mus .mus-chip:not(.strong){border-color:transparent;background:var(--blue-soft);color:var(--blue)}
+.hows{justify-content:flex-start;column-gap:8px;padding-top:8px}
+.hows .how>summary{display:inline-flex;align-items:center;gap:7px;list-style:none;min-height:38px;padding:6px 14px;border-radius:999px;background:var(--ember-soft);color:var(--ink)}
+.hows .how>summary::-webkit-details-marker{display:none}
+.hows .how>summary::before{content:"▶";font-size:.7em;color:var(--ember)}
+.hows .muscles>summary{background:var(--blue-soft);color:var(--blue)}
+.hows .muscles>summary::before{content:"●";color:var(--blue)}
+.hows .how[open]>summary{align-self:flex-start;box-shadow:inset 0 0 0 1.5px currentColor}
 .field.reps.solo{flex:1}
 .finish{font:inherit;font-weight:700;font-size:1.05rem;min-height:56px;border-radius:12px;border:2px solid var(--ink);background:none;color:var(--ink);cursor:pointer}
 .finish:active{background:var(--line)}
