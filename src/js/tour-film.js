@@ -61,8 +61,17 @@ function filmSayNow(text){
   $("filmSay").textContent = text;
   return 900 + 42 * tr(text).length;   // time to read it
 }
-async function filmStart(){
-  const id = ++filmId, p = wlWeekOf(), steps = filmSteps(p), says = steps.filter(x => x.say).length;
+// The app as it is at the start of a caption, so that Terug can put it back and play that part again.
+const filmShot = () => JSON.stringify({ view, pickOpen, pickCat, moreOpen, wmPickFor, selDate, selFrom, wkMonday, page, prefs: Object.fromEntries(WL_KEEP.map(k => [k, prefs[k]])) });
+function filmPut(shot){
+  const s = JSON.parse(shot);
+  WL_KEEP.forEach(k => { if (s.prefs[k] === undefined) delete prefs[k]; else prefs[k] = s.prefs[k]; });
+  ({ view, pickOpen, pickCat, moreOpen, wmPickFor, selDate, selFrom, wkMonday } = s); lsSet(LS_VIEW, view); savePrefs();
+  showPage(s.page); render();
+}
+let filmList = [], filmTrail = [];   // the steps, and per caption shown: { i: its step, shot }
+function filmStart(){
+  filmList = filmSteps(wlWeekOf()); filmTrail = [];
   if (!wlBase) wlBase = { view, prefs: Object.fromEntries(WL_KEEP.map(k => [k, prefs[k]])) };
   filmNotes = filmNotes || {}; filmPaused = filmRush = false; filmPos = null; filmTarget = null;
   // an empty week and the routine FPT starts with; the taps fill it
@@ -77,14 +86,29 @@ async function filmStart(){
   $("film").style.setProperty("--film-low", Math.max(0, low) + "px");
   $("film").hidden = false; $("filmPause").hidden = filmManual(); $("filmPause").textContent = "Pauze"; $("filmNext").focus({ preventScroll: true });
   filmFollow();
+  filmRun(0);
+}
+// Terug: the caption before this one, from its start; from the first one back to your answer.
+function filmBack(){
+  filmPaused = filmRush = false; $("filmPause").textContent = "Pauze";
+  filmTrail.pop();
+  const to = filmTrail.pop();
+  if (!to) return filmEnd("kies");
+  filmId++; filmTarget = null; filmPut(to.shot);
+  filmRun(to.i);
+}
+async function filmRun(from){
+  const id = ++filmId, says = filmList.filter(x => x.say).length;
   let said = 0, until = 0;
   // the end of a caption: long enough to read it, or until Volgende
   const read = async () => { if (!said) return; if (filmManual()) while (!filmRush && id === filmId) await filmWait(200, id); else await filmWait(until - performance.now(), id); };
-  for (const x of steps){
+  for (let i = from; i < filmList.length; i++){
+    const x = filmList[i];
     if (x.when && !x.when()) { if (!x.say) continue; }
     if (x.say){
       await read(); if (id !== filmId) return;
-      filmRush = false; said++; until = performance.now() + filmSayNow(x.say); $("filmBar").style.width = Math.round(said / says * 100) + "%";
+      filmRush = false; said++; filmTrail.push({ i, shot: filmShot() });
+      until = performance.now() + filmSayNow(x.say); $("filmBar").style.width = Math.round(filmTrail.length / says * 100) + "%";
     }
     if (x.when && !x.when()) continue;
     if (x.run) x.run();
@@ -106,8 +130,8 @@ async function filmStart(){
   filmEnd();
 }
 // The end, Overslaan and the back button: the week in place for sure, and on to "Je week staat klaar".
-function filmEnd(){
-  filmId++; filmTarget = null; filmSeen = wlSig();
+function filmEnd(to = "klaar"){
+  filmId++; filmTarget = null; filmSeen = to === "klaar" ? wlSig() : "";
   Object.keys(filmNotes || {}).forEach(k => { if (filmNotes[k] === undefined) delete noteState[k]; else noteState[k] = filmNotes[k]; });
   lsSet("ppl.noteState", noteState); filmNotes = null; noteForce = null;
   $("film").hidden = true; document.documentElement.classList.remove("filming"); document.querySelector(".wrap").inert = false;
@@ -115,10 +139,11 @@ function filmEnd(){
   wlPut(); showPage("today"); render(); window.scrollTo({ top: 0, behavior: "instant" });
   if (filmScene){ $("opening").querySelector(".op-mid").style.display = "none"; document.documentElement.style.setProperty("--op-wait", "0ms"); document.documentElement.classList.add("first", "first-go"); filmScene = false; }   // the opening picture behind the tour again
   $("welcome").hidden = false;
-  wlGo(wlSlides().findIndex(sl => sl.dataset.wl === "klaar"));
+  wlGo(wlSlides().findIndex(sl => sl.dataset.wl === to));
   $("wlNext").focus({ preventScroll: true });
 }
-$("filmSkip").onclick = filmEnd;
+$("filmSkip").onclick = () => filmEnd();
+$("filmPrev").onclick = filmBack;
 $("filmNext").onclick = () => { filmPaused = false; $("filmPause").textContent = "Pauze"; filmRush = true; };
 $("filmPause").onclick = () => { filmPaused = !filmPaused; $("filmPause").textContent = filmPaused ? "Verder" : "Pauze"; };
 $("wlFilm").onclick = () => filmStart();

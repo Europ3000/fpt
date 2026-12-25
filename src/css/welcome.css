@@ -181,7 +181,7 @@
 .film-bar{flex:1;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
 .film-bar i{display:block;height:100%;width:0;background:var(--ember);transition:width .4s}
 .film-btns{display:flex;gap:8px}
-.film-btns>*{flex:1;min-height:44px}
+.film-btns>*{flex:1 1 auto;min-width:0;min-height:44px;padding-inline:10px}
 .film-btns [hidden]{display:none}
 /* room under the page, so the last blocks can come above the caption */
 .filming body{padding-bottom:70vh}

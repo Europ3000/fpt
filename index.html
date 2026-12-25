@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-I3X51A8qpnxikd/2lw7UlUy5XpyfWbhlbxl/f5kQBw8=' 'sha256-/GsWEqUe4xNv0Zfihmsm4mVPFjD5pedBNO+TxgNgPU8=' 'sha256-gXFqZOnrTgvyvByOdfPLfBDWNhdggGh0Uo6cQMSiN+s='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-I3X51A8qpnxikd/2lw7UlUy5XpyfWbhlbxl/f5kQBw8=' 'sha256-/GsWEqUe4xNv0Zfihmsm4mVPFjD5pedBNO+TxgNgPU8=' 'sha256-48gplZpczfuSqM4yiBFu4mUm/pADO6fWxaUbRBOGwhg='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=f7d2805a03">
+<link rel="preload" as="script" href="app.js?v=9649802b55">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
@@ -1458,7 +1458,7 @@ body.rest-each #restBar{display:none}
 .film-bar{flex:1;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
 .film-bar i{display:block;height:100%;width:0;background:var(--ember);transition:width .4s}
 .film-btns{display:flex;gap:8px}
-.film-btns>*{flex:1;min-height:44px}
+.film-btns>*{flex:1 1 auto;min-width:0;min-height:44px;padding-inline:10px}
 .film-btns [hidden]{display:none}
 /* room under the page, so the last blocks can come above the caption */
 .filming body{padding-bottom:70vh}
@@ -2729,7 +2729,7 @@ h1,h2,h3{overflow-wrap:anywhere}
   <div class="film-card" id="filmCard">
     <div class="film-top"><span class="film-bar" aria-hidden="true"><i id="filmBar"></i></span><button class="reset" type="button" id="filmSkip">Overslaan</button></div>
     <p id="filmSay" aria-live="polite"></p>
-    <div class="film-btns"><button class="ghost" type="button" id="filmPause">Pauze</button><button class="save" type="button" id="filmNext">Volgende</button></div>
+    <div class="film-btns"><button class="ghost" type="button" id="filmPrev">Terug</button><button class="ghost" type="button" id="filmPause">Pauze</button><button class="save" type="button" id="filmNext">Volgende</button></div>
   </div>
 </div>
 <div class="welcome" id="welcome" hidden role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
@@ -3049,6 +3049,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=f7d2805a03"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=9649802b55"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

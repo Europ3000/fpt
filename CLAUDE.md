@@ -219,7 +219,8 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
   A new routine worth finding here: a row in `WISH_WORDS`. The examples must give the same topics in all 14 languages: `tests/wish.test.js`.
 - The film (`src/js/tour-film.js`): "Stel mijn week in" hides the tour card and taps the app's own buttons (Wissel, category, routine, weekdays, Klaar, Planning,
   Vandaag) with a ring, a dot and a caption. `filmSteps` holds the script; its selectors (`#pickToggle`, `#pickCats`, `#schemes [data-id]`, `#wmPick .wd`, `.wk-plan`,
-  `.next-card`) must follow changes in those screens. A missing button is skipped and `filmEnd` always writes the week itself (`wlPut`). With
+  `.next-card`) must follow changes in those screens. Terug (`filmBack`) puts the app back as it was at the start of the caption before (`filmShot`/`filmPut`) and plays on from there.
+  A missing button is skipped and `filmEnd` always writes the week itself (`wlPut`). With
   reduced motion every caption waits for Volgende. Then slide `klaar`. The tour does not go past `kies` without an answer, only Overslaan does.
   `wlApply` puts the week in place when the tour closes; finishing or skipping ends on Vandaag (`obStart`).
 
