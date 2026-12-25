@@ -101,6 +101,8 @@
 .wl-langbtn{font:inherit;font-weight:700;font-size:.95rem;padding:12px 10px;border-radius:12px;cursor:pointer;background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
 .wl-langbtn[aria-pressed="true"]{border-color:var(--ember);background:var(--ember-soft);box-shadow:2px 2px 0 var(--ember)}
 .wl-langbtn:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+.wl-langbtn.wl-golang{background:var(--ember);border-color:var(--ember);color:#fff}
+.wl.see .wl-nav{display:none}
 .wl-mock{background:var(--paper);border:1.5px solid color-mix(in srgb,var(--ink) 14%,transparent);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
 .wl-set{gap:12px}
 .wl-set>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 10px;font-weight:700;font-size:.9rem}
@@ -279,15 +281,15 @@
 .first .wl.see .wl-langgrid{max-height:62vh;gap:8px}
 .first .wl.see .wl-langbtn{font-size:min(1rem,3.8vw);padding:8px 1px;min-height:clamp(46px,8.6vh,76px);overflow-wrap:anywhere;background:color-mix(in srgb,var(--card) 82%,transparent)}
 .first .wl.see .wl-langbtn[aria-pressed="true"]{background:var(--ember-soft)}
+.first .wl.see .wl-langbtn.wl-golang{background:var(--ember)}
 /* the languages sit low, so the faces in the photo stay free */
 .first .wl.see .wl-langs{justify-content:flex-end;gap:8px}
 .first .wl.see .wl-globe{display:none}
-.first .wl.see .wl-nav{background:none}
-.first .wl.see .wl-nav::before{display:none}
 .first .wl.see :is(.note,.wl-count,h2 small){color:var(--ink)}
 /* upright the photo is above the languages: no haze over it, light letters on the track colour */
 @media (max-aspect-ratio:1/1){
   .first .wl.wl.see{background-color:transparent}
+  .first .wl.see .wl-langs{min-height:calc(100vh - 96px);min-height:calc(100dvh - 96px)}   /* the languages at the very bottom */
   .first .wl.see .wl-count{visibility:hidden}   /* it would sit on a face */
   .first .wl.see :is(h2,.note,h2 small){color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.8)}
 }

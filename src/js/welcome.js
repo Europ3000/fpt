@@ -244,8 +244,11 @@ const LANG_PICK = { nl: "Kies je taal", en: "Choose your language", fr: "Choisis
 const deviceLang = () => (navigator.languages || [navigator.language || ""]).map(x => String(x).slice(0, 2).toLowerCase().replace("in", "id")).find(x => LOCALES[x]) || "nl";
 function renderLangSlide(){
   $("wlLangTitle").innerHTML = esc(LANG_PICK[lang]) + (lang !== "en" ? `<small>${esc(LANG_PICK.en)}</small>` : "");
-  $("wlLangs").innerHTML = LANGS.map(([c, n]) => `<button type="button" class="wl-langbtn" data-l="${c}" lang="${c}" dir="${c === "ar" ? "rtl" : "ltr"}" aria-pressed="${c === lang}">${esc(n)}</button>`).join("");
-  $("wlLangs").querySelectorAll("[data-l]").forEach(b => b.onclick = () => { setLang(b.dataset.l); renderLangSlide(); $("wlNext").focus({ preventScroll: true }); });
+  $("wlLangs").innerHTML = LANGS.map(([c, n]) => `<button type="button" class="wl-langbtn" data-l="${c}" lang="${c}" dir="${c === "ar" ? "rtl" : "ltr"}" aria-pressed="${c === lang}">${esc(n)}</button>`).join("")
+    // "Volgende" takes the free place after the last language (this slide has no bar under it)
+    + `<button type="button" class="wl-langbtn wl-golang">${esc(tr("Volgende"))}</button>`;
+  $("wlLangs").querySelector(".wl-golang").onclick = () => wlGo(wlAt + 1);
+  $("wlLangs").querySelectorAll("[data-l]").forEach(b => b.onclick = () => { setLang(b.dataset.l); renderLangSlide(); $("wlLangs").querySelector(".wl-golang").focus({ preventScroll: true }); });
 }
 // First open: language, then a welcome slide (swipe on or skip), the tabs, three examples, "Wat brengt je hier?" (wish.js), the film
 // that sets up your week in the app itself (tour-film.js), your week, sets, muscles, looks, then your profile with the start button.
