@@ -207,7 +207,7 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
   the manifest, `capacitor.config.json`, the Android splash (`styles.xml`) and `native/scripts/icons.py`.
   The picture (`.op-photo`): a photo of two runners on a track, `src/img/welcome.jpg` (1600 px; original in `C:\Documents\Applicaties\Fitness Progress Tracker`).
   Magnific (Freepik) free licence: the credit "Foto: magnific.com" (`.op-credit`) must stay. `build.py` copies it to the root and adds `?v=<hash>`.
-  Upright it is zoomed out so both runners show, over a blurred copy of itself; wide screens it fills. It does not move. After the film `filmEnd` brings it back (`filmScene`).
+  Upright it lies sharp at the top, zoomed out so both runners show, and fades into the track colour; wide screens it fills. No blur, it does not move. After the film `filmEnd` brings it back (`filmScene`).
 - `showWelcome(true)` ("Uitleg opnieuw tonen", in Instellingen and on top of the Samenvatting) is the full tour of 19 slides, from the
   welcome slide on; the first start (language, welcome slide with the four tabs and "Uitleg overslaan", 10 slides in all) skips those in `WL_MORE` (`src/js/welcome.js`). `SUMMARY` (`src/js/share-strava.js`)
   holds the points of the Samenvatting. Slides `vbpush` (the overview of routines in small, `wlOverview`: a dot picks Push / Pull, tapping around sets nothing)/`vbyoga`/`vbkine` are examples. Keep both in line with the app when a tab, block or button changes.
