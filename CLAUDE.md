@@ -2,6 +2,10 @@
 
 Phone-first training app (Dutch source text, translated in the page to 13 more languages).
 
+Naming: write "Fitness Progress Tracker" in full wherever there is room and it does not get in the way (headings, footers of share
+pictures, share messages, pages); "FPT" where space is short (under the icon, running text). Every logo carries the red FPT
+(except the one-colour notification icon).
+
 - The app's source (no bundler, no modules system; `src/appsource.py` explains it):
   - `src/training-log.html`: the page itself (head, markup) and, in load order, `<link>` tags for `src/css/*.css`,
     `<script src="i18n/i18n-data.js">` (the translation table) and `<script src>` tags for `src/js/*.js`.

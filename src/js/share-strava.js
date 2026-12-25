@@ -4,18 +4,9 @@ async function stravaPhoto(sm){
   let blob; try { blob = await storyPhoto(storyStyleNow(), "post", storyData(sm), await storyAssets()); } catch { toast("Afbeelding maken lukte niet."); return; }
   shareOrSave(new File([blob], `fpt-${sm.date}-strava.png`, { type: "image/png" }), "Foto bewaard. Voeg ze in Strava toe aan je activiteit.");
 }
+// The round badge with the red FPT, as on the app icon (an SVG picture could not use the app's fonts).
 function logoImage(){
-  const svg = document.querySelector(".brand .logo").cloneNode(true);
-  svg.querySelectorAll("text").forEach(t => t.remove());
-  svg.setAttribute("width", "400"); svg.setAttribute("height", "400"); svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-  svg.querySelectorAll(".logo-db").forEach(g => g.setAttribute("fill", "#ffffff"));
-  svg.querySelectorAll(".logo-ring").forEach(c => { c.setAttribute("fill", "none"); c.setAttribute("stroke", "#fdf3dc"); c.setAttribute("stroke-width", ".8"); });
-  svg.querySelectorAll(".logo-arrow-edge,.logo-arrow").forEach(pth => { pth.setAttribute("fill", "none"); pth.setAttribute("stroke-linecap", "round"); pth.setAttribute("stroke-linejoin", "round"); });
-  svg.querySelectorAll(".logo-arrow-edge").forEach(pth => { pth.setAttribute("stroke", "#179a45"); pth.setAttribute("stroke-width", "5"); });
-  svg.querySelectorAll(".logo-arrow").forEach(pth => { pth.setAttribute("stroke", "#1d4ed8"); pth.setAttribute("stroke-width", "2.4"); });
-  svg.removeAttribute("class"); svg.removeAttribute("style");
-  return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej;
-    im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(svg)); });
+  return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = "icon-512.png"; });
 }
 function roundRect(x, a, b, w, h, r){ x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
 
@@ -43,7 +34,7 @@ function tcxFor(sm, text){
         </Track>
       </Lap>
       <Notes>${xmlEsc(text)}</Notes>
-      <Creator><Name>FPT</Name></Creator>
+      <Creator><Name>Fitness Progress Tracker</Name></Creator>
     </Activity>
   </Activities>
 </TrainingCenterDatabase>
@@ -94,7 +85,7 @@ const SUMMARY = [
 function openSummary(){
   const sh = $("shareSheet");
   sh.setAttribute("aria-label", "Samenvatting");
-  sh.querySelector(".ss-body").innerHTML = `<h2>Wat doet FPT voor jou?</h2><p class="note">FPT in acht punten.</p>
+  sh.querySelector(".ss-body").innerHTML = `<h2>Wat doet FPT voor jou?</h2><p class="note">Fitness Progress Tracker in acht punten.</p>
     <button type="button" class="ghost wide sum-tour" data-tour><span aria-hidden="true">▶ </span>Uitleg opnieuw tonen</button>
     <ol class="sum-list">${SUMMARY.map(([icon, title, text, btn, go], i) => `<li><span class="sum-n" aria-hidden="true">${icon}</span><div><b><span>${i + 1}.</span> ${esc(title)}</b><p>${esc(text)}</p>
       <button type="button" class="ghost-sm sum-go" data-go="${go}">${esc(btn)}</button></div></li>`).join("")}</ol>`;

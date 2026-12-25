@@ -18,7 +18,7 @@ for y in range(H):  # soft vertical gradient
 badge = Image.open(SRC / "icons" / "fpt-round.png").convert("RGBA").resize((150, 150), Image.LANCZOS)
 img.paste(badge, (64, 70), badge)
 d.text((64, 245), "FPT", font=font(96), fill="white")
-d.text((64, 355), "Gym-tracker", font=font(40), fill="#f3e8d2")
+d.text((64, 355), "Fitness Progress Tracker", font=font(40), fill="#f3e8d2")
 d.text((64, 415), "Schema's, gewicht en reps", font=font(26), fill="#d9f2e1")
 x = 560
 for i, n in enumerate(["screenshot-phone.png", "screenshot-phone-2.png"]):
