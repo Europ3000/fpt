@@ -170,6 +170,10 @@
 .hows{flex-direction:column;border-top:0;padding:0}
 .hows .how>summary{list-style:none;min-height:40px;display:flex;align-items:center;color:var(--blue)}
 .hows .how>summary::-webkit-details-marker{display:none}
+/* an arrow in front shows that it folds open */
+.hows .how>summary::before{content:"▶";font-size:.7rem;margin-inline-end:8px;color:var(--blue)}
+.hows .how[open]>summary::before{transform:rotate(90deg)}
+[dir=rtl] .hows .how:not([open])>summary::before{transform:scaleX(-1)}
 .hows .how[open]>summary{text-decoration:underline;text-underline-offset:4px}
 .field.reps.solo{flex:1}
 .finish{font:inherit;font-weight:700;font-size:1.05rem;min-height:56px;border-radius:12px;border:2px solid var(--ink);background:none;color:var(--ink);cursor:pointer}
@@ -209,10 +213,12 @@
 .wl-demo .demo-key{display:none}
 .wl-slide .wl-how{font-size:.85rem}
 .wl-scheme[aria-pressed="true"]{border-color:var(--ember);background:var(--ember-soft)}
-/* the exercise name in a bar over the whole card, outlined like "Training beëindigen"; rest chip and counter under it */
-.ex .ex-head{flex-wrap:wrap;justify-content:flex-end;align-items:center;row-gap:8px}
-.ex .ex-title{flex:1 0 100%;align-items:center;justify-content:center;text-align:center;min-height:56px;border:2px solid var(--ink);border-radius:12px;padding:8px 16px}
-.ex .ex-head .rest-chip{margin-inline-end:auto}
+/* an oval bar over the whole card, outlined like "Training beëindigen": rest chip and counter on top, then the name
+   with the Dutch one beside it (under it when there is no room) */
+.ex .ex-head{flex-wrap:wrap;justify-content:flex-end;align-items:center;row-gap:2px;border:2px solid var(--ink);border-radius:28px;padding:8px 16px 10px}
+.ex .ex-title{flex:1 0 100%;flex-direction:row;flex-wrap:wrap;align-items:baseline;justify-content:center;column-gap:8px;text-align:center}
+.ex .ex-head>.badge,.ex .ex-head>.rest-chip{order:-1;align-self:center}
+.ex .ex-head>.rest-chip{margin:0;margin-inline-end:auto}
 .ex .ex-nl{color:var(--blue)}
 /* plus and minus for kg and reps */
 .ex .pill{background:var(--blue-soft);border-color:transparent;color:var(--blue)}
