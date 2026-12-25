@@ -64,6 +64,7 @@
 .wl-hero .wl-logo .logo{width:84px;height:84px}
 .wl-hero .wl-tabs{width:100%;gap:6px;text-align:start}
 .wl-hero .wl-tabs li{padding:7px 12px}
+@media (max-height:700px){.wl-hero{gap:9px;justify-content:flex-start}.wl-hero .wl-logo .logo{width:56px;height:56px}:root .wl-hero.wl-hero::before{display:none}}
 .wl-hero h2 span{display:block;color:var(--ember)}
 .wl-hero::before{content:"";display:block;width:100%;height:8px;order:9;margin-top:6px;border-radius:2px;
   background:linear-gradient(var(--ember) 0 2px,transparent 2px 3px,var(--mustard) 3px 5px,transparent 5px 6px,var(--teal) 6px 8px)}
@@ -193,7 +194,11 @@
 .wl-scheme b{font-size:.95rem}
 .wl-scheme small{font-size:.74rem;color:var(--muted);line-height:1.3}
 .wl-scheme:hover,.wl-scheme:focus-visible{border-color:var(--ember);box-shadow:2px 2px 0 var(--ember)}
-.wl-nav{display:flex;align-items:center;gap:10px}
+/* the buttons stay in sight on a small screen; what scrolls under them fades out */
+.wl-nav{display:flex;align-items:center;gap:10px;position:sticky;bottom:calc(-1*max(16px,env(safe-area-inset-bottom,0px)));z-index:2;margin:0 -18px -18px;padding:8px 18px max(18px,env(safe-area-inset-bottom,0px));background:inherit;border-radius:0 0 16px 16px}
+.wl-nav::before{content:"";position:absolute;inset:-18px 0 100%;background:linear-gradient(transparent,var(--card));pointer-events:none}
+:root[data-style="future"] .wl-nav{background:var(--paper)}
+:root[data-style="future"] .wl-nav::before{background:linear-gradient(transparent,var(--paper))}
 .wl-dots{flex:1;justify-content:center}
 .wl-back{min-height:46px}
 .wl-next-btn{min-height:46px;white-space:nowrap}

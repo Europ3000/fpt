@@ -274,7 +274,7 @@ function wlLook(on){
   wlDemo = on;
 }
 function wlGo(i){
-  const slides = wlSlides(), n = slides.length;
+  const slides = wlSlides(), n = slides.length, was = wlAt;
   wlAt = Math.max(0, Math.min(n - 1, i));
   $("opening").style.setProperty("--p", n > 1 ? (wlAt / (n - 1)).toFixed(3) : 0);   // the sun in the opening screen climbs with you
   // Past "Wat brengt je hier?" only with an answer, and through the film (once per week it sets up); swiping and the arrow keys too.
@@ -297,6 +297,7 @@ function wlGo(i){
   $("wlNext").hidden = last && !wlReplay && !wlAsk;   // the first open ends with its own start button
   $("wlNext").textContent = last ? (wlAsk ? "Zet in mijn planning" : "Klaar") : id === "kies" && !wlAsk ? "Stel mijn week in" : "Volgende";
   wlGate();
+  if (wlAt !== was) $("welcome").scrollTop = 0;   // a new slide starts at its top
   if (film) filmStart();
 }
 // The opening screen (#opening, a new device only) lies behind the tour and fades to Vandaag when that closes.
