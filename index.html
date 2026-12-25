@@ -1479,8 +1479,8 @@ body.rest-each #restBar{display:none}
 :root[data-style="future"] .wl-nav{background:var(--paper)}
 :root[data-style="future"] .wl-nav::before{background:linear-gradient(transparent,var(--paper))}
 .wl-dots{flex:1;justify-content:center}
-.wl-back{min-height:46px}
-.wl-next-btn{min-height:46px;white-space:nowrap}
+.wl-back{flex:none;min-height:46px}
+.wl-next-btn{min-height:46px;line-height:1.2}
 /* Onboarding: quick start (scheme pick), hint at the first set, account proposal after the first workout */
 .ob-go{min-height:48px;margin-top:auto}
 .ob-hint{margin:10px 0 6px;padding:9px 12px;border-radius:12px;background:var(--ember-soft);border:1.5px solid var(--ember);color:var(--ink);font-size:.9rem;font-weight:600;line-height:1.35;position:relative}
@@ -1495,6 +1495,9 @@ body.rest-each #restBar{display:none}
 .wl-dots{display:flex;gap:3px;min-width:0}
 .wl-dots i{flex:none;width:6px;height:6px;border-radius:50%;background:var(--line);transition:width .2s}
 .wl-dots i.on{width:18px;border-radius:5px;background:var(--ember)}
+/* Nine dots need 90px. Next to a wide button there is no room for them: the count on top is enough */
+.wl-dots{container-type:inline-size}
+@container (max-width:89px){.wl-dots i{display:none}}
 @media (prefers-reduced-motion:reduce){.wl-track,.wl-dots i{transition:none}}
 .done-btn{color:var(--teal);border-color:var(--teal)}
 .how + .how{margin-top:-6px}
