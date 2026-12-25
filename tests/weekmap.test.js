@@ -77,3 +77,17 @@ test("wisselen van schema verandert de vaste dagen niet", async () => {
   a.ev(`wmSetDay(findScheme("ppl"), 0, "ppl:1")`);
   assert.equal(a.ev(`prefs.weekMap.s["0.0"]`), "ppl:1");
 });
+
+test("om de beurt heet naar de dag (Push, Pull) en een overgeslagen training schuift door", async () => {
+  const a = await loadApp({});
+  a.ev(`globalThis.names = () => { const t = wmTurnDays(0); return [0, 1, 2, 3].map(k => t[wdOf(addDays(today(), k))]).filter(Boolean).map(p => p.scheme.days[p.day].name); };
+    view = { scheme: "ppl", day: 0 }; log = {};
+    prefs.weekMap = { n: 1, start: weekOf(today()), s: {} };
+    [1, 3].forEach(k => { prefs.weekMap.s["0." + wdOf(addDays(today(), k))] = "ppl:n"; }); wmSync();`);
+  const [push, pull, legs] = JSON.parse(a.ev(`JSON.stringify(findScheme("ppl").days.map(d => d.name))`));
+  assert.deepEqual([...a.ev("names()")], [push, pull]);
+  assert.match(a.ev(`wmOptions("ppl:n", wmTurnDays(0)[wdOf(addDays(today(), 1))])`), new RegExp(`value="ppl:n" selected>[^<]* · ${push}<`));
+  // Push done a while ago, the Pull after it skipped: Pull comes first now.
+  a.ev(`log[addDays(today(), -4)] = { days: [findScheme("ppl").name + " · ${push}"], ex: {}, cardio: [] };`);
+  assert.deepEqual([...a.ev("names()")], [pull, legs]);
+});
