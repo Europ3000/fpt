@@ -2,8 +2,10 @@
 // prefs.events = { key: { n, p, sp, d, km, id?, goal? } }: objects, so the sync merges them. id = one of EVENTS, goal = the race
 // goal that "Ik doe mee" made (it goes again with "Toch niet"). A friend's link (#event=…) waits in EV_IN on this device.
 const EV_IN = "fpt.evIn", EV_SPORTS = { run: "Lopen", hyrox: "Hyrox", bike: "Fietsen", swim: "Zwemmen", tri: "Triatlon", walk: "Wandelen", other: "Anders" };
-const EV_FILTERS = [["", "Alles"], ["BE", "België"], ["NL", "Nederland"], ["hyrox", "Hyrox"]], EV_SHOWN = 5;
-let evFilter = "", evAll = false, evOpen = "", evForm = false;   // evOpen: "in:" or "li:" + key of the row that asks for your distance or day
+const EV_LANDS = { BE: "België", NL: "Nederland" }, EV_SHOWN = 3;
+const EV_GROUPS = { run: "Loopwedstrijden", hyrox: "Hyrox", bike: "Fietswedstrijden", swim: "Zwemwedstrijden", tri: "Triatlons", walk: "Wandeltochten", other: "Andere" };
+let evOpen = "", evForm = false;
+const evShown = {}, evFolded = {};   // "BE|run": all of them; "BE": that country folded in or out   // evOpen: "in:" or "li:" + key of the row that asks for your distance or day
 // Your place, on this device only: {lat, lon, name} rounded to about 10 km. evNearOn: the list is sorted by distance.
 const EV_NEAR = "fpt.near";
 let evNearOn = !!lsGet(EV_NEAR, null);
@@ -16,7 +18,7 @@ function evDist(p, at){
 const evByDist = (list, at) => list.slice().sort((a, b) => (evDist(a.p, at) ?? 1e5) - (evDist(b.p, at) ?? 1e5));
 function evSetNear(lat, lon, name){
   lsSet(EV_NEAR, { lat: Math.round(lat * 10) / 10, lon: Math.round(lon * 10) / 10, name: name || "" });
-  evNearOn = true; evAll = false; keepScroll(renderEvents);
+  evNearOn = true; keepScroll(renderEvents);
 }
 function evLocate(){
   const no = () => toast("Je locatie is niet beschikbaar. Kies een plaats in de lijst.");
@@ -114,11 +116,19 @@ async function evShare(j, how){
   chatSend(tr("Ik doe mee aan dit evenement. Doe jij ook mee?") + `\n${j.n} · ${evDayText(j.d)}\n${link}`, link);
 }
 // ---------- The block ----------
+// The list by country and sport. With your place known, the nearest country and the nearest events come first.
+function evGroups(list, near){
+  const sorted = near ? evByDist(list, near) : list, rank = l => { const i = Object.keys(EV_LANDS).indexOf(l); return i < 0 ? 99 : i; };
+  const lands = [...new Set(sorted.map(e => e.land))];
+  if (!near) lands.sort((a, b) => rank(a) - rank(b));
+  return lands.map(land => ({ land, sports: Object.keys(EV_GROUPS).map(sp => ({ sp, list: sorted.filter(e => e.land === land && e.sp === sp) })).filter(g => g.list.length) }));
+}
 const evSite = url => url ? `<a class="link" href="${esc(url)}" target="_blank" rel="noopener">Officiële site</a>` : "";
 const evMeta = (e, extra) => `<small><span>${esc(evWhen(e))}</span>${e.p ? ` · <span translate="no">${esc(e.p)}</span>` : ""}${extra ? ` · <span>${esc(extra)}</span>` : ""}</small>`;
 function evRow(scope, key, e, near){
   const ch = evChoices(e), kms = (e.kms || []).filter(k => k.km), mine = evMine().some(([k]) => k === key), open = evOpen === scope + key && !mine;
-  const km = evDist(e.p, near), extra = [e.sp === "run" ? "" : tr(EV_SPORTS[e.sp]), km == null ? "" : `± ${km} km`].filter(Boolean).join(" · ");
+  // in the list the heading already says the sport
+  const km = evDist(e.p, near), extra = [e.sp === "run" || scope === "li:" ? "" : tr(EV_SPORTS[e.sp]), km == null ? "" : `± ${km} km`].filter(Boolean).join(" · ");
   return `<div class="ev-row" data-ev="${esc(scope + key)}"><div class="ev-main"><div><b translate="no">${esc(e.n)}</b>${evMeta(e, extra)}
       ${kms.length ? `<small class="ev-kms">${kms.map(k => `<span>${esc(evKm(k.km))}</span>`).join(" · ")}</small>` : ""}${evSite(e.url)}</div>
       ${mine ? `<span class="ev-in">✓ <span>Je doet mee</span></span>` : `<button type="button" class="ghost" data-evj aria-expanded="${open}">Ik doe mee</button>`}</div>
@@ -134,14 +144,17 @@ function evCard(key, j){
 }
 function renderEvents(){
   const box = $("evSec"), mine = evMine(), inn = evWaiting(), near = evNearOn ? lsGet(EV_NEAR, null) : null;
-  const found = evUpcoming().filter(e => !evFilter || e.land === evFilter || e.sp === evFilter), all = near ? evByDist(found, near) : found, list = evAll ? all : all.slice(0, EV_SHOWN);
+  const groups = evGroups(evUpcoming(), near);
+  const landHtml = ({ land, sports }, i) => `<details class="ev-land" data-evland="${land}"${(evFolded[land] ?? i === 0) ? " open" : ""}><summary><h4>${esc(EV_LANDS[land] || land)}</h4></summary>${sports.map(({ sp, list }) => {
+    const id = land + "|" + sp;
+    return `<p class="label">${esc(EV_GROUPS[sp])}</p><div class="ev-list">${(evShown[id] ? list : list.slice(0, EV_SHOWN)).map(e => evRow("li:", e.id, e, near)).join("")}</div>
+      ${list.length > EV_SHOWN ? `<button type="button" class="ghost wide" data-evall="${id}">${evShown[id] ? "Minder tonen" : `Alle ${list.length} tonen`}</button>` : ""}`;
+  }).join("")}</details>`;
   box.innerHTML = `<p class="note">Kies waar je naartoe traint, tel af en vraag je vrienden mee.</p>
     ${inn ? `<div class="fr-card ev-invite"><div class="fr-top"><span class="fr-av" aria-hidden="true">${esc((inn.from[0] || "?").toUpperCase())}</span><b><span translate="no">${esc(inn.from)}</span> <span>vraagt of je meedoet</span></b><button type="button" class="goal-x" data-evin aria-label="Verwijderen">×</button></div>${evRow("in:", inn.key, evAsEvent(inn))}</div>` : ""}
     ${mine.map(([k, j]) => evCard(k, j)).join("")}
-    <div class="chips ev-filter">${EV_FILTERS.map(([k, t]) => `<button type="button" class="chip" data-evf="${k}" aria-pressed="${k === evFilter}">${esc(t)}</button>`).join("")}</div>
     ${evNearBar()}
-    <div class="ev-list">${list.map(e => evRow("li:", e.id, e, near)).join("") || `<p class="note">Geen evenementen gevonden.</p>`}</div>
-    ${all.length > EV_SHOWN ? `<button type="button" class="ghost wide" data-evall>${evAll ? "Minder tonen" : "Alles tonen"}</button>` : ""}
+    ${groups.map(landHtml).join("") || `<p class="note">Geen evenementen gevonden.</p>`}
     <button type="button" class="ghost wide" data-evown aria-expanded="${evForm}">Eigen evenement toevoegen</button>
     ${evForm ? `<form class="ev-form" id="evForm"><label>Naam<input id="evN" maxlength="60" required></label><label>Datum<input id="evD" type="date" min="${today()}" required></label>
       <label>Plaats<input id="evP" maxlength="60"></label><label>Sport<select id="evS">${Object.entries(EV_SPORTS).map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join("")}</select></label>
@@ -159,12 +172,12 @@ function renderEvents(){
     on("[data-evhyrox]", () => { closeFriends(); pickScheme(findScheme("hyrox")); showPage("train"); window.scrollTo(0, 0); });
     card.querySelectorAll("[data-evs]").forEach(b => b.onclick = () => evShare(j, b.dataset.evs));
   });
-  box.querySelectorAll("[data-evf]").forEach(b => b.onclick = () => { evFilter = b.dataset.evf; evAll = false; evOpen = ""; keepScroll(renderEvents); });
+  box.querySelectorAll("[data-evland]").forEach(d => { const head = d.querySelector("summary"); if (head) head.onclick = () => { evFolded[d.dataset.evland] = !d.open; }; });
   const on = (sel, fn) => { const b = box.querySelector(sel); if (b) b.onclick = fn; };
-  on("[data-evnear]", () => { if (!lsGet(EV_NEAR, null)) return evLocate(); evNearOn = !evNearOn; evAll = false; keepScroll(renderEvents); });
+  on("[data-evnear]", () => { if (!lsGet(EV_NEAR, null)) return evLocate(); evNearOn = !evNearOn; keepScroll(renderEvents); });
   const place = box.querySelector("[data-evplace]");
   if (place) place.onchange = () => { const at = EV_AT[place.value]; if (at) evSetNear(at[0], at[1], place.value); else evLocate(); };
-  on("[data-evall]", () => { evAll = !evAll; keepScroll(renderEvents); });
+  box.querySelectorAll("[data-evall]").forEach(b => b.onclick = () => { evShown[b.dataset.evall] = !evShown[b.dataset.evall]; keepScroll(renderEvents); });
   on("[data-evown]", () => { evForm = !evForm; keepScroll(renderEvents); });
   on("[data-evin]", () => { lsSet(EV_IN, null); renderFriends(); });
   if (evForm) $("evForm").onsubmit = ev => { ev.preventDefault(); evAddOwn($("evN").value, $("evD").value, $("evP").value, $("evS").value, $("evK").value); };

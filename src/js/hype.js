@@ -234,7 +234,7 @@ function chalShown(){
   const m = monthOf(today()), day = +today().slice(8), nx = nextMonth(m), mine = prefs.chal || {};
   return [mine[m] || day <= 20 ? m : "", mine[nx] || day > 20 ? nx : ""].filter(Boolean);
 }
-function chalCard(m){
+function chalCard(m, extra = ""){
   const s = chalState(m), [icon, name] = chalInfo(m), pick = CHAL_N.some(x => x[0] === chalPick[m]) ? chalPick[m] : 12;
   const when = s.wait ? (s.wait === 1 ? "Start morgen" : `Start over ${s.wait} dagen`) : s.left === 1 ? "Laatste dag" : `Nog ${s.left} dagen`;
   return `<div class="ch-card${s.ok ? " ok" : ""}" data-chal="${m}">
@@ -245,7 +245,7 @@ function chalCard(m){
       ${s.ok ? "" : `<button class="reset" type="button" data-ch="stop">Stoppen met deze challenge</button>`}`
     : `<p class="note">Hoeveel dagen wil je trainen? Elke training telt, ook cardio, yoga of een rustige sessie.</p>
       <div class="seg" aria-label="Kies je aantal">${CHAL_N.map(([n, l]) => `<button type="button" data-chn="${n}" aria-pressed="${n === pick}"><span>${l}</span> <span>${n}×</span></button>`).join("")}</div>
-      <button class="save" type="button" data-ch="join">Ik doe mee</button>`}
+      <div class="ch-join"><button class="save" type="button" data-ch="join">Ik doe mee</button>${extra}</div>`}
   </div>`;
 }
 const chalButtons = attr => `<p class="label">Daag vrienden uit</p><div class="share-row">${chatBtn(`${attr}="chat"`)}<button class="share-btn sb-ig" type="button" ${attr}="story"><span aria-hidden="true">◎</span> Instagram</button></div>`;
@@ -306,15 +306,17 @@ const wireYear = box => box.querySelectorAll("[data-year]").forEach(b => b.oncli
 // Delen: everything there is now, plus the badges you earned.
 function renderHype(){
   const box = $("frHype"), y = yearReady(), won = chalBadges();
-  box.innerHTML = `${y ? yearCard(y) : ""}<h3>Challenge van de maand</h3>${chalList().map(chalCard).join("")}
-    ${ownBlock()}
+  // "Zelf een challenge maken" sits beside the first "Ik doe mee"; joined every month already, it stays with your own ones.
+  const months = chalList(), free = months.find(m => !chalState(m).joined);
+  box.innerHTML = `${y ? yearCard(y) : ""}<h3>Challenge van de maand</h3>${months.map(m => chalCard(m, m === free ? ownNewBtn() : "")).join("")}
+    ${ownBlock(!free)}
     ${won.length ? `<p class="label">Je badges</p><div class="ch-won">${won.map(m => `<button type="button" data-won="${m}"><span aria-hidden="true">${chalInfo(m)[0]}</span><b>${esc(chalInfo(m)[1])}</b><small>${esc(chalMonth(m))}</small></button>`).join("")}</div>` : ""}`;
   const redraw = () => { renderHype(); if (page === "today") renderToday(); };
   wireYear(box); wireChal(box, redraw); wireOwn(box, redraw);
   // A tap on a challenge here puts it (back) on Vandaag, until you tap "Niet nu" there.
   box.querySelectorAll("[data-chal]").forEach(card => card.addEventListener("click", e => {
     const m = card.dataset.chal;
-    if (!(e.target.closest && e.target.closest('[data-ch="stop"]')) && (prefs.chalToday || {})[m] !== true) setChalToday(m, true);
+    if (!(e.target.closest && e.target.closest('[data-ch="stop"], [data-ownnew]')) && (prefs.chalToday || {})[m] !== true) setChalToday(m, true);
   }));
   box.querySelectorAll("[data-won]").forEach(b => b.onclick = () => openChalStory(b.dataset.won));
 }

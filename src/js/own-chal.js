@@ -25,14 +25,15 @@ function ownCard(id, c){
     ${c.to < today() ? "" : chalButtons("data-oc")}
     <button class="reset" type="button" data-oc="stop">${c.to < today() ? "Verwijderen" : "Stoppen met deze challenge"}</button></div>`;
 }
-function ownBlock(){
+const ownNewBtn = () => `<button type="button" class="save" data-ownnew aria-expanded="${ownForm}">Zelf een challenge maken</button>`;
+function ownBlock(withButton){
   const inn = ownWaiting();
   return `<h3>Eigen challenge</h3>
     ${inn ? `<div class="ch-card own-invite"><div class="ch-top"><span class="ch-ic" aria-hidden="true">🎯</span><div><b translate="no">${esc(inn.n)}</b><small><span translate="no">${esc(inn.who)}</span> <span>daagt je uit</span></small></div></div>
       <p class="note">${esc(`${inn.v} ${inn.t === "km" ? "km" : "dagen"}`)} · ${esc(tr(OWN_TYPES[inn.t]))} · ${esc(shortDate(inn.from))} – ${esc(shortDate(inn.to))}</p>
       <button class="save" type="button" data-ownin="join">Ik doe mee</button><button class="reset" type="button" data-ownin="no">Niet nu</button></div>` : ""}
     ${ownList().map(([id, c]) => ownCard(id, c)).join("")}
-    <button type="button" class="ghost wide own-new" data-ownnew aria-expanded="${ownForm}">Zelf een challenge maken</button>
+    ${withButton ? `<div class="own-new">${ownNewBtn()}</div>` : ""}
     ${ownForm ? `<form class="ev-form" id="ownForm"><label>Wat is je challenge?<input id="ownN" maxlength="40" required placeholder="Bv. elke dag wandelen"></label>
       <label>Wat telt?<select id="ownT">${Object.entries(OWN_TYPES).map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join("")}</select></label>
       <label>Doel (dagen of km)<input id="ownV" inputmode="numeric" maxlength="4" required></label>
@@ -79,7 +80,7 @@ function wireOwn(box, redraw){
     });
   });
   const on = (sel, fn) => { const b = box.querySelector(sel); if (b) b.onclick = fn; };
-  on("[data-ownnew]", () => { ownForm = !ownForm; keepScroll(redraw); });
+  on("[data-ownnew]", () => { ownForm = !ownForm; redraw(); const f = box.querySelector("#ownForm"); if (f) f.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" }); });
   on('[data-ownin="join"]', () => { const x = ownWaiting(); if (x) addOwn(x); lsSet(OWN_IN, null); redraw(); friendsBadge(); toast("Je doet mee. Daag nu je vrienden uit!"); });
   on('[data-ownin="no"]', () => { lsSet(OWN_IN, null); redraw(); friendsBadge(); });
   const form = box.querySelector("#ownForm");

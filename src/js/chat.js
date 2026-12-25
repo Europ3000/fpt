@@ -3,8 +3,9 @@ const CHATS = { wa: ["WhatsApp", "✆"], tg: ["Telegram", "➤"], me: ["Messenge
 // "Andere app" is the system's own share sheet (Signal, Viber, sms…): only where the device has one.
 const canShareSheet = () => NATIVE || typeof navigator.share === "function";
 const chatNow = () => CHATS[prefs.chat] && (prefs.chat !== "other" || canShareSheet()) ? prefs.chat : "wa";
-// The share button of the chosen app. attr = the data attribute the caller wires, e.g. 'data-sh="chat"'.
-const chatBtn = (attr, label) => `<button class="share-btn sb-${chatNow()}" type="button" ${attr}><span aria-hidden="true">${CHATS[chatNow()][1]}</span> ${label || CHATS[chatNow()][0]}</button>`;
+// The share button of the chosen app, with a ▾ beside it to take another one. attr = the data attribute the caller wires, e.g. 'data-sh="chat"'.
+const chatFace = () => `<span aria-hidden="true">${CHATS[chatNow()][1]}</span> <span>${CHATS[chatNow()][0]}</span>`;
+const chatBtn = attr => `<span class="chat-split"><button class="share-btn chat-go sb-${chatNow()}" type="button" ${attr}>${chatFace()}</button><span class="chat-more"><select class="chat-sel" aria-label="Andere berichtendienst kiezen">${chatOptions()}</select></span></span>`;
 const chatOptions = () => Object.entries(CHATS).filter(([k]) => k !== "other" || canShareSheet()).map(([k, c]) => `<option value="${k}"${k === chatNow() ? " selected" : ""}>${c[0]}</option>`).join("");
 const onPhone = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "") || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent || ""));
 // Does this choice open a web address? Then a caller that has to wait for its link opens the window first.
@@ -39,14 +40,14 @@ function chatSend(text, link, w){
   }
   sheetShare(text, "je berichtenapp");
 }
-// The two places where you pick the app: Instellingen and Delen.
+// Where you pick the app: Instellingen, Delen and the ▾ beside every share button.
 function renderChatPick(){
-  document.querySelectorAll(".chat-sel").forEach(sel => {
-    sel.innerHTML = chatOptions();
-    sel.onchange = () => {
-      prefs.chat = sel.value; savePrefs(); renderChatPick();
-      if (!$("friends").hidden) keepScroll(renderFriends);
-      if (page === "today") renderToday();
-    };
-  });
+  document.querySelectorAll(".chat-sel").forEach(sel => { sel.innerHTML = chatOptions(); });
+  document.querySelectorAll(".chat-go").forEach(b => { b.className = `share-btn chat-go sb-${chatNow()}`; b.innerHTML = chatFace(); });
 }
+// One listener for all of them: the buttons are redrawn all the time, and an open sheet keeps its own.
+document.addEventListener("change", e => {
+  const sel = e.target;
+  if (!sel.classList || !sel.classList.contains("chat-sel")) return;
+  prefs.chat = sel.value; savePrefs(); renderChatPick();
+});

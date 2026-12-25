@@ -4882,8 +4882,9 @@ const CHATS = { wa: ["WhatsApp", "✆"], tg: ["Telegram", "➤"], me: ["Messenge
 // "Andere app" is the system's own share sheet (Signal, Viber, sms…): only where the device has one.
 const canShareSheet = () => NATIVE || typeof navigator.share === "function";
 const chatNow = () => CHATS[prefs.chat] && (prefs.chat !== "other" || canShareSheet()) ? prefs.chat : "wa";
-// The share button of the chosen app. attr = the data attribute the caller wires, e.g. 'data-sh="chat"'.
-const chatBtn = (attr, label) => `<button class="share-btn sb-${chatNow()}" type="button" ${attr}><span aria-hidden="true">${CHATS[chatNow()][1]}</span> ${label || CHATS[chatNow()][0]}</button>`;
+// The share button of the chosen app, with a ▾ beside it to take another one. attr = the data attribute the caller wires, e.g. 'data-sh="chat"'.
+const chatFace = () => `<span aria-hidden="true">${CHATS[chatNow()][1]}</span> <span>${CHATS[chatNow()][0]}</span>`;
+const chatBtn = attr => `<span class="chat-split"><button class="share-btn chat-go sb-${chatNow()}" type="button" ${attr}>${chatFace()}</button><span class="chat-more"><select class="chat-sel" aria-label="Andere berichtendienst kiezen">${chatOptions()}</select></span></span>`;
 const chatOptions = () => Object.entries(CHATS).filter(([k]) => k !== "other" || canShareSheet()).map(([k, c]) => `<option value="${k}"${k === chatNow() ? " selected" : ""}>${c[0]}</option>`).join("");
 const onPhone = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || "") || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent || ""));
 // Does this choice open a web address? Then a caller that has to wait for its link opens the window first.
@@ -4918,17 +4919,17 @@ function chatSend(text, link, w){
   }
   sheetShare(text, "je berichtenapp");
 }
-// The two places where you pick the app: Instellingen and Delen.
+// Where you pick the app: Instellingen, Delen and the ▾ beside every share button.
 function renderChatPick(){
-  document.querySelectorAll(".chat-sel").forEach(sel => {
-    sel.innerHTML = chatOptions();
-    sel.onchange = () => {
-      prefs.chat = sel.value; savePrefs(); renderChatPick();
-      if (!$("friends").hidden) keepScroll(renderFriends);
-      if (page === "today") renderToday();
-    };
-  });
+  document.querySelectorAll(".chat-sel").forEach(sel => { sel.innerHTML = chatOptions(); });
+  document.querySelectorAll(".chat-go").forEach(b => { b.className = `share-btn chat-go sb-${chatNow()}`; b.innerHTML = chatFace(); });
 }
+// One listener for all of them: the buttons are redrawn all the time, and an open sheet keeps its own.
+document.addEventListener("change", e => {
+  const sel = e.target;
+  if (!sel.classList || !sel.classList.contains("chat-sel")) return;
+  prefs.chat = sel.value; savePrefs(); renderChatPick();
+});
 // ---------- Share a workout: text, Instagram image, Strava ----------
 // One summary per training day (or only the sets after `since` for a workout you just finished).
 function daySummary(date, o = {}){
@@ -6350,7 +6351,7 @@ function chalShown(){
   const m = monthOf(today()), day = +today().slice(8), nx = nextMonth(m), mine = prefs.chal || {};
   return [mine[m] || day <= 20 ? m : "", mine[nx] || day > 20 ? nx : ""].filter(Boolean);
 }
-function chalCard(m){
+function chalCard(m, extra = ""){
   const s = chalState(m), [icon, name] = chalInfo(m), pick = CHAL_N.some(x => x[0] === chalPick[m]) ? chalPick[m] : 12;
   const when = s.wait ? (s.wait === 1 ? "Start morgen" : `Start over ${s.wait} dagen`) : s.left === 1 ? "Laatste dag" : `Nog ${s.left} dagen`;
   return `<div class="ch-card${s.ok ? " ok" : ""}" data-chal="${m}">
@@ -6361,7 +6362,7 @@ function chalCard(m){
       ${s.ok ? "" : `<button class="reset" type="button" data-ch="stop">Stoppen met deze challenge</button>`}`
     : `<p class="note">Hoeveel dagen wil je trainen? Elke training telt, ook cardio, yoga of een rustige sessie.</p>
       <div class="seg" aria-label="Kies je aantal">${CHAL_N.map(([n, l]) => `<button type="button" data-chn="${n}" aria-pressed="${n === pick}"><span>${l}</span> <span>${n}×</span></button>`).join("")}</div>
-      <button class="save" type="button" data-ch="join">Ik doe mee</button>`}
+      <div class="ch-join"><button class="save" type="button" data-ch="join">Ik doe mee</button>${extra}</div>`}
   </div>`;
 }
 const chalButtons = attr => `<p class="label">Daag vrienden uit</p><div class="share-row">${chatBtn(`${attr}="chat"`)}<button class="share-btn sb-ig" type="button" ${attr}="story"><span aria-hidden="true">◎</span> Instagram</button></div>`;
@@ -6422,15 +6423,17 @@ const wireYear = box => box.querySelectorAll("[data-year]").forEach(b => b.oncli
 // Delen: everything there is now, plus the badges you earned.
 function renderHype(){
   const box = $("frHype"), y = yearReady(), won = chalBadges();
-  box.innerHTML = `${y ? yearCard(y) : ""}<h3>Challenge van de maand</h3>${chalList().map(chalCard).join("")}
-    ${ownBlock()}
+  // "Zelf een challenge maken" sits beside the first "Ik doe mee"; joined every month already, it stays with your own ones.
+  const months = chalList(), free = months.find(m => !chalState(m).joined);
+  box.innerHTML = `${y ? yearCard(y) : ""}<h3>Challenge van de maand</h3>${months.map(m => chalCard(m, m === free ? ownNewBtn() : "")).join("")}
+    ${ownBlock(!free)}
     ${won.length ? `<p class="label">Je badges</p><div class="ch-won">${won.map(m => `<button type="button" data-won="${m}"><span aria-hidden="true">${chalInfo(m)[0]}</span><b>${esc(chalInfo(m)[1])}</b><small>${esc(chalMonth(m))}</small></button>`).join("")}</div>` : ""}`;
   const redraw = () => { renderHype(); if (page === "today") renderToday(); };
   wireYear(box); wireChal(box, redraw); wireOwn(box, redraw);
   // A tap on a challenge here puts it (back) on Vandaag, until you tap "Niet nu" there.
   box.querySelectorAll("[data-chal]").forEach(card => card.addEventListener("click", e => {
     const m = card.dataset.chal;
-    if (!(e.target.closest && e.target.closest('[data-ch="stop"]')) && (prefs.chalToday || {})[m] !== true) setChalToday(m, true);
+    if (!(e.target.closest && e.target.closest('[data-ch="stop"], [data-ownnew]')) && (prefs.chalToday || {})[m] !== true) setChalToday(m, true);
   }));
   box.querySelectorAll("[data-won]").forEach(b => b.onclick = () => openChalStory(b.dataset.won));
 }
@@ -12039,8 +12042,10 @@ const EV_AT = {
 // prefs.events = { key: { n, p, sp, d, km, id?, goal? } }: objects, so the sync merges them. id = one of EVENTS, goal = the race
 // goal that "Ik doe mee" made (it goes again with "Toch niet"). A friend's link (#event=…) waits in EV_IN on this device.
 const EV_IN = "fpt.evIn", EV_SPORTS = { run: "Lopen", hyrox: "Hyrox", bike: "Fietsen", swim: "Zwemmen", tri: "Triatlon", walk: "Wandelen", other: "Anders" };
-const EV_FILTERS = [["", "Alles"], ["BE", "België"], ["NL", "Nederland"], ["hyrox", "Hyrox"]], EV_SHOWN = 5;
-let evFilter = "", evAll = false, evOpen = "", evForm = false;   // evOpen: "in:" or "li:" + key of the row that asks for your distance or day
+const EV_LANDS = { BE: "België", NL: "Nederland" }, EV_SHOWN = 3;
+const EV_GROUPS = { run: "Loopwedstrijden", hyrox: "Hyrox", bike: "Fietswedstrijden", swim: "Zwemwedstrijden", tri: "Triatlons", walk: "Wandeltochten", other: "Andere" };
+let evOpen = "", evForm = false;
+const evShown = {}, evFolded = {};   // "BE|run": all of them; "BE": that country folded in or out   // evOpen: "in:" or "li:" + key of the row that asks for your distance or day
 // Your place, on this device only: {lat, lon, name} rounded to about 10 km. evNearOn: the list is sorted by distance.
 const EV_NEAR = "fpt.near";
 let evNearOn = !!lsGet(EV_NEAR, null);
@@ -12053,7 +12058,7 @@ function evDist(p, at){
 const evByDist = (list, at) => list.slice().sort((a, b) => (evDist(a.p, at) ?? 1e5) - (evDist(b.p, at) ?? 1e5));
 function evSetNear(lat, lon, name){
   lsSet(EV_NEAR, { lat: Math.round(lat * 10) / 10, lon: Math.round(lon * 10) / 10, name: name || "" });
-  evNearOn = true; evAll = false; keepScroll(renderEvents);
+  evNearOn = true; keepScroll(renderEvents);
 }
 function evLocate(){
   const no = () => toast("Je locatie is niet beschikbaar. Kies een plaats in de lijst.");
@@ -12151,11 +12156,19 @@ async function evShare(j, how){
   chatSend(tr("Ik doe mee aan dit evenement. Doe jij ook mee?") + `\n${j.n} · ${evDayText(j.d)}\n${link}`, link);
 }
 // ---------- The block ----------
+// The list by country and sport. With your place known, the nearest country and the nearest events come first.
+function evGroups(list, near){
+  const sorted = near ? evByDist(list, near) : list, rank = l => { const i = Object.keys(EV_LANDS).indexOf(l); return i < 0 ? 99 : i; };
+  const lands = [...new Set(sorted.map(e => e.land))];
+  if (!near) lands.sort((a, b) => rank(a) - rank(b));
+  return lands.map(land => ({ land, sports: Object.keys(EV_GROUPS).map(sp => ({ sp, list: sorted.filter(e => e.land === land && e.sp === sp) })).filter(g => g.list.length) }));
+}
 const evSite = url => url ? `<a class="link" href="${esc(url)}" target="_blank" rel="noopener">Officiële site</a>` : "";
 const evMeta = (e, extra) => `<small><span>${esc(evWhen(e))}</span>${e.p ? ` · <span translate="no">${esc(e.p)}</span>` : ""}${extra ? ` · <span>${esc(extra)}</span>` : ""}</small>`;
 function evRow(scope, key, e, near){
   const ch = evChoices(e), kms = (e.kms || []).filter(k => k.km), mine = evMine().some(([k]) => k === key), open = evOpen === scope + key && !mine;
-  const km = evDist(e.p, near), extra = [e.sp === "run" ? "" : tr(EV_SPORTS[e.sp]), km == null ? "" : `± ${km} km`].filter(Boolean).join(" · ");
+  // in the list the heading already says the sport
+  const km = evDist(e.p, near), extra = [e.sp === "run" || scope === "li:" ? "" : tr(EV_SPORTS[e.sp]), km == null ? "" : `± ${km} km`].filter(Boolean).join(" · ");
   return `<div class="ev-row" data-ev="${esc(scope + key)}"><div class="ev-main"><div><b translate="no">${esc(e.n)}</b>${evMeta(e, extra)}
       ${kms.length ? `<small class="ev-kms">${kms.map(k => `<span>${esc(evKm(k.km))}</span>`).join(" · ")}</small>` : ""}${evSite(e.url)}</div>
       ${mine ? `<span class="ev-in">✓ <span>Je doet mee</span></span>` : `<button type="button" class="ghost" data-evj aria-expanded="${open}">Ik doe mee</button>`}</div>
@@ -12171,14 +12184,17 @@ function evCard(key, j){
 }
 function renderEvents(){
   const box = $("evSec"), mine = evMine(), inn = evWaiting(), near = evNearOn ? lsGet(EV_NEAR, null) : null;
-  const found = evUpcoming().filter(e => !evFilter || e.land === evFilter || e.sp === evFilter), all = near ? evByDist(found, near) : found, list = evAll ? all : all.slice(0, EV_SHOWN);
+  const groups = evGroups(evUpcoming(), near);
+  const landHtml = ({ land, sports }, i) => `<details class="ev-land" data-evland="${land}"${(evFolded[land] ?? i === 0) ? " open" : ""}><summary><h4>${esc(EV_LANDS[land] || land)}</h4></summary>${sports.map(({ sp, list }) => {
+    const id = land + "|" + sp;
+    return `<p class="label">${esc(EV_GROUPS[sp])}</p><div class="ev-list">${(evShown[id] ? list : list.slice(0, EV_SHOWN)).map(e => evRow("li:", e.id, e, near)).join("")}</div>
+      ${list.length > EV_SHOWN ? `<button type="button" class="ghost wide" data-evall="${id}">${evShown[id] ? "Minder tonen" : `Alle ${list.length} tonen`}</button>` : ""}`;
+  }).join("")}</details>`;
   box.innerHTML = `<p class="note">Kies waar je naartoe traint, tel af en vraag je vrienden mee.</p>
     ${inn ? `<div class="fr-card ev-invite"><div class="fr-top"><span class="fr-av" aria-hidden="true">${esc((inn.from[0] || "?").toUpperCase())}</span><b><span translate="no">${esc(inn.from)}</span> <span>vraagt of je meedoet</span></b><button type="button" class="goal-x" data-evin aria-label="Verwijderen">×</button></div>${evRow("in:", inn.key, evAsEvent(inn))}</div>` : ""}
     ${mine.map(([k, j]) => evCard(k, j)).join("")}
-    <div class="chips ev-filter">${EV_FILTERS.map(([k, t]) => `<button type="button" class="chip" data-evf="${k}" aria-pressed="${k === evFilter}">${esc(t)}</button>`).join("")}</div>
     ${evNearBar()}
-    <div class="ev-list">${list.map(e => evRow("li:", e.id, e, near)).join("") || `<p class="note">Geen evenementen gevonden.</p>`}</div>
-    ${all.length > EV_SHOWN ? `<button type="button" class="ghost wide" data-evall>${evAll ? "Minder tonen" : "Alles tonen"}</button>` : ""}
+    ${groups.map(landHtml).join("") || `<p class="note">Geen evenementen gevonden.</p>`}
     <button type="button" class="ghost wide" data-evown aria-expanded="${evForm}">Eigen evenement toevoegen</button>
     ${evForm ? `<form class="ev-form" id="evForm"><label>Naam<input id="evN" maxlength="60" required></label><label>Datum<input id="evD" type="date" min="${today()}" required></label>
       <label>Plaats<input id="evP" maxlength="60"></label><label>Sport<select id="evS">${Object.entries(EV_SPORTS).map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join("")}</select></label>
@@ -12196,12 +12212,12 @@ function renderEvents(){
     on("[data-evhyrox]", () => { closeFriends(); pickScheme(findScheme("hyrox")); showPage("train"); window.scrollTo(0, 0); });
     card.querySelectorAll("[data-evs]").forEach(b => b.onclick = () => evShare(j, b.dataset.evs));
   });
-  box.querySelectorAll("[data-evf]").forEach(b => b.onclick = () => { evFilter = b.dataset.evf; evAll = false; evOpen = ""; keepScroll(renderEvents); });
+  box.querySelectorAll("[data-evland]").forEach(d => { const head = d.querySelector("summary"); if (head) head.onclick = () => { evFolded[d.dataset.evland] = !d.open; }; });
   const on = (sel, fn) => { const b = box.querySelector(sel); if (b) b.onclick = fn; };
-  on("[data-evnear]", () => { if (!lsGet(EV_NEAR, null)) return evLocate(); evNearOn = !evNearOn; evAll = false; keepScroll(renderEvents); });
+  on("[data-evnear]", () => { if (!lsGet(EV_NEAR, null)) return evLocate(); evNearOn = !evNearOn; keepScroll(renderEvents); });
   const place = box.querySelector("[data-evplace]");
   if (place) place.onchange = () => { const at = EV_AT[place.value]; if (at) evSetNear(at[0], at[1], place.value); else evLocate(); };
-  on("[data-evall]", () => { evAll = !evAll; keepScroll(renderEvents); });
+  box.querySelectorAll("[data-evall]").forEach(b => b.onclick = () => { evShown[b.dataset.evall] = !evShown[b.dataset.evall]; keepScroll(renderEvents); });
   on("[data-evown]", () => { evForm = !evForm; keepScroll(renderEvents); });
   on("[data-evin]", () => { lsSet(EV_IN, null); renderFriends(); });
   if (evForm) $("evForm").onsubmit = ev => { ev.preventDefault(); evAddOwn($("evN").value, $("evD").value, $("evP").value, $("evS").value, $("evK").value); };
@@ -12240,14 +12256,15 @@ function ownCard(id, c){
     ${c.to < today() ? "" : chalButtons("data-oc")}
     <button class="reset" type="button" data-oc="stop">${c.to < today() ? "Verwijderen" : "Stoppen met deze challenge"}</button></div>`;
 }
-function ownBlock(){
+const ownNewBtn = () => `<button type="button" class="save" data-ownnew aria-expanded="${ownForm}">Zelf een challenge maken</button>`;
+function ownBlock(withButton){
   const inn = ownWaiting();
   return `<h3>Eigen challenge</h3>
     ${inn ? `<div class="ch-card own-invite"><div class="ch-top"><span class="ch-ic" aria-hidden="true">🎯</span><div><b translate="no">${esc(inn.n)}</b><small><span translate="no">${esc(inn.who)}</span> <span>daagt je uit</span></small></div></div>
       <p class="note">${esc(`${inn.v} ${inn.t === "km" ? "km" : "dagen"}`)} · ${esc(tr(OWN_TYPES[inn.t]))} · ${esc(shortDate(inn.from))} – ${esc(shortDate(inn.to))}</p>
       <button class="save" type="button" data-ownin="join">Ik doe mee</button><button class="reset" type="button" data-ownin="no">Niet nu</button></div>` : ""}
     ${ownList().map(([id, c]) => ownCard(id, c)).join("")}
-    <button type="button" class="ghost wide own-new" data-ownnew aria-expanded="${ownForm}">Zelf een challenge maken</button>
+    ${withButton ? `<div class="own-new">${ownNewBtn()}</div>` : ""}
     ${ownForm ? `<form class="ev-form" id="ownForm"><label>Wat is je challenge?<input id="ownN" maxlength="40" required placeholder="Bv. elke dag wandelen"></label>
       <label>Wat telt?<select id="ownT">${Object.entries(OWN_TYPES).map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join("")}</select></label>
       <label>Doel (dagen of km)<input id="ownV" inputmode="numeric" maxlength="4" required></label>
@@ -12294,7 +12311,7 @@ function wireOwn(box, redraw){
     });
   });
   const on = (sel, fn) => { const b = box.querySelector(sel); if (b) b.onclick = fn; };
-  on("[data-ownnew]", () => { ownForm = !ownForm; keepScroll(redraw); });
+  on("[data-ownnew]", () => { ownForm = !ownForm; redraw(); const f = box.querySelector("#ownForm"); if (f) f.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" }); });
   on('[data-ownin="join"]', () => { const x = ownWaiting(); if (x) addOwn(x); lsSet(OWN_IN, null); redraw(); friendsBadge(); toast("Je doet mee. Daag nu je vrienden uit!"); });
   on('[data-ownin="no"]', () => { lsSet(OWN_IN, null); redraw(); friendsBadge(); });
   const form = box.querySelector("#ownForm");
