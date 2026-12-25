@@ -587,6 +587,15 @@
 
   </div>
 </div>
+<div class="film" id="film" hidden role="dialog" aria-modal="true" aria-labelledby="filmSay">
+  <div class="film-ring" id="filmRing" aria-hidden="true"></div>
+  <div class="film-dot" id="filmDot" aria-hidden="true"></div>
+  <div class="film-card" id="filmCard">
+    <div class="film-top"><span class="film-bar" aria-hidden="true"><i id="filmBar"></i></span><button class="reset" type="button" id="filmSkip">Overslaan</button></div>
+    <p id="filmSay" aria-live="polite"></p>
+    <div class="film-btns"><button class="ghost" type="button" id="filmPause">Pauze</button><button class="save" type="button" id="filmNext">Volgende</button></div>
+  </div>
+</div>
 <div class="welcome" id="welcome" hidden role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
   <div class="welcome-card wl">
     <div class="wl-top"><span class="wl-count" id="wlCount">1 / 5</span><button class="reset" type="button" id="welcomeSkip">Overslaan</button></div>
@@ -667,17 +676,28 @@
         <p class="wl-how"></p>
         <p class="note">Geen medisch advies. Straalt de pijn uit of verlies je kracht, ga dan eerst naar je arts.</p>
       </section>
-      <section class="wl-slide" data-wl="kies">
+      <section class="wl-slide wl-wish" data-wl="kies">
         <p class="wl-kicker">Jouw start</p>
-        <h2>Wat kies je?</h2>
-        <div class="wl-schemes" id="wlChoice" role="group"></div>
-        <div id="wlPlan" hidden>
-          <p><b>Op welke twee dagen train je?</b></p>
-          <div class="wd-pick" id="wlWd" role="group"></div>
-          <p class="note" id="wlPlanNote" aria-live="polite"></p>
+        <h2>Wat brengt je hier?</h2>
+        <p>Vertel het in je eigen woorden. FPT kiest je routines, zet ze in je week en toont je hoe.</p>
+        <div class="wl-wishbox"><textarea id="wlWish" rows="3" maxlength="300" enterkeyhint="done" aria-label="Wat wil je bereiken?" placeholder="Bv. ik wil mijn loopconditie verbeteren en combineren met wat kracht, core en stretchen."></textarea><button class="wl-wishx" type="button" id="wlWishClear" aria-label="Wissen" hidden>×</button></div>
+        <div class="wl-wishpart" id="wlExBox"><p class="note">Of begin met een voorbeeld:</p><div class="wl-exs" id="wlExs" role="group" aria-label="Voorbeelden"></div></div>
+        <div class="wl-wishpart" id="wlGot" hidden>
+          <p class="wl-got" id="wlGotT" aria-live="polite"></p>
+          <div class="wl-exs" id="wlTopics" role="group" aria-label="Wat wil je doen?"></div>
+          <div class="wl-wishpart" id="wlDays"><p class="wl-got">Op deze dagen</p><div class="wd-pick" id="wlWd" role="group" aria-label="Op deze dagen"></div></div>
         </div>
-        <p class="note wl-need" id="wlNeed" role="status" hidden>Kies een routine en twee dagen om verder te gaan. Liever niet? Tik bovenaan op Overslaan.</p>
-        <p class="note">Later wijzig je dit in Training en Planning.</p>
+        <p class="note wl-need" id="wlNeed" role="status" hidden></p>
+        <p class="note wl-private">Je antwoord blijft op dit toestel.</p>
+      </section>
+      <section class="wl-slide wl-done" data-wl="klaar">
+        <p class="wl-kicker">Jouw start</p>
+        <h2>Je week staat klaar</h2>
+        <div class="wd-pick" id="wlDoneWeek" aria-hidden="true"></div>
+        <ul class="wl-donelist" id="wlDoneList"></ul>
+        <p class="note" id="wlDoneNote"></p>
+        <button class="ghost wl-film" type="button" id="wlFilm"><span aria-hidden="true">▶</span> <span>Toon het nog eens</span></button>
+        <p class="note">Iets anders? Ga terug en pas je antwoord aan.</p>
       </section>
       <section class="wl-slide" data-wl="sets">
         <p class="wl-kicker">Training</p>
@@ -766,7 +786,7 @@
         </div>
         <ul class="wl-list">
           <li><span><b>Weekplanning</b>: tik aan op welke dagen je traint. FPT zet je trainingen om de beurt klaar.</span></li>
-          <li><span><b>Vast schema per dag</b>: kies zelf wat op welke weekdag komt. Koos je bij de start twee dagen, dan staat dit al aan.</span></li>
+          <li><span><b>Vast schema per dag</b>: kies zelf wat op welke weekdag komt. Stelde je bij de start je week in, dan staat dit al aan.</span></li>
           <li><span><b>Kalender</b>: tik op een dag om te zien wat je deed of wat gepland staat.</span></li>
           <li><span><b>Doelen</b>: kies een gewicht of prestatie met een einddatum.</span></li>
         </ul>
@@ -919,6 +939,9 @@
 <script src="js/modules.js"></script>
 <script src="js/body.js"></script>
 <script src="js/welcome.js"></script>
+<script src="js/wish-data.js"></script>
+<script src="js/wish.js"></script>
+<script src="js/tour-film.js"></script>
 <script src="js/settings-recovery.js"></script>
 <script src="js/week.js"></script>
 <script src="js/running.js"></script>

@@ -206,12 +206,18 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
   Vandaag never shows before the tour; it stays behind the tour and fades out in `closeWelcome` (`openingDone`). Same green (`#15803d`) in
   the manifest, `capacitor.config.json`, the Android splash (`styles.xml`) and `native/scripts/icons.py`.
 - `showWelcome(true)` ("Uitleg opnieuw tonen", in Instellingen and on top of the Samenvatting) is the full tour of 20 slides, from the
-  welcome slide on; the first start (language, welcome slide with "Uitleg overslaan", 13 slides in all) skips those in `WL_MORE` (`src/js/welcome.js`). `SUMMARY` (`src/js/share-strava.js`)
-  holds the points of the Samenvatting.
-  Slides `vbpush`/`vbyoga`/`vbkine` are examples; `kies` (first start only) picks Push / Pull, Yoga Yin or lage rugpijn plus two weekdays,
-  and `wlApply` writes that to `view` and `prefs.weekMap` when the tour closes (the first chosen day from today on gets the first
-  training). The tour does not go past `kies` without both (`wlReady`), only Overslaan does. Finishing or skipping ends on Vandaag
-  (`obStart`); Start training there starts the session. Keep both in line with the app when a tab, block or button changes.
+  welcome slide on; the first start (language, welcome slide with "Uitleg overslaan", 12 slides in all) skips those in `WL_MORE` (`src/js/welcome.js`). `SUMMARY` (`src/js/share-strava.js`)
+  holds the points of the Samenvatting. Slides `vbpush`/`vbyoga`/`vbkine` are examples. Keep both in line with the app when a tab, block or button changes.
+- "Wat brengt je hier?" (slide `kies`, first start only, `src/js/wish.js`): the visitor types a wish or taps an example (`WISH_EX`). `readWish(text)` finds
+  topics, times per week, weekdays and pain with the word lists of `src/js/wish-data.js` (one cell per language, on the device, no server or AI);
+  `wishPlan` turns them into slots of `prefs.weekMap`: main trainings in turn over the days, core/stretching/breathing as the second training of a day.
+  Pain + part of the body = a rehab program (with home strength, no heavy lifts beside it); surgery, a fracture or a tear never gets one automatically.
+  A new routine worth finding here: a row in `WISH_WORDS`. The examples must give the same topics in all 14 languages: `tests/wish.test.js`.
+- The film (`src/js/tour-film.js`): "Stel mijn week in" hides the tour card and taps the app's own buttons (Wissel, category, routine, weekdays, Klaar, Planning,
+  Vandaag) with a ring, a dot and a caption. `filmSteps` holds the script; its selectors (`#pickToggle`, `#pickCats`, `#schemes [data-id]`, `#wmPick .wd`, `.wk-plan`,
+  `.next-card`) must follow changes in those screens. A missing button is skipped and `filmEnd` always writes the week itself (`wlPut`). With
+  reduced motion every caption waits for Volgende. Then slide `klaar`. The tour does not go past `kies` without an answer, only Overslaan does.
+  `wlApply` puts the week in place when the tour closes; finishing or skipping ends on Vandaag (`obStart`).
 
 ## Hypes: jaaroverzicht en challenge (`src/js/hype.js`)
 

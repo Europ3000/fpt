@@ -1,0 +1,101 @@
+// "Wat brengt je hier?" in de rondleiding: van een antwoord in eigen woorden naar routines op weekdagen (wish.js).
+"use strict";
+const test = require("node:test"), assert = require("node:assert/strict"), fs = require("fs"), path = require("path");
+const { loadApp } = require("./harness.js");
+
+const read = (a, text, lang = "nl") => { a.ev(`lang = "${lang}"`); return JSON.parse(a.ev(`JSON.stringify(readWish(${JSON.stringify(text)}))`)); };
+const plan = (a, text) => { a.ev(`lang = "nl"`); return JSON.parse(a.ev(`(() => { const r = readWish(${JSON.stringify(text)}); return JSON.stringify(wishPlan(r.on, r, wishDays(r.on, r))); })()`)); };
+
+test("het voorbeeld: lopen met kracht, core en stretchen", async () => {
+  const a = await loadApp({});
+  const p = plan(a, "ik wil mijn loopconditie verbeteren en combineren met enkele kracht, core en stretch oefeningen");
+  assert.deepEqual(p.list.map(x => [x.id, x.days.length, x.extra]), [["run", 2, false], ["runfit", 2, false], ["core", 2, true], ["mobility", 2, true]]);
+  const by = Object.fromEntries(p.list.map(x => [x.id, x.days]));
+  assert.deepEqual(by.core, by.runfit);       // core na de kracht
+  assert.deepEqual(by.mobility, by.run);      // stretchen na het lopen
+  assert.equal(p.goal, "endurance");
+  assert.equal(Object.keys(p.s).length, 8);
+});
+
+test("aantal keren, weekdagen, ontkenning en lege antwoorden", async () => {
+  const a = await loadApp({});
+  assert.equal(read(a, "ik wil drie keer per week trainen voor meer kracht").n, 3);
+  assert.deepEqual(read(a, "3 keer lopen en 1 keer kracht").want, { run: 3, str: 1 });
+  assert.deepEqual(plan(a, "3 keer lopen en 1 keer kracht").list.map(x => [x.k, x.days.length]), [["run", 3], ["str", 1]]);
+  assert.deepEqual(read(a, "zwemmen op maandag en donderdag").wd, [0, 3]);
+  assert.deepEqual(plan(a, "in het weekend fietsen").list.map(x => [x.id, x.days]).map(([id, d]) => [id, [...d].sort()]), [["bike", [5, 6]]]);
+  assert.deepEqual(read(a, "geen kracht, alleen wandelen").on, ["walk"]);
+  assert.deepEqual(read(a, "blabla").on, []);
+  assert.deepEqual(plan(a, "").list, []);
+  assert.deepEqual(read(a, "I want to run 5 km").on, ["run"]);   // Engels werkt ook met de app in het Nederlands
+  assert.deepEqual(read(a, "quiero correr").on, ["run"]);        // en een andere taal als de eigen taal niets oplevert
+  assert.deepEqual(read(a, "triatlon").on, ["swim", "bike", "run"]);
+});
+
+test("pijn geeft een kineprogramma, een operatie niet", async () => {
+  const a = await loadApp({});
+  assert.deepEqual(plan(a, "ik heb last van mijn knie en wil sterker worden").list.map(x => x.id), ["kine-pfps", "home"]);   // geen zware halters ernaast
+  const op = read(a, "mijn knie is geopereerd");
+  assert.equal(op.op, true);
+  assert.deepEqual(op.on, []);
+  assert.deepEqual(read(a, "een sterkere rug").on, ["str"]);
+  assert.equal(a.ev(`Object.keys(WISH_PARTS).every(id => findScheme(id) && findScheme(id).kine && !findScheme(id).op)`), true);
+});
+
+test("de voorbeelden geven in elke taal dezelfde routines", async () => {
+  const a = await loadApp({}), rows = {};
+  const dir = path.join(__dirname, "..", "src", "i18n");
+  fs.readdirSync(dir).filter(f => f.endsWith(".tsv")).forEach(f => fs.readFileSync(path.join(dir, f), "utf8").split(/\r?\n/).forEach(l => { const c = l.split("\t"); if (c.length === 14) rows[c[0]] = c; }));
+  const langs = JSON.parse(a.ev("JSON.stringify(LANGS.map(l => l[0]))"));
+  for (const [, name, text] of JSON.parse(a.ev("JSON.stringify(WISH_EX)"))){
+    const nl = read(a, text);
+    assert.ok(nl.on.length, text); assert.ok(rows[name] && rows[text], text);
+    langs.slice(1).forEach((l, i) => { const r = read(a, rows[text][i + 1], l); assert.deepEqual([r.on, r.n, r.f], [nl.on, nl.n, nl.f], l + ": " + rows[text][i + 1]); });
+  }
+});
+
+test("elke rij heeft 14 talen en elk onderwerp een routine", async () => {
+  const a = await loadApp({});
+  assert.deepEqual(JSON.parse(a.ev(`JSON.stringify([...Object.entries(WISH_WORDS), ...Object.entries(WISH_PARTS), ["pain", WISH_PAIN], ["op", WISH_OP], ["num", WISH_NUM], ["unit", WISH_UNIT], ["race", WISH_RACE]].filter(([, r]) => ![1, LANGS.length].includes(r.split(";").length)).map(x => x[0]))`)), []);
+  assert.deepEqual(JSON.parse(a.ev(`JSON.stringify(Object.keys(WISH_WORDS).filter(k => !WISH_FLAGS.includes(k) && k !== "str" && !findScheme(WISH_ID[k] || k)))`)), []);
+});
+
+test("elke combinatie past in de week: alle dagen gevuld, geen twee keer dezelfde soort op één dag", async () => {
+  const a = await loadApp({});
+  const bad = JSON.parse(a.ev(`(() => {
+    const keys = Object.keys(WISH_WORDS).filter(k => !WISH_FLAGS.includes(k)).concat("kine-lowback"), bad = [], r0 = Object.assign(wishNone(), {});
+    for (const x of keys) for (const y of keys) for (const z of ["", "core", "mob", "calm"]) for (const n of [1, 2, 3, 4, 5, 6, 7]){
+      const on = [...new Set([x, y, z].filter(Boolean))], r = Object.assign({}, r0, { on, n }), days = wishDays(on, r), p = wishPlan(on, r, days);
+      const kind = v => kindOf(findScheme(slotId(v)));
+      const ok = days.length === n && days.every(d => p.s["0." + d] && findScheme(slotId(p.s["0." + d])) && (!p.s["0." + d + "+"] || kind(p.s["0." + d]) !== kind(p.s["0." + d + "+"])))
+        && p.list.length + p.left.length === on.length && p.list.every(q => q.days.length);
+      if (!ok) bad.push([on.join("+"), n]);
+    }
+    return JSON.stringify(bad.slice(0, 10)); })()`));
+  assert.deepEqual(bad, []);
+});
+
+test("sluiten van de rondleiding zet de week klaar; zonder antwoord verandert er niets", async () => {
+  const a = await loadApp({});
+  a.ev("render = () => {}");   // de nep-DOM kan de planning niet tekenen
+  a.ev(`prefs.weekMap = undefined; wlApply();`);
+  assert.equal(a.ev("prefs.weekMap"), undefined);
+  const o = JSON.parse(a.ev(`(() => { const r = readWish("lopen en kracht op maandag en donderdag"); wlPlan = { r, on: r.on, off: [], days: wishDays(r.on, r), own: false }; wlApply();
+    return JSON.stringify({ view: view.scheme, s: prefs.weekMap.s, days: prefs.planDays, n: prefs.daysPerWeek, first: slotId(prefs.weekMap.s["0." + wlOrder([0, 3])[0]]), goal: prefs.trainGoal, on: wlPlan.on }); })()`));
+  assert.deepEqual(Object.values(o.s).sort(), ["run:n", "runfit:n"]);
+  assert.equal(o.view, "run");
+  assert.equal(o.first, "run");   // wat je eerst noemt, komt eerst
+  assert.deepEqual(o.days, [0, 3]);
+  assert.equal(o.n, 2);
+  assert.equal(o.goal, "endurance");
+  assert.deepEqual(o.on, []);
+  // na de film toch het antwoord gewist: alles zoals ervoor
+  a.ev(`wlBase = { view: { scheme: "pp2", day: 0 }, prefs: {} }; wlApply();`);
+  assert.equal(a.ev("prefs.weekMap"), undefined);
+  assert.equal(a.ev("view.scheme"), "pp2");
+});
+
+test("mobiliteit als tweede training past bij de eerste", async () => {
+  const a = await loadApp({});
+  assert.deepEqual(JSON.parse(a.ev(`JSON.stringify([["run", 0], ["pp2", 0], ["pp2", 1], ["ppl", 2]].map(([s, d]) => addonDay(findScheme("mobility"), findScheme(s), d)))`)), [2, 0, 1, 2]);
+});

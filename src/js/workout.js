@@ -140,12 +140,13 @@ function finishWorkout(){
   endedAt = new Date().toISOString(); lsSet(LS_ENDED, endedAt);
   clearMarks(); editing = false;
   const nx = nextDayIndex(s); if (nx) view.day = nx.idx;
-  const home = comboHome(), addon = !home && afterOf(s, doneIdx);
+  // the first training of a day in your week schedule is followed by the second one, also when it is an add-on itself (Lopen, Yoga)
+  const slot = wmParse(wmSlot(today()) || ""), first = !!slot && slot.scheme.id === s.id && !!wmExtra(today());
+  const home = first ? null : comboHome(), addon = !home && afterOf(s, doneIdx);
   let combo = "";
   if (addon){
-    const ax = nextDayIndex(addon);
     combo = s.days.length > 1 ? `Nu nog ${addon.name} als aanvulling. Daarna ga je verder met ${s.days[view.day].name}.` : `Nu nog ${addon.name} als aanvulling.`;
-    view = { scheme: addon.id, day: ax ? ax.idx : 0, home: s.id };
+    view = { scheme: addon.id, day: addonDay(addon, s, doneIdx), home: s.id };
   } else if (home){
     view = { scheme: home.id, day: nextHomeDay(home) };
     combo = `Terug naar ${home.name.replace(/^Programma: /, "")}: volgende is ${home.days[view.day].name}.`;

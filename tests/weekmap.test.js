@@ -77,19 +77,3 @@ test("wisselen van schema verandert de vaste dagen niet", async () => {
   a.ev(`wmSetDay(findScheme("ppl"), 0, "ppl:1")`);
   assert.equal(a.ev(`prefs.weekMap.s["0.0"]`), "ppl:1");
 });
-
-test("uitleg: de keuze met twee weekdagen komt in het vaste schema", async () => {
-  for (const [id, want] of [["pp2", ["pp2:0", "pp2:1"]], ["yoga", null], ["kine-lowback", ["kine-lowback:n", "kine-lowback:n"]]]){
-    const a = await loadApp({});
-    a.ev("render = () => {}");   // the fake DOM cannot draw the planning
-    const out = JSON.parse(JSON.stringify(a.ev(`(() => { wlPlan = { s: "${id}", days: [3, 0] }; wlApply();
-      return { view: view.scheme, s: prefs.weekMap.s, days: prefs.planDays, n: prefs.daysPerWeek, yin: "yoga:" + wlYin(), name: findScheme("yoga").days[wlYin()].name }; })()`)));
-    assert.equal(out.view, id);
-    // the first of the two days from today on gets the first slot
-    const t = a.ev("wdOf(today())"), first = t === 0 || t > 3 ? [0, 3] : [3, 0];
-    assert.deepEqual(first.map(wd => out.s["0." + wd]), want || [out.yin, out.yin]);
-    assert.deepEqual(out.days, [0, 3]);
-    assert.equal(out.n, 2);
-    assert.match(out.name, /^Yin/);
-  }
-});

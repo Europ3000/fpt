@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-oeijs0dlzJ9krjxn+UXjGBcQAgDjBsy0697V6sKZkO8=' 'sha256-DCHXoS3anWpjJsIDYDY8lnsh/92omoTiu7VlKIkoIYU=' 'sha256-yrXqotKLt7rgsY8ozJebKBci0ErlTW3ApBl19qk6VCE='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-oeijs0dlzJ9krjxn+UXjGBcQAgDjBsy0697V6sKZkO8=' 'sha256-iaVox6+0fuV/YUbH5zaG7eslsbewnX79rCm7yIc+efU=' 'sha256-h1iqiTKwhmks5OCH0ShMxTaNZXqihtyIJQdfX3ivDVo='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=b26bedb041">
+<link rel="preload" as="script" href="app.js?v=80cf471c66">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi", "tr", "id", "ja"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=0b74fdd1b5", "fr": "i18n/fr.js?v=174578b05a", "es": "i18n/es.js?v=603c5dc1cf", "de": "i18n/de.js?v=61d0a6483c", "it": "i18n/it.js?v=8ee8eed799", "pt": "i18n/pt.js?v=5da5642bdc", "ru": "i18n/ru.js?v=50b9f90ef8", "zh": "i18n/zh.js?v=1f06d16629", "ar": "i18n/ar.js?v=d3c3866a72", "hi": "i18n/hi.js?v=181d56c0b8", "tr": "i18n/tr.js?v=75928d0718", "id": "i18n/id.js?v=5b7ca5f940", "ja": "i18n/ja.js?v=c7a744db51"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=8e249d00e0", "fr": "i18n/fr.js?v=bebd74f28d", "es": "i18n/es.js?v=a342e2f0e5", "de": "i18n/de.js?v=fb58963cef", "it": "i18n/it.js?v=255609e614", "pt": "i18n/pt.js?v=c7e48e1dcf", "ru": "i18n/ru.js?v=d5d61d4c47", "zh": "i18n/zh.js?v=560006d5e1", "ar": "i18n/ar.js?v=464cf881d3", "hi": "i18n/hi.js?v=ea3cb269ce", "tr": "i18n/tr.js?v=903007ea13", "id": "i18n/id.js?v=2bf0b00141", "ja": "i18n/ja.js?v=425462fad0"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -1311,7 +1311,7 @@ body.rest-each #restBar{display:none}
 .wl{max-width:420px;padding:16px 18px 18px;gap:10px;background-color:var(--card);background-image:var(--grain);border:1.5px solid color-mix(in srgb,var(--ink) 18%,transparent);box-shadow:5px 5px 0 var(--ember)}
 .wl-top{display:flex;justify-content:space-between;align-items:center}
 .wl-count{font-size:.72rem;font-weight:700;letter-spacing:.12em;color:var(--muted)}
-.wl-view{overflow:hidden;margin:0 -4px}
+.wl-view{overflow:hidden;overflow:clip;margin:0 -4px}   /* clip: typing on a slide cannot shift the strip */
 .wl-track{display:flex;transition:transform .35s cubic-bezier(.3,.7,.2,1)}
 .wl-slide{flex:0 0 100%;min-width:0;padding:0 4px;display:flex;flex-direction:column;gap:10px;min-height:min(430px,62vh)}
 .wl-slide h2{font-family:var(--display);font-weight:800;font-variation-settings:"SOFT" 100,"WONK" 1;font-size:1.55rem;line-height:1.12;margin:0;text-wrap:balance}
@@ -1396,6 +1396,53 @@ body.rest-each #restBar{display:none}
 .wl-goal .goal-opt{padding:9px 12px}
 .wl-goal .goal-opt small{font-size:.74rem;line-height:1.3}
 .wl-need{color:var(--ember);font-weight:600}
+/* "Wat brengt je hier?": the answer, what FPT read in it, the days; and the week after the film */
+.wl-wish{gap:9px}
+.wl-wishbox{position:relative}
+.wl-wishbox textarea{display:block;width:100%;font:inherit;font-size:1rem;line-height:1.4;color:var(--ink);background:var(--paper);border:1.5px solid var(--ember);border-radius:12px;padding:10px 38px 10px 12px;resize:none;field-sizing:content;min-height:calc(4.2em + 23px);max-height:calc(8.4em + 23px)}
+[dir=rtl] .wl-wishbox textarea{padding:10px 12px 10px 38px}
+.wl-wishbox textarea::placeholder{color:var(--muted);opacity:1}
+.wl-wishbox textarea:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+.wl-wishx{position:absolute;top:2px;inset-inline-end:2px;width:38px;height:38px;border:0;background:none;color:var(--muted);font:inherit;font-size:1.3rem;line-height:1;cursor:pointer}
+.wl-wishpart{display:flex;flex-direction:column;gap:7px}
+.wl-wishpart[hidden],.wl-wishx[hidden]{display:none}
+.wl-exs{display:flex;flex-wrap:wrap;gap:6px}
+.wl-exs .chip.chip{padding:8px 12px;font-size:.86rem;min-height:40px;background:var(--paper);color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+#wlNeed.soft{color:var(--muted);font-weight:500}
+#wlTopics .chip.chip[aria-pressed="true"]{background:var(--ember-soft);border-color:var(--ember);color:var(--ink)}
+.wl-slide .wl-got{font-size:.86rem;font-weight:700}
+.wl-slide .wl-private{font-size:.78rem;margin-top:auto}
+.wl-done .wd{text-align:center;cursor:default}
+.wl-donelist{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}
+.wl-donelist li{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;background:var(--paper);border:1.5px solid var(--line)}
+.wl-donelist i{flex:none;width:12px;height:12px;border-radius:50%}
+.wl-donelist b{display:block;font-size:.95rem;line-height:1.25}
+.wl-donelist small{display:block;color:var(--muted);font-size:.8rem;line-height:1.35}
+.wl-film{align-self:flex-start;min-height:44px}
+/* The film: the app itself, a ring and a dot on the button being tapped, and the caption at the bottom (tour-film.js) */
+.film{position:fixed;inset:0;z-index:32;overflow:hidden;touch-action:none;cursor:default}
+.film[hidden]{display:none}
+.film-ring{position:absolute;border-radius:14px;border:3px solid var(--ember);box-shadow:0 0 0 200vmax rgba(20,14,8,.34);opacity:0;transition:opacity .3s}
+.film-dot{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:color-mix(in srgb,var(--ember) 45%,transparent);border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.4);opacity:0;transition:opacity .3s}
+.film.on .film-ring,.film.on .film-dot{opacity:1}
+.film-dot.tap{animation:film-tap .34s ease-out}
+.film-dot::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:3px solid var(--ember);opacity:0}
+.film-dot.tap::after{animation:film-ripple .55s ease-out}
+@keyframes film-tap{45%{transform:scale(.68)}}
+@keyframes film-ripple{0%{opacity:.9;transform:scale(.8)}100%{opacity:0;transform:scale(2.3)}}
+.film-card{position:absolute;inset-inline:0;bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + var(--film-low,0px));margin:0 auto;width:min(420px,calc(100% - 24px));box-sizing:border-box;display:flex;flex-direction:column;gap:9px;
+  padding:12px 16px 14px;border-radius:16px;background:var(--card);color:var(--ink);border:1.5px solid var(--ember);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.film-card p{margin:0;font-size:1rem;font-weight:600;line-height:1.4;min-height:2.8em}
+.film-top{display:flex;align-items:center;gap:12px}
+.film-bar{flex:1;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+.film-bar i{display:block;height:100%;width:0;background:var(--ember);transition:width .4s}
+.film-btns{display:flex;gap:8px}
+.film-btns>*{flex:1;min-height:44px}
+.film-btns [hidden]{display:none}
+/* room under the page, so the last blocks can come above the caption */
+.filming body{padding-bottom:70vh}
+.filming .toast{visibility:hidden}
+@media (prefers-reduced-motion:reduce){.film-dot.tap,.film-dot.tap::after{animation:none}.film-bar i,.film-ring,.film-dot{transition:none}}
 #wlNext:disabled{opacity:.4;cursor:default}
 .wl-schemes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow-y:auto;max-height:46vh;padding:2px 3px 4px}
 .wl-scheme{font:inherit;text-align:left;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;cursor:pointer;
@@ -2592,6 +2639,15 @@ h1,h2,h3{overflow-wrap:anywhere}
 
   </div>
 </div>
+<div class="film" id="film" hidden role="dialog" aria-modal="true" aria-labelledby="filmSay">
+  <div class="film-ring" id="filmRing" aria-hidden="true"></div>
+  <div class="film-dot" id="filmDot" aria-hidden="true"></div>
+  <div class="film-card" id="filmCard">
+    <div class="film-top"><span class="film-bar" aria-hidden="true"><i id="filmBar"></i></span><button class="reset" type="button" id="filmSkip">Overslaan</button></div>
+    <p id="filmSay" aria-live="polite"></p>
+    <div class="film-btns"><button class="ghost" type="button" id="filmPause">Pauze</button><button class="save" type="button" id="filmNext">Volgende</button></div>
+  </div>
+</div>
 <div class="welcome" id="welcome" hidden role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
   <div class="welcome-card wl">
     <div class="wl-top"><span class="wl-count" id="wlCount">1 / 5</span><button class="reset" type="button" id="welcomeSkip">Overslaan</button></div>
@@ -2672,17 +2728,28 @@ h1,h2,h3{overflow-wrap:anywhere}
         <p class="wl-how"></p>
         <p class="note">Geen medisch advies. Straalt de pijn uit of verlies je kracht, ga dan eerst naar je arts.</p>
       </section>
-      <section class="wl-slide" data-wl="kies">
+      <section class="wl-slide wl-wish" data-wl="kies">
         <p class="wl-kicker">Jouw start</p>
-        <h2>Wat kies je?</h2>
-        <div class="wl-schemes" id="wlChoice" role="group"></div>
-        <div id="wlPlan" hidden>
-          <p><b>Op welke twee dagen train je?</b></p>
-          <div class="wd-pick" id="wlWd" role="group"></div>
-          <p class="note" id="wlPlanNote" aria-live="polite"></p>
+        <h2>Wat brengt je hier?</h2>
+        <p>Vertel het in je eigen woorden. FPT kiest je routines, zet ze in je week en toont je hoe.</p>
+        <div class="wl-wishbox"><textarea id="wlWish" rows="3" maxlength="300" enterkeyhint="done" aria-label="Wat wil je bereiken?" placeholder="Bv. ik wil mijn loopconditie verbeteren en combineren met wat kracht, core en stretchen."></textarea><button class="wl-wishx" type="button" id="wlWishClear" aria-label="Wissen" hidden>×</button></div>
+        <div class="wl-wishpart" id="wlExBox"><p class="note">Of begin met een voorbeeld:</p><div class="wl-exs" id="wlExs" role="group" aria-label="Voorbeelden"></div></div>
+        <div class="wl-wishpart" id="wlGot" hidden>
+          <p class="wl-got" id="wlGotT" aria-live="polite"></p>
+          <div class="wl-exs" id="wlTopics" role="group" aria-label="Wat wil je doen?"></div>
+          <div class="wl-wishpart" id="wlDays"><p class="wl-got">Op deze dagen</p><div class="wd-pick" id="wlWd" role="group" aria-label="Op deze dagen"></div></div>
         </div>
-        <p class="note wl-need" id="wlNeed" role="status" hidden>Kies een routine en twee dagen om verder te gaan. Liever niet? Tik bovenaan op Overslaan.</p>
-        <p class="note">Later wijzig je dit in Training en Planning.</p>
+        <p class="note wl-need" id="wlNeed" role="status" hidden></p>
+        <p class="note wl-private">Je antwoord blijft op dit toestel.</p>
+      </section>
+      <section class="wl-slide wl-done" data-wl="klaar">
+        <p class="wl-kicker">Jouw start</p>
+        <h2>Je week staat klaar</h2>
+        <div class="wd-pick" id="wlDoneWeek" aria-hidden="true"></div>
+        <ul class="wl-donelist" id="wlDoneList"></ul>
+        <p class="note" id="wlDoneNote"></p>
+        <button class="ghost wl-film" type="button" id="wlFilm"><span aria-hidden="true">▶</span> <span>Toon het nog eens</span></button>
+        <p class="note">Iets anders? Ga terug en pas je antwoord aan.</p>
       </section>
       <section class="wl-slide" data-wl="sets">
         <p class="wl-kicker">Training</p>
@@ -2771,7 +2838,7 @@ h1,h2,h3{overflow-wrap:anywhere}
         </div>
         <ul class="wl-list">
           <li><span><b>Weekplanning</b>: tik aan op welke dagen je traint. FPT zet je trainingen om de beurt klaar.</span></li>
-          <li><span><b>Vast schema per dag</b>: kies zelf wat op welke weekdag komt. Koos je bij de start twee dagen, dan staat dit al aan.</span></li>
+          <li><span><b>Vast schema per dag</b>: kies zelf wat op welke weekdag komt. Stelde je bij de start je week in, dan staat dit al aan.</span></li>
           <li><span><b>Kalender</b>: tik op een dag om te zien wat je deed of wat gepland staat.</span></li>
           <li><span><b>Doelen</b>: kies een gewicht of prestatie met een einddatum.</span></li>
         </ul>
@@ -2905,6 +2972,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=b26bedb041"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=80cf471c66"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

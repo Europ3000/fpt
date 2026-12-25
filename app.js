@@ -1501,6 +1501,11 @@ function afterOf(s, i, iso = today()){
   const x = wmExtra(iso); if (x && x.id !== s.id) return x;
   const id = (prefs.after || {})[dayKey(s, i)]; return id && id !== s.id ? findScheme(id) : null;
 }
+// The day of a second training: Mobiliteit follows what you just did (after push, pull or legs; cardio counts as legs), others go on in turn.
+function addonDay(x, s, i){
+  if (x.id !== "mobility"){ const nx = nextDayIndex(x); return nx ? nx.idx : 0; }
+  const n = s.days[i].name; return /^push/i.test(n) ? 0 : /^(pull|upper)/i.test(n) ? 1 : 2;
+}
 // The home scheme's next day; while you are busy with the add-on, today's home day already counts as done.
 function nextHomeDay(h){
   const nx = nextDayIndex(h); if (!nx) return 0;
@@ -2030,12 +2035,13 @@ function finishWorkout(){
   endedAt = new Date().toISOString(); lsSet(LS_ENDED, endedAt);
   clearMarks(); editing = false;
   const nx = nextDayIndex(s); if (nx) view.day = nx.idx;
-  const home = comboHome(), addon = !home && afterOf(s, doneIdx);
+  // the first training of a day in your week schedule is followed by the second one, also when it is an add-on itself (Lopen, Yoga)
+  const slot = wmParse(wmSlot(today()) || ""), first = !!slot && slot.scheme.id === s.id && !!wmExtra(today());
+  const home = first ? null : comboHome(), addon = !home && afterOf(s, doneIdx);
   let combo = "";
   if (addon){
-    const ax = nextDayIndex(addon);
     combo = s.days.length > 1 ? `Nu nog ${addon.name} als aanvulling. Daarna ga je verder met ${s.days[view.day].name}.` : `Nu nog ${addon.name} als aanvulling.`;
-    view = { scheme: addon.id, day: ax ? ax.idx : 0, home: s.id };
+    view = { scheme: addon.id, day: addonDay(addon, s, doneIdx), home: s.id };
   } else if (home){
     view = { scheme: home.id, day: nextHomeDay(home) };
     combo = `Terug naar ${home.name.replace(/^Programma: /, "")}: volgende is ${home.days[view.day].name}.`;
@@ -3705,48 +3711,6 @@ function deleteScheme(){
 }
 
 let wlAt = 0;
-// The examples in the tour, and the choice on the "kies" slide: [scheme id, title, line under it].
-const WL_CHOICES = [["pp2", "Push / Pull", "Krachttraining, 2 dagen"], ["yoga", "Yoga Yin", "Rustig rekken en herstellen"], ["kine-lowback", "Kine: lage rugpijn", "Oefeningen in fases"]];
-let wlPlan = { s: "", days: [] };
-const wlYin = () => Math.max(0, findScheme("yoga").days.findIndex(d => d.name.startsWith("Yin")));
-// What the scheme puts on the k-th chosen day: Push and Pull in turn, the Yin day, or your rehab phase.
-const wlSlot = (id, k) => id === "pp2" ? "pp2:" + k % 2 : id === "yoga" ? "yoga:" + wlYin() : id + ":n";
-// The chosen weekdays in the order they come, from today on: your first training is the first of them.
-const wlOrder = days => { const t = wdOf(today()); return [...days].sort((a, b) => (a - t + 7) % 7 - (b - t + 7) % 7); };
-// The first start goes past "kies" only with a scheme and two days (or with Overslaan).
-const wlReady = () => !!wlPlan.s && wlPlan.days.length === 2;
-function wlGate(){
-  const sl = wlSlides()[wlAt], stop = !wlReplay && !!sl && sl.dataset.wl === "kies" && !wlReady();
-  $("wlNext").disabled = stop;
-  $("wlNeed").hidden = !stop;
-}
-function renderChoice(){
-  $("wlChoice").innerHTML = WL_CHOICES.map(([id, name, sub]) => `<button type="button" class="wl-scheme" data-c="${id}" aria-pressed="${wlPlan.s === id}"><b>${esc(name)}</b><small>${esc(sub)}</small></button>`).join("");
-  $("wlChoice").querySelectorAll("[data-c]").forEach(b => b.onclick = () => { wlPlan.s = b.dataset.c; renderChoice(); });
-  $("wlPlan").hidden = !wlPlan.s;
-  $("wlWd").innerHTML = WD.map((w, i) => `<button type="button" class="wd${wlPlan.days.includes(i) ? " on" : ""}" data-i="${i}" aria-pressed="${wlPlan.days.includes(i)}">${w}</button>`).join("");
-  $("wlWd").querySelectorAll("[data-i]").forEach(b => b.onclick = () => {
-    const i = +b.dataset.i, d = wlPlan.days;
-    wlPlan.days = d.includes(i) ? d.filter(x => x !== i) : d.concat([i]).slice(-2);   // a third day takes the place of the first
-    renderChoice();
-  });
-  const what = k => wlPlan.s === "pp2" ? (k % 2 ? "Pull" : "Push") : wlPlan.s === "yoga" ? "Yin" : "Lage rugpijn";
-  $("wlPlanNote").innerHTML = wlOrder(wlPlan.days).map((wd, k) => `<span>${WD[wd]}</span>: <span>${esc(what(k))}</span>`).join(" · ");
-  wlGate();
-}
-// Closing the tour puts the choice in place: the scheme in Training, the two days in a fixed week schedule.
-function wlApply(){
-  const { s: id, days } = wlPlan;
-  wlPlan = { s: "", days: [] };
-  if (!id || !findScheme(id)) return;
-  view = { scheme: id, day: id === "yoga" ? wlYin() : 0 }; lsSet(LS_VIEW, view);
-  if (days.length){
-    const s = {};
-    wlOrder(days).forEach((wd, k) => { s["0." + wd] = wlSlot(id, k); });
-    prefs.weekMap = { n: 1, start: weekOf(today()), s }; wmSync(); savePrefs();
-  }
-  render();
-}
 function wlExamples(){
   const pp = findScheme("pp2");
   $("wlPP").innerHTML = pp.days.map((d, i) => `<div><b>${esc(d.name)}</b><ul translate="no">${exercisesFor(pp, i).slice(0, 4).map(e => `<li><span>${esc(e[0])}</span><small>${esc(e[1])} × ${esc(e[2])}</small></li>`).join("")}</ul></div>`).join("");
@@ -3793,18 +3757,19 @@ function renderLangSlide(){
   $("wlLangs").innerHTML = LANGS.map(([c, n]) => `<button type="button" class="wl-langbtn" data-l="${c}" lang="${c}" dir="${c === "ar" ? "rtl" : "ltr"}" aria-pressed="${c === lang}">${esc(n)}</button>`).join("");
   $("wlLangs").querySelectorAll("[data-l]").forEach(b => b.onclick = () => { setLang(b.dataset.l); renderLangSlide(); $("wlNext").focus({ preventScroll: true }); });
 }
-// First open: language, then a welcome slide (swipe on or skip), a short how-to (tabs, scheme, three examples, your choice with two
-// weekdays, sets, muscles, planning, looks and where to find this again), then your profile with the start button.
+// First open: language, then a welcome slide (swipe on or skip), the tabs, three examples, "Wat brengt je hier?" (wish.js), the film
+// that sets up your week in the app itself (tour-film.js), your week, sets, muscles, looks, then your profile with the start button.
+// The film shows how to pick and plan a routine, so the slides about that are only in the full tour.
 // "Uitleg opnieuw tonen" (Instellingen, and on top of the Samenvatting) is the full tour: it opens on the same welcome slide (no
 // language choice) and has extra slides (WL_MORE) on the features and the planning tools. The first start stays short.
-const WL_SKIP = ["summary", "inzicht", "goal", "start"], WL_MORE = ["knoppen","eigen", "oefening", "meer", "volgen", "kalender", "vast", "doelen", "gegevens"];
-const WL_SKIP_FIRST = [...WL_SKIP, ...WL_MORE], WL_SKIP_REPLAY = ["lang", "kies", ...WL_SKIP];   // the replay leaves your scheme and planning alone
+const WL_SKIP = ["summary", "inzicht", "goal", "start"], WL_MORE = ["schema", "planning", "knoppen", "eigen", "oefening", "meer", "volgen", "kalender", "vast", "doelen", "gegevens"];
+const WL_SKIP_FIRST = [...WL_SKIP, ...WL_MORE], WL_SKIP_REPLAY = ["lang", "kies", "klaar", ...WL_SKIP];   // the replay leaves your scheme and planning alone
 let wlReplay = false;
 const wlSex = () => $("wSex").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === sexOf()));
 const wlSlides = () => [...document.querySelectorAll(".wl-slide")].filter(sl => !sl.hidden);
 function showWelcome(replay){
   wlReplay = !!replay;
-  wlPlan = { s: "", days: [] }; renderChoice(); wlExamples();
+  wlEmpty(); wlBase = null; $("wlWish").value = ""; renderWish(); wlExamples();
   $("wlGoals").innerHTML = goalButtons();
   showWelcome.wire();
   if (!localStorage.getItem("ppl.lang") && !prefs.lang) setLang(deviceLang());
@@ -3817,7 +3782,7 @@ function showWelcome(replay){
   birthShow("wBirth", pr.birth); $("wAgeNote").textContent = ageNote(pr); $("wHeight").value = heightShown(pr.height); $("wHeightIn").value = inchShown(pr.height); $("wHeightIn").parentElement.hidden = !isImp(); $("wHUnit").textContent = isImp() ? "ft" : "cm"; $("wHeight").placeholder = isImp() ? "5" : "178"; $("wWeight").value = kg0 ? fmt(toU(kg0)) : ""; $("wWUnit").textContent = U(); wlSex();
   $("obGo").hidden = wlReplay;   // the first open ends on the profile: start from there
   $("wlLogo").innerHTML = document.querySelector(".brand .logo").outerHTML;
-  $("wlIntro").textContent = wlReplay ? "Dit is de volledige uitleg, met alle functies en planningstools." : "In een paar slides zie je hoe alles werkt. Liever meteen beginnen? Dat kan ook.";
+  $("wlIntro").textContent = wlReplay ? "Dit is de volledige uitleg, met alle functies en planningstools." : "Eerst zie je kort wat er kan. Daarna vertel je wat je wil bereiken en zet FPT je week klaar.";
   const skip = replay ? WL_SKIP_REPLAY : WL_SKIP_FIRST;
   document.querySelectorAll(".wl-slide").forEach(sl => { sl.hidden = skip.includes(sl.dataset.wl); });
   $("wlDots").innerHTML = wlSlides().length > 9 ? "" : wlSlides().map(() => "<i></i>").join("");   // the full tour: no room for dots on a phone, the count on top is enough
@@ -3846,8 +3811,10 @@ function wlLook(on){
 function wlGo(i){
   const slides = wlSlides(), n = slides.length;
   wlAt = Math.max(0, Math.min(n - 1, i));
-  const kies = slides.findIndex(sl => sl.dataset.wl === "kies");
-  if (!wlReplay && kies >= 0 && !wlReady()) wlAt = Math.min(wlAt, kies);   // swiping and the arrow keys stop there too
+  // Past "Wat brengt je hier?" only with an answer, and through the film (once per week it sets up); swiping and the arrow keys too.
+  const kies = slides.findIndex(sl => sl.dataset.wl === "kies"), film = !wlReplay && kies >= 0 && wlAt > kies && wlReady() && filmSeen !== wlSig();
+  if (!wlReplay && kies >= 0 && (film || !wlReady())) wlAt = Math.min(wlAt, kies);
+  if (slides[wlAt].dataset.wl === "klaar") renderDone();
   if (slides[wlAt].dataset.wl === "start") welcomeSchemeList();   // follows the goal picked a few slides earlier
   wlLook(slides[wlAt].dataset.wl === "weergave");
   wlDemos(slides[wlAt]);
@@ -3861,8 +3828,9 @@ function wlGo(i){
   const id = slides[wlAt].dataset.wl, last = wlAt === n - 1;
   $("welcomeSkip").style.visibility = id === "lang" || id === "hero" || (last && wlReplay) ? "hidden" : "";   // first pick a language; the welcome slide has its own skip button
   $("wlNext").hidden = last && !wlReplay;   // the first open ends with its own start button
-  $("wlNext").textContent = last ? "Klaar" : "Volgende";
+  $("wlNext").textContent = last ? "Klaar" : id === "kies" ? "Stel mijn week in" : "Volgende";
   wlGate();
+  if (film) filmStart();
 }
 // The opening screen (#opening, a new device only) lies behind the tour and fades to Vandaag when that closes.
 function openingDone(now){
@@ -3880,7 +3848,8 @@ $("wSex").onclick = e => { const b = e.target.closest("button"); if (!b) return;
 // Overslaan: the first open still ends on Vandaag (with Push / Pull if nothing was chosen), the replay just closes.
 $("welcomeSkip").onclick = $("wlSkipAll").onclick = () => wlReplay ? closeWelcome() : obStart();
 $("welcome").addEventListener("keydown", e => {
-  const rtl = document.documentElement.dir === "rtl";
+  const rtl = document.documentElement.dir === "rtl", typing = e.target.closest("input,textarea,select");
+  if (typing && e.key.startsWith("Arrow")) return;
   if (e.key === "ArrowRight") wlGo(wlAt + (rtl ? -1 : 1));
   if (e.key === "ArrowLeft") wlGo(wlAt + (rtl ? 1 : -1));
   if (e.key === "Escape") closeWelcome();
@@ -3953,6 +3922,412 @@ wlTrackEl.addEventListener("touchend", e => {
 wlTrackEl.addEventListener("touchcancel", () => { if (wlDrag){ wlTrackEl.style.transition = ""; wlGo(wlAt); } wlX = null; wlDrag = false; }, { passive: true });
 
 
+// ---------- Words behind "Wat brengt je hier?" (tour): what a visitor types, in the 14 languages ----------
+// One cell per language in the order of LANGS (nl;en;fr;es;de;it;pt;ru;zh;ar;hi;tr;id;ja); a row without ";" counts everywhere.
+// Each word is the start of a word ("krachttrain" is found by "kracht"); "!" at the end = exactly that word.
+const WISH_WORDS = {
+  run: "loop|lopen!|hardlo|jog|rennen!|marathon;run!|runs!|runn|jog|marathon;courir|cours a pied|course|coureu|jogg|footing|marathon;correr|corro!|corredor|carrera|running|trotar|marat;lauf|jogg|rennen!|marathon;correre|corro!|corsa|podis|running|maraton;correr|corro!|corrida|maraton;бег|пробеж|марафон;跑;جري|ركض|ماراثون;दौड़|रनिंग|मैराथन|जॉगिंग;kosu!|kosuy|kosmak|kosma!|maraton;lari|berlari|maraton|jogging;走る|走り|ランニング|ランナー|マラソン|ジョギング",
+  bike: "fiets|wielren|spinning|mountainbik;cycl|bike|biking|spinning;velo|cyclis|vtt!;bici|ciclis;rad!|radfahr|radeln|radsport|rennrad|fahrrad;bici|ciclis;bici|ciclis|pedalar;велос;骑|单车|自行车;دراج;साइकिल|साइकलिंग;bisiklet;sepeda|bersepeda;自転車|サイクリング",
+  swim: "zwem;swim;nager|natation;nadar|natacion;schwimm;nuot;nadar|natacao;плава;游泳;سباح;तैर|स्विमिंग;yuzme;renang|berenang;水泳|泳",
+  tri: "triat|триат|铁人三项|トライアスロン",
+  walk: "wandel|stappen!;walk|hik;marche|marcher|randonn;camina|sender|pasear;spazier|wander|walk;cammin|passeggi|trekking;caminha|trilha;ходьб|ходить|прогул|гулят;走路|散步|徒步|步行;مشي;पैदल|टहल|वॉक;yuruyus|yurume;jalan kaki|berjalan;歩く|歩き|ウォーキング|散歩",
+  row: "roei;row!|rowing;aviron|rameur;remo!|remar;ruder;canotta|remare;remo!|remar;гребл;划船;تجديف;रोइंग;kurek;dayung|mendayung;ローイング|ボート漕ぎ",
+  str: "kracht|spier|sterk|fitness|gewichthef|halter|dumbbell|gym!|squat|bankdruk|deadlift|bodybuild|powerlift;strength|strong|muscl|weights!|weightlift|lift|gym!|dumbbell|barbell|squat|deadlift|bodybuild|powerlift;force!|renforc|muscul|muscl|halter|salle de sport|plus fort;fuerza|fuerte|muscul|pesas|gimnasio|gym!;kraft|muskel|stark!|starker|staerker|hantel|fitnessstudio|gym!;forza|forte!|muscol|muscul|pesi!|palestra;forca|forte!|muscul|pesos!|ginasio|academia|hipertrof;силов|сила!|силу!|силы!|сильнее|мышц|тренажерн|штанг|гантел;力量|肌肉|增肌|健身|举重|哑铃|杠铃;قوة|عضلات|العضل|أثقال|أقوى;ताकत|मांसपेश|मसल|स्ट्रेंथ|जिम|मज़बूत;guc!|guclen|kuvvet|kas!|kaslar|agirlik cal|spor salonu;otot|kekuatan|kuat|beban!|gym!;筋力|筋肉|筋トレ|ジム|ウエイト|ウェイト|強く",
+  mus: "spiermassa|spieren op|spieren bij|spieropbouw|gespierd|bodybuild;build muscle|muscle mass|gain muscle|bigger|bulk|bodybuild|hypertroph;prendre du muscle|masse musc|muscler|gagner du muscle|developper mes muscles;ganar musculo|masa muscular|musculo;muskelaufbau|muskeln auf|muskelmasse;massa muscol|mettere su muscoli|aumentare i muscoli|sviluppare i muscoli;massa muscul|ganhar musculo|musculos;нарастить|набрать масс|мышечн масс;增肌|练肌肉|长肌肉;بناء العضلات|كتلة عضلية;मांसपेशियाँ बनाना|मांसपेशियां बनाना|मसल बनाना;kas yap|kas kutle|kas kazan;membentuk otot|massa otot|menambah otot;筋肉をつけ|筋肉を増|筋肥大",
+  core: "core!|coreoef|core-|buik|sixpack|romp!|rompstab|plank;core!|abs!|six pack|sixpack|belly|abdom|plank;gainage|abdo|ventre|core!;core!|abdom|barriga|plancha;core!|core-|rumpf|bauch|sixpack;core!|addom|pancia|plank;core!|abdom|barriga|prancha;кор!|кора!|пресс!|живот|планк;核心|腹肌|肚子;البطن|الجذع|الكور;कोर|पेट|एब्स|प्लैंक;core!|karin|gobek|plank;core!|perut|sixpack|plank|otot inti;体幹|腹筋|お腹|コア|プランク",
+  mob: "stretch|rekken!|rekoef|soepel|lenig|mobili|flexib|stijf|stijve;stretch|flexib|mobility|supple|stiff;etir|soupl|mobilite|raide|stretch;estir|flexib|movilidad|elasticidad|rigid;dehn|stretch|bewegl|mobilitat|flexib|steif;allung|stretch|flessib|mobilita|rigid;along|flexib|mobilidade|rigid;растяж|растяг|гибк|гибче|мобильност|подвижн;拉伸|柔韧|柔软|伸展|僵硬;تمدد|إطالة|مرونة;स्ट्रेच|लचील|लचक;esne|germe|mobilite;peregangan|lentur|fleksib|mobilitas|kaku;ストレッチ|柔軟|柔らか",
+  yoga: "yoga|ioga!|йог|瑜伽|يوغا|योग|योगा|ヨガ",
+  med: "mediter|meditat|mindful;meditat|mindful;medit|pleine conscience;medit|mindful;meditat|meditier|achtsam;medit|mindful;medit|mindful;медит;冥想|正念;التأمل|تأمل;मेडिटेशन|ध्यान लगा;medit|farkindalik;meditasi;瞑想|マインドフル",
+  calm: "stress|ontspan|ademhal|slaap|slapen!|piekeren;stress|relax|breath|sleep|calm|anxi;stress|detend|detente|relax|respir|sommeil|dormir;estres|relaj|respir|dormir;stress|entspann|atem|atmung|schlaf;stress|rilass|respir|dormire|sonno;stress|estresse|relax|respir|dormir;стресс|рассла|дыха|сон!|спать;压力|放松|呼吸|睡眠|睡觉;توتر|استرخاء|تنفس|النوم;तनाव|स्ट्रेस|साँस|सांस|नींद;stres|rahatla|nefes|uyku;stres|rileks|relaks|napas|pernapasan|tidur;ストレス|リラックス|呼吸|睡眠|眠り",
+  fit: "conditie|fit!|fitter|gezond|uithouding|energie|in vorm|cardio|meer bewegen;fit!|fitter|fitness|health|stamina|endurance|energy|in shape|cardio|conditioning;forme!|sante|endurance|energie|cardio|condition physique|bouger;en forma|salud|resistencia|energia|cardio|condicion fisica;fit!|fitter|fitness!|gesund|ausdauer|energie|cardio|kondition;in forma|salute|resistenza|energia|cardio|fiato;em forma|saude|resistencia|energia|cardio|condicao fisica;в форм|здоров|вынослив|энерги|кардио;健康|体能|耐力|精力|有氧|体力;لياقة|صحتي|صحة|تحمل|طاقة|كارديو;फिट|फ़िट|सेहत|स्वास्थ्य|स्टैमिना|ऊर्जा|कार्डियो;fit!|forma gir|formda|saglik|dayanikl|kondisyon|enerji|kardiyo|zinde;bugar|kebugaran|sehat|stamina|energi|kardio|fit!;健康|体力|持久力|フィット|元気|有酸素|運動不足",
+  fat: "afval|gewicht verlie|gewicht kwijt|kilo|vermager|slank|vet!|vetverl|vetverbr|buikvet;lose|losing|weight loss|fat!|slim|overweight;maigr|perdre du poids|perdre du ventre|perdre des kilos|mincir|graisse;adelgaz|perder peso|bajar de peso|perder grasa|perder kilos;abnehm|abzunehm|fett!|schlank|kilos|ubergewicht;dimagr|perdere peso|perdere kili|grasso;emagre|perder peso|perder gordura|perder quilos;похуд|сбросить вес|скинуть вес|жир;减肥|减重|减脂|瘦;إنقاص الوزن|خسارة الوزن|أخسر|حرق الدهون|دهون;वज़न कम|वजन कम|वज़न घटा|वजन घटा|मोटापा|चर्बी;kilo ver|zayifla|yag yak;turun berat|menurunkan berat|menurunkan badan|kurus|lemak|langsing;痩せ|やせ|ダイエット|減量|脂肪",
+  begin: "beginner|beginnen!|beginnend|nooit|onervaren;beginner|never|new to|novice;debut|jamais|commenc;principiante|empezar|nunca;anfang|einsteig|noch nie;principiant|iniziare;inician|comecar|nunca;начина|новичок|никогда;初学|新手|刚开始|零基础;مبتدئ;शुरुआत|बिगिनर|नौसिखि;yeni basl|acemi|baslangic;pemula|baru mulai;初心者|初めて",
+  home: "thuis|zonder materiaal|zonder toestel;home!|no equipment|without equipment|bodyweight;maison|sans materiel|chez moi|domicile;en casa|sin material|sin equipo;zuhause|zu hause|daheim|ohne gerate;a casa|in casa|senza attrezz;em casa|sem equip|sem mater;дома!|без оборуд|без инвент|домашн;在家|家里|无器械|徒手;في البيت|في المنزل|بدون معدات;घर|बिना उपकरण;evde|ekipmansiz|aletsiz;di rumah|tanpa alat;自宅|家で|器具なし|自重",
+  out: "buiten!|park!|calisthenics;outdoor|outside|park!|calisthenics;dehors|exterieur|parc!|callisth;aire libre|parque|calisten;draussen|draußen|park!|calisthenics;aperto|parco|calisthenics;ar livre|parque|calisten;на улице|парк|воркаут;户外|公园;الهواء الطلق|الحديقة;पार्क|बाहर;acik hava|park;luar ruangan|taman;屋外|公園|外で",
+  pilates: "pilates|пилатес|普拉提|بيلاتس|पिलेट्स|पिलाटेस|ピラティス",
+  zumba: "zumba|зумба|尊巴|زومبا|ज़ुम्बा|ズンバ",
+  bbb: "billen|bilspier|bbb!;glute|booty|butt!;fessier;gluteos;po!|gesass|gesaß;glutei;gluteos|bumbum;ягодиц;翘臀|臀部;الأرداف|المؤخرة;ग्लूट्स;popo!|kalca kas;bokong;お尻|ヒップアップ",
+  bootcamp: "bootcamp|hiit|буткемп|хиит",
+  bodypump: "bodypump|body pump",
+  crossfit: "crossfit|кроссфит|كروس فيت|क्रॉसफिट|クロスフィット",
+  hyrox: "hyrox",
+  "sp-football": "voetbal;football|soccer;football|foot!;futbol;fussball|fußball;calcio;futebol;футбол;足球;كرة القدم|كرة قدم;फुटबॉल|फ़ुटबॉल;futbol;sepak bola|sepakbola|futsal;サッカー",
+  "sp-hockey": "hockey|хоккей|冰球|曲棍球|هوكي|हॉकी|hokey|hoki!|ホッケー",
+  "sp-basket": "basket|baloncesto|баскетбол|篮球|كرة السلة|बास्केटबॉल|バスケ",
+  "sp-volley": "volley|voley|voleibol|voli!|волейбол|排球|الكرة الطائرة|वॉलीबॉल|バレーボール",
+  "sp-handball": "handbal|balonmano|pallamano|andebol|handebol|гандбол|手球|كرة اليد|हैंडबॉल|hentbol|bola tangan|ハンドボール",
+  "sp-racket": "tennis!|tennisse|tenis!|tennisspiel|padel|squashen|badminton|теннис|падел|бадминтон|网球|羽毛球|تنس|بادل|टेनिस|बैडमिंटन|bulu tangkis|テニス|バドミントン",
+  "sp-golf": "golf!|golfen|golfer|гольф|高尔夫|جولف|غولف|गोल्फ|ゴルフ",
+  "sp-combat": "boks|box!|boxe|boxing|boxeo|kickbox|vechtsport|martial|marciales|marziali|kampfsport|judo|karate|mma!|jiu|taekwondo|бокс!|боксом|единоборств|дзюдо|拳击|格斗|武术|ملاكمة|القتالية|बॉक्सिंग|मुक्केबाज़ी|dovus|tinju|bela diri|ボクシング|格闘技|空手|柔道",
+  "sp-ski": "ski!|skien|skier|skiing|skifahr|skilauf|skivakantie|skireis|snowboard|esqui|sciare|лыж|сноуборд|滑雪|تزلج|स्कीइंग|kayak!|スキー|スノーボード"
+};
+// Pain: only with one of these words next to a part of the body does FPT put a rehab program in the week.
+const WISH_PAIN = "pijn|last van|blessure|klacht|revalid;pain|ache|hurt|injur|rehab;mal au|mal aux|mal de|mal a |douleur|bless;dolor|duele|lesion|molestia;schmerz|verletz|beschwerd|weh!;dolor|mal di|male a|infortun;dor!|dores|lesao|doi!;боль|боли|болит|болят|травм;痛|疼|受伤;ألم|آلام|إصابة|وجع;दर्द|चोट;agri|sakatl;nyeri|sakit|cedera;痛|ケガ|怪我";
+// After surgery, a fracture or a tear FPT does not pick a program itself: healing time and your physiotherapist come first.
+const WISH_OP = "operatie|geopereerd|breuk|gebroken|gescheurd|prothese;surger|operat|fractur|broken|torn!|replacement;opere|operation|fractur|dechir|prothese;operac|operad|cirug|fractur|rotura|protesis;operation|operiert|bruch|gebrochen|gerissen|prothese;operaz|operat|frattur|protesi;operac|operad|cirurg|fratur|rutura|protese;операц|перелом|разрыв|протез;手术|骨折|撕裂;عملية|جراحة|كسر|تمزق;ऑपरेशन|सर्जरी|फ्रैक्चर;ameliyat|kirik|yirtik|protez;operasi|patah|robek;手術|骨折|断裂";
+const WISH_PARTS = {
+  "kine-lowback": "rug!|rugpijn|rugklacht|onderrug|hernia|ischias;back!|backache|backpain|lumbar|sciatic;dos!|lombal|lombaire|lumbago;espalda|lumbar|lumbago;rucken|kreuzschmerz|bandscheib;schiena|lombar;costas|lombar|coluna;спин|поясниц;腰|背;ظهر;कमर|पीठ;bel!|belim|bel agr|sirt;punggung|pinggang;腰|背中",
+  "kine-neck": "nek!|nekpijn|nekklacht;neck;nuque|cou!|cervical;cuello|cervical;nacken;collo!|cervical;pescoco|cervical;шея|шеи|шею|шее;颈|脖;رقب;गर्दन;boyun|boynu|boynum;leher;首",
+  "kine-shoulder": "schouder;shoulder;epaule;hombro;schulter;spalla|spalle;ombro;плеч;肩;كتف;कंध;omuz|omzu;bahu;肩",
+  "kine-pfps": "knie;knee;genou;rodilla;knie;ginocchi;joelho;колен;膝;ركبة|ركبت;घुटन;diz!|dizim|diz agr;lutut;膝|ひざ",
+  "kine-ankle": "enkel!|enkels|enkelpijn|verstuik;ankle|sprain;cheville;tobillo;knochel|sprunggelenk;caviglia;tornozelo;лодыж|голеностоп;踝;كاحل;टखन;ayak bileg;pergelangan kaki;足首",
+  "kine-gtps": "heup;hip!|hips!;hanche;cadera;hufte|hueft;anca!;quadril|anca!;бедр|тазобедр;髋;ورك;कूल्ह;kalca;pinggul;股関節",
+  "kine-tennis": "elleboog|tennisarm;elbow;coude!;codo!;ellbogen|ellenbogen|tennisarm;gomito;cotovelo;локоть|локте|локтя;肘;مرفق|كوع;कोहनी;dirsek|dirseg;siku;肘",
+  "kine-heel": "hiel|hielspoor;heel|plantar;talon;talon!|plantar;ferse;tallone|plantar;calcanhar;пятк;脚跟|足底;كعب;एड़ी;topuk|topug;tumit;かかと",
+  "kine-achilles": "achil|aquil|ахилл|跟腱|أخيل|एकिलीज|asil tendon|アキレス",
+  "kine-shin": "scheen|shin splint;shin!|shins!;periostite|tibia;periostitis|espinilla|tibia;schienbein;tibia|periostite;canela;голен;胫骨;قصبة الساق;पिंडली;kaval;tulang kering;すね|脛"
+};
+// "geen kracht", "zonder lopen": the word right before it takes it out again.
+const WISH_NOT = ["geen", "niet", "zonder", "no", "not", "without", "pas de", "sans", "sin", "kein", "keine", "nicht", "ohne", "senza", "non", "sem", "nao", "без", "не", "不想", "不", "بدون", "لا", "tanpa", "tidak"];
+// How often: "3 keer", "drie dagen", "2x". Numbers 1 to 6 as words, and what may follow them.
+const WISH_NUM = "een,twee,drie,vier,vijf,zes;one,two,three,four,five,six;une|un,deux,trois,quatre,cinq,six;una|un,dos,tres,cuatro,cinco,seis;ein|einen,zwei,drei,vier,funf,sechs;una|un,due,tre,quattro,cinque,sei;uma|um,dois|duas,tres,quatro,cinco,seis;один,два,три,четыре,пять,шесть;一,两|二,三,四,五,六;واحدة,اثنين,ثلاثة|ثلاث,أربعة|أربع,خمسة|خمس,ستة|ست;एक,दो,तीन,चार,पाँच|पांच,छह;bir,iki,uc,dort,bes,alti;satu,dua,tiga,empat,lima,enam;一,二,三,四,五,六";
+const WISH_UNIT = "x!|keer|maal|dag|training|sessie;x!|times|day|session|workout;fois|jour|seance;veces|dia|sesion;x!|mal!|tag|einheit;volte|giorn|allenament;vezes|dia|treino;раз|дня|дней|день|трениров;次|天;مرات|أيام|ايام|يوم;बार|दिन;kez|kere|gun|defa;kali|hari;回|日";
+const WISH_WEEKEND = "weekend|week-end|wochenende|fin de semana|fines de semana|fine settimana|fim de semana|выходны|周末|عطلة نهاية|सप्ताहांत|वीकेंड|hafta sonu|akhir pekan|週末";
+const WISH_RACE = "wedstrijd|marathon|race!;race!|marathon;course officielle|marathon;carrera popular|marat;wettkampf|marathon;gara!|maraton;prova!|maraton;марафон|забег;马拉松|比赛;ماراثون|سباق;मैराथन;maraton|yaris;maraton|lomba;マラソン|大会";
+// The examples on the slide: [symbol, short text, the sentence it types for you].
+const WISH_EX = [
+  ["🏃", "Beter lopen", "Ik wil mijn loopconditie verbeteren en combineren met enkele kracht-, core- en stretchoefeningen."],
+  ["⚖️", "Afvallen", "Ik wil afvallen en me fitter voelen, 3 dagen per week."],
+  ["💪", "Spieren opbouwen", "Ik wil 4 dagen per week trainen om spieren op te bouwen."],
+  ["🏠", "Thuis beginnen", "Ik ben beginner en wil thuis kracht trainen zonder materiaal, met wat core."],
+  ["🧘", "Soepel en minder stress", "Ik wil soepeler worden met yoga en minder stress door ademhaling."],
+  ["🩹", "Van mijn rugpijn af", "Ik heb last van lage rugpijn en wil weer pijnvrij wandelen."]
+];
+// ---------- "Wat brengt je hier?" (tour): from an answer in your own words to routines on weekdays ----------
+// Everything happens on this device: a word list per language (wish-data.js), no server and no AI service.
+// readWish(text) → { on: topics, n: times a week, wd: weekdays you named, want: times per topic, flags } ; wishPlan() → the week.
+// A topic is a key of WISH_WORDS or the id of a routine. An extra comes after another training on the same day.
+const WISH_LABEL = { run: "Lopen", bike: "Fietsen", swim: "Zwemmen", walk: "Wandelen", row: "Roeien", str: "Kracht", core: "Core", mob: "Stretchen", yoga: "Yoga", calm: "Ademhaling", med: "Meditatie", fit: "Fit worden" };
+const WISH_ID = { mob: "mobility", calm: "mind-breath", med: "mind-med", fit: "ath" };
+const WISH_BASIC = ["str", "run", "walk", "bike", "core", "mob", "yoga", "fit"];   // always there to tap
+const WISH_EXTRA = ["core", "mob", "calm", "med"], WISH_CARDIO = ["run", "bike", "swim", "walk", "row"], WISH_FLAGS = ["mus", "fat", "begin", "home", "out", "tri"];
+const wishLabel = k => WISH_LABEL[k] || schemeTitle(findScheme(k));
+const WISH_WEEK = { 1: [2], 2: [0, 3], 3: [0, 2, 4], 4: [0, 1, 3, 5], 5: [0, 1, 3, 4, 5], 6: [0, 1, 2, 3, 4, 5], 7: [0, 1, 2, 3, 4, 5, 6] };
+// The cells of the languages that count: yours, English and Dutch (all of them when that finds nothing).
+const wishCells = (row, langs) => { const c = row.split(";"); return c.length === 1 ? c : langs.map(l => c[LANGS.findIndex(x => x[0] === l)] || "").filter(Boolean); };
+const wishSafe = w => normSearch(w).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+// Latin and Cyrillic words count from their start; Chinese, Japanese, Arabic and Hindi are found anywhere.
+const wishStem = w => { const whole = w.endsWith("!"), x = wishSafe(whole ? w.slice(0, -1) : w); return (/^[\p{Script=Latin}\p{Script=Cyrillic}\d]/u.test(x) ? "(?<![\\p{L}\\p{M}])" : "") + x + (whole ? "(?![\\p{L}\\p{M}])" : ""); };
+const wishRe = (row, langs) => new RegExp(wishCells(row, langs).flatMap(c => c.split("|")).filter(Boolean).map(wishStem).join("|") || "(?!)", "gu");
+const wishNot = new RegExp("(?:" + WISH_NOT.map(w => (/^[\p{Script=Latin}\p{Script=Cyrillic}]/u.test(w) ? "(?<![\\p{L}\\p{M}])" + wishSafe(w) + "\\s+" : wishSafe(w) + "\\s*")).join("|") + ")$", "u");
+
+function readWish(text){
+  const t = normSearch(text).replace(/[’`´]/g, "'").slice(0, 400), near = [...new Set([lang, "en", "nl"])];
+  const r = wishRead(t, near);
+  return r.on.length || !t.trim() ? r : wishRead(t, LANGS.map(l => l[0]));
+}
+function wishRead(t, langs){
+  const has = row => wishRe(row, langs).test(t), hits = {};   // topic → where it is first said
+  const find = (k, row) => { for (const m of t.matchAll(wishRe(row, langs))) if (!wishNot.test(t.slice(0, m.index))){ hits[k] = m.index; return; } };
+  Object.keys(WISH_WORDS).forEach(k => find(k, WISH_WORDS[k]));
+  const f = Object.fromEntries(WISH_FLAGS.map(k => [k, k in hits]));
+  // pain may stand inside a word ("rugpijn"), so without the start of a word
+  const sore = wishCells(WISH_PAIN, langs).flatMap(c => c.split("|")).some(w => w.endsWith("!") ? new RegExp(wishStem(w), "u").test(t) : t.includes(normSearch(w))), op = has(WISH_OP), parts = {};
+  Object.keys(WISH_PARTS).forEach(k => { for (const m of t.matchAll(wishRe(WISH_PARTS[k], langs))){ parts[k] = m.index; break; } });
+  const hurt = Object.keys(parts).length > 0 && (sore || op);
+  if (hurt && !op) Object.assign(hits, parts);
+  if (f.tri) ["swim", "bike", "run"].forEach((k, i) => { if (!(k in hits)) hits[k] = hits.tri + i / 10; });
+  if (!WISH_CARDIO.some(k => k in hits)){ const km = /(?<![\d.,])\d+\s*(?:km|k)(?![\p{L}])/u.exec(t); if (km) hits.run = km.index; }
+  let on = Object.keys(hits).filter(k => !WISH_FLAGS.includes(k)).sort((a, b) => hits[a] - hits[b]);
+  const drop = k => { on = on.filter(x => x !== k); }, mains = () => on.filter(k => !WISH_EXTRA.includes(k) && k !== "fit");
+  const strong = () => on.some(k => k === "str" || (findScheme(k) && ["strength", "class"].includes(kindOf(findScheme(k))))), cardio = () => on.some(k => WISH_CARDIO.includes(k));
+  if (on.includes("yoga")) drop("mob");
+  if (on.includes("med")) drop("calm");
+  if ((f.mus || f.home || f.out) && !strong() && (f.mus || !mains().length)) on.unshift("str");
+  if (f.fat){ if (!strong()) on.push("str"); if (!cardio()) on.push("walk"); }
+  if (mains().length) drop("fit");
+  if (!on.length && !op && (f.begin || Object.keys(parts).length)) on.push("str");
+  // "3 dagen per week" = the whole week; "2 keer lopen en 1 keer kracht" = per topic
+  const units = wishCells(WISH_UNIT, langs).flatMap(c => c.split("|")).map(w => w.endsWith("!") ? wishSafe(w.slice(0, -1)) + "(?!\\p{L})" : wishSafe(w)).join("|"), nums = {};
+  wishCells(WISH_NUM, langs).forEach(c => c.split(",").forEach((w, i) => w.split("|").forEach(x => { nums[normSearch(x)] = i + 1; })));
+  const word = Object.keys(nums).sort((a, b) => b.length - a.length).map(w => (/^\p{Script=Han}/u.test(w) ? "" : "(?<!\\p{L})") + w).join("|");
+  const times = [...t.matchAll(new RegExp(`(?:(?<![\\d.,])([1-7])|(${word}))\\s*(?:${units})`, "gu"))].map(m => ({ n: +m[1] || nums[m[2]], end: m.index + m[0].length }));
+  const want = {}; let n = 0;
+  times.forEach((x, i) => {
+    const stop = Math.min(x.end + (times.length > 1 ? 34 : 14), i + 1 < times.length ? times[i + 1].end : 1e9);
+    const k = on.find(k => hits[k] >= x.end - 1 && hits[k] <= stop && !want[k]);
+    if (k && on.length > 1) want[k] = x.n; else n = Math.max(n, x.n);
+  });
+  const wd = WD.map((_, i) => i).filter(i => langs.some(l => { const d = normSearch(new Date(2024, 0, 1 + i, 12).toLocaleDateString(LOCALES[l], { weekday: "long" })).split("-")[0]; return new RegExp(wishStem(d), "u").test(t); }));
+  if (!wd.length && has(WISH_WEEKEND)) wd.push(5, 6);
+  return { on, n, wd, want, f, hurt, op: op && hurt, race: on.includes("run") && (has(WISH_RACE) || /\d\s*(?:km|k)(?![\p{L}])/u.test(t)) };
+}
+// The weekdays FPT proposes: the ones you named, else as many as you asked, else what suits the number of topics.
+function wishDays(on, r){
+  const main = on.filter(k => !WISH_EXTRA.includes(k)), m = Math.max(1, main.length);
+  const asked = main.some(k => r.want[k]) ? Math.min(7, main.reduce((a, k) => a + (r.want[k] || 1), 0)) : 0;
+  let n = r.n || asked || (m === 1 ? (/^sp-/.test(main[0]) ? 2 : 3) : Math.min(6, m + 2));
+  if (r.f.begin && !r.n && !asked) n = Math.min(n, Math.max(3, m));
+  if (!r.wd.length) return WISH_WEEK[n].slice();
+  const more = WISH_WEEK[Math.max(n, 1)].concat(WISH_WEEK[7]).filter((d, i, a) => !r.wd.includes(d) && a.indexOf(d) === i);
+  return r.wd.concat(r.n > r.wd.length ? more.slice(0, r.n - r.wd.length) : []).sort();
+}
+// Which strength routine: at home, outside, beside your sport, or by the number of strength days.
+function wishStrength(on, r, days){
+  if (r.f.home || on.some(k => /^kine-/.test(k))) return "home";
+  if (r.f.out) return "outdoor";
+  if (r.f.begin) return "prog-beginner";
+  if (!r.f.mus && !r.f.fat && days <= 3) for (const [k, id] of [["run", "runfit"], ["bike", "sp-bike"], ["swim", "sp-swim"]]) if (on.includes(k)) return id;
+  return SCHEME_FOR_DAYS[days] || "ppl";
+}
+// → { list: [{ k, id, days, extra }], s: slots of prefs.weekMap, goal, left: topics that found no place }
+function wishPlan(on, r, days){
+  let main = on.filter(k => !WISH_EXTRA.includes(k)), extra = on.filter(k => WISH_EXTRA.includes(k));
+  if (!main.length){ main = extra; extra = []; }
+  if (!main.length || !days.length) return { list: [], s: {}, goal: "", left: [] };
+  const order = wlOrder(days), n = order.length, over = main.slice(n); main = main.slice(0, n);
+  const c = Object.fromEntries(main.map(k => [k, Math.max(1, r.want[k] || 1)])), sum = () => main.reduce((a, k) => a + c[k], 0);
+  const free = main.filter(k => !r.want[k]);
+  while (main.length && sum() < n){ const pool = free.length ? free : main; c[pool.reduce((a, k) => c[k] < c[a] ? k : a)]++; }
+  while (sum() > n) c[main.reduce((a, k) => c[k] >= c[a] ? k : a)]--;
+  // in turn over the week, starting with what you named first
+  const left = Object.assign({}, c), at = {}; let last = "";
+  order.forEach(wd => {
+    const k = main.filter(x => left[x] && (x !== last || main.every(y => y === x || !left[y]))).reduce((a, x) => a && left[a] / c[a] >= left[x] / c[x] ? a : x, "");
+    at[wd] = last = k; left[k]--;
+  });
+  const idOf = k => k === "str" ? wishStrength(on, r, c.str || 1) : WISH_ID[k] || k;
+  const list = main.map(k => ({ k, id: idOf(k), days: order.filter(wd => at[wd] === k), extra: false })), second = {}, lost = [];
+  const kindAt = wd => kindOf(findScheme(idOf(at[wd])));
+  const adds = extra.concat(over);
+  // the extras share the days: core after strength, stretching and breathing after cardio where that is possible
+  adds.forEach((k, i) => {
+    const id = idOf(k), kind = kindOf(findScheme(id)), open = order.filter(wd => !second[wd] && kindAt(wd) !== kind && idOf(at[wd]) !== id);
+    const fit = open.filter(wd => k === "core" ? kindAt(wd) === "strength" : ["cardio", "class"].includes(kindAt(wd)));
+    const share = Math.min(3, Math.max(1, Math.floor(open.length / (adds.length - i)))), mine = (fit.length ? fit : open).slice(0, share);
+    if (!mine.length) return void lost.push(k);
+    mine.forEach(wd => { second[wd] = id; });
+    list.push({ k, id, days: mine, extra: true });
+  });
+  const s = {};
+  order.forEach(wd => { s["0." + wd] = slotOf(findScheme(idOf(at[wd]))); if (second[wd]) s["0." + wd + "+"] = second[wd]; });
+  const goal = r.f.fat ? "fat" : r.f.mus ? "muscle" : WISH_CARDIO.includes(main[0]) ? "endurance" : main[0] === "fit" ? "athletic" : on.includes("str") && main[0] === "str" ? "muscle" : "";
+  return { list, s, goal, left: lost };
+}
+
+// ---------- The slide itself: the answer, the topics FPT read in it, the weekdays, and "Je week staat klaar" after the film ----------
+// The chosen weekdays in the order they come, from today on: your first training is the first of them.
+const wlOrder = days => { const t = wdOf(today()); return [...days].sort((a, b) => (a - t + 7) % 7 - (b - t + 7) % 7); };
+const wishNone = () => ({ on: [], n: 0, wd: [], want: {}, f: {}, hurt: false, op: false, race: false });
+// on = topics that are switched on, off = topics that were read or tapped but switched off again, own = you changed the days yourself
+let wlPlan = { r: wishNone(), on: [], off: [], days: [], own: false }, wlBase = null;
+const wlEmpty = () => { wlPlan = { r: wishNone(), on: [], off: [], days: [], own: false }; };
+const wlReady = () => wlPlan.on.length > 0 && wlPlan.days.length > 0;
+const wlWeekOf = () => wishPlan(wlPlan.on, wlPlan.r, wlPlan.days);
+const wlSig = () => JSON.stringify(wlWeekOf().s);
+function wlWishRead(){
+  const r = readWish($("wlWish").value);
+  wlPlan = { r, on: r.on.slice(), off: [], days: r.on.length ? wishDays(r.on, r) : [], own: false };
+  renderWish();
+}
+function wlGate(){
+  const sl = wlSlides()[wlAt], here = !wlReplay && !!sl && sl.dataset.wl === "kies", typed = !!$("wlWish").value.trim(), { r, on, days } = wlPlan;
+  $("wlNext").disabled = here && !wlReady();
+  const left = here && wlReady() ? wlWeekOf().left : [];
+  const msg = !here ? "" : r.op ? "Na een operatie, breuk of scheur kies je je oefeningen samen met je kinesitherapeut. Je vindt de programma's later in Training → Wissel → Kinetherapie."
+    : !typed && !on.length ? "Typ iets of tik een voorbeeld aan. Liever niet? Tik bovenaan op Overslaan."
+    : !on.length ? "Dat herkent FPT nog niet. Tik hierboven aan wat je wil doen."
+    : !days.length ? "Kies minstens één dag."
+    : left.length ? `Niet alles past in je week: ${left.map(k => tr(wishLabel(k))).join(", ")}. Kies een dag erbij.` : "";
+  $("wlNeed").textContent = msg; $("wlNeed").hidden = !msg; $("wlNeed").classList.toggle("soft", !typed && !on.length);
+}
+function renderWish(){
+  const typed = !!$("wlWish").value.trim(), { on, off } = wlPlan, show = typed || on.length > 0;
+  $("wlExs").innerHTML = WISH_EX.map(([e, name], i) => `<button type="button" class="chip" data-e="${i}"><span aria-hidden="true">${e}</span> <span>${esc(name)}</span></button>`).join("");
+  $("wlExs").querySelectorAll("[data-e]").forEach(b => b.onclick = () => { $("wlWish").value = tr(WISH_EX[+b.dataset.e][2]); wlWishRead(); });
+  $("wlExBox").hidden = show; $("wlGot").hidden = !show; $("wlWishClear").hidden = !typed;
+  $("wlGotT").textContent = on.length || off.length ? "Dit haalt FPT eruit. Klopt iets niet? Tik het aan of uit." : "Wat wil je doen?";
+  const topics = on.concat(off, WISH_BASIC).filter((k, i, a) => a.indexOf(k) === i);
+  $("wlTopics").innerHTML = topics.map(k => `<button type="button" class="chip" data-k="${k}" aria-pressed="${on.includes(k)}">${on.includes(k) ? `<span aria-hidden="true">✓</span> ` : ""}<span>${esc(wishLabel(k))}</span></button>`).join("");
+  $("wlTopics").querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
+    const k = b.dataset.k, was = wlPlan.on.includes(k);
+    wlPlan.on = was ? wlPlan.on.filter(x => x !== k) : wlPlan.on.concat([k]);
+    wlPlan.off = was ? wlPlan.off.concat([k]) : wlPlan.off.filter(x => x !== k);
+    if (!wlPlan.own) wlPlan.days = wlPlan.on.length ? wishDays(wlPlan.on, wlPlan.r) : [];
+    renderWish();
+    const again = $("wlTopics").querySelector(`[data-k="${k}"]`); if (again) again.focus({ preventScroll: true });
+  });
+  $("wlDays").hidden = !on.length;
+  $("wlWd").innerHTML = wlDayCells("button");
+  $("wlWd").querySelectorAll("[data-i]").forEach(b => b.onclick = () => {
+    const i = +b.dataset.i, d = wlPlan.days;
+    wlPlan.days = d.includes(i) ? d.filter(x => x !== i) : d.concat([i]).sort(); wlPlan.own = true;
+    renderWish();
+    $("wlWd").querySelector(`[data-i="${i}"]`).focus({ preventScroll: true });
+  });
+  wlGate();
+}
+// The seven weekdays in the colours of what is planned on them (as buttons on the slide, as plain cells in the result).
+function wlDayCells(tag){
+  const list = wlWeekOf().list;
+  return WD.map((w, i) => {
+    const kinds = list.filter(x => x.days.includes(i)).sort((a, b) => a.extra - b.extra).map(x => kindOf(findScheme(x.id))), on = wlPlan.days.includes(i);
+    return `<${tag} class="wd${on ? " on" + kindSplit(kinds) : ""}"${on ? kindVars(kinds) : ""}${tag === "button" ? ` type="button" data-i="${i}" aria-pressed="${on}"` : ""}>${w}</${tag}>`;
+  }).join("");
+}
+const wlJoin = list => { try { return new Intl.ListFormat(LOC(), { type: "conjunction" }).format(list); } catch { return list.join(", "); } };
+const wlDayNames = days => wlJoin([...days].sort().map(WD_LONG));
+// After the film: the week, each routine with its days, and what is good to know.
+function renderDone(){
+  if (!wlReady()) return;
+  const { r } = wlPlan, p = wlWeekOf();
+  $("wlDoneWeek").innerHTML = wlDayCells("span");
+  $("wlDoneList").innerHTML = p.list.map(x => { const s = findScheme(x.id);
+    return `<li><i style="background:${TRAIN_KINDS[kindOf(s)][1]}" aria-hidden="true"></i><span><b>${esc(schemeTitle(s))}</b><small>${esc(x.extra ? `${wlDayNames(x.days)}, na je eerste training` : wlDayNames(x.days))}</small></span></li>`; }).join("");
+  const kine = p.list.some(x => findScheme(x.id).kine);
+  $("wlDoneNote").textContent = kine ? "Geen medisch advies. Straalt de pijn uit, verlies je kracht of gaat het niet over? Ga dan eerst naar je arts of kinesitherapeut."
+    : r.race ? "Loop je een wedstrijd? Zet ze bij Doelen: dan maakt FPT een loopschema per week." : "Later wijzig je dit in Training en Planning.";
+}
+// Put the week in place: the routines on their weekdays, the training goal, and the first training ready.
+function wlPut(){
+  const p = wlWeekOf(), first = wlOrder(wlPlan.days)[0];
+  view = { scheme: slotId(p.s["0." + first]), day: 0 }; lsSet(LS_VIEW, view);
+  prefs.weekMap = { n: 1, start: weekOf(today()), s: p.s }; wmSync();
+  if (p.goal) prefs.trainGoal = p.goal;
+  savePrefs();
+}
+const WL_KEEP = ["weekMap", "planDays", "daysPerWeek", "trainGoal"];
+// Closing the tour (also with Overslaan) puts your answer in place; without an answer everything is as it was before the film.
+function wlApply(){
+  if (wlReady()) wlPut();
+  else if (wlBase){
+    view = wlBase.view; lsSet(LS_VIEW, view);
+    WL_KEEP.forEach(k => { if (wlBase.prefs[k] === undefined) delete prefs[k]; else prefs[k] = wlBase.prefs[k]; });
+    savePrefs();
+  } else return;
+  wlEmpty(); wlBase = null; $("wlWish").value = "";
+  render();
+}
+$("wlWish").addEventListener("input", wlWishRead);
+// Enter closes the keyboard instead of starting a new line
+$("wlWish").addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing){ e.preventDefault(); $("wlWish").blur(); } });
+$("wlWishClear").onclick = () => { $("wlWish").value = ""; wlEmpty(); renderWish(); $("wlWish").focus({ preventScroll: true }); };
+// ---------- The film in the tour: FPT sets up your week in the app itself, while you watch ----------
+// After "Wat brengt je hier?" (wish.js) the tour card steps aside and a dot taps the app's own buttons: Wissel, the category, the
+// routine, its weekdays, then Planning and Vandaag. No pictures: what you see is the app, in your language and style.
+// Nothing depends on it: filmEnd puts the same week in place with wlPut, also when you skip it or a button was not found.
+// A step: { say: new caption, on: () => the element, tap: click it, when: () => skip it if false, run: before it, hold: ms after it }.
+let filmId = 0, filmSeen = "", filmTarget = null, filmPaused = false, filmRush = false, filmNotes = null, filmPos = null, filmAt = 0;
+const filmManual = () => reduceMotion;   // less motion: each caption waits for Volgende
+function filmSteps(p){
+  const name = id => tr(schemeTitle(findScheme(id))), st = [], q = (box, sel) => $(box).querySelector(sel);
+  st.push({ say: "Kijk mee: FPT stelt je week nu in, in de app zelf.", on: () => $("viewTrain"), tap: true });
+  p.list.forEach((x, i) => {
+    const s = findScheme(x.id), cat = catOf(s), at = PICK_CATS.findIndex(c => c[0] === cat), group = tr(PICK_CATS[at][1]), card = () => q("schemes", `[data-id="${s.id}"]`);
+    st.push({ say: i ? `De volgende routine: ${name(s.id)}. Die staat bij ${group}.` : "Op het tabblad Training kies je met Wissel een routine.", on: () => $("pickToggle"), tap: true, when: () => !pickOpen });
+    st.push({ say: i ? "" : `${name(s.id)} past bij wat je wil en staat bij ${group}.`, on: () => $("pickCats").children[at], tap: true });
+    st.push({ on: () => q("schemes", ".pick-more"), tap: true, when: () => !card() });
+    st.push({ on: card, tap: true, run: () => { if (filmNotes && !(s.id in filmNotes)) filmNotes[s.id] = noteState[s.id]; noteState[s.id] = false; } });
+    [...x.days].sort().forEach((d, k) => st.push({ say: k ? "" : x.extra ? `${name(s.id)} komt erbij op ${wlDayNames(x.days)}, na je eerste training van die dag.` : `Je kiest meteen de dagen: ${wlDayNames(x.days)}.`,
+      on: () => q("wmPick", `.wd[data-i="${d}"]`), tap: true, when: () => !!q("wmPick", ".wd") && !wmDayOn(findScheme(s.id), d) }));
+    st.push({ on: () => $("wmPickDone"), tap: true }, { on: () => $("pickToggle").parentElement });   // back to the name of the routine you just chose
+  });
+  const t = wdOf(today()), full = wlPlan.days.every(d => d >= t), two = p.list.find(x => x.extra), first = two && p.list.find(x => !x.extra && x.days.includes(two.days[0]));
+  st.push({ say: "Op het tabblad Planning staat nu je week.", on: () => $("viewPlan"), tap: true });
+  st.push({ run: () => openTrainMod("week"), on: () => q("weekBody", ".wk-plan"), hold: 900 });
+  if (!full) st.push({ say: "Zo ziet een volledige week eruit.", on: () => $("wkNext"), tap: true }, { on: () => q("weekBody", ".wk-plan"), hold: 900 });
+  if (first) st.push({ say: `Twee kleuren op één dag: twee trainingen na elkaar. Hier eerst ${name(first.id)}, dan ${name(two.id)}.`, on: () => q("weekBody", `.wk-plan .wp:nth-child(${two.days[0] + 1})`), tap: true, hold: 700 });
+  st.push({ say: "En op Vandaag staat je eerste training klaar. Meer hoef je niet te doen.", run: wlPut, on: () => $("viewToday"), tap: true });
+  st.push({ on: () => q("todayView", ".next-card"), hold: 1200 });
+  return st;
+}
+// Wait, unless you pause; Volgende rushes to the next caption.
+const filmWait = (ms, id) => new Promise(ok => {
+  let left = ms, at = performance.now();
+  const tick = () => { const n = performance.now(); if (!filmPaused) left -= n - at; at = n; if (id !== filmId || filmRush || left <= 0) ok(); else setTimeout(tick, 40); };
+  tick();
+});
+// Scroll the page so the element lies between the top bar and the caption.
+function filmPlace(el){
+  if (el.closest(".top")) return 0;
+  const b = el.getBoundingClientRect(), top = headerOffset(), low = $("filmCard").getBoundingClientRect().top - 14;
+  if (b.top >= top && b.bottom <= low) return 0;
+  const y = b.height > low - top ? b.top - top : b.top + b.height / 2 - (top + low) / 2;
+  window.scrollTo({ top: Math.max(0, window.scrollY + y), behavior: filmManual() || filmRush ? "instant" : "smooth" });
+  return filmRush ? 0 : 420;
+}
+// The ring and the dot follow their element, also while the page scrolls or is drawn again.
+function filmFollow(now = performance.now()){
+  if ($("film").hidden) return;
+  const el = filmTarget && filmTarget(), b = el && el.getBoundingClientRect();
+  if (b && b.width){
+    const to = [b.left - 5, b.top - 5, b.width + 10, b.height + 10, b.left + (b.width < 60 ? b.width * .7 : Math.min(b.width / 2, 170)), b.top + (b.height < 60 ? b.height * .72 : 60)];   // beside the label of a small button
+    const part = 1 - Math.exp(-Math.min(400, Math.max(0, now - filmAt)) / 85); filmAt = now;   // by the clock, so it is as quick on a slow phone
+    filmPos = !filmPos || filmManual() ? to : filmPos.map((v, i) => Math.abs(to[i] - v) < .5 ? to[i] : v + (to[i] - v) * part);
+    const r = $("filmRing").style, d = $("filmDot").style;
+    r.left = filmPos[0] + "px"; r.top = filmPos[1] + "px"; r.width = filmPos[2] + "px"; r.height = filmPos[3] + "px";
+    d.left = filmPos[4] + "px"; d.top = filmPos[5] + "px";
+  }
+  $("film").classList.toggle("on", !!(b && b.width));
+  requestAnimationFrame(filmFollow);
+}
+function filmSayNow(text){
+  $("filmSay").textContent = text;
+  return 900 + 42 * tr(text).length;   // time to read it
+}
+async function filmStart(){
+  const id = ++filmId, p = wlWeekOf(), steps = filmSteps(p), says = steps.filter(x => x.say).length;
+  if (!wlBase) wlBase = { view, prefs: Object.fromEntries(WL_KEEP.map(k => [k, prefs[k]])) };
+  filmNotes = filmNotes || {}; filmPaused = filmRush = false; filmPos = null; filmTarget = null;
+  // an empty week and the routine FPT starts with; the taps fill it
+  wlLook(false); openingDone(true);
+  prefs.weekMap = { n: 1, start: weekOf(today()), s: {} }; prefs.planDays = [];
+  view = { scheme: OB_SCHEME, day: 0 }; pickOpen = false; wmPickFor = ""; editing = false; selDate = today(); selFrom = "cal"; wkMonday = weekOf(today());
+  $("settings").hidden = true; closeFriends(); showPage("train"); render(); window.scrollTo({ top: 0, behavior: "instant" });
+  document.querySelector(".wrap").inert = true;
+  $("welcome").hidden = true; document.documentElement.classList.add("filming");
+  // in a style with the tabs at the bottom the caption stands above them
+  const nav = document.querySelector(".top .views"), low = getComputedStyle(nav).position === "fixed" ? innerHeight - nav.getBoundingClientRect().top : 0;
+  $("film").style.setProperty("--film-low", Math.max(0, low) + "px");
+  $("film").hidden = false; $("filmPause").hidden = filmManual(); $("filmPause").textContent = "Pauze"; $("filmNext").focus({ preventScroll: true });
+  filmFollow();
+  let said = 0, until = 0;
+  // the end of a caption: long enough to read it, or until Volgende
+  const read = async () => { if (!said) return; if (filmManual()) while (!filmRush && id === filmId) await filmWait(200, id); else await filmWait(until - performance.now(), id); };
+  for (const x of steps){
+    if (x.when && !x.when()) { if (!x.say) continue; }
+    if (x.say){
+      await read(); if (id !== filmId) return;
+      filmRush = false; said++; until = performance.now() + filmSayNow(x.say); $("filmBar").style.width = Math.round(said / says * 100) + "%";
+    }
+    if (x.when && !x.when()) continue;
+    if (x.run) x.run();
+    filmTarget = x.on;
+    const el = x.on(); if (!el) continue;
+    if (x.run) await filmWait(120, id);
+    await filmWait(filmPlace(el), id); await filmWait(x.say ? 750 : 480, id); if (id !== filmId) return;
+    if (x.tap){
+      const now = x.on(); if (!now) continue;
+      $("filmDot").classList.remove("tap"); void $("filmDot").offsetWidth; $("filmDot").classList.add("tap");
+      await filmWait(260, id); if (id !== filmId) return;
+      now.click();
+      await filmWait(320, id);
+    }
+    if (x.hold) await filmWait(x.hold, id);
+    if (id !== filmId) return;
+  }
+  await read(); if (id !== filmId) return;
+  filmEnd();
+}
+// The end, Overslaan and the back button: the week in place for sure, and on to "Je week staat klaar".
+function filmEnd(){
+  filmId++; filmTarget = null; filmSeen = wlSig();
+  Object.keys(filmNotes || {}).forEach(k => { if (filmNotes[k] === undefined) delete noteState[k]; else noteState[k] = filmNotes[k]; });
+  lsSet("ppl.noteState", noteState); filmNotes = null; noteForce = null;
+  $("film").hidden = true; document.documentElement.classList.remove("filming"); document.querySelector(".wrap").inert = false;
+  pickOpen = false; moreOpen = false; wmPickFor = ""; selDate = today(); selFrom = "wk"; wkMonday = weekOf(today()); calMonth = today().slice(0, 7);
+  wlPut(); showPage("today"); render(); window.scrollTo({ top: 0, behavior: "instant" });
+  $("welcome").hidden = false;
+  wlGo(wlSlides().findIndex(sl => sl.dataset.wl === "klaar"));
+  $("wlNext").focus({ preventScroll: true });
+}
+$("filmSkip").onclick = filmEnd;
+$("filmNext").onclick = () => { filmPaused = false; $("filmPause").textContent = "Pauze"; filmRush = true; };
+$("filmPause").onclick = () => { filmPaused = !filmPaused; $("filmPause").textContent = filmPaused ? "Verder" : "Pauze"; };
+$("wlFilm").onclick = () => filmStart();
+// the app behind the film stays where the film puts it
+["wheel", "touchmove"].forEach(ev => $("film").addEventListener(ev, e => e.preventDefault(), { passive: false }));
+$("film").addEventListener("keydown", e => { if (e.key === "Escape") filmEnd(); });
 // ---------- Muscle groups (shared by analytics, recovery and swaps) ----------
 function muscleGroup(m){
   const base = m.replace(/\s*\(.*\)/, "");
@@ -14052,6 +14427,7 @@ if (NATIVE){
   capOn("App", "backButton", () => {
     const open = id => $(id) && !$(id).hidden;
     if (open("kb")) return kbHide();
+    if (open("film")) return filmEnd();
     if (open("welcome")) return closeWelcome();
     if (open("shareSheet")) return $("shareSheetClose").click();
     if (open("friends")) return closeFriends();

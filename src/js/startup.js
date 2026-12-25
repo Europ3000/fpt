@@ -29,6 +29,7 @@ if (NATIVE){
   capOn("App", "backButton", () => {
     const open = id => $(id) && !$(id).hidden;
     if (open("kb")) return kbHide();
+    if (open("film")) return filmEnd();
     if (open("welcome")) return closeWelcome();
     if (open("shareSheet")) return $("shareSheetClose").click();
     if (open("friends")) return closeFriends();

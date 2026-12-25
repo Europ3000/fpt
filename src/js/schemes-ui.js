@@ -489,6 +489,11 @@ function afterOf(s, i, iso = today()){
   const x = wmExtra(iso); if (x && x.id !== s.id) return x;
   const id = (prefs.after || {})[dayKey(s, i)]; return id && id !== s.id ? findScheme(id) : null;
 }
+// The day of a second training: Mobiliteit follows what you just did (after push, pull or legs; cardio counts as legs), others go on in turn.
+function addonDay(x, s, i){
+  if (x.id !== "mobility"){ const nx = nextDayIndex(x); return nx ? nx.idx : 0; }
+  const n = s.days[i].name; return /^push/i.test(n) ? 0 : /^(pull|upper)/i.test(n) ? 1 : 2;
+}
 // The home scheme's next day; while you are busy with the add-on, today's home day already counts as done.
 function nextHomeDay(h){
   const nx = nextDayIndex(h); if (!nx) return 0;

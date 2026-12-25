@@ -43,7 +43,7 @@
 .wl{max-width:420px;padding:16px 18px 18px;gap:10px;background-color:var(--card);background-image:var(--grain);border:1.5px solid color-mix(in srgb,var(--ink) 18%,transparent);box-shadow:5px 5px 0 var(--ember)}
 .wl-top{display:flex;justify-content:space-between;align-items:center}
 .wl-count{font-size:.72rem;font-weight:700;letter-spacing:.12em;color:var(--muted)}
-.wl-view{overflow:hidden;margin:0 -4px}
+.wl-view{overflow:hidden;overflow:clip;margin:0 -4px}   /* clip: typing on a slide cannot shift the strip */
 .wl-track{display:flex;transition:transform .35s cubic-bezier(.3,.7,.2,1)}
 .wl-slide{flex:0 0 100%;min-width:0;padding:0 4px;display:flex;flex-direction:column;gap:10px;min-height:min(430px,62vh)}
 .wl-slide h2{font-family:var(--display);font-weight:800;font-variation-settings:"SOFT" 100,"WONK" 1;font-size:1.55rem;line-height:1.12;margin:0;text-wrap:balance}
@@ -128,6 +128,53 @@
 .wl-goal .goal-opt{padding:9px 12px}
 .wl-goal .goal-opt small{font-size:.74rem;line-height:1.3}
 .wl-need{color:var(--ember);font-weight:600}
+/* "Wat brengt je hier?": the answer, what FPT read in it, the days; and the week after the film */
+.wl-wish{gap:9px}
+.wl-wishbox{position:relative}
+.wl-wishbox textarea{display:block;width:100%;font:inherit;font-size:1rem;line-height:1.4;color:var(--ink);background:var(--paper);border:1.5px solid var(--ember);border-radius:12px;padding:10px 38px 10px 12px;resize:none;field-sizing:content;min-height:calc(4.2em + 23px);max-height:calc(8.4em + 23px)}
+[dir=rtl] .wl-wishbox textarea{padding:10px 12px 10px 38px}
+.wl-wishbox textarea::placeholder{color:var(--muted);opacity:1}
+.wl-wishbox textarea:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+.wl-wishx{position:absolute;top:2px;inset-inline-end:2px;width:38px;height:38px;border:0;background:none;color:var(--muted);font:inherit;font-size:1.3rem;line-height:1;cursor:pointer}
+.wl-wishpart{display:flex;flex-direction:column;gap:7px}
+.wl-wishpart[hidden],.wl-wishx[hidden]{display:none}
+.wl-exs{display:flex;flex-wrap:wrap;gap:6px}
+.wl-exs .chip.chip{padding:8px 12px;font-size:.86rem;min-height:40px;background:var(--paper);color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+#wlNeed.soft{color:var(--muted);font-weight:500}
+#wlTopics .chip.chip[aria-pressed="true"]{background:var(--ember-soft);border-color:var(--ember);color:var(--ink)}
+.wl-slide .wl-got{font-size:.86rem;font-weight:700}
+.wl-slide .wl-private{font-size:.78rem;margin-top:auto}
+.wl-done .wd{text-align:center;cursor:default}
+.wl-donelist{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}
+.wl-donelist li{display:flex;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;background:var(--paper);border:1.5px solid var(--line)}
+.wl-donelist i{flex:none;width:12px;height:12px;border-radius:50%}
+.wl-donelist b{display:block;font-size:.95rem;line-height:1.25}
+.wl-donelist small{display:block;color:var(--muted);font-size:.8rem;line-height:1.35}
+.wl-film{align-self:flex-start;min-height:44px}
+/* The film: the app itself, a ring and a dot on the button being tapped, and the caption at the bottom (tour-film.js) */
+.film{position:fixed;inset:0;z-index:32;overflow:hidden;touch-action:none;cursor:default}
+.film[hidden]{display:none}
+.film-ring{position:absolute;border-radius:14px;border:3px solid var(--ember);box-shadow:0 0 0 200vmax rgba(20,14,8,.34);opacity:0;transition:opacity .3s}
+.film-dot{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:color-mix(in srgb,var(--ember) 45%,transparent);border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.4);opacity:0;transition:opacity .3s}
+.film.on .film-ring,.film.on .film-dot{opacity:1}
+.film-dot.tap{animation:film-tap .34s ease-out}
+.film-dot::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:3px solid var(--ember);opacity:0}
+.film-dot.tap::after{animation:film-ripple .55s ease-out}
+@keyframes film-tap{45%{transform:scale(.68)}}
+@keyframes film-ripple{0%{opacity:.9;transform:scale(.8)}100%{opacity:0;transform:scale(2.3)}}
+.film-card{position:absolute;inset-inline:0;bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + var(--film-low,0px));margin:0 auto;width:min(420px,calc(100% - 24px));box-sizing:border-box;display:flex;flex-direction:column;gap:9px;
+  padding:12px 16px 14px;border-radius:16px;background:var(--card);color:var(--ink);border:1.5px solid var(--ember);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.film-card p{margin:0;font-size:1rem;font-weight:600;line-height:1.4;min-height:2.8em}
+.film-top{display:flex;align-items:center;gap:12px}
+.film-bar{flex:1;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+.film-bar i{display:block;height:100%;width:0;background:var(--ember);transition:width .4s}
+.film-btns{display:flex;gap:8px}
+.film-btns>*{flex:1;min-height:44px}
+.film-btns [hidden]{display:none}
+/* room under the page, so the last blocks can come above the caption */
+.filming body{padding-bottom:70vh}
+.filming .toast{visibility:hidden}
+@media (prefers-reduced-motion:reduce){.film-dot.tap,.film-dot.tap::after{animation:none}.film-bar i,.film-ring,.film-dot{transition:none}}
 #wlNext:disabled{opacity:.4;cursor:default}
 .wl-schemes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow-y:auto;max-height:46vh;padding:2px 3px 4px}
 .wl-scheme{font:inherit;text-align:left;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;cursor:pointer;
