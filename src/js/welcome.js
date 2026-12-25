@@ -373,7 +373,7 @@ function obMark(){
   const f = editing ? null : $("exercises").querySelector("li.focused form.sr.act") || $("exercises").querySelector("form.sr.act"); if (!f || f.closest(".ob-first")) return;
   f.closest("li").classList.add("ob-first");
   const p = document.createElement("p"); p.className = "ob-hint";
-  p.textContent = "Doe je eerste set en tik op ✓. Laat je de vakjes leeg, dan telt het grijze voorstel.";
+  p.textContent = "Doe je eerste set en tik op ‘Set opslaan’. Laat je de vakjes leeg, dan telt het grijze voorstel.";
   (f.closest(".sets") || f).before(p);
 }
 new MutationObserver(obMark).observe($("exercises"), { childList: true });

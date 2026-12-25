@@ -142,10 +142,10 @@
 /* Onboarding: quick start (scheme pick), hint at the first set, account proposal after the first workout */
 .ob-go{min-height:48px;margin-top:auto}
 .ob-hint{margin:10px 0 6px;padding:9px 12px;border-radius:12px;background:var(--ember-soft);border:1.5px solid var(--ember);color:var(--ink);font-size:.9rem;font-weight:600;line-height:1.35;position:relative}
-.ob-hint::after{content:"";position:absolute;bottom:-7px;inset-inline-end:22px;width:12px;height:12px;background:var(--ember-soft);border:solid var(--ember);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
-.ob-first form.sr.act .sr-ck.go{animation:ob-pulse 1.6s ease-in-out infinite}
+.ob-hint::after{content:"";position:absolute;bottom:-7px;inset-inline-start:50%;width:12px;height:12px;background:var(--ember-soft);border:solid var(--ember);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.ob-first .entry-row.acts .save{animation:ob-pulse 1.6s ease-in-out infinite}
 @keyframes ob-pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ember) 55%,transparent)}50%{box-shadow:0 0 0 9px transparent}}
-@media (prefers-reduced-motion:reduce){.ob-first form.sr.act .sr-ck.go{animation:none;outline:2px solid var(--ember);outline-offset:2px}}
+@media (prefers-reduced-motion:reduce){.ob-first .entry-row.acts .save{animation:none;outline:2px solid var(--ember);outline-offset:2px}}
 .ob-acct{margin:12px 0;padding:12px 14px;border-radius:14px;background:var(--teal-soft);border:1.5px solid var(--teal);display:flex;flex-direction:column;gap:6px}
 .ob-acct b{font-size:1rem}
 .ob-acct p{margin:0;font-size:.88rem;line-height:1.4}
@@ -182,9 +182,9 @@
 .list{display:flex;flex-direction:column;gap:12px;margin:0;padding:0;list-style:none}
 .ex{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .ex-top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
-.ex-title{display:flex;flex-direction:row;flex-wrap:wrap;align-items:baseline;column-gap:10px;row-gap:1px;min-width:0}
+.ex-title{display:flex;flex-direction:column;align-items:flex-start;row-gap:1px;min-width:0}
 .ex-name{font-weight:600;font-size:1.05rem;margin:0}
-.ex-nl{margin:0;color:var(--teal);font-weight:600;font-size:.9rem}
+.ex-nl{margin:0;color:var(--muted);font-weight:500;font-size:.85rem}
 .ex-desc{margin:0;color:var(--muted);font-size:.88rem;max-width:60ch}
 .ex-nl:empty,.ex-desc:empty{display:none}
 .demo{display:flex;gap:8px;flex-wrap:wrap}

@@ -207,11 +207,11 @@ function cardioCard(item, i, items){
       ${done || !cardShow.sg ? "" : `<div class="suggest"><details class="sg-why" data-sg="${esc(name)}"${sgOpen.has(name) ? " open" : ""}><summary><b>Voorstel: ${esc(Object.entries(sg.vals).map(([m, v]) => metricText(m, v)).join(" · "))}</b></summary><span>${esc(sg.why)}</span></details>${goalCoachHtml(name)}</div>`}
       <form class="cardio-grid" id="f-${k}">${fields}</form>
       <p class="note">Leeg = het grijze voorstel. Hartslag en calorieën zijn optioneel; neem ze over van het toestel of je horloge.</p>
-      <div class="entry-row">
+      <div class="entry-row acts">
         ${editing || done ? "" : `<button class="ghost" type="button" data-skip>Overslaan</button>`}
         <button class="save" type="submit" form="f-${k}">${done ? "Nog een keer opslaan" : "Opslaan"}</button>
       </div>`}
-      <details class="how demo-how"><summary>Voorbeeld en uitleg</summary>
+      <div class="hows"><details class="how demo-how"><summary>Voorbeeld en uitleg</summary>
         <div class="demo-stage"></div>
         <p class="ex-desc"></p><ul class="tips"></ul>
         <div class="demo"><a class="demo-link" target="_blank" rel="noopener">▶ Video op YouTube</a></div>
@@ -219,7 +219,7 @@ function cardioCard(item, i, items){
       <details class="how muscles"><summary>Spiergroepen</summary>
         <div class="mus"><small>Sterk aangesproken</small><div class="mus-list">${t[6].map(m => `<span class="mus-chip strong">${esc(m)}</span>`).join("")}<span class="mus-chip strong">Hart en longen</span></div></div>
         <div class="mus"><small>Minder sterk aangesproken</small><div class="mus-list">${t[7].map(m => `<span class="mus-chip">${esc(m)}</span>`).join("")}</div></div>
-      </details>
+      </details></div>
     </div>`;
   li.querySelector(".ex-name").textContent = name;
   li.querySelector(".ex-nl").textContent = t[1];

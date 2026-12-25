@@ -16,6 +16,7 @@ function applyFocus(){
   c.classList.remove("collapsed");
   const at = cards.indexOf(c);
   $("fPos").textContent = `Oefening ${at + 1} van ${cards.length}`;
+  $("focusBar").style.setProperty("--p", (at + 1) / cards.length);
   $("fPrev").disabled = at === 0; $("fNext").disabled = at === cards.length - 1;
 }
 // Switch the exercise in focus without moving the screen: the bar with the arrows stays where it is,

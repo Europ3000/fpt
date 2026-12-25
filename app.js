@@ -1593,6 +1593,8 @@ function renderExercisesNow(){
 
     // One row per set: number, what you did last time, weight, reps, check. Warm-up sets (~) and dropsets (↓) have no number.
     const cls = mode ? " nw" : "";
+    const rstep = d => `<button class="pill rp" type="button" data-rstep="${d * (mode === "time" ? 5 : 1)}" aria-label="${mode === "time" ? "5 seconden" : "1 rep"} ${d < 0 ? "minder" : "meer"}">${d < 0 ? "−" : "+"}${mode === "time" ? 5 : 1}</button>`;
+    const around = mode && cardShow.rstep;
     let rows = `<div class="sr head${cls}"><span>Set</span><span>Vorige</span>${mode ? "" : `<span>${U()}</span>`}<span>${unit}</span><span></span></div>`;
     let nr = 0;
     todaySets.forEach(st => {
@@ -1609,8 +1611,7 @@ function renderExercisesNow(){
         extraOn("rir") && plain ? `<label class="x-pick"><span>RIR</span><select data-x="rir">${opt(0, 5)}</select></label>` : ""].join("");
       rows += `<form class="sr act${cls}" id="f-${k}"><span class="sr-n">${pending ? "↓" : mainN < planned ? mainN + 1 : "+"}</span><span class="sr-prev">${pending ? "—" : esc(shortSet(prev[mainN], mode))}</span>${mode ? "" : `
           <label class="field weight"><input id="w-${k}" type="text" inputmode="decimal" autocomplete="off" value="" placeholder="${esc(wHint)}" aria-label="Gewicht set ${mainN + 1} voor ${esc(name)} in ${U()}"></label>`}
-          <label class="field reps"><input id="r-${k}" type="text" inputmode="numeric" autocomplete="off" value="" placeholder="${esc(rHint)}" aria-label="${mode === "time" ? "Seconden" : "Reps"} set ${mainN + 1} voor ${esc(name)}"></label>
-          <button class="sr-ck go" type="submit" aria-label="Set ${mainN + 1} opslaan">✓</button>${xtra ? `<div class="sr-x">${xtra}</div>` : ""}</form>`;
+          ${around ? `<span class="rstep">${rstep(-1)}` : ""}<label class="field reps"><input id="r-${k}" type="text" inputmode="numeric" autocomplete="off" value="" placeholder="${esc(rHint)}" aria-label="${mode === "time" ? "Seconden" : "Reps"} set ${mainN + 1} voor ${esc(name)}"></label>${around ? `${rstep(1)}</span>` : ""}${xtra ? `<div class="sr-x">${xtra}</div>` : ""}</form>`;
       if (pending) rows += `<button type="button" class="link x-cancel" data-nodrop>Toch geen dropset</button>`;
     }
     for (let j = pending ? mainN : mainN + 1; !done && j < planned; j++)
@@ -1651,23 +1652,21 @@ function renderExercisesNow(){
         ${skipped ? `${recHtml}<div class="entry-row"><button class="ghost wide" type="button" data-unskip>Toch doen</button></div>` : `
         ${extraOn("ss") && !editing && !finished && plain && i < items.length - 1 && items[i + 1][5] !== "cardio" ? `<button type="button" class="chip ss-btn" data-act="ss" aria-pressed="${ss}">${ss ? "Superset ✓" : "Superset met ↓"}</button>` : ""}
         <div class="sets">${rows}</div>
-        <div class="tools">${mode || !cardShow.step ? "" : `
+        ${mode ? "" : `<div class="tools">${!cardShow.step ? "" : `
           <span class="tool-group"><small>${U()}</small>
           <button class="pill" type="button" data-step="${isLb() ? -5 : -2.5}" aria-label="${isLb() ? "5 lb" : "2,5 kg"} minder">${isLb() ? "−5" : "−2,5"}</button>
           <button class="pill" type="button" data-step="${isLb() ? 5 : 2.5}" aria-label="${isLb() ? "5 lb" : "2,5 kg"} meer">${isLb() ? "+5" : "+2,5"}</button></span>`}
-          ${!cardShow.rstep ? "" : `<span class="tool-group"><small>${unit}</small>
-          <button class="pill rp" type="button" data-rstep="${mode === "time" ? -5 : -1}" aria-label="${mode === "time" ? "5 seconden" : "1 rep"} minder">${mode === "time" ? "−5" : "−1"}</button>
-          <button class="pill rp" type="button" data-rstep="${mode === "time" ? 5 : 1}" aria-label="${mode === "time" ? "5 seconden" : "1 rep"} meer">${mode === "time" ? "+5" : "+1"}</button></span>`}
-          ${mode ? "" : `<span class="plates" aria-live="polite"></span>`}
-        </div>
+          ${!cardShow.rstep ? "" : `<span class="tool-group"><small>${unit}</small>${rstep(-1)}${rstep(1)}</span>`}
+          <span class="plates" aria-live="polite"></span>
+        </div>`}
         ${recHtml}
         ${todaySets.length ? `<button class="undo" type="button" data-undo>↶ Laatste set wissen</button>` : ""}
-        <div class="entry-row">
+        <div class="entry-row acts">
           ${editing || done ? "" : todaySets.length ? `<button class="ghost done-btn" type="button" data-done>✓ Klaar</button>` : `<button class="ghost" type="button" data-skip>Overslaan</button>`}
-          ${editing || done || todaySets.length ? "" : `<button class="ghost" type="button" data-swap aria-label="Oefening vervangen">⇄</button>`}
+          ${editing || done || todaySets.length ? "" : `<button class="ghost" type="button" data-swap aria-label="Oefening vervangen">⇄ <span>Vervangen</span></button>`}
           <button class="save" type="submit" form="f-${k}">${done ? "Extra set opslaan" : pending ? "Dropset opslaan" : "Set " + (mainN + 1) + " opslaan"}</button>
         </div>`}
-        <details class="how demo-how"><summary>Voorbeeld en uitleg</summary>
+        <div class="hows"><details class="how demo-how"><summary>Voorbeeld en uitleg</summary>
           <div class="demo-stage"></div>
           <p class="ex-desc"></p><ul class="tips"></ul>
           <div class="demo"><a class="demo-link" target="_blank" rel="noopener">▶ Video op YouTube</a></div>
@@ -1675,7 +1674,7 @@ function renderExercisesNow(){
         ${MUSCLES[name] ? `<details class="how muscles"><summary>Spiergroepen</summary>
           <div class="mus"><small>${isStretch(name) ? "Rekt vooral" : "Sterk aangesproken"}</small><div class="mus-list">${MUSCLES[name][0].map(m => `<span class="mus-chip strong">${esc(m)}</span>`).join("")}</div></div>
           ${MUSCLES[name][1].length ? `<div class="mus"><small>${isStretch(name) ? "Ook" : "Minder sterk aangesproken"}</small><div class="mus-list">${MUSCLES[name][1].map(m => `<span class="mus-chip">${esc(m)}</span>`).join("")}</div></div>` : ""}
-        </details>` : ""}
+        </details>` : ""}</div>
       </div>`;
     li.querySelector(".ex-name").textContent = name;
     const [nl, desc] = NL[name] || ["", ""];
@@ -1846,6 +1845,7 @@ function applyFocus(){
   c.classList.remove("collapsed");
   const at = cards.indexOf(c);
   $("fPos").textContent = `Oefening ${at + 1} van ${cards.length}`;
+  $("focusBar").style.setProperty("--p", (at + 1) / cards.length);
   $("fPrev").disabled = at === 0; $("fNext").disabled = at === cards.length - 1;
 }
 // Switch the exercise in focus without moving the screen: the bar with the arrows stays where it is,
@@ -3862,7 +3862,7 @@ function obMark(){
   const f = editing ? null : $("exercises").querySelector("li.focused form.sr.act") || $("exercises").querySelector("form.sr.act"); if (!f || f.closest(".ob-first")) return;
   f.closest("li").classList.add("ob-first");
   const p = document.createElement("p"); p.className = "ob-hint";
-  p.textContent = "Doe je eerste set en tik op ✓. Laat je de vakjes leeg, dan telt het grijze voorstel.";
+  p.textContent = "Doe je eerste set en tik op ‘Set opslaan’. Laat je de vakjes leeg, dan telt het grijze voorstel.";
   (f.closest(".sets") || f).before(p);
 }
 new MutationObserver(obMark).observe($("exercises"), { childList: true });
@@ -7532,11 +7532,11 @@ function cardioCard(item, i, items){
       ${done || !cardShow.sg ? "" : `<div class="suggest"><details class="sg-why" data-sg="${esc(name)}"${sgOpen.has(name) ? " open" : ""}><summary><b>Voorstel: ${esc(Object.entries(sg.vals).map(([m, v]) => metricText(m, v)).join(" · "))}</b></summary><span>${esc(sg.why)}</span></details>${goalCoachHtml(name)}</div>`}
       <form class="cardio-grid" id="f-${k}">${fields}</form>
       <p class="note">Leeg = het grijze voorstel. Hartslag en calorieën zijn optioneel; neem ze over van het toestel of je horloge.</p>
-      <div class="entry-row">
+      <div class="entry-row acts">
         ${editing || done ? "" : `<button class="ghost" type="button" data-skip>Overslaan</button>`}
         <button class="save" type="submit" form="f-${k}">${done ? "Nog een keer opslaan" : "Opslaan"}</button>
       </div>`}
-      <details class="how demo-how"><summary>Voorbeeld en uitleg</summary>
+      <div class="hows"><details class="how demo-how"><summary>Voorbeeld en uitleg</summary>
         <div class="demo-stage"></div>
         <p class="ex-desc"></p><ul class="tips"></ul>
         <div class="demo"><a class="demo-link" target="_blank" rel="noopener">▶ Video op YouTube</a></div>
@@ -7544,7 +7544,7 @@ function cardioCard(item, i, items){
       <details class="how muscles"><summary>Spiergroepen</summary>
         <div class="mus"><small>Sterk aangesproken</small><div class="mus-list">${t[6].map(m => `<span class="mus-chip strong">${esc(m)}</span>`).join("")}<span class="mus-chip strong">Hart en longen</span></div></div>
         <div class="mus"><small>Minder sterk aangesproken</small><div class="mus-list">${t[7].map(m => `<span class="mus-chip">${esc(m)}</span>`).join("")}</div></div>
-      </details>
+      </details></div>
     </div>`;
   li.querySelector(".ex-name").textContent = name;
   li.querySelector(".ex-nl").textContent = t[1];
