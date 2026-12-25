@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-oeijs0dlzJ9krjxn+UXjGBcQAgDjBsy0697V6sKZkO8=' 'sha256-vxsyFn198nXmrmViH8sU6h4hIqiVYM2ui6Rpda0cbgo=' 'sha256-tkv0NYk+G7vCcF+g5qNgHaPoffwezkZ7KX7syg4bB2Y='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-oeijs0dlzJ9krjxn+UXjGBcQAgDjBsy0697V6sKZkO8=' 'sha256-6kkeSsfRyMNIb6W+BMUqirYcpw2Wuh2aEvpPXmBgCfA=' 'sha256-27G9M6g/z+iPz2SI70vj9aDqisvhdZckP0om8EHGJLY='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=fff56e8418">
+<link rel="preload" as="script" href="app.js?v=bace552738">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi", "tr", "id", "ja"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=d1331108a1", "fr": "i18n/fr.js?v=c1704498a5", "es": "i18n/es.js?v=642bc09d95", "de": "i18n/de.js?v=17df1b0892", "it": "i18n/it.js?v=68d2f3e0cc", "pt": "i18n/pt.js?v=0a6e1f88f6", "ru": "i18n/ru.js?v=ec21973344", "zh": "i18n/zh.js?v=d63074761c", "ar": "i18n/ar.js?v=384e56c1e6", "hi": "i18n/hi.js?v=c9413732b3", "tr": "i18n/tr.js?v=5f5ac2a0a9", "id": "i18n/id.js?v=a5fa5d4536", "ja": "i18n/ja.js?v=1fb7458e06"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=39b1612bd5", "fr": "i18n/fr.js?v=c3d78bd1fa", "es": "i18n/es.js?v=c7edf80993", "de": "i18n/de.js?v=c2d1d442b3", "it": "i18n/it.js?v=e3bb85292e", "pt": "i18n/pt.js?v=5430d78161", "ru": "i18n/ru.js?v=17709ee183", "zh": "i18n/zh.js?v=ec04a239b1", "ar": "i18n/ar.js?v=53f7c972ca", "hi": "i18n/hi.js?v=ff4ab28a10", "tr": "i18n/tr.js?v=1f35f1d607", "id": "i18n/id.js?v=6312b8cb57", "ja": "i18n/ja.js?v=a4a30dbc84"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -723,6 +723,30 @@ body.focus .ex.focused{margin-top:0}
 .share-today{margin:12px 0 4px;padding:12px;border-radius:14px;background:color-mix(in srgb,var(--teal) 9%,var(--card));border:1.5px solid color-mix(in srgb,var(--teal) 30%,transparent)}
 .share-today .label,.share-today .note{margin:0 0 4px}
 .share-today .share-row{margin-top:8px}
+/* Events */
+.ev-sec{margin-top:16px;display:grid;gap:10px;scroll-margin-top:100px}
+.ev-sec h3,.ev-sec .note,.ev-sec .fr-card{margin:0}
+.ev-sec small{display:block;color:var(--muted)}
+.ev-sec b{overflow-wrap:anywhere}
+.ev-kms span{white-space:nowrap}
+.ev-invite .goal-x{margin-inline-start:auto}
+.ev-list{display:grid}
+.ev-list .ev-row{padding:12px 0;border-bottom:1px solid var(--line)}
+.ev-main,.ev-top,.ev-plan,.ev-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ev-main>div,.ev-top>div{min-width:0}
+.ev-main .ghost,.ev-plan .ghost{flex:none;min-height:42px;padding:0 14px}
+.ev-sec .link{display:inline-block;padding:6px 0;font-size:.88rem}
+.ev-in{flex:none;font-weight:700;font-size:.88rem;color:var(--teal)}
+.ev-pick{margin-top:8px}
+.ev-pick .label{margin:0 0 6px}
+.ev-count{flex:none;font-size:1.15rem;color:var(--teal);font-variant-numeric:tabular-nums}
+.ev-card{border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.ev-plan{font-size:.92rem}
+.ev-filter .chip{font-size:.85rem;padding:9px 12px}
+.ev-form{display:grid;gap:10px}
+.ev-form label{display:grid;gap:4px;font-size:.88rem;font-weight:600;min-width:0}
+.ev-form :is(input,select){font:inherit;font-size:1rem;width:100%;min-width:0;min-height:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink)}
+.ev-legal{font-size:.8rem}
 .set-data,.links{border-top:1.5px solid var(--line);margin-top:16px;padding-top:4px}
 .links .note{margin:4px 0 6px}
 .lk{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:4px 10px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
@@ -2001,6 +2025,7 @@ h1,h2,h3{overflow-wrap:anywhere}
     <p class="note">Deel je schema's en doelen met vrienden. Met het oogje kies je wat ze zien en wat niet. Tik op WhatsApp en kies daar met wie je deelt; er gaat niets naar een server.</p>
     <div id="frHype"></div>
     <div id="frShare"></div>
+    <div class="ev-sec" id="evSec"></div>
     <div id="frList"></div>
     <div id="frInbox"></div>
     <div class="links" id="linksSec" hidden>
@@ -2758,6 +2783,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=fff56e8418"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=bace552738"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

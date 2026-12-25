@@ -13,7 +13,7 @@ function nativeUrl(url){
     const was = sbSession && sbSession.access_token;
     sbFromHash(); renderAccount();
     if (sbSession && sbSession.access_token !== was) connectStore();
-  } else if (/^#(share|move|chal)=/.test(u.hash)){ location.hash = u.hash; location.reload(); }
+  } else if (/^#(share|event|move|chal)=/.test(u.hash)){ location.hash = u.hash; location.reload(); }
 }
 if (NATIVE){
   document.documentElement.classList.add("native", "native-" + NATIVE_OS);

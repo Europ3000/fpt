@@ -11890,6 +11890,199 @@ $("resetDay").onclick = () => {
 };
 
 
+// ---------- Events you can train for: runs in Belgium and the Netherlands, and Hyrox ----------
+// Only plain names and the official link: FPT has no ties with these events. Every date was read on the organiser's own
+// site or calendar on EV_CHECKED; leave out what you cannot confirm there. Past events drop out by themselves.
+// [id, name, place, country, sport, link, first day, last day ("" = one day), distances in km, days without racing]
+// A distance is a number (on the first day) or [km, day]. Never change an id: people who take part keep it.
+const EV_CHECKED = "2026-12-25";
+const EVENTS = [
+  ["egmond-27", "Egmond Halve Marathon", "Egmond aan Zee", "NL", "run", "https://www.egmondhalvemarathon.nl/", "2027-01-10", "", [21.1]],
+  ["hyrox-amsterdam-27", "Hyrox Amsterdam", "Amsterdam", "NL", "hyrox", "https://hyroxbenelux.com/event/hyrox-amsterdam/", "2027-01-22", "2027-01-31", [], ["2027-01-25", "2027-01-26"]],
+  ["schoorl-27", "Groet uit Schoorl Run", "Schoorl", "NL", "run", "https://www.groetuitschoorlrun.nl/", "2027-02-14", "", [10, 21.1, 30]],
+  ["oostende-27", "Halve van Oostende", "Oostende", "BE", "run", "https://halvevanoostende.be/", "2027-02-28", "", [10, 21.1]],
+  ["hyrox-mechelen-27", "Hyrox Mechelen", "Mechelen", "BE", "hyrox", "https://hyroxbenelux.com/event/hyrox-mechelen/", "2027-03-03", "2027-03-07", []],
+  ["cpc-27", "CPC Loop Den Haag", "Den Haag", "NL", "run", "https://nncpcloopdenhaag.nl/", "2027-03-14", "", [5, 10, 21.1]],
+  ["gent-27", "Gent Marathon", "Gent", "BE", "run", "https://soficogentmarathon.com/", "2027-03-21", "", [21.1, 42.2]],
+  ["venloop-27", "Venloop", "Venlo", "NL", "run", "https://venloop.nl/", "2027-03-21", "", [5, 10, 21.1]],
+  ["zandvoort-27", "Zandvoort Circuit Run", "Zandvoort", "NL", "run", "https://www.zandvoortcircuitrun.nl/", "2027-03-21", "", [4, 12, 16.1]],
+  ["hyrox-rotterdam-27", "Hyrox Rotterdam", "Rotterdam", "NL", "hyrox", "https://hyroxbenelux.com/event/hyrox-rotterdam/", "2027-04-01", "2027-04-04", []],
+  ["amersfoort-27", "Marathon Amersfoort", "Amersfoort", "NL", "run", "https://marathonamersfoort.nl/", "2027-04-04", "", [5, 10, 21.1]],
+  ["leuven-27", "Leuven Marathon", "Leuven", "BE", "run", "https://leuvenmarathon.com/", "2027-04-11", "", [10, 21.1, 42.2]],
+  ["rotterdam-27", "Marathon Rotterdam", "Rotterdam", "NL", "run", "https://nnmarathonrotterdam.nl/", "2027-04-11", "", [10.55, 42.2]],
+  ["enschede-27", "Enschede Marathon", "Enschede", "NL", "run", "https://www.enschedemarathon.nl/", "2027-04-11", "", [5, 10, 21.1, 42.2]],
+  ["antwerp10-27", "Antwerp 10 Miles", "Antwerpen", "BE", "run", "https://www.antwerp10miles.be/", "2027-04-17", "2027-04-18", [[8.05, "2027-04-17"], [16.1, "2027-04-18"]]],
+  ["knokke-27", "Knokke Run", "Knokke", "BE", "run", "https://www.knokkerun.be/", "2027-05-01", "", [6, 10, 21.1]],
+  ["breweries-27", "Great Breweries Marathon", "Puurs", "BE", "run", "https://greatbreweriesmarathon.be/", "2027-05-02", "", [17, 25, 42.2]],
+  ["golden-27", "Golden Tenloop", "Delft", "NL", "run", "https://goldentenloop.nl/", "2027-05-06", "", [5, 10]],
+  ["genk-27", "Genk Loopt", "Genk", "BE", "run", "https://genkloopt.be/", "2027-05-09", "", [5, 10, 16]],
+  ["brugge-dwars-27", "Dwars door Brugge", "Brugge", "BE", "run", "https://dwarsdoorbrugge.be/", "2027-05-09", "", [5, 15]],
+  ["leiden-27", "Leiden Marathon", "Leiden", "NL", "run", "https://marathon.nl/", "2027-05-08", "2027-05-09", [[5, "2027-05-08"], [10, "2027-05-09"], [21.1, "2027-05-09"], [42.2, "2027-05-09"]]],
+  ["gent-stadsloop-27", "Stadsloop Gent", "Gent", "BE", "run", "https://www.stadsloopgent.be/", "2027-05-23", "", [5, 10]],
+  ["utrecht-27", "Utrecht Marathon", "Utrecht", "NL", "run", "https://www.utrechtmarathon.com/", "2027-05-23", "", [10, 21.1, 42.2]],
+  ["brussel20-27", "20 km door Brussel", "Brussel", "BE", "run", "https://www.20kmdebruxelles.be/", "2027-05-30", "", [20]],
+  ["maastricht-27", "Maastrichts Mooiste", "Maastricht", "NL", "run", "https://maastrichtsmooiste.nl/", "2027-06-06", "", [5, 10, 16.1]],
+  ["tessenderlo-27", "The Classic Tessenderlo", "Tessenderlo", "BE", "run", "https://theprimagazclassic.be/", "2027-07-05", "", [4, 10]],
+  ["namen-27", "Jogging Ville de Namur", "Namen", "BE", "run", "https://joggingvilledenamur.be/", "2027-09-12", "", [5, 10]],
+  ["nijvel-27", "Semi-Marathon de Nivelles", "Nijvel", "BE", "run", "https://semidenivelles.be/", "2027-09-19", "", [5, 12, 21.1]],
+  ["mechelen-27", "Dwars door Mechelen", "Mechelen", "BE", "run", "https://dwarsdoormechelen.be/", "2027-09-26", "", [6, 10, 21.1]],
+  ["tilburg-27", "Tilburg Ten Miles", "Tilburg", "NL", "run", "https://www.tilburgtenmiles.nl/", "2027-09-26", "", [5, 10, 16.1]],
+  ["kust-27", "Kustmarathon", "Zeeland", "NL", "run", "https://www.kustmarathon.nl/", "2027-10-02", "", [42.2]],
+  ["brugge-27", "Bruges Marathon", "Brugge", "BE", "run", "https://athorabrugesmarathon.com/", "2027-10-10", "", [21.1, 42.2]],
+  ["hasselt-27", "Dwars door Hasselt", "Hasselt", "BE", "run", "https://dwarsdoorhasselt.be/", "2027-10-10", "", [5, 10, 15, 21.1]],
+  ["eindhoven-27", "Marathon Eindhoven", "Eindhoven", "NL", "run", "https://www.asmlmarathoneindhoven.nl/", "2027-10-10", "", [10.55, 21.1, 42.2]],
+  ["groningen-27", "4 Mijl van Groningen", "Groningen", "NL", "run", "https://4mijl.nl/", "2027-10-10", "", [6.4]],
+  ["antwerpen-27", "Antwerp Marathon", "Antwerpen", "BE", "run", "https://antwerpmarathon.com/", "2027-10-24", "", [10, 21.1, 42.2]],
+  ["amsterdam-27", "Amsterdam Marathon", "Amsterdam", "NL", "run", "https://www.tcsamsterdammarathon.nl/", "2027-10-31", "", [21.1, 42.2]]
+].map(([id, n, p, land, sp, url, d, to, kms, off]) => ({ id, n, p, land, sp, url, d, to: to || d, kms: kms.map(k => Array.isArray(k) ? { km: k[0], d: k[1] } : { km: k, d }), off: off || [] }));
+// ---------- Events (Delen): count down to a race, train for it and ask your friends along ----------
+// prefs.events = { key: { n, p, sp, d, km, id?, goal? } }: objects, so the sync merges them. id = one of EVENTS, goal = the race
+// goal that "Ik doe mee" made (it goes again with "Toch niet"). A friend's link (#event=…) waits in EV_IN on this device.
+const EV_IN = "fpt.evIn", EV_SPORTS = { run: "Lopen", hyrox: "Hyrox", bike: "Fietsen", swim: "Zwemmen", tri: "Triatlon", walk: "Wandelen", other: "Anders" };
+const EV_FILTERS = [["", "Alles"], ["BE", "België"], ["NL", "Nederland"], ["hyrox", "Hyrox"]], EV_SHOWN = 5;
+let evFilter = "", evAll = false, evOpen = "", evForm = false;   // evOpen: "in:" or "li:" + key of the row that asks for your distance or day
+const evListed = id => EVENTS.find(e => e.id === id) || null;
+// Still to come (or today), nearest first.
+const evUpcoming = (at = today()) => EVENTS.filter(e => e.to >= at).sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
+const evMine = (at = today()) => Object.entries(prefs.events || {}).filter(([, j]) => j && j.d >= at).sort((a, b) => a[1].d < b[1].d ? -1 : 1);
+const evDays = d => -daysAgo(d);
+const evCount = d => { const n = evDays(d); return n < 0 ? "Voorbij" : n === 0 ? "Vandaag" : n === 1 ? "Morgen" : `Nog ${n} dagen`; };
+const evDayText = d => new Date(d + "T12:00").toLocaleDateString(LOC(), { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+const evWhen = e => e.to && e.to !== e.d ? `${shortDate(e.d)} – ${evDayText(e.to)}` : evDayText(e.d);
+const evKm = km => km === 21.1 ? "Halve marathon" : km === 42.2 ? "Marathon" : km === 16.1 ? "10 miles" : km === 8.05 ? "5 miles" : `${fmt(km)} km`;
+// The running plan that fits a distance (20 km trains like a half marathon); none when nothing is within 10%.
+function evRace(km){
+  const off = n => Math.abs(km / RACES[n].km - 1), n = km > 0 && Object.keys(RACES).sort((a, b) => off(a) - off(b))[0];
+  return n && off(n) <= .1 ? n : "";
+}
+// What you can choose: a distance, or for an event of several days without distances your day.
+function evChoices(e){
+  if (e.kms && e.kms.length) return e.kms.filter(k => k.d >= today());
+  const out = []; for (let d = e.d; d <= e.to; d = addDays(d, 1)) if (d >= today() && !e.off.includes(d)) out.push({ km: 0, d });
+  return out;
+}
+function evJoin(key, e, pick){
+  const sn = takeSnapshot(), j = { n: e.n, p: e.p, sp: e.sp, d: pick.d, km: pick.km };
+  if (e.id) j.id = e.id;
+  const race = e.sp === "run" && pick.d > today() ? evRace(pick.km) : "";
+  if (race){
+    // one goal per distance: ask before a race on another day makes way
+    const goals = prefs.goals || [], old = goals.find(g => g.name === race);
+    if (!old || old.date !== j.d){
+      const live = old && old.date >= today();
+      if (!live || confirm(tr("Je hebt al een wedstrijddoel op deze afstand. Vervangen door dit evenement?"))){
+        const goal = { name: race, type: "race", v: RACES[race].km, date: j.d, from: (live && old.from) || today() };
+        if (live && old.adj) goal.adj = old.adj;
+        prefs.goals = old ? goals.map(g => g === old ? goal : g) : goals.concat([goal]); j.goal = race;
+      }
+    }
+  }
+  prefs.events = Object.assign({}, prefs.events, { [key]: j }); evOpen = "";
+  const inn = lsGet(EV_IN, null); if (inn && inn.key === key) lsSet(EV_IN, null);
+  savePrefs(); renderPlanning(); render(); renderFriends();
+  evUndo("Je doet mee", sn, inn);
+}
+// Undo, and draw this block again; an invitation you had just answered comes back.
+function evUndo(msg, sn, inn){
+  const after = takeSnapshot();
+  toast(msg, () => { restoreSnapshot(sn, after); if (inn) lsSet(EV_IN, inn); renderFriends(); toast("Ongedaan gemaakt"); });
+}
+function evLeave(key){
+  const sn = takeSnapshot(), j = (prefs.events || {})[key]; if (!j) return renderFriends();
+  prefs.events = Object.assign({}, prefs.events); delete prefs.events[key];
+  if (j.goal) prefs.goals = (prefs.goals || []).filter(g => !(g.name === j.goal && g.date === j.d));
+  savePrefs(); renderPlanning(); render(); renderFriends(); evUndo("Evenement verwijderd", sn);
+}
+// ---------- The link ----------
+const evOwnKey = (n, d) => "own-" + keyOf(n) + "-" + d;
+const evPayload = j => ({ v: 1, from: (prefs.myName || "").slice(0, 40), id: j.id || "", n: j.n, p: j.p, sp: j.sp, d: j.d, km: j.km });
+const evLink = async j => SHARE_BASE + "#event=" + await packShare(evPayload(j));
+// Someone else's data: plain text of limited length, a real date, a known sport. For an event of our own list only its id counts;
+// a link never brings a web address along.
+function cleanEvent(o){
+  if (!o || typeof o !== "object" || o.v !== 1) return null;
+  const S = (v, n) => typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/g, " ").replace(/\s+/g, " ").trim().slice(0, n) : "";
+  const from = S(o.from, 40) || "Een vriend", e = typeof o.id === "string" ? evListed(o.id) : null;
+  if (e) return { key: e.id, id: e.id, from, d: e.to };
+  const d = typeof o.d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(o.d) ? o.d : "", t = new Date(d + "T12:00Z"), n = S(o.n, 60);
+  if (!n || isNaN(t) || t.toISOString().slice(0, 10) !== d || d > addDays(today(), 1100)) return null;
+  const km = typeof o.km === "number" && o.km > 0 && o.km <= 1000 ? Math.round(o.km * 100) / 100 : 0;
+  return { key: evOwnKey(n, d), from, n, p: S(o.p, 60), sp: Object.prototype.hasOwnProperty.call(EV_SPORTS, o.sp) ? o.sp : "other", d, km };
+}
+// One day, one distance: an event you or a friend typed in, in the shape of EVENTS.
+const evAsEvent = x => (x.id && evListed(x.id)) || { n: x.n, p: x.p, sp: x.sp, d: x.d, to: x.d, kms: [{ km: x.km, d: x.d }], off: [] };
+const evWaiting = () => { const x = lsGet(EV_IN, null); return x && x.key && x.d >= today() ? x : null; };
+async function openEventLink(){
+  const m = /^#event=([A-Za-z0-9_-]{2,4000})$/.exec(location.hash); if (!m) return;
+  try { history.replaceState(null, "", location.pathname + location.search); } catch {}
+  let x = null; try { x = cleanEvent(await unpackShare(m[1], 1e4)); } catch {}
+  if (!x) return void toast("Deze link naar een evenement kan niet gelezen worden.");
+  if (x.d < today()) return void toast("Dit evenement is al voorbij.");
+  lsSet(EV_IN, x);
+  if ($("welcome").hidden){ openFriends(); $("evSec").scrollIntoView({ block: "start" }); } else friendsBadge();
+}
+async function evShare(j, how){
+  const link = await evLink(j);
+  if (how === "copy"){ try { await navigator.clipboard.writeText(link); toast("Link gekopieerd."); } catch { prompt("Kopieer de link", link); } return; }
+  window.open("https://wa.me/?text=" + encodeURIComponent(tr("Ik doe mee aan dit evenement. Doe jij ook mee?") + `\n${j.n} · ${evDayText(j.d)}\n${link}`), "_blank", "noopener");
+}
+// ---------- The block ----------
+const evSite = url => url ? `<a class="link" href="${esc(url)}" target="_blank" rel="noopener">Officiële site</a>` : "";
+const evMeta = (e, extra) => `<small><span>${esc(evWhen(e))}</span>${e.p ? ` · <span translate="no">${esc(e.p)}</span>` : ""}${extra ? ` · <span>${esc(extra)}</span>` : ""}</small>`;
+function evRow(scope, key, e){
+  const ch = evChoices(e), kms = (e.kms || []).filter(k => k.km), mine = evMine().some(([k]) => k === key), open = evOpen === scope + key && !mine;
+  return `<div class="ev-row" data-ev="${esc(scope + key)}"><div class="ev-main"><div><b translate="no">${esc(e.n)}</b>${evMeta(e, e.sp === "run" ? "" : EV_SPORTS[e.sp])}
+      ${kms.length ? `<small class="ev-kms">${kms.map(k => `<span>${esc(evKm(k.km))}</span>`).join(" · ")}</small>` : ""}${evSite(e.url)}</div>
+      ${mine ? `<span class="ev-in">✓ <span>Je doet mee</span></span>` : `<button type="button" class="ghost" data-evj aria-expanded="${open}">Ik doe mee</button>`}</div>
+    ${open ? `<div class="ev-pick"><p class="label">${ch.some(c => c.km) ? "Kies je afstand" : "Kies je dag"}</p><div class="chips">${ch.map((c, i) => `<button type="button" class="chip" data-evc="${i}">${esc(c.km ? evKm(c.km) : evDayText(c.d))}</button>`).join("")}</div></div>` : ""}</div>`;
+}
+function evCard(key, j){
+  const e = j.id && evListed(j.id), run = raceGoals().find(g => g.name === evRace(j.km) && g.date === j.d);
+  return `<div class="fr-card ev-card" data-evk="${esc(key)}"><div class="ev-top"><div><b translate="no">${esc(j.n)}</b>${evMeta({ d: j.d, p: j.p }, j.km ? evKm(j.km) : EV_SPORTS[j.sp] || "")}</div><strong class="ev-count">${esc(evCount(j.d))}</strong></div>
+    ${j.sp === "run" && run ? `<div class="ev-plan"><span>Loopschema: ${esc(RACES[run.name].label)}</span><button type="button" class="ghost" data-evplan>Bekijk</button></div>` : ""}
+    ${j.sp === "hyrox" ? `<div class="ev-plan"><span>Train met het Hyrox-schema: 8 × 1 km lopen en alle stations.</span><button type="button" class="ghost" data-evhyrox>Bekijk</button></div>` : ""}
+    <p class="label">Wie doet mee?</p><div class="share-row fr-share"><button class="share-btn sb-wa" type="button" data-evs="wa"><span aria-hidden="true">✆</span> WhatsApp</button><button class="share-btn" type="button" data-evs="copy"><span aria-hidden="true">⧉</span> Kopieer link</button></div>
+    <div class="ev-foot">${evSite(e && e.url)}<button type="button" class="link" data-evx>Toch niet</button></div></div>`;
+}
+function renderEvents(){
+  const box = $("evSec"), mine = evMine(), inn = evWaiting(), all = evUpcoming().filter(e => !evFilter || e.land === evFilter || e.sp === evFilter), list = evAll ? all : all.slice(0, EV_SHOWN);
+  box.innerHTML = `<h3>Evenementen</h3><p class="note">Kies waar je naartoe traint, tel af en vraag je vrienden mee.</p>
+    ${inn ? `<div class="fr-card ev-invite"><div class="fr-top"><span class="fr-av" aria-hidden="true">${esc((inn.from[0] || "?").toUpperCase())}</span><b><span translate="no">${esc(inn.from)}</span> <span>vraagt of je meedoet</span></b><button type="button" class="goal-x" data-evin aria-label="Verwijderen">×</button></div>${evRow("in:", inn.key, evAsEvent(inn))}</div>` : ""}
+    ${mine.map(([k, j]) => evCard(k, j)).join("")}
+    <div class="chips ev-filter">${EV_FILTERS.map(([k, t]) => `<button type="button" class="chip" data-evf="${k}" aria-pressed="${k === evFilter}">${esc(t)}</button>`).join("")}</div>
+    <div class="ev-list">${list.map(e => evRow("li:", e.id, e)).join("") || `<p class="note">Geen evenementen gevonden.</p>`}</div>
+    ${all.length > EV_SHOWN ? `<button type="button" class="ghost wide" data-evall>${evAll ? "Minder tonen" : "Alles tonen"}</button>` : ""}
+    <button type="button" class="ghost wide" data-evown aria-expanded="${evForm}">Eigen evenement toevoegen</button>
+    ${evForm ? `<form class="ev-form" id="evForm"><label>Naam<input id="evN" maxlength="60" required></label><label>Datum<input id="evD" type="date" min="${today()}" required></label>
+      <label>Plaats<input id="evP" maxlength="60"></label><label>Sport<select id="evS">${Object.entries(EV_SPORTS).map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join("")}</select></label>
+      <label>Afstand (km)<input id="evK" inputmode="decimal" maxlength="6"></label><button class="save" type="submit">Ik doe mee</button></form>` : ""}
+    <p class="note ev-legal">FPT heeft geen band met deze evenementen. Kijk altijd op de officiële site voor de datum en je inschrijving.</p><p class="note ev-legal">Datums nagekeken op ${esc(evDayText(EV_CHECKED))}.</p>`;
+  box.querySelectorAll("[data-ev]").forEach(row => {
+    const id = row.dataset.ev, key = id.slice(3), e = id.startsWith("in:") ? evAsEvent(inn) : evListed(key), ch = evChoices(e), btn = row.querySelector("[data-evj]");
+    if (btn) btn.onclick = () => { if (ch.length === 1) return evJoin(key, e, ch[0]); evOpen = evOpen === id ? "" : id; keepScroll(renderEvents); };
+    row.querySelectorAll("[data-evc]").forEach(b => b.onclick = () => evJoin(key, e, ch[+b.dataset.evc]));
+  });
+  box.querySelectorAll("[data-evk]").forEach(card => {
+    const key = card.dataset.evk, j = prefs.events[key], on = (sel, fn) => { const b = card.querySelector(sel); if (b) b.onclick = fn; };
+    on("[data-evx]", () => evLeave(key));
+    on("[data-evplan]", () => { closeFriends(); raceSel = evRace(j.km); showPage("plan"); openTrainMod("race"); });
+    on("[data-evhyrox]", () => { closeFriends(); pickScheme(findScheme("hyrox")); showPage("train"); window.scrollTo(0, 0); });
+    card.querySelectorAll("[data-evs]").forEach(b => b.onclick = () => evShare(j, b.dataset.evs));
+  });
+  box.querySelectorAll("[data-evf]").forEach(b => b.onclick = () => { evFilter = b.dataset.evf; evAll = false; evOpen = ""; keepScroll(renderEvents); });
+  const on = (sel, fn) => { const b = box.querySelector(sel); if (b) b.onclick = fn; };
+  on("[data-evall]", () => { evAll = !evAll; keepScroll(renderEvents); });
+  on("[data-evown]", () => { evForm = !evForm; keepScroll(renderEvents); });
+  on("[data-evin]", () => { lsSet(EV_IN, null); renderFriends(); });
+  if (evForm) $("evForm").onsubmit = ev => { ev.preventDefault(); evAddOwn($("evN").value, $("evD").value, $("evP").value, $("evS").value, $("evK").value); };
+}
+// Your own event goes through the same check as a link, so what you share is what a friend can open.
+function evAddOwn(n, d, p, sp, km){
+  const k = parseFloat(String(km || "").replace(",", ".")), x = cleanEvent({ v: 1, n, d, p, sp, km: k });
+  if (!x || x.d < today()) return void toast("Vul een naam en een datum in de toekomst in.");
+  if (String(km || "").trim() && !x.km) return void toast("Vul een afstand in kilometer in, bv. 10.");
+  evForm = false; evJoin(x.key, evAsEvent(x), { km: x.km, d: x.d });
+}
 // ---------- Friends: share schemes and goals by link; per friend an eye decides what they see ----------
 // Nothing goes to a server: the shared data travels inside the link (after the #), in WhatsApp or a text message.
 const SHARE_BASE = APP_HOME;
@@ -11961,6 +12154,7 @@ function renderFriends(){
     </div>`;
   $("frList").querySelectorAll(".eye").forEach(b => b.onclick = () => { prefs.shareShow = Object.assign({}, prefs.shareShow, { [b.dataset.k]: b.getAttribute("aria-pressed") !== "true" }); savePrefs(); renderFriends(); });
   $("frList").querySelectorAll("[data-frs]").forEach(b => b.onclick = () => shareWithFriends(f, b.dataset.frs));
+  renderEvents();
   const inbox = prefs.fromFriends || [];
   $("frInbox").innerHTML = inbox.length ? `<div class="fr-in"><h3>Gedeeld met jou</h3>${inbox.map((x, i) => `<div class="fr-card" data-ii="${i}">
       <div class="fr-top"><span class="fr-av" aria-hidden="true">${esc((x.from[0] || "?").toUpperCase())}</span><b>${esc(x.from)}</b><small>${esc(shortDate(x.d))}</small><button type="button" class="goal-x" data-ix aria-label="Verwijderen">×</button></div>
@@ -11975,7 +12169,7 @@ function renderFriends(){
   if (inbox.some(x => !x.seen)){ inbox.forEach(x => { x.seen = true; }); savePrefs(); }
   friendsBadge();
 }
-const friendsBadge = () => $("friendsBtn").classList.toggle("has-new", (prefs.fromFriends || []).some(x => !x.seen));
+const friendsBadge = () => $("friendsBtn").classList.toggle("has-new", (prefs.fromFriends || []).some(x => !x.seen) || !!evWaiting());
 function addSharedScheme(x, from){
   const id = "c" + Date.now().toString(36);
   prefs.custom = (prefs.custom || []).concat([{ id, name: `${x.n} (${from})`.slice(0, 60), note: x.note || `Gedeeld door ${from}.`,
@@ -12021,6 +12215,7 @@ $("friendsClose").onclick = closeFriends;
   if ($("welcome").hidden) openFriends(); else friendsBadge();
   toast(`${data.from} deelt schema's en doelen met je.`);
 })();
+openEventLink();
 
 // ---------- New address: the old one offers to move, the new one takes your data over ----------
 // Your data lives per web address, so it travels inside the link (after the #: it never reaches a server).
@@ -13175,8 +13370,8 @@ function renderLinks(){
           ${S.read === false ? `<button class="save" type="button" id="lkStravaOn">Opnieuw koppelen</button>` : `<label class="lk-auto"><input type="checkbox" id="lkStravaPull"${S.pull !== false ? " checked" : ""}>Activiteiten in je logboek zetten</label><button class="ghost" type="button" id="lkStravaGet">Nu ophalen</button>`}
           <button class="ghost" type="button" id="lkStravaOff">Ontkoppelen</button>`
         : `<button class="save" type="button" id="lkStravaOn">Strava koppelen</button>`) : "") +
-    row("i", "icu", "intervals.icu", I ? `<small>Gekoppeld. Nieuwe activiteiten (ook van je Garmin) komen vanzelf in je logboek, je gewicht en je fysiologie (slaap, HRV, stappen …) bij Data → Lichaam.</small>${I.name ? `<small translate="no">${esc(I.name)}</small>` : ""}${I.bad ? "<small>intervals.icu weigert je API-sleutel. Koppel opnieuw met een nieuwe sleutel.</small>" : ""}`
-        : `<small>Gratis en automatisch. Zo koppel je het:</small><small>1. Maak een gratis account op intervals.icu en koppel daar Garmin Connect (Settings → Connections).</small><small>2. Kopieer bij Settings → Developer Settings je Athlete ID en API key en vul ze hier in.</small>`,
+    row("i", "icu", "intervals.icu", (I ? `<small>Gekoppeld. Nieuwe activiteiten (ook van je Garmin) komen vanzelf in je logboek, je gewicht en je fysiologie (slaap, HRV, stappen …) bij Data → Lichaam.</small>${I.name ? `<small translate="no">${esc(I.name)}</small>` : ""}${I.bad ? "<small>intervals.icu weigert je API-sleutel. Koppel opnieuw met een nieuwe sleutel.</small>" : ""}`
+        : `<small>Gratis en automatisch. Zo koppel je het:</small><small>1. Maak een gratis account op intervals.icu en koppel daar Garmin Connect (Settings → Connections).</small><small>2. Kopieer bij Settings → Developer Settings je Athlete ID en API key en vul ze hier in.</small>`) + "<small>Geen Garmin? Werkt ook met Polar, Suunto, Coros, Wahoo, Zwift, Amazfit, Huawei, Oura en WHOOP: koppel je merk op intervals.icu. Welke gegevens meekomen, verschilt per merk.</small>",
       I ? (I.bad ? "Opnieuw koppelen" : "Gekoppeld") : "Niet gekoppeld", !!(I && !I.bad),
       I && !I.bad ? `<label class="lk-auto"><input type="checkbox" id="lkIcuPull"${I.pull !== false ? " checked" : ""}>Activiteiten in je logboek zetten</label><label class="lk-auto"><input type="checkbox" id="lkIcuWell"${I.well !== false ? " checked" : ""}>Gewicht en fysiologie ophalen</label><button class="ghost" type="button" id="lkIcuGet">Nu ophalen</button><button class="ghost" type="button" id="lkIcuOff">Ontkoppelen</button>`
         : `<form class="lk-form" id="lkIcuForm"><input id="lkIcuId" autocomplete="off" spellcheck="false" placeholder="Athlete ID (bv. i123456)" aria-label="Athlete ID" value="${I ? esc(I.id) : ""}"><input id="lkIcuKey" type="password" autocomplete="off" spellcheck="false" placeholder="API key" aria-label="API key" required><button class="save" type="submit">intervals.icu koppelen</button></form>${I ? `<button class="ghost" type="button" id="lkIcuOff">Ontkoppelen</button>` : ""}`) +
@@ -13298,7 +13493,7 @@ function nativeUrl(url){
     const was = sbSession && sbSession.access_token;
     sbFromHash(); renderAccount();
     if (sbSession && sbSession.access_token !== was) connectStore();
-  } else if (/^#(share|move|chal)=/.test(u.hash)){ location.hash = u.hash; location.reload(); }
+  } else if (/^#(share|event|move|chal)=/.test(u.hash)){ location.hash = u.hash; location.reload(); }
 }
 if (NATIVE){
   document.documentElement.classList.add("native", "native-" + NATIVE_OS);

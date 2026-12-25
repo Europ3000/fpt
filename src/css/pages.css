@@ -39,6 +39,30 @@
 .share-today{margin:12px 0 4px;padding:12px;border-radius:14px;background:color-mix(in srgb,var(--teal) 9%,var(--card));border:1.5px solid color-mix(in srgb,var(--teal) 30%,transparent)}
 .share-today .label,.share-today .note{margin:0 0 4px}
 .share-today .share-row{margin-top:8px}
+/* Events */
+.ev-sec{margin-top:16px;display:grid;gap:10px;scroll-margin-top:100px}
+.ev-sec h3,.ev-sec .note,.ev-sec .fr-card{margin:0}
+.ev-sec small{display:block;color:var(--muted)}
+.ev-sec b{overflow-wrap:anywhere}
+.ev-kms span{white-space:nowrap}
+.ev-invite .goal-x{margin-inline-start:auto}
+.ev-list{display:grid}
+.ev-list .ev-row{padding:12px 0;border-bottom:1px solid var(--line)}
+.ev-main,.ev-top,.ev-plan,.ev-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ev-main>div,.ev-top>div{min-width:0}
+.ev-main .ghost,.ev-plan .ghost{flex:none;min-height:42px;padding:0 14px}
+.ev-sec .link{display:inline-block;padding:6px 0;font-size:.88rem}
+.ev-in{flex:none;font-weight:700;font-size:.88rem;color:var(--teal)}
+.ev-pick{margin-top:8px}
+.ev-pick .label{margin:0 0 6px}
+.ev-count{flex:none;font-size:1.15rem;color:var(--teal);font-variant-numeric:tabular-nums}
+.ev-card{border-color:color-mix(in srgb,var(--teal) 40%,transparent)}
+.ev-plan{font-size:.92rem}
+.ev-filter .chip{font-size:.85rem;padding:9px 12px}
+.ev-form{display:grid;gap:10px}
+.ev-form label{display:grid;gap:4px;font-size:.88rem;font-weight:600;min-width:0}
+.ev-form :is(input,select){font:inherit;font-size:1rem;width:100%;min-width:0;min-height:44px;padding:0 12px;border:1.5px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink)}
+.ev-legal{font-size:.8rem}
 .set-data,.links{border-top:1.5px solid var(--line);margin-top:16px;padding-top:4px}
 .links .note{margin:4px 0 6px}
 .lk{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:4px 10px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
