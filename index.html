@@ -1290,11 +1290,10 @@ body.rest-each #restBar{display:none}
 .first .opening{position:fixed;inset:0;z-index:29;display:grid;place-items:center;overflow:hidden;color:#fdf3dc;background:#15803d}
 .op-photo{position:absolute;inset:0;animation:op-show .6s both}
 .op-photo::after{content:"";position:absolute;inset:0;background:url(welcome.jpg?v=10962bab20) 43% 50%/cover no-repeat}
-/* upright: sharp at the top, zoomed out so both runners are in view; it fades into the colour of the track under it */
+/* upright: a taller version of the photo, with the track drawn on downwards (tools/make_welcome_tall.py) */
 @media (max-aspect-ratio:1/1){
-  .first .opening{background:#4e3539}
-  .op-photo::after{inset:auto;top:env(safe-area-inset-top,0px);left:-11%;width:122%;aspect-ratio:3/2;
-    -webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+  .first .opening{background:#381a22}
+  .op-photo::after{top:env(safe-area-inset-top,0px);background:url(welcome-tall.jpg?v=702ed06528) 50% 0/cover no-repeat}
 }
 .op-credit{position:absolute;left:8px;bottom:max(2px,env(safe-area-inset-bottom,0px));font-size:.62rem;line-height:1.2;color:#fff;text-shadow:0 0 4px #000,0 0 2px #000}
 .op-mid{position:relative;display:flex;flex-direction:column;align-items:center;gap:22px;padding:24px;margin-bottom:6vh}
