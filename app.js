@@ -6304,13 +6304,14 @@ function chalCard(m){
     <div class="ch-top"><span class="ch-ic" aria-hidden="true">${icon}</span><div><b>${esc(name)}</b><small><span>${esc(chalMonth(m))}</span> · <span>${esc(when)}</span></small></div></div>
     ${s.joined ? `<div class="ch-dots" role="img" aria-label="${esc(chalScore(s))}">${Array.from({ length: s.n }, (_, i) => `<i class="${i < s.got ? "on" : ""}"></i>`).join("")}</div>
       <p class="ch-n">${s.ok ? "Challenge gehaald!" : esc(chalScore(s))}</p>
-      <div class="share-row"><button class="share-btn sb-wa" type="button" data-ch="wa"><span aria-hidden="true">✆</span> Daag vrienden uit</button>${s.got ? `<button class="share-btn sb-ig" type="button" data-ch="story"><span aria-hidden="true">◎</span> ${s.ok ? "Deel je badge" : "Deel je stand"}</button>` : ""}</div>
+      ${chalButtons("data-ch")}
       ${s.ok ? "" : `<button class="reset" type="button" data-ch="stop">Stoppen met deze challenge</button>`}`
     : `<p class="note">Hoeveel dagen wil je trainen? Elke training telt, ook cardio, yoga of een rustige sessie.</p>
       <div class="seg" aria-label="Kies je aantal">${CHAL_N.map(([n, l]) => `<button type="button" data-chn="${n}" aria-pressed="${n === pick}"><span>${l}</span> <span>${n}×</span></button>`).join("")}</div>
       <button class="save" type="button" data-ch="join">Ik doe mee</button>`}
   </div>`;
 }
+const chalButtons = attr => `<p class="label">Daag vrienden uit</p><div class="share-row"><button class="share-btn sb-wa" type="button" ${attr}="wa"><span aria-hidden="true">✆</span> WhatsApp</button><button class="share-btn sb-ig" type="button" ${attr}="story"><span aria-hidden="true">◎</span> Instagram</button></div>`;
 const chalPick = {};   // the number you tapped, or the one in a friend's link, until you join
 const chalBadges = () => Object.keys(prefs.chal || {}).filter(m => /^\d{4}-\d{2}$/.test(m) && m < monthOf(today()) && chalState(m).ok).sort().reverse();
 function wireChal(box, redraw){
@@ -6322,7 +6323,7 @@ function wireChal(box, redraw){
       if (a === "join"){ joinChal(m, chalPick[m] || 12); redraw(); toast("Je doet mee. Daag nu je vrienden uit!"); }
       else if (a === "stop"){ const c = Object.assign({}, prefs.chal); delete c[m]; prefs.chal = c; savePrefs(); redraw(); }
       else if (a === "wa") window.open("https://wa.me/?text=" + encodeURIComponent(chalInvite(m)), "_blank", "noopener");
-      else openChalStory(m);
+      else { copyInvite(chalInvite(m)); openChalStory(m); }
     });
   });
 }
@@ -6331,16 +6332,26 @@ function chalInvite(m){
   const n = prefs.chal[m].n;
   return tr(`Ik doe mee aan de challenge ${chalInfo(m)[1]}: ${n} trainingen in ${chalMonth(m)}. Doe je mee?`) + "\n" + SHARE_BASE + `#chal=${m}.${n}`;
 }
+// Instagram takes no text along: the invitation goes to the clipboard, for a link sticker on your story.
+function copyInvite(text){
+  const link = text.slice(text.lastIndexOf("\n") + 1);
+  try { navigator.clipboard.writeText(link).then(() => toast("Link gekopieerd. Plak ze als linksticker in je verhaal."), () => {}); } catch {}
+}
 function openChalStory(m){
-  const s = chalState(m), sh = $("shareSheet"), days = chalDays(m), sum = days.map(d => daySummary(d)), [icon, name] = chalInfo(m);
-  const story = { title: tr(s.ok ? "Challenge gehaald" : "Challenge bezig"), date: chalMonth(m), sub: `${tr(name)} · ${tr(chalScore(s))}`,
-    tiles: [{ lab: tr("Trainingen"), v: s.got, unit: "/ " + s.n }, { lab: tr("Tijd"), v: Math.round(sum.reduce((a, x) => a + x.mins, 0)), unit: "min" }, { lab: tr("Sets"), v: sum.reduce((a, x) => a + x.sets, 0), unit: "" }],
+  const s = chalState(m), [icon, name] = chalInfo(m);
+  openDaysStory({ icon, name: tr(name), date: chalMonth(m), days: chalDays(m), score: chalScore(s), done: s.ok, got: s.got, of: s.n, key: m });
+}
+// The story picture of a challenge, for the twelve styles.
+function openDaysStory(o){
+  const sh = $("shareSheet"), sum = o.days.map(d => daySummary(d));
+  const story = { title: tr(o.done ? "Challenge gehaald" : "Doe je mee?"), date: o.date, sub: `${o.name} · ${tr(o.score)}`,
+    tiles: [{ lab: tr("Doel"), v: o.of, unit: "" }, { lab: tr("Stand"), v: o.got, unit: "/ " + o.of }, { lab: tr("Tijd"), v: Math.round(sum.reduce((a, x) => a + x.mins, 0)), unit: "min" }],
     // the training day names can name an injury: only the dates go along
-    rows: sum.slice().reverse().map(x => [shortDate(x.date), tr(`${x.mins} min`), ""]), pr: s.ok ? tr(name) : "", prLabel: tr("Badge"), rtl: document.documentElement.dir === "rtl" };
+    rows: sum.slice().reverse().map(x => [shortDate(x.date), tr(`${x.mins} min`), ""]), pr: o.done ? o.name : "", prLabel: tr("Badge"), rtl: document.documentElement.dir === "rtl" };
   sh.setAttribute("aria-label", "Challenge delen");
-  sh.querySelector(".ss-body").innerHTML = `<h2><span aria-hidden="true">${icon} </span><span>${esc(name)}</span></h2><p class="note">${esc(chalScore(s))}</p><div class="share-out" hidden></div>`;
+  sh.querySelector(".ss-body").innerHTML = `<h2><span aria-hidden="true">${o.icon} </span><span translate="no">${esc(o.name)}</span></h2><p class="note">${esc(o.score)}</p><div class="share-out" hidden></div>`;
   sh.hidden = false;
-  shareStory(sh.querySelector(".share-out"), { date: m, story });
+  shareStory(sh.querySelector(".share-out"), { date: o.key, story });
 }
 // A friend's challenge link (#chal=2027-01.12): shows the challenge with their number; you decide whether to join.
 function readChalLink(hash){
@@ -6359,8 +6370,10 @@ const wireYear = box => box.querySelectorAll("[data-year]").forEach(b => b.oncli
 function renderHype(){
   const box = $("frHype"), y = yearReady(), won = chalBadges();
   box.innerHTML = `${y ? yearCard(y) : ""}<h3>Challenge van de maand</h3>${chalList().map(chalCard).join("")}
+    ${ownBlock()}
     ${won.length ? `<p class="label">Je badges</p><div class="ch-won">${won.map(m => `<button type="button" data-won="${m}"><span aria-hidden="true">${chalInfo(m)[0]}</span><b>${esc(chalInfo(m)[1])}</b><small>${esc(chalMonth(m))}</small></button>`).join("")}</div>` : ""}`;
-  wireYear(box); wireChal(box, () => { renderHype(); if (page === "today") renderToday(); });
+  const redraw = () => { renderHype(); if (page === "today") renderToday(); };
+  wireYear(box); wireChal(box, redraw); wireOwn(box, redraw);
   // A tap on a challenge here puts it (back) on Vandaag, until you tap "Niet nu" there.
   box.querySelectorAll("[data-chal]").forEach(card => card.addEventListener("click", e => {
     const m = card.dataset.chal;
@@ -6387,10 +6400,12 @@ function setChalToday(m, on){ prefs.chalToday = Object.assign({}, prefs.chalToda
 function chalToday(){
   const now = monthOf(today()), mine = prefs.chal || {};
   const ch = [now, nextMonth(now)].filter(chalOnToday);
-  return ch.length ? todayBlock("chal", "Challenge van de maand", ch.map(m => chalCard(m) + (mine[m] ? "" : `<button class="reset ch-no" type="button" data-chno="${m}">Niet nu</button>`)).join("")) : "";
+  const cards = ch.map(m => chalCard(m) + (mine[m] ? "" : `<button class="reset ch-no" type="button" data-chno="${m}">Niet nu</button>`)).join("")
+    + ownList().filter(([, c]) => c.from <= today() && c.to >= today()).map(([id, c]) => ownCard(id, c)).join("");
+  return cards ? todayBlock("chal", ch.length ? "Challenge van de maand" : "Je challenge", cards) : "";
 }
 function wireHype(){
-  const box = $("todayView"); wireYear(box); wireChal(box, renderToday);
+  const box = $("todayView"); wireYear(box); wireChal(box, renderToday); wireOwn(box, renderToday);
   box.querySelectorAll("[data-chno]").forEach(b => b.onclick = () => { setChalToday(b.dataset.chno, false); renderToday(); });
 }
 // ---------- Tips: training, food and sleep, tuned to where you want to go ----------
@@ -11955,12 +11970,48 @@ const EVENTS = [
   ["antwerpen-27", "Antwerp Marathon", "Antwerpen", "BE", "run", "https://antwerpmarathon.com/", "2027-10-24", "", [10, 21.1, 42.2]],
   ["amsterdam-27", "Amsterdam Marathon", "Amsterdam", "NL", "run", "https://www.tcsamsterdammarathon.nl/", "2027-10-31", "", [21.1, 42.2]]
 ].map(([id, n, p, land, sp, url, d, to, kms, off]) => ({ id, n, p, land, sp, url, d, to: to || d, kms: kms.map(k => Array.isArray(k) ? { km: k[0], d: k[1] } : { km: k, d }), off: off || [] }));
+// Where each place lies (latitude, longitude, roughly the centre): for "In mijn buurt" and the list of places you can pick.
+const EV_AT = {
+  "Aalst": [50.94, 4.04], "Amersfoort": [52.16, 5.39], "Amsterdam": [52.37, 4.9], "Antwerpen": [51.22, 4.4], "Arnhem": [51.98, 5.91],
+  "Brugge": [51.21, 3.22], "Brussel": [50.85, 4.35], "Charleroi": [50.41, 4.44], "Delft": [52.01, 4.36], "Den Bosch": [51.69, 5.3],
+  "Den Haag": [52.08, 4.31], "Egmond aan Zee": [52.62, 4.63], "Eindhoven": [51.44, 5.48], "Enschede": [52.22, 6.89], "Genk": [50.97, 5.5],
+  "Gent": [51.05, 3.72], "Groningen": [53.22, 6.57], "Hasselt": [50.93, 5.34], "Knokke": [51.35, 3.29], "Kortrijk": [50.83, 3.26],
+  "Leeuwarden": [53.2, 5.8], "Leiden": [52.16, 4.49], "Leuven": [50.88, 4.7], "Luik": [50.63, 5.57], "Maastricht": [50.85, 5.69],
+  "Mechelen": [51.03, 4.48], "Mons": [50.45, 3.95], "Namen": [50.47, 4.87], "Nijvel": [50.6, 4.33], "Oostende": [51.23, 2.92],
+  "Puurs": [51.07, 4.29], "Rotterdam": [51.92, 4.48], "Schoorl": [52.7, 4.69], "Tessenderlo": [51.07, 5.09], "Tilburg": [51.56, 5.09],
+  "Turnhout": [51.32, 4.94], "Utrecht": [52.09, 5.12], "Venlo": [51.37, 6.17], "Zandvoort": [52.37, 4.53], "Zeeland": [51.6, 3.7],
+  "Zwolle": [52.51, 6.09]
+};
 // ---------- Events (Delen): count down to a race, train for it and ask your friends along ----------
 // prefs.events = { key: { n, p, sp, d, km, id?, goal? } }: objects, so the sync merges them. id = one of EVENTS, goal = the race
 // goal that "Ik doe mee" made (it goes again with "Toch niet"). A friend's link (#event=…) waits in EV_IN on this device.
 const EV_IN = "fpt.evIn", EV_SPORTS = { run: "Lopen", hyrox: "Hyrox", bike: "Fietsen", swim: "Zwemmen", tri: "Triatlon", walk: "Wandelen", other: "Anders" };
 const EV_FILTERS = [["", "Alles"], ["BE", "België"], ["NL", "Nederland"], ["hyrox", "Hyrox"]], EV_SHOWN = 5;
 let evFilter = "", evAll = false, evOpen = "", evForm = false;   // evOpen: "in:" or "li:" + key of the row that asks for your distance or day
+// Your place, on this device only: {lat, lon, name} rounded to about 10 km. evNearOn: the list is sorted by distance.
+const EV_NEAR = "fpt.near";
+let evNearOn = !!lsGet(EV_NEAR, null);
+function evDist(p, at){
+  const to = EV_AT[p]; if (!to || !at) return null;
+  const rad = Math.PI / 180, x = (to[1] - at.lon) * rad * Math.cos((to[0] + at.lat) * rad / 2), y = (to[0] - at.lat) * rad;
+  return Math.round(Math.hypot(x, y) * 6371);
+}
+// Nearest first; the same distance (or an unknown place) keeps the order by date.
+const evByDist = (list, at) => list.slice().sort((a, b) => (evDist(a.p, at) ?? 1e5) - (evDist(b.p, at) ?? 1e5));
+function evSetNear(lat, lon, name){
+  lsSet(EV_NEAR, { lat: Math.round(lat * 10) / 10, lon: Math.round(lon * 10) / 10, name: name || "" });
+  evNearOn = true; evAll = false; keepScroll(renderEvents);
+}
+function evLocate(){
+  const no = () => toast("Je locatie is niet beschikbaar. Kies een plaats in de lijst.");
+  if (!navigator.geolocation) return void no();
+  navigator.geolocation.getCurrentPosition(pos => evSetNear(pos.coords.latitude, pos.coords.longitude, ""), no, { timeout: 10000, maximumAge: 6e5 });
+}
+function evNearBar(){
+  const at = lsGet(EV_NEAR, null);
+  return `<div class="ev-near"><button type="button" class="chip" data-evnear aria-pressed="${evNearOn && !!at}"><span aria-hidden="true">📍</span> <span>In mijn buurt</span></button>
+    <select data-evplace aria-label="Kies een plaats"><option value="">Kies een plaats</option>${Object.keys(EV_AT).map(p => `<option value="${esc(p)}"${at && at.name === p ? " selected" : ""} translate="no">${esc(p)}</option>`).join("")}</select></div>`;
+}
 const evListed = id => EVENTS.find(e => e.id === id) || null;
 // Still to come (or today), nearest first.
 const evUpcoming = (at = today()) => EVENTS.filter(e => e.to >= at).sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
@@ -12039,7 +12090,7 @@ async function openEventLink(){
   if (!x) return void toast("Deze link naar een evenement kan niet gelezen worden.");
   if (x.d < today()) return void toast("Dit evenement is al voorbij.");
   lsSet(EV_IN, x);
-  if ($("welcome").hidden){ openFriends(); $("evSec").scrollIntoView({ block: "start" }); } else friendsBadge();
+  if ($("welcome").hidden){ openFriends(); $("evFold").open = true; $("evSec").scrollIntoView({ block: "start" }); } else friendsBadge();
 }
 async function evShare(j, how){
   const link = await evLink(j);
@@ -12049,9 +12100,10 @@ async function evShare(j, how){
 // ---------- The block ----------
 const evSite = url => url ? `<a class="link" href="${esc(url)}" target="_blank" rel="noopener">Officiële site</a>` : "";
 const evMeta = (e, extra) => `<small><span>${esc(evWhen(e))}</span>${e.p ? ` · <span translate="no">${esc(e.p)}</span>` : ""}${extra ? ` · <span>${esc(extra)}</span>` : ""}</small>`;
-function evRow(scope, key, e){
+function evRow(scope, key, e, near){
   const ch = evChoices(e), kms = (e.kms || []).filter(k => k.km), mine = evMine().some(([k]) => k === key), open = evOpen === scope + key && !mine;
-  return `<div class="ev-row" data-ev="${esc(scope + key)}"><div class="ev-main"><div><b translate="no">${esc(e.n)}</b>${evMeta(e, e.sp === "run" ? "" : EV_SPORTS[e.sp])}
+  const km = evDist(e.p, near), extra = [e.sp === "run" ? "" : tr(EV_SPORTS[e.sp]), km == null ? "" : `± ${km} km`].filter(Boolean).join(" · ");
+  return `<div class="ev-row" data-ev="${esc(scope + key)}"><div class="ev-main"><div><b translate="no">${esc(e.n)}</b>${evMeta(e, extra)}
       ${kms.length ? `<small class="ev-kms">${kms.map(k => `<span>${esc(evKm(k.km))}</span>`).join(" · ")}</small>` : ""}${evSite(e.url)}</div>
       ${mine ? `<span class="ev-in">✓ <span>Je doet mee</span></span>` : `<button type="button" class="ghost" data-evj aria-expanded="${open}">Ik doe mee</button>`}</div>
     ${open ? `<div class="ev-pick"><p class="label">${ch.some(c => c.km) ? "Kies je afstand" : "Kies je dag"}</p><div class="chips">${ch.map((c, i) => `<button type="button" class="chip" data-evc="${i}">${esc(c.km ? evKm(c.km) : evDayText(c.d))}</button>`).join("")}</div></div>` : ""}</div>`;
@@ -12065,12 +12117,14 @@ function evCard(key, j){
     <div class="ev-foot">${evSite(e && e.url)}<button type="button" class="link" data-evx>Toch niet</button></div></div>`;
 }
 function renderEvents(){
-  const box = $("evSec"), mine = evMine(), inn = evWaiting(), all = evUpcoming().filter(e => !evFilter || e.land === evFilter || e.sp === evFilter), list = evAll ? all : all.slice(0, EV_SHOWN);
-  box.innerHTML = `<h3>Evenementen</h3><p class="note">Kies waar je naartoe traint, tel af en vraag je vrienden mee.</p>
+  const box = $("evSec"), mine = evMine(), inn = evWaiting(), near = evNearOn ? lsGet(EV_NEAR, null) : null;
+  const found = evUpcoming().filter(e => !evFilter || e.land === evFilter || e.sp === evFilter), all = near ? evByDist(found, near) : found, list = evAll ? all : all.slice(0, EV_SHOWN);
+  box.innerHTML = `<p class="note">Kies waar je naartoe traint, tel af en vraag je vrienden mee.</p>
     ${inn ? `<div class="fr-card ev-invite"><div class="fr-top"><span class="fr-av" aria-hidden="true">${esc((inn.from[0] || "?").toUpperCase())}</span><b><span translate="no">${esc(inn.from)}</span> <span>vraagt of je meedoet</span></b><button type="button" class="goal-x" data-evin aria-label="Verwijderen">×</button></div>${evRow("in:", inn.key, evAsEvent(inn))}</div>` : ""}
     ${mine.map(([k, j]) => evCard(k, j)).join("")}
     <div class="chips ev-filter">${EV_FILTERS.map(([k, t]) => `<button type="button" class="chip" data-evf="${k}" aria-pressed="${k === evFilter}">${esc(t)}</button>`).join("")}</div>
-    <div class="ev-list">${list.map(e => evRow("li:", e.id, e)).join("") || `<p class="note">Geen evenementen gevonden.</p>`}</div>
+    ${evNearBar()}
+    <div class="ev-list">${list.map(e => evRow("li:", e.id, e, near)).join("") || `<p class="note">Geen evenementen gevonden.</p>`}</div>
     ${all.length > EV_SHOWN ? `<button type="button" class="ghost wide" data-evall>${evAll ? "Minder tonen" : "Alles tonen"}</button>` : ""}
     <button type="button" class="ghost wide" data-evown aria-expanded="${evForm}">Eigen evenement toevoegen</button>
     ${evForm ? `<form class="ev-form" id="evForm"><label>Naam<input id="evN" maxlength="60" required></label><label>Datum<input id="evD" type="date" min="${today()}" required></label>
@@ -12091,6 +12145,9 @@ function renderEvents(){
   });
   box.querySelectorAll("[data-evf]").forEach(b => b.onclick = () => { evFilter = b.dataset.evf; evAll = false; evOpen = ""; keepScroll(renderEvents); });
   const on = (sel, fn) => { const b = box.querySelector(sel); if (b) b.onclick = fn; };
+  on("[data-evnear]", () => { if (!lsGet(EV_NEAR, null)) return evLocate(); evNearOn = !evNearOn; evAll = false; keepScroll(renderEvents); });
+  const place = box.querySelector("[data-evplace]");
+  if (place) place.onchange = () => { const at = EV_AT[place.value]; if (at) evSetNear(at[0], at[1], place.value); else evLocate(); };
   on("[data-evall]", () => { evAll = !evAll; keepScroll(renderEvents); });
   on("[data-evown]", () => { evForm = !evForm; keepScroll(renderEvents); });
   on("[data-evin]", () => { lsSet(EV_IN, null); renderFriends(); });
@@ -12102,6 +12159,112 @@ function evAddOwn(n, d, p, sp, km){
   if (!x || x.d < today()) return void toast("Vul een naam en een datum in de toekomst in.");
   if (String(km || "").trim() && !x.km) return void toast("Vul een afstand in kilometer in, bv. 10.");
   evForm = false; evJoin(x.key, evAsEvent(x), { km: x.km, d: x.d });
+}
+// ---------- Your own challenge (Delen): you choose what counts, how much and how long, and dare your friends ----------
+// prefs.own = { id: {n, t, v, from, to, ticks} }: objects, so the sync merges them. A friend's link (#own=…) carries the same
+// dates, so you compete over the same days; it waits in OWN_IN on this device until you answer.
+const OWN_IN = "fpt.ownIn";
+const OWN_TYPES = { days: "Trainingsdagen", km: "Kilometers cardio", tick: "Zelf afvinken (1 keer per dag)" };
+const OWN_LEN = [7, 14, 30, 60, 90];
+let ownForm = false;
+const ownList = () => Object.entries(prefs.own || {}).filter(([, c]) => c).sort((a, b) => a[1].to < b[1].to ? -1 : 1);
+const ownSpan = c => daysBetween(c.from, c.to) + 1;
+const ownDays = c => Object.keys(log).filter(d => d >= c.from && d <= c.to && (Object.keys(log[d].ex || {}).length || (log[d].cardio || []).length)).sort();
+function ownGot(c){
+  if (c.t === "km") return Math.round(ownDays(c).reduce((a, d) => a + (log[d].cardio || []).reduce((b, x) => b + (x.km || 0), 0), 0) * 10) / 10;
+  if (c.t === "tick") return Object.keys(c.ticks || {}).filter(d => c.ticks[d] && d >= c.from && d <= c.to).length;
+  return ownDays(c).length;
+}
+const ownScore = c => `${fmt(ownGot(c))} van ${c.v} ${c.t === "km" ? "km" : "dagen"}`;
+const ownWhen = c => c.to < today() ? "Voorbij" : c.from > today() ? `Start over ${daysBetween(today(), c.from)} dagen` : c.to === today() ? "Laatste dag" : `Nog ${daysBetween(today(), c.to) + 1} dagen`;
+function ownCard(id, c){
+  const got = ownGot(c), ok = got >= c.v, running = c.from <= today() && c.to >= today(), ticked = !!(c.ticks || {})[today()];
+  return `<div class="ch-card${ok ? " ok" : ""}" data-own="${esc(id)}">
+    <div class="ch-top"><span class="ch-ic" aria-hidden="true">🎯</span><div><b translate="no">${esc(c.n)}</b><small><span>${esc(tr(OWN_TYPES[c.t]))}</span> · <span>${esc(ownWhen(c))}</span></small></div></div>
+    <div class="mb-track"><div class="mb-fill" style="width:${Math.min(100, Math.round(got / c.v * 100))}%"></div></div>
+    <p class="ch-n">${ok ? "Challenge gehaald!" : esc(ownScore(c))}</p>
+    ${c.t === "tick" && running ? `<button class="${ticked ? "ghost" : "save"}" type="button" data-oc="tick" aria-pressed="${ticked}">${ticked ? "✓ Vandaag gedaan" : "Vandaag afvinken"}</button>` : ""}
+    ${c.to < today() ? "" : chalButtons("data-oc")}
+    <button class="reset" type="button" data-oc="stop">${c.to < today() ? "Verwijderen" : "Stoppen met deze challenge"}</button></div>`;
+}
+function ownBlock(){
+  const inn = ownWaiting();
+  return `<h3>Eigen challenge</h3>
+    ${inn ? `<div class="ch-card own-invite"><div class="ch-top"><span class="ch-ic" aria-hidden="true">🎯</span><div><b translate="no">${esc(inn.n)}</b><small><span translate="no">${esc(inn.who)}</span> <span>daagt je uit</span></small></div></div>
+      <p class="note">${esc(`${inn.v} ${inn.t === "km" ? "km" : "dagen"}`)} · ${esc(tr(OWN_TYPES[inn.t]))} · ${esc(shortDate(inn.from))} – ${esc(shortDate(inn.to))}</p>
+      <button class="save" type="button" data-ownin="join">Ik doe mee</button><button class="reset" type="button" data-ownin="no">Niet nu</button></div>` : ""}
+    ${ownList().map(([id, c]) => ownCard(id, c)).join("")}
+    <button type="button" class="ghost wide own-new" data-ownnew aria-expanded="${ownForm}">Zelf een challenge maken</button>
+    ${ownForm ? `<form class="ev-form" id="ownForm"><label>Wat is je challenge?<input id="ownN" maxlength="40" required placeholder="Bv. elke dag wandelen"></label>
+      <label>Wat telt?<select id="ownT">${Object.entries(OWN_TYPES).map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join("")}</select></label>
+      <label>Doel (dagen of km)<input id="ownV" inputmode="numeric" maxlength="4" required></label>
+      <label>Hoe lang?<select id="ownL">${OWN_LEN.map(n => `<option value="${n}"${n === 30 ? " selected" : ""}>${n} dagen</option>`).join("")}</select></label>
+      <button class="save" type="submit">Challenge starten</button></form>` : ""}`;
+}
+// Someone else's (or typed) data: a short plain name, a known kind, a possible target and real dates.
+function cleanOwn(o){
+  if (!o || typeof o !== "object" || o.v !== 1) return null;
+  const S = (v, n) => typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u2069\ufeff]/g, " ").replace(/\s+/g, " ").trim().slice(0, n) : "";
+  const day = v => { const d = typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : "", t = new Date(d + "T12:00Z"); return d && !isNaN(t) && t.toISOString().slice(0, 10) === d ? d : ""; };
+  const n = S(o.n, 40), from = day(o.a), to = day(o.b), t = Object.prototype.hasOwnProperty.call(OWN_TYPES, o.t) ? o.t : "";
+  if (!n || !from || !to || !t || to < from || daysBetween(from, to) > 365) return null;
+  const v = Math.round(+o.g);
+  if (!(v >= 1) || v > (t === "km" ? 9999 : daysBetween(from, to) + 1)) return null;
+  return { n, t, v, from, to };
+}
+const ownPayload = c => ({ v: 1, who: (prefs.myName || "").slice(0, 40), n: c.n, t: c.t, g: c.v, a: c.from, b: c.to });
+const ownWaiting = () => { const x = lsGet(OWN_IN, null); return x && x.n && x.to >= today() ? x : null; };
+function addOwn(c){
+  const id = "o" + Date.now().toString(36);
+  prefs.own = Object.assign({}, prefs.own, { [id]: { n: c.n, t: c.t, v: c.v, from: c.from, to: c.to, ticks: {} } }); savePrefs();
+  return id;
+}
+// The invitation: what you dare them to, and the link that sets up the same challenge.
+async function ownInvite(c){
+  return tr("Ik daag je uit voor mijn challenge. Doe je mee?") + `\n${c.n}: ${c.v} ${tr(c.t === "km" ? "km" : "dagen")}, ${shortDate(c.from)} – ${shortDate(c.to)}\n` + SHARE_BASE + "#own=" + await packShare(ownPayload(c));
+}
+function ownStory(c){
+  openDaysStory({ icon: "🎯", name: c.n, date: `${shortDate(c.from)} – ${shortDate(c.to)}`, days: ownDays(c), score: ownScore(c), done: ownGot(c) >= c.v, got: ownGot(c), of: c.v, key: c.from });
+}
+function wireOwn(box, redraw){
+  box.querySelectorAll("[data-own]").forEach(card => {
+    const id = card.dataset.own, c = (prefs.own || {})[id]; if (!c) return;
+    card.querySelectorAll("[data-oc]").forEach(b => b.onclick = async () => {
+      const a = b.dataset.oc;
+      if (a === "tick"){ prefs.own = Object.assign({}, prefs.own, { [id]: Object.assign({}, c, { ticks: Object.assign({}, c.ticks, { [today()]: !(c.ticks || {})[today()] }) }) }); savePrefs(); redraw(); }
+      else if (a === "stop"){ const sn = takeSnapshot(); prefs.own = Object.assign({}, prefs.own); delete prefs.own[id]; savePrefs(); redraw(); undoToast("Challenge verwijderd", sn); }
+      else if (a === "wa"){
+        // the window opens at once, or the browser blocks it after the packing
+        const w = window.open("", "_blank"), url = "https://wa.me/?text=" + encodeURIComponent(await ownInvite(c));
+        if (w){ w.opener = null; w.location.href = url; } else window.open(url, "_blank", "noopener");
+      }
+      else { ownStory(c); copyInvite(await ownInvite(c)); }
+    });
+  });
+  const on = (sel, fn) => { const b = box.querySelector(sel); if (b) b.onclick = fn; };
+  on("[data-ownnew]", () => { ownForm = !ownForm; keepScroll(redraw); });
+  on('[data-ownin="join"]', () => { const x = ownWaiting(); if (x) addOwn(x); lsSet(OWN_IN, null); redraw(); friendsBadge(); toast("Je doet mee. Daag nu je vrienden uit!"); });
+  on('[data-ownin="no"]', () => { lsSet(OWN_IN, null); redraw(); friendsBadge(); });
+  const form = box.querySelector("#ownForm");
+  if (form) form.onsubmit = ev => { ev.preventDefault(); startOwn($("ownN").value, $("ownT").value, $("ownV").value, +$("ownL").value, redraw); };
+}
+function startOwn(n, t, v, len, redraw){
+  const c = cleanOwn({ v: 1, n, t, g: parseInt(v, 10), a: today(), b: addDays(today(), (OWN_LEN.includes(len) ? len : 30) - 1) });
+  if (!c) return void toast("Vul een naam en een haalbaar doel in: niet meer dagen dan de challenge duurt.");
+  ownForm = false; addOwn(c); redraw(); toast("Je challenge is gestart. Daag nu je vrienden uit!");
+}
+async function openOwnLink(){
+  const m = /^#own=([A-Za-z0-9_-]{2,4000})$/.exec(location.hash); if (!m) return;
+  try { history.replaceState(null, "", location.pathname + location.search); } catch {}
+  let o = null; try { o = await unpackShare(m[1], 1e4); } catch {}
+  const c = cleanOwn(o);
+  if (!c) return void toast("Deze challenge-link kan niet gelezen worden.");
+  if (c.to < today()) return void toast("Deze challenge is niet meer open.");
+  c.who = (typeof o.who === "string" ? o.who.slice(0, 40).trim() : "") || "Een vriend";
+  lsSet(OWN_IN, c);
+  if ($("welcome").hidden){ openFriends(); setTimeout(() => { const card = document.querySelector(".own-invite"); if (card) card.scrollIntoView({ block: "center" }); }, 300); }
+  else friendsBadge();
+  toast("Een vriend daagt je uit. Doe je mee?");
 }
 // ---------- Friends: share schemes and goals by link; per friend an eye decides what they see ----------
 // Nothing goes to a server: the shared data travels inside the link (after the #), in WhatsApp or a text message.
@@ -12189,7 +12352,7 @@ function renderFriends(){
   if (inbox.some(x => !x.seen)){ inbox.forEach(x => { x.seen = true; }); savePrefs(); }
   friendsBadge();
 }
-const friendsBadge = () => $("friendsBtn").classList.toggle("has-new", (prefs.fromFriends || []).some(x => !x.seen) || !!evWaiting());
+const friendsBadge = () => $("friendsBtn").classList.toggle("has-new", (prefs.fromFriends || []).some(x => !x.seen) || !!evWaiting() || !!ownWaiting());
 function addSharedScheme(x, from){
   const id = "c" + Date.now().toString(36);
   prefs.custom = (prefs.custom || []).concat([{ id, name: `${x.n} (${from})`.slice(0, 60), note: x.note || `Gedeeld door ${from}.`,
@@ -12206,10 +12369,21 @@ async function shareWithFriends(f, how){
   // no number: WhatsApp opens its own contact list
   window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
 }
+// The folding blocks in Delen: what you opened or closed stays (prefs.folds). An invitation opens its block.
+const FOLDS = { linksSec: false, hypeFold: true, evFold: false };
+function setFolds(){
+  Object.entries(FOLDS).forEach(([id, open]) => {
+    const d = $(id), head = d.querySelector("summary"), set = (prefs.folds || {})[id];
+    d.open = set != null ? set : open;
+    if (head) head.onclick = () => { prefs.folds = Object.assign({}, prefs.folds, { [id]: !d.open }); savePrefs(); };
+  });
+  if (evWaiting()) $("evFold").open = true;
+  if (ownWaiting()) $("hypeFold").open = true;
+}
 function openFriends(){
   $("settings").hidden = true; $("settingsBtn").setAttribute("aria-expanded", false);
   $("friends").hidden = false; $("friendsBtn").setAttribute("aria-expanded", true);
-  renderFriends(); renderLinks(); refreshLinks(); window.scrollTo(0, 0);
+  setFolds(); renderFriends(); renderLinks(); refreshLinks(); window.scrollTo(0, 0);
 }
 function closeFriends(){ $("friends").hidden = true; $("friendsBtn").setAttribute("aria-expanded", false); }
 $("friendsBtn").onclick = () => $("friends").hidden ? openFriends() : closeFriends();
@@ -12221,7 +12395,7 @@ $("friendsClose").onclick = closeFriends;
     await null;   // the files after this one must have run before Delen can open
     if (!c || c === "old") return void toast("Deze challenge is niet meer open.");
     if ($("welcome").hidden){
-      openFriends();
+      openFriends(); $("hypeFold").open = true;
       // after the browser has put back an earlier scroll position
       setTimeout(() => { const card = document.querySelector(`#frHype [data-chal="${c}"]`); if (card) card.scrollIntoView({ block: "center" }); }, 300);
     }
@@ -12236,6 +12410,7 @@ $("friendsClose").onclick = closeFriends;
   toast(`${data.from} deelt schema's en doelen met je.`);
 })();
 openEventLink();
+openOwnLink();
 
 // ---------- New address: the old one offers to move, the new one takes your data over ----------
 // Your data lives per web address, so it travels inside the link (after the #: it never reaches a server).

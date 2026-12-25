@@ -76,3 +76,20 @@ test("challenge op Vandaag: Niet nu verbergt, aantikken in Delen zet terug", asy
   a.ev(`setChalToday("2027-01", false)`);
   assert.equal(a.ev(`chalToday()`), "");
 });
+
+test("eigen challenge: tellen, link van een vriend en onzin weigeren", async () => {
+  const log = { "2027-01-02": { ex: {}, cardio: [{ km: 5.2 }] }, "2027-01-03": { ex: {}, cardio: [{ km: 3 }] } };
+  const a = await at("2027-01-05", log, {});
+  a.ev(`addOwn(cleanOwn({ v: 1, n: "Loop 10 km", t: "km", g: 10, a: "2027-01-01", b: "2027-01-30" }))`);
+  assert.equal(a.ev(`ownGot(ownList()[0][1])`), 8.2);
+  assert.match(a.ev(`chalToday()`), /data-own="o/);
+  assert.equal(a.ev(`cleanOwn(ownPayload(ownList()[0][1])).v`), 10);
+  for (const bad of [`t: "x"`, `g: 0`, `b: "2026-13-01"`, `t: "days", g: 99`, `n: ""`])
+    assert.equal(a.ev(`cleanOwn({ v: 1, n: "x", t: "km", g: 5, a: "2027-01-01", b: "2027-01-30", ${bad} })`), null, bad);
+});
+
+test("evenementen: elke plaats heeft coordinaten en dichtbij komt eerst", async () => {
+  const a = await at("2027-01-05", {}, {});
+  assert.deepEqual(J(a, `EVENTS.filter(e => !EV_AT[e.p]).map(e => e.p)`), []);
+  assert.equal(a.ev(`evByDist(evUpcoming(), { lat: 51, lon: 4.5 })[0].p`), "Mechelen");
+});

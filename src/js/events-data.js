@@ -43,3 +43,15 @@ const EVENTS = [
   ["antwerpen-27", "Antwerp Marathon", "Antwerpen", "BE", "run", "https://antwerpmarathon.com/", "2027-10-24", "", [10, 21.1, 42.2]],
   ["amsterdam-27", "Amsterdam Marathon", "Amsterdam", "NL", "run", "https://www.tcsamsterdammarathon.nl/", "2027-10-31", "", [21.1, 42.2]]
 ].map(([id, n, p, land, sp, url, d, to, kms, off]) => ({ id, n, p, land, sp, url, d, to: to || d, kms: kms.map(k => Array.isArray(k) ? { km: k[0], d: k[1] } : { km: k, d }), off: off || [] }));
+// Where each place lies (latitude, longitude, roughly the centre): for "In mijn buurt" and the list of places you can pick.
+const EV_AT = {
+  "Aalst": [50.94, 4.04], "Amersfoort": [52.16, 5.39], "Amsterdam": [52.37, 4.9], "Antwerpen": [51.22, 4.4], "Arnhem": [51.98, 5.91],
+  "Brugge": [51.21, 3.22], "Brussel": [50.85, 4.35], "Charleroi": [50.41, 4.44], "Delft": [52.01, 4.36], "Den Bosch": [51.69, 5.3],
+  "Den Haag": [52.08, 4.31], "Egmond aan Zee": [52.62, 4.63], "Eindhoven": [51.44, 5.48], "Enschede": [52.22, 6.89], "Genk": [50.97, 5.5],
+  "Gent": [51.05, 3.72], "Groningen": [53.22, 6.57], "Hasselt": [50.93, 5.34], "Knokke": [51.35, 3.29], "Kortrijk": [50.83, 3.26],
+  "Leeuwarden": [53.2, 5.8], "Leiden": [52.16, 4.49], "Leuven": [50.88, 4.7], "Luik": [50.63, 5.57], "Maastricht": [50.85, 5.69],
+  "Mechelen": [51.03, 4.48], "Mons": [50.45, 3.95], "Namen": [50.47, 4.87], "Nijvel": [50.6, 4.33], "Oostende": [51.23, 2.92],
+  "Puurs": [51.07, 4.29], "Rotterdam": [51.92, 4.48], "Schoorl": [52.7, 4.69], "Tessenderlo": [51.07, 5.09], "Tilburg": [51.56, 5.09],
+  "Turnhout": [51.32, 4.94], "Utrecht": [52.09, 5.12], "Venlo": [51.37, 6.17], "Zandvoort": [52.37, 4.53], "Zeeland": [51.6, 3.7],
+  "Zwolle": [52.51, 6.09]
+};

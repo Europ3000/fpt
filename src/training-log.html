@@ -135,16 +135,22 @@
   <section class="panel settings friends" id="friends" hidden>
     <h2>Delen</h2>
     <div id="frShare"></div>
-    <p class="note">Deel je schema's en doelen met vrienden. Met het oogje kies je wat ze zien en wat niet. Tik op WhatsApp en kies daar met wie je deelt; er gaat niets naar een server.</p>
-    <div id="frHype"></div>
-    <div class="ev-sec" id="evSec"></div>
-    <div id="frList"></div>
-    <div id="frInbox"></div>
-    <div class="links" id="linksSec" hidden>
-      <h3>Gekoppelde apps</h3>
+    <details class="fold links" id="linksSec" hidden>
+      <summary><h3>Gekoppelde apps</h3></summary>
       <p class="note">Stuur je trainingen na Einde training vanzelf door naar je andere sport-apps.</p>
       <div id="linksBox"></div>
-    </div>
+    </details>
+    <details class="fold" id="hypeFold" open>
+      <summary><h3>Challenges en jaaroverzicht</h3></summary>
+      <div id="frHype"></div>
+    </details>
+    <details class="fold" id="evFold">
+      <summary><h3>Evenementen</h3></summary>
+      <div class="ev-sec" id="evSec"></div>
+    </details>
+    <p class="note fr-intro">Deel je schema's en doelen met vrienden. Met het oogje kies je wat ze zien en wat niet. Tik op WhatsApp en kies daar met wie je deelt; er gaat niets naar een server.</p>
+    <div id="frList"></div>
+    <div id="frInbox"></div>
     <div class="entry-row"><button class="save" type="button" id="friendsClose">Klaar</button></div>
   </section>
 
@@ -952,6 +958,7 @@
 <script src="js/backup-install.js"></script>
 <script src="js/events-data.js"></script>
 <script src="js/events.js"></script>
+<script src="js/own-chal.js"></script>
 <script src="js/friends.js"></script>
 <script src="js/move.js"></script>
 <script src="js/account.js"></script>

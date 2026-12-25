@@ -33,6 +33,8 @@
 			</array>
 		</dict>
 	</array>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>FPT gebruikt je locatie alleen om evenementen in je buurt eerst te tonen. Ze blijft op je toestel.</string>
 	<key>NSHealthShareUsageDescription</key>
 	<string>FPT leest je gewicht en je trainingen uit Gezondheid en zet ze in je logboek.</string>
 	<key>NSHealthUpdateUsageDescription</key>

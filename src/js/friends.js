@@ -84,7 +84,7 @@ function renderFriends(){
   if (inbox.some(x => !x.seen)){ inbox.forEach(x => { x.seen = true; }); savePrefs(); }
   friendsBadge();
 }
-const friendsBadge = () => $("friendsBtn").classList.toggle("has-new", (prefs.fromFriends || []).some(x => !x.seen) || !!evWaiting());
+const friendsBadge = () => $("friendsBtn").classList.toggle("has-new", (prefs.fromFriends || []).some(x => !x.seen) || !!evWaiting() || !!ownWaiting());
 function addSharedScheme(x, from){
   const id = "c" + Date.now().toString(36);
   prefs.custom = (prefs.custom || []).concat([{ id, name: `${x.n} (${from})`.slice(0, 60), note: x.note || `Gedeeld door ${from}.`,
@@ -101,10 +101,21 @@ async function shareWithFriends(f, how){
   // no number: WhatsApp opens its own contact list
   window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
 }
+// The folding blocks in Delen: what you opened or closed stays (prefs.folds). An invitation opens its block.
+const FOLDS = { linksSec: false, hypeFold: true, evFold: false };
+function setFolds(){
+  Object.entries(FOLDS).forEach(([id, open]) => {
+    const d = $(id), head = d.querySelector("summary"), set = (prefs.folds || {})[id];
+    d.open = set != null ? set : open;
+    if (head) head.onclick = () => { prefs.folds = Object.assign({}, prefs.folds, { [id]: !d.open }); savePrefs(); };
+  });
+  if (evWaiting()) $("evFold").open = true;
+  if (ownWaiting()) $("hypeFold").open = true;
+}
 function openFriends(){
   $("settings").hidden = true; $("settingsBtn").setAttribute("aria-expanded", false);
   $("friends").hidden = false; $("friendsBtn").setAttribute("aria-expanded", true);
-  renderFriends(); renderLinks(); refreshLinks(); window.scrollTo(0, 0);
+  setFolds(); renderFriends(); renderLinks(); refreshLinks(); window.scrollTo(0, 0);
 }
 function closeFriends(){ $("friends").hidden = true; $("friendsBtn").setAttribute("aria-expanded", false); }
 $("friendsBtn").onclick = () => $("friends").hidden ? openFriends() : closeFriends();
@@ -116,7 +127,7 @@ $("friendsClose").onclick = closeFriends;
     await null;   // the files after this one must have run before Delen can open
     if (!c || c === "old") return void toast("Deze challenge is niet meer open.");
     if ($("welcome").hidden){
-      openFriends();
+      openFriends(); $("hypeFold").open = true;
       // after the browser has put back an earlier scroll position
       setTimeout(() => { const card = document.querySelector(`#frHype [data-chal="${c}"]`); if (card) card.scrollIntoView({ block: "center" }); }, 300);
     }
@@ -131,4 +142,5 @@ $("friendsClose").onclick = closeFriends;
   toast(`${data.from} deelt schema's en doelen met je.`);
 })();
 openEventLink();
+openOwnLink();
 

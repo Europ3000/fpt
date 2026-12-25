@@ -41,7 +41,7 @@
 .share-today .share-row{margin-top:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
 .share-today .share-btn{font-size:.82rem;gap:4px;padding:0 4px}
 /* Events */
-.ev-sec{margin-top:16px;display:grid;gap:10px;scroll-margin-top:100px}
+.ev-sec{margin-top:4px;display:grid;gap:10px;scroll-margin-top:100px}
 .ev-sec h3,.ev-sec .note,.ev-sec .fr-card{margin:0}
 .ev-sec small{display:block;color:var(--muted)}
 .ev-sec b{overflow-wrap:anywhere}
@@ -66,6 +66,13 @@
 .ev-legal{font-size:.8rem}
 .set-data,.links{border-top:1.5px solid var(--line);margin-top:16px;padding-top:4px}
 .links .note{margin:4px 0 6px}
+.fold{border-top:1.5px solid var(--line);margin-top:16px;padding-top:4px}
+.fold>summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px;cursor:pointer;list-style:none}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary h3{margin:0}
+.fold>summary::after{content:"▾";color:var(--muted);transform:rotate(-90deg);transition:transform .15s}
+.fold[open]>summary::after{transform:none}
+.fr-intro{margin-top:16px}
 .lk{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:4px 10px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line)}
 .lk:last-child{border-bottom:0}
 .lk-ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:1.05rem;color:#fff}
@@ -456,7 +463,7 @@ body.rest-each #restBar{display:none}
 .ch-card,.yr-card{display:grid;gap:10px;padding:14px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);margin-top:10px}
 .ch-card.ok{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 10%,var(--card))}
 .yr-card{grid-template-columns:auto 1fr;align-items:center;background:color-mix(in srgb,var(--ember) 9%,var(--card));border-color:color-mix(in srgb,var(--ember) 35%,transparent)}
-.yr-card .save{grid-column:1/-1}
+.yr-card .save{grid-column:2;justify-self:start;width:auto;min-height:36px;padding:0 16px;border-radius:999px;font-size:.88rem;box-shadow:none}
 .yr-card .note{margin:2px 0 0}
 .ch-top{display:flex;gap:12px;align-items:center}
 .ch-top>div{display:grid;gap:2px;min-width:0}
@@ -472,6 +479,10 @@ body.rest-each #restBar{display:none}
 .ch-dots i{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);box-sizing:border-box}
 .ch-dots i.on{background:var(--teal);border-color:var(--teal)}
 .ch-no{margin-top:6px}
+.ch-card .label{margin:0}
+.own-new{margin-top:10px}
+.ev-near{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:.88rem}
+.ev-near select{font:inherit;min-height:42px;max-width:100%;padding:0 10px;border:1.5px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink)}
 .ch-won{display:flex;flex-wrap:wrap;gap:8px}
 .ch-won button{font:inherit;color:var(--ink);display:grid;justify-items:center;gap:2px;padding:10px 12px;border:1.5px solid var(--teal);border-radius:14px;background:var(--card);cursor:pointer}
 .ch-won span{font-size:1.6rem;line-height:1.2}
