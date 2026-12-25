@@ -33,7 +33,7 @@ button.ex-head{cursor:pointer}
 /* the actions under a set: one button that stands out, the rest quiet text */
 .entry-row.acts{flex-wrap:wrap;justify-content:center;column-gap:28px;row-gap:2px}
 .ex-body > .entry-row.acts .save{order:-1;flex:1 0 100%}
-.ex-body > .entry-row.acts .ghost{border:0;min-height:40px;padding:0 8px;font-size:.9rem}
+.ex-body > .entry-row.acts .ghost{border:0;min-height:40px;padding:0 8px;font-size:.9rem;color:color-mix(in srgb,var(--ember) 65%,var(--muted))}
 .ex-body > .entry-row.acts .done-btn{color:var(--teal)}
 .how[open]{display:flex;flex-direction:column;gap:8px}
 .progress{display:flex;flex-direction:column;gap:6px}
