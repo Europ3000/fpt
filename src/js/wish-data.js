@@ -91,12 +91,9 @@ const WISH_EX = [
   ["💪", "Spieren opbouwen", "Ik wil 4 dagen per week trainen om spieren op te bouwen."],
   ["⚖️", "Afvallen", "Ik wil afvallen en me fitter voelen, 3 dagen per week."],
   ["🏃", "Beter lopen", "Ik wil mijn loopconditie verbeteren en combineren met enkele kracht-, core- en stretchoefeningen."],
+  ["🏅", "Marathontraining", "Ik train voor een marathon en wil 4 dagen per week lopen, met wat kracht."],
   ["❤️", "Gezond blijven", "Ik wil gezond blijven met wandelen en kracht, 3 dagen per week."],
   ["🏠", "Thuis beginnen", "Ik ben beginner en wil thuis kracht trainen zonder materiaal, met wat core."],
   ["🧘", "Soepel en minder stress", "Ik wil soepeler worden met yoga en minder stress door ademhaling."],
-  // the last field: a complaint, under "Of revalideren van een klacht"
-  ["🩹", "Lage rugpijn", "Ik heb last van lage rugpijn en wil weer pijnvrij wandelen.", 1],
-  ["🦵", "Kniepijn", "Ik heb kniepijn en wil weer pijnvrij fietsen.", 1],
-  ["💻", "Nekpijn", "Ik heb nekpijn van het bureauwerk en wil ook stretchen.", 1],
-  ["🦶", "Enkelverstuiking", "Ik heb pijn aan mijn enkel na een verstuiking en wil weer kunnen sporten.", 1]
+  ["🩹", "Lage rugpijn", "Ik heb last van lage rugpijn en wil weer pijnvrij wandelen."],
 ];

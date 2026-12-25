@@ -4056,14 +4056,11 @@ const WISH_EX = [
   ["💪", "Spieren opbouwen", "Ik wil 4 dagen per week trainen om spieren op te bouwen."],
   ["⚖️", "Afvallen", "Ik wil afvallen en me fitter voelen, 3 dagen per week."],
   ["🏃", "Beter lopen", "Ik wil mijn loopconditie verbeteren en combineren met enkele kracht-, core- en stretchoefeningen."],
+  ["🏅", "Marathontraining", "Ik train voor een marathon en wil 4 dagen per week lopen, met wat kracht."],
   ["❤️", "Gezond blijven", "Ik wil gezond blijven met wandelen en kracht, 3 dagen per week."],
   ["🏠", "Thuis beginnen", "Ik ben beginner en wil thuis kracht trainen zonder materiaal, met wat core."],
   ["🧘", "Soepel en minder stress", "Ik wil soepeler worden met yoga en minder stress door ademhaling."],
-  // the last field: a complaint, under "Of revalideren van een klacht"
-  ["🩹", "Lage rugpijn", "Ik heb last van lage rugpijn en wil weer pijnvrij wandelen.", 1],
-  ["🦵", "Kniepijn", "Ik heb kniepijn en wil weer pijnvrij fietsen.", 1],
-  ["💻", "Nekpijn", "Ik heb nekpijn van het bureauwerk en wil ook stretchen.", 1],
-  ["🦶", "Enkelverstuiking", "Ik heb pijn aan mijn enkel na een verstuiking en wil weer kunnen sporten.", 1]
+  ["🩹", "Lage rugpijn", "Ik heb last van lage rugpijn en wil weer pijnvrij wandelen."],
 ];
 // ---------- "Wat brengt je hier?" (tour): from an answer in your own words to routines on weekdays ----------
 // Everything happens on this device: a word list per language (wish-data.js), no server and no AI service.
@@ -4229,7 +4226,7 @@ function wlGate(){
 }
 function renderWish(){
   const typed = !!$("wlWish").value.trim(), { on, off } = wlPlan, show = typed || on.length > 0;
-  $("wlExs").innerHTML = WISH_EX.map(([e, name, , kine], i) => (kine && !WISH_EX[i - 1][3] ? `<p class="note">Of revalideren van een klacht:</p>` : "") + `<button type="button" class="chip" data-e="${i}"><span aria-hidden="true">${e}</span> <span>${esc(name)}</span></button>`).join("");
+  $("wlExs").innerHTML = WISH_EX.map(([e, name], i) => `<button type="button" class="chip" data-e="${i}"><span aria-hidden="true">${e}</span> <span>${esc(name)}</span></button>`).join("");
   $("wlExs").querySelectorAll("[data-e]").forEach(b => b.onclick = () => { $("wlWish").value = tr(WISH_EX[+b.dataset.e][2]); wlWishRead(); });
   $("wlExBox").hidden = show; $("wlGot").hidden = !show; $("wlWishClear").hidden = !typed;
   $("wlGotT").textContent = on.length || off.length ? "Dit haalt FPT eruit. Klopt iets niet? Tik het aan of uit." : "Wat wil je doen?";

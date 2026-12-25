@@ -162,7 +162,7 @@ function wlGate(){
 }
 function renderWish(){
   const typed = !!$("wlWish").value.trim(), { on, off } = wlPlan, show = typed || on.length > 0;
-  $("wlExs").innerHTML = WISH_EX.map(([e, name, , kine], i) => (kine && !WISH_EX[i - 1][3] ? `<p class="note">Of revalideren van een klacht:</p>` : "") + `<button type="button" class="chip" data-e="${i}"><span aria-hidden="true">${e}</span> <span>${esc(name)}</span></button>`).join("");
+  $("wlExs").innerHTML = WISH_EX.map(([e, name], i) => `<button type="button" class="chip" data-e="${i}"><span aria-hidden="true">${e}</span> <span>${esc(name)}</span></button>`).join("");
   $("wlExs").querySelectorAll("[data-e]").forEach(b => b.onclick = () => { $("wlWish").value = tr(WISH_EX[+b.dataset.e][2]); wlWishRead(); });
   $("wlExBox").hidden = show; $("wlGot").hidden = !show; $("wlWishClear").hidden = !typed;
   $("wlGotT").textContent = on.length || off.length ? "Dit haalt FPT eruit. Klopt iets niet? Tik het aan of uit." : "Wat wil je doen?";
