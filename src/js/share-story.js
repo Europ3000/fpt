@@ -862,8 +862,9 @@ const storyStyleNow = () => {
 };
 const STORY_FAMS = [["retro", "Retro"], ["plain", "Standaard"], ["future", "Future"]];
 // One frame in either format; k scales it down for the small previews.
+// `style` is a key of STORY_STYLES or something with its own draw (the year film, story format only).
 function storyFrame(x, fmt, style, t, d, A, k = 1){
-  const draw = STORY_STYLES[style].draw;
+  const draw = (style.draw ? style : STORY_STYLES[style]).draw;
   x.setTransform(k, 0, 0, k, 0, 0);
   if (fmt !== "post"){ draw(x, t, d, A); return; }
   const [W, H] = STORY_FMTS.post, sc = (H - 70) / STORY_H, cw = STORY_W * sc, ch = STORY_H * sc, cx = (W - cw) / 2, cy = 35;
@@ -882,7 +883,7 @@ function storyFrame(x, fmt, style, t, d, A, k = 1){
   x.save(); roundRect(x, cx, cy, cw, ch, 34); x.clip(); x.drawImage(off, cx, cy, cw, ch); x.restore();
 }
 // Plays the animation in real time on a hidden canvas and records it.
-async function recordStory(style, fmt, d, A, onTick){
+async function recordStory(style, fmt, d, A, onTick, dur = STORY_DUR){
   const mime = storyMime(); if (!mime) throw new Error("norec");
   const [W, H] = STORY_FMTS[fmt], c = document.createElement("canvas"); c.width = W; c.height = H;
   const x = c.getContext("2d");
@@ -891,18 +892,18 @@ async function recordStory(style, fmt, d, A, onTick){
   rec.ondataavailable = e => { if (e.data && e.data.size) parts.push(e.data); };
   const stopped = new Promise(res => { rec.onstop = res; });
   rec.start(250);
-  const total = STORY_DUR + STORY_HOLD, t0 = performance.now();
+  const total = dur + STORY_HOLD, t0 = performance.now();
   await new Promise(res => {
-    const step = () => { const t = (performance.now() - t0) / 1000; storyFrame(x, fmt, style, Math.min(t, STORY_DUR), d, A); onTick(Math.max(1, Math.ceil(total - t))); if (t < total) requestAnimationFrame(step); else res(); };
+    const step = () => { const t = (performance.now() - t0) / 1000; storyFrame(x, fmt, style, Math.min(t, dur), d, A); onTick(Math.max(1, Math.ceil(total - t))); if (t < total) requestAnimationFrame(step); else res(); };
     requestAnimationFrame(step);
   });
   rec.stop(); await stopped; stream.getTracks().forEach(k => k.stop());
   const type = mime.split(";")[0];
   return { blob: new Blob(parts, { type }), ext: type === "video/mp4" ? "mp4" : "webm", type };
 }
-async function storyPhoto(style, fmt, d, A){
+async function storyPhoto(style, fmt, d, A, at = STORY_DUR){
   const [W, H] = STORY_FMTS[fmt], c = document.createElement("canvas"); c.width = W; c.height = H;
-  storyFrame(c.getContext("2d"), fmt, style, STORY_DUR, d, A);
+  storyFrame(c.getContext("2d"), fmt, style, at, d, A);
   return new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error("png")), "image/png"));
 }
 // Phone share sheet when it can take the file, otherwise save it.
@@ -915,7 +916,7 @@ async function shareOrSave(file, okMsg){
 }
 const FMT_NOTE = { story: "Vult het hele scherm in je Instagram-verhaal.", post: "Past zonder bijsnijden in je Instagram-feed. Ook handig als foto bij je Strava-activiteit." };
 async function shareStory(out, sm){
-  const d = storyData(sm), dpr = Math.min(2, window.devicePixelRatio || 1), cwid = Math.round(108 * dpr);
+  const d = sm.story || storyData(sm), dpr = Math.min(2, window.devicePixelRatio || 1), cwid = Math.round(108 * dpr);
   const chOf = f => Math.round(cwid * STORY_FMTS[f][1] / STORY_FMTS[f][0]);
   let style = storyStyleNow(), fmt = STORY_FMTS[lsGet("ppl.storyFmt", "story")] ? lsGet("ppl.storyFmt", "story") : "story", video = null;
   out.hidden = false;

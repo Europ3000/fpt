@@ -53,6 +53,7 @@ function cleanShare(o){
   return { from: S(o.from, 40).trim() || "Een vriend", d: day(o.d) || today(), s: sch, g: goals, seen: false };
 }
 function renderFriends(){
+  renderHype();
   // your last workout, ready for Instagram or Strava
   const lastDone = Object.keys(log).sort().reverse().find(d => Object.keys(log[d].ex || {}).length || (log[d].cardio || []).length);
   $("frShare").innerHTML = lastDone ? `<section class="share-today"><p class="label">Deel je training</p><p class="note">${esc(longDate(lastDone))} · ${esc(daySummary(lastDone).title)}</p>
@@ -109,6 +110,13 @@ $("friendsBtn").onclick = () => $("friends").hidden ? openFriends() : closeFrien
 $("friendsClose").onclick = closeFriends;
 // Opening a shared link: keep what a friend shared under Vrienden → Gedeeld met jou.
 (async () => {
+  if (/^#chal=/.test(location.hash)){
+    const c = readChalLink(location.hash); try { history.replaceState(null, "", location.pathname + location.search); } catch {}
+    await null;   // the files after this one must have run before Delen can open
+    if (!c || c === "old") return void toast("Deze challenge is niet meer open.");
+    if ($("welcome").hidden) openFriends();
+    return void toast("Een vriend daagt je uit. Doe je mee?");
+  }
   const m = /^#share=([A-Za-z0-9_-]{2,60000})$/.exec(location.hash); if (!m) { friendsBadge(); return; }
   try { history.replaceState(null, "", location.pathname + location.search); } catch {}
   let data = null; try { data = cleanShare(await unpackShare(m[1])); } catch {}

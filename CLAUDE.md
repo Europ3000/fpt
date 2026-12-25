@@ -198,6 +198,15 @@ Phone-first training app (Dutch source text, translated in the page to 13 more l
   training). The tour does not go past `kies` without both (`wlReady`), only Overslaan does. Finishing or skipping ends on Vandaag
   (`obStart`); Start training there starts the session. Keep both in line with the app when a tab, block or button changes.
 
+## Hypes: jaaroverzicht en challenge (`src/js/hype.js`)
+
+- "Jouw FPT-jaar" (`openYear`): from 15 December to 31 January (`yearNow`), with at least `YEAR_MIN` trainings. `yearData` counts, `yearFilm(o, fam)`
+  gives an object with `draw`/`dur` that `storyFrame`, `recordStory` and `storyPhoto` take in place of a style key; `yearStory` puts the same
+  numbers in the shape of a training for the twelve styles (`shareStory(out, { date, story })`). Rehab exercises (`KINE_EX`) are never named in it.
+- Challenge of the month: `CHAL` has one theme per month (returns every year), you pick 8, 12 or 16 training days. `prefs.chal["2027-01"] = {n, at}`;
+  progress and badges are worked out from `log`. `#chal=2027-01.12` is the invitation: it only fills in the number, joining is a tap.
+- Shown in Delen (`renderHype`) and on Vandaag (`hypeToday`, blocks `year` and `chal`). Nothing goes to a server. Tests: `tests/hype.test.js`.
+
 ## Tip van de dag
 
 - `src/js/daily-tip-data.js`: `GENERAL_TIPS` (everyone; third field `"gym"` = only with weights, `"adult"` = not under 18) and `FOR_TIPS`, keyed by

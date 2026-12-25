@@ -33,6 +33,7 @@ function renderToday(){
   $("todayView").innerHTML = `
     <div class="hello"><h2>${hello}</h2><p class="note">${esc(longDate(today()))}</p></div>
     <div class="mods" id="todayMods">
+      ${hypeToday()}
       <section class="panel mod next-card" data-mod="next">
         ${modHead(inWorkout() ? "Huidige training" : "Volgende training")}
         <div class="mod-body">
@@ -64,6 +65,7 @@ function renderToday(){
 
   setupModulesIn("todayMods", "todayOrder", "todayClosed");
   wireTip(s, idx);
+  wireHype();
   $("startBtn").onclick = () => { if (fx && fx.scheme.id !== view.scheme) view = { scheme: s.id, day: idx, home: homeFor(s) }; else view.day = idx; lsSet(LS_VIEW, view); showPage("train"); render(); if (inWorkout()) scrollToExercise(); else showExercise(true); };
   $("toWeek").onclick = () => { showPage("plan"); openTrainMod("week"); };
   $("todayView").querySelectorAll(".wk-plan [data-date]").forEach(b => b.onclick = () => { showPage("plan"); selectDay(b.dataset.date, "wk"); openTrainMod("week"); });
