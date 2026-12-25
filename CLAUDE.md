@@ -208,7 +208,7 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
   The picture (`.op-scene`, inline SVG 1600×900 in `training-log.html`): running track, hills and a path to the flag. A phone shows only x 590–1010.
   `wlGo` sets `--p` (0–1, how far you are in the tour): the sun climbs and the layers shift. After the film `filmEnd` brings it back (`filmScene`).
 - `showWelcome(true)` ("Uitleg opnieuw tonen", in Instellingen and on top of the Samenvatting) is the full tour of 19 slides, from the
-  welcome slide on; the first start (language, welcome slide with the four tabs and "Uitleg overslaan", 11 slides in all) skips those in `WL_MORE` (`src/js/welcome.js`). `SUMMARY` (`src/js/share-strava.js`)
+  welcome slide on; the first start (language, welcome slide with the four tabs and "Uitleg overslaan", 10 slides in all) skips those in `WL_MORE` (`src/js/welcome.js`). `SUMMARY` (`src/js/share-strava.js`)
   holds the points of the Samenvatting. Slides `vbpush` (the overview of routines in small, `wlOverview`: a dot picks Push / Pull, tapping around sets nothing)/`vbyoga`/`vbkine` are examples. Keep both in line with the app when a tab, block or button changes.
 - `https://fptfit.app/#welkom` (Instellingen → Welkomstdia's bekijken) always opens the slides of a new visitor. With data on the device the head script swaps
   `localStorage`/`sessionStorage` for an empty one in memory (`window.FPT_TOUR`), so nothing is read, written or synced; `closeWelcome` reloads your own app.
