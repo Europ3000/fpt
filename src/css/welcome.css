@@ -8,13 +8,19 @@
 .welcome-schemes{display:flex;flex-wrap:wrap;gap:8px}
 /* Opening screen of a new device: covers the page from the first paint and stays behind the tour (html.first, set in the head).
    A photo of two runners resting on the track (src/img/welcome.jpg, free licence with credit), always the same, whatever the style or
-   theme. It fills the screen; the green only shows until it is loaded. first-go = the tour is ready, first-out = closing. */
+   theme. The green only shows until it is loaded. first-go = the tour is ready, first-out = closing. */
 .opening{display:none}
 .first .opening{position:fixed;inset:0;z-index:29;display:grid;place-items:center;overflow:hidden;color:#fdf3dc;background:#15803d}
-.op-photo{position:absolute;inset:0;background:url(welcome.jpg) 43% 50%/cover no-repeat;animation:op-show .6s both}
-/* an upright screen shows only part of the width: the photo slides slowly from one runner to the other and back */
-@media (max-aspect-ratio:1/1){.op-photo{animation:op-show .6s both,op-pan 14s 1s ease-in-out infinite alternate both}}
-@keyframes op-pan{from{background-position:17% 50%}to{background-position:76% 50%}}
+.op-photo{position:absolute;inset:0;animation:op-show .6s both}
+.op-photo::before,.op-photo::after{content:"";position:absolute;inset:0;background:url(welcome.jpg) 43% 50%/cover no-repeat}
+.op-photo::before{display:none}
+/* upright: zoomed out so both runners are in view, high on the screen (the languages sit below the faces);
+   above and under it the same photo, blurred */
+@media (max-aspect-ratio:1/1){
+  .op-photo::before{display:block;inset:-40px;filter:blur(18px)}
+  .op-photo::after{inset:auto;top:calc(7% + env(safe-area-inset-top,0px));left:-11%;width:122%;aspect-ratio:3/2;
+    -webkit-mask-image:linear-gradient(transparent,#000 9%,#000 80%,transparent);mask-image:linear-gradient(transparent,#000 9%,#000 80%,transparent)}
+}
 .op-credit{position:absolute;left:8px;bottom:max(2px,env(safe-area-inset-bottom,0px));font-size:.62rem;line-height:1.2;color:#fff;text-shadow:0 0 4px #000,0 0 2px #000}
 .op-mid{position:relative;display:flex;flex-direction:column;align-items:center;gap:22px;padding:24px;margin-bottom:6vh}
 .op-logo{width:min(58vw,250px);height:auto;filter:drop-shadow(0 10px 18px rgba(5,40,18,.35));animation:op-pop .6s cubic-bezier(.2,1.3,.4,1) both}
@@ -37,7 +43,7 @@
 @keyframes op-show{from{opacity:0}}
 @keyframes op-hide{to{opacity:0;visibility:hidden}}
 @keyframes op-card{from{opacity:0;visibility:hidden;transform:translateY(24px)}to{opacity:1;visibility:visible;transform:none}}
-@media (prefers-reduced-motion:reduce){.opening .op-photo{animation:none}.opening *{animation-duration:.01s!important;transition:none!important}.first-go .welcome{animation-name:op-show}}
+@media (prefers-reduced-motion:reduce){.opening *{animation-duration:.01s!important;transition:none!important}.first-go .welcome{animation-name:op-show}}
 /* Welcome presentation */
 .welcome{background:color-mix(in srgb,#1b1510 62%,transparent);backdrop-filter:blur(3px);grid-template-columns:minmax(0,440px);justify-content:center}
 .wl,.wl-view{min-width:0;width:100%}
