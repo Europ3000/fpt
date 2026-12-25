@@ -157,11 +157,12 @@ function wlWishRead(){
   renderWish();
 }
 function wlGate(){
-  const sl = wlSlides()[wlAt], here = !wlReplay && !!sl && sl.dataset.wl === "kies", typed = !!$("wlWish").value.trim(), { r, on, days } = wlPlan;
-  $("wlNext").disabled = here && !wlReady();
+  const sl = wlSlides()[wlAt], here = !!sl && sl.dataset.wl === "kies", typed = !!$("wlWish").value.trim(), { r, on, days } = wlPlan;
+  $("wlNext").disabled = here && !wlReplay && !wlReady();
+  if (here && wlReplay) $("wlNext").textContent = wlReady() ? "Stel mijn week in" : "Volgende";
   const left = here && wlReady() ? wlWeekOf().left : [];
   const msg = !here ? "" : r.op ? "Na een operatie, breuk of scheur kies je je oefeningen samen met je kinesitherapeut. Je vindt de programma's later in Training → Wissel → Kinetherapie."
-    : !typed && !on.length ? (wlAsk ? "Typ iets of tik een voorbeeld aan." : "Typ iets of tik een voorbeeld aan. Liever niet? Tik bovenaan op Overslaan.")
+    : !typed && !on.length ? (wlReplay ? "Typ iets of tik een voorbeeld aan, of ga verder met Volgende." : wlAsk ? "Typ iets of tik een voorbeeld aan." : "Typ iets of tik een voorbeeld aan. Liever niet? Tik bovenaan op Overslaan.")
     : !on.length ? "Dat herkent FPT nog niet. Tik hierboven aan wat je wil doen."
     : !days.length ? "Kies minstens één dag."
     : left.length ? `Niet alles past in je week: ${left.map(k => tr(wishLabel(k))).join(", ")}. Kies een dag erbij.` : "";

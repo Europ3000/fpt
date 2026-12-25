@@ -3748,7 +3748,7 @@ function wlOvPlay(on){
 $("wlOvCats").addEventListener("click", e => { const b = e.target.closest("[data-c]"); if (!b) return; clearTimeout(wlOvT); wlOvCat = b.dataset.c; wlOvAll = false; wlOvId = ""; wlOverview(); });
 $("wlOv").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; clearTimeout(wlOvT); if (b.dataset.id) wlOvId = b.dataset.id; else wlOvAll = true; wlOverview(); });
 function wlDemos(slide){
-  wlOvPlay(slide.dataset.wl === "vbpush");
+  wlOvPlay(slide.dataset.wl === "vbpush"); tryStart(slide.dataset.wl === "oefenset");
   document.querySelector(".wl").classList.toggle("see", slide.dataset.wl === "lang");   // the first card lets the picture behind it through
   demoLive.forEach(d => { if (d.el.classList.contains("wl-demo")) demoLive.delete(d); });
   const box = slide.querySelector(".wl-demo");
@@ -3791,10 +3791,11 @@ function renderLangSlide(){
 // First open: language, then a welcome slide (swipe on or skip), the tabs, three examples, "Wat brengt je hier?" (wish.js), the film
 // that sets up your week in the app itself (tour-film.js), your week, sets, muscles, looks, then your profile with the start button.
 // The film shows how to pick and plan a routine, so the slides about that are only in the full tour.
-// "Uitleg opnieuw tonen" (Instellingen, and on top of the Samenvatting) is the full tour: it opens on the same welcome slide (no
-// language choice) and has extra slides (WL_MORE) on the features and the planning tools. The first start stays short.
-const WL_SKIP = ["summary", "inzicht", "goal", "start"], WL_MORE = ["schema", "sets", "planning", "knoppen", "eigen", "oefening", "meer", "volgen", "kalender", "vast", "doelen", "gegevens"];
-const WL_SKIP_FIRST = [...WL_SKIP, ...WL_MORE], WL_SKIP_REPLAY = ["lang", "kies", "klaar", ...WL_SKIP];   // the replay leaves your scheme and planning alone
+// The full tour (#uitleg) has all of these and the extra slides of WL_MORE, in chapters (tutorial.js). The first start stays short.
+const WL_SKIP = ["summary", "inzicht", "goal", "start"];
+const WL_MORE = ["inhoud", "app", "tekens", "woorden", "leesbaar", "schema", "eerste", "oefenset", "sets", "zwaar", "knoppen", "meldrust", "foutje", "planning", "eigen", "oefening", "meer", "volgen",
+  "kalender", "vast", "doelen", "beginscherm", "gegevens", "nieuw", "hulp"];
+const WL_SKIP_FIRST = [...WL_SKIP, ...WL_MORE], WL_SKIP_REPLAY = NATIVE ? [...WL_SKIP, "beginscherm"] : WL_SKIP;
 let wlReplay = false, wlAsk = false;   // wlAsk: only the trainer's question again, opened from Planning (trainerAsk)
 const wlSex = () => $("wSex").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === sexOf()));
 const wlSlides = () => [...document.querySelectorAll(".wl-slide")].filter(sl => !sl.hidden);
@@ -3811,6 +3812,8 @@ function showWelcome(replay, ask){
   });
   const pr = prefs.profile || {}, kg0 = latestBw();
   birthShow("wBirth", pr.birth); $("wAgeNote").textContent = ageNote(pr); $("wHeight").value = heightShown(pr.height); $("wHeightIn").value = inchShown(pr.height); $("wHeightIn").parentElement.hidden = !isImp(); $("wHUnit").textContent = isImp() ? "ft" : "cm"; $("wHeight").placeholder = isImp() ? "5" : "178"; $("wWeight").value = kg0 ? fmt(toU(kg0)) : ""; $("wWUnit").textContent = U(); wlSex();
+  if (wlReplay) bookOrder();
+  if (NATIVE) document.querySelectorAll(".wl-slide [data-web]").forEach(x => { x.hidden = true; });   // no browser around the app
   $("obGo").hidden = wlReplay;   // the first open ends on the profile: start from there
   $("wlLogo").innerHTML = document.querySelector(".brand .logo").outerHTML;
   $("wlIntro").textContent = wlReplay ? "Dit is de volledige uitleg, met alle functies en planningstools." : "Eén app voor je hele training, in vier tabbladen.";
@@ -3845,8 +3848,10 @@ function wlGo(i){
   wlAt = Math.max(0, Math.min(n - 1, i));
   $("opening").style.setProperty("--p", n > 1 ? (wlAt / (n - 1)).toFixed(3) : 0);   // the sun in the opening screen climbs with you
   // Past "Wat brengt je hier?" only with an answer, and through the film (once per week it sets up); swiping and the arrow keys too.
-  const kies = slides.findIndex(sl => sl.dataset.wl === "kies"), film = !wlReplay && !wlAsk && kies >= 0 && wlAt > kies && wlReady() && filmSeen !== wlSig();
-  if (!wlReplay && kies >= 0 && (film || !wlReady())) wlAt = Math.min(wlAt, kies);
+  // The full tour does not ask an answer: "Je week staat klaar" is only there once you gave one.
+  if (wlReplay && slides[wlAt].dataset.wl === "klaar" && !wlReady()) wlAt += wlAt >= was ? 1 : -1;
+  const kies = slides.findIndex(sl => sl.dataset.wl === "kies"), film = !wlAsk && kies >= 0 && (wlReplay ? slides[wlAt].dataset.wl === "klaar" : wlAt > kies) && wlReady() && filmSeen !== wlSig();
+  if (kies >= 0 && (film || (!wlReplay && !wlReady()))) wlAt = Math.min(wlAt, kies);
   if (slides[wlAt].dataset.wl === "klaar") renderDone();
   if (slides[wlAt].dataset.wl === "start") welcomeSchemeList();   // follows the goal picked a few slides earlier
   wlLook(slides[wlAt].dataset.wl === "weergave");
@@ -3860,9 +3865,10 @@ function wlGo(i){
   $("wlBack").hidden = !wlAt;
   const id = slides[wlAt].dataset.wl, last = wlAt === n - 1;
   $("welcomeSkip").style.visibility = id === "lang" || (last && wlReplay) ? "hidden" : "";   // first pick a language
-  $("welcomeSkip").textContent = wlAsk ? "Annuleren" : "Overslaan";
+  $("welcomeSkip").textContent = wlAsk ? "Annuleren" : wlReplay ? "Stoppen" : "Overslaan";
   $("wlNext").hidden = last && !wlReplay && !wlAsk;   // the first open ends with its own start button
   $("wlNext").textContent = last ? (wlAsk ? "Zet in mijn planning" : "Klaar") : id === "kies" && !wlAsk ? "Stel mijn week in" : "Volgende";
+  $("wlMenu").hidden = true; if (wlReplay) bookBar(id, last);
   wlGate();
   if (wlAt !== was) $("welcome").scrollTop = 0;   // a new slide starts at its top
   if (film) filmStart();
@@ -3875,8 +3881,8 @@ function openingDone(now){
 }
 // From Planning only the last button (done) puts the new week in place; every other way out leaves your planning as it was.
 function closeWelcome(done){
-  if (location.hash === "#welkom") try { history.replaceState(null, "", location.pathname + location.search); } catch {}
-  if (window.FPT_TOUR) return location.reload();   // the slides from the link #welkom: back to your own app and data
+  if (["#welkom", "#uitleg"].includes(location.hash)) try { history.replaceState(null, "", location.pathname + location.search); } catch {}
+  if (window.FPT_TOUR) return location.reload();   // the slides from the link #welkom or #uitleg: back to your own app and data
   if (wlAsk && done !== true) wlEmpty(); wlAsk = false; openingDone(); wlLook(false); $("welcome").hidden = true; wlApply(); if (!lsGet("ppl.welcomed", false) || !(prefs.dev || {})["ppl.welcomed"]) devSet("ppl.welcomed", true); }
 // "Over jou": the answers go through the same saving as the profile in Instellingen.
 $("wHeightIn").addEventListener("change", () => $("wHeight").dispatchEvent(new Event("change")));
@@ -3886,17 +3892,17 @@ $("wlBack").onclick = () => wlGo(wlAt - 1);
 $("wSex").onclick = e => { const b = e.target.closest("button"); if (!b) return; $("pSex").querySelector(`[data-v="${b.dataset.v}"]`).click(); wlSex(); };
 // Overslaan: the first open still ends on Vandaag (with Push / Pull if nothing was chosen), the replay just closes.
 // fptfit.app/#welkom, also from tourChoice: the slides of a new visitor (the script in the head keeps your data out of it)
-addEventListener("hashchange", () => { if (location.hash === "#welkom") location.reload(); });
+addEventListener("hashchange", () => { if (["#welkom", "#uitleg"].includes(location.hash)) location.reload(); });
 // "Uitleg opnieuw tonen": first choose which one, the slides of a new visitor or the full tour.
 function tourChoice(){
   const sh = $("shareSheet");
   sh.setAttribute("aria-label", "Uitleg opnieuw tonen");
   sh.querySelector(".ss-body").innerHTML = `<h2>Welke uitleg wil je zien?</h2>
     <button type="button" class="wl-scheme tour-pick" data-short><b>Welkomstdia's</b><small>Kort: wat je ziet als je FPT voor het eerst opent. Je eigen gegevens en planning veranderen niet.</small></button>
-    <button type="button" class="wl-scheme tour-pick" data-full><b>Volledige uitleg</b><small>Langer: alle functies en planningstools, stap voor stap.</small></button>`;
+    <button type="button" class="wl-scheme tour-pick" data-full><b>Volledige uitleg</b><small>Langer: de welkomstdia's en alle functies, rustig uitgelegd in hoofdstukken. Handig als je nieuw bent met de app of je telefoon.</small></button>`;
   sh.hidden = false;
   sh.querySelector("[data-short]").onclick = () => { location.hash = "welkom"; };
-  sh.querySelector("[data-full]").onclick = () => { sh.hidden = true; $("settingsClose").click(); showWelcome(true); };
+  sh.querySelector("[data-full]").onclick = () => { location.hash = "uitleg"; };
 }
 $("welcomeSkip").onclick = () => wlReplay || wlAsk ? closeWelcome() : obStart();
 $("welcome").addEventListener("keydown", e => {
@@ -3974,6 +3980,73 @@ wlTrackEl.addEventListener("touchend", e => {
 wlTrackEl.addEventListener("touchcancel", () => { if (wlDrag){ wlTrackEl.style.transition = ""; wlGo(wlAt); } wlX = null; wlDrag = false; }, { passive: true });
 
 
+// ---------- The full tour ("Volledige uitleg"): chapters, for who is new to the app or to a phone ----------
+// Every slide of a new visitor plus those of WL_MORE, in chapters. It runs on fptfit.app/#uitleg with an empty storage in memory (the
+// script in the head), so also "Wat brengt je hier?", its film and the profile work without touching your own data.
+// [title, what it is about, its slides in order]; a new slide needs a place here (tests/tutorial.test.js).
+const WL_INTRO = ["lang", "hero", "inhoud"];
+const WL_BOOK = [
+  ["De basis", "Hoe de app werkt, de tekens en de woorden", ["app", "tekens", "woorden", "leesbaar", "weergave", "about"]],
+  ["Trainen", "Een routine kiezen en je sets opslaan", ["vbpush", "schema", "eerste", "oefenset", "sets", "zwaar", "knoppen", "meldrust", "foutje", "eigen", "oefening", "meer", "vbkine"]],
+  ["Je week plannen", "Trainingsdagen, kalender en doelen", ["kies", "klaar", "planning", "kalender", "vast", "doelen"]],
+  ["Je vooruitgang", "Grafieken, spieren en je logboek", ["volgen", "spieren"]],
+  ["Hulp en gegevens", "Op je beginscherm, nieuwe telefoon, hulp", ["beginscherm", "gegevens", "nieuw", "hulp"]]
+];
+const wlRead = new Set();   // chapters you reached the end of
+const chapterOf = id => WL_BOOK.findIndex(c => c[2].includes(id));
+// The slides in the order of the book, the rest (not in this tour) after them.
+function bookOrder(){
+  const ids = [...WL_INTRO, ...WL_BOOK.flatMap(c => c[2])], all = [...document.querySelectorAll(".wl-slide")];
+  ids.map(id => all.find(sl => sl.dataset.wl === id)).filter(Boolean).forEach(sl => $("wlTrack").append(sl));
+  document.querySelector(".wl").classList.add("wl-full");
+  document.querySelectorAll("[data-icon]").forEach(s => { s.innerHTML = $(s.dataset.icon).innerHTML; });
+  renderBook(); renderTry();   // already there while you swipe towards them
+}
+function renderBook(){
+  $("wlBook").innerHTML = WL_BOOK.map(([t, sub], i) => `<button type="button" class="wl-scheme" data-ch="${i}"><i aria-hidden="true">${wlRead.has(i) ? "✓" : i + 1}</i><span><b>${esc(t)}</b><small>${esc(sub)}</small></span></button>`).join("");
+  $("wlBook").querySelectorAll("[data-ch]").forEach(b => b.onclick = () => wlGo(wlSlides().findIndex(sl => sl.dataset.wl === WL_BOOK[+b.dataset.ch][2][0])));
+}
+// The bar above and the button below: which chapter, how far, and where Volgende goes.
+function bookBar(id, last){
+  const c = chapterOf(id), ids = c < 0 ? [] : WL_BOOK[c][2], at = ids.indexOf(id);
+  $("wlCount").hidden = c < 0; $("wlMenu").hidden = c < 0;
+  if (c >= 0) $("wlCount").textContent = `${tr(WL_BOOK[c][0])} · ${at + 1} / ${ids.length}`;
+  if (c >= 0 && at === ids.length - 1) wlRead.add(c);
+  $("wlNext").textContent = last ? "Klaar" : c >= 0 && at === ids.length - 1 ? "Volgend hoofdstuk" : "Volgende";
+  if (id === "inhoud") renderBook();
+}
+$("wlMenu").onclick = () => wlGo(wlSlides().findIndex(sl => sl.dataset.wl === "inhoud"));
+
+// "Probeer het zelf": an exercise card to practise on. Two sets with a short rest between them; nothing is logged.
+const TRY_REST = 5;
+let wlTry = { w: 40, r: 8, sets: [], rest: 0 }, wlTryT = 0;
+function tryStart(on){
+  clearInterval(wlTryT); if (!on) return;
+  wlTry = { w: 40, r: 8, sets: [], rest: 0 }; renderTry();
+}
+function renderTry(){
+  const { w, r, sets, rest } = wlTry, n = sets.length, step = (k, d, label, name) => `<button type="button" class="wl-step" data-k="${k}" data-d="${d}" aria-label="${name}">${label}</button>`;
+  $("wlTry").innerHTML = `<b>Bankdrukken</b>
+    ${sets.map((s, i) => `<p class="wl-tried"><span aria-hidden="true">✓</span> <span translate="no">${i + 1}: ${fmt(s.w)} kg × ${s.r}</span></p>`).join("")}
+    ${rest ? `<p class="wl-tryrest"><span>Rust</span> <b translate="no">0:0${rest}</b></p>`
+      : n < 2 ? `<div class="wl-tryrow">${step("w", -2.5, "−2,5", "Lichter")}<b translate="no">${fmt(w)} kg</b>${step("w", 2.5, "+2,5", "Zwaarder")}</div>
+      <div class="wl-tryrow">${step("r", -1, "−1", "Een herhaling minder")}<b translate="no">× ${r}</b>${step("r", 1, "+1", "Een herhaling meer")}</div>
+      <button type="button" class="save" id="wlTrySave">Set ${n + 1} opslaan</button>`
+      : `<button type="button" class="ghost" id="wlTryAgain">Nog eens proberen</button>`}`;
+  $("wlTrySay").textContent = rest ? "Je set is opgeslagen. Nu rust je even; in de app duurt dat langer." : n === 0 ? "Kies met − en + je gewicht en je herhalingen. Tik dan op de knop om je set op te slaan."
+    : n === 1 ? "Je rust is voorbij. Doe hetzelfde voor je tweede set." : "Goed zo! Meer is het niet: set doen, opslaan, rusten.";
+  $("wlTry").querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
+    const { k, d } = b.dataset; wlTry[k] = Math.max(k === "w" ? 2.5 : 1, wlTry[k] + +d); renderTry();
+    $("wlTry").querySelector(`[data-k="${k}"][data-d="${d}"]`).focus({ preventScroll: true });
+  });
+  const save = $("wlTry").querySelector("#wlTrySave"), again = $("wlTry").querySelector("#wlTryAgain");
+  if (save) save.onclick = () => {
+    wlTry.sets.push({ w: wlTry.w, r: wlTry.r });
+    if (wlTry.sets.length < 2){ wlTry.rest = TRY_REST; clearInterval(wlTryT); wlTryT = setInterval(() => { if (!--wlTry.rest) clearInterval(wlTryT); renderTry(); }, 1000); }
+    renderTry();
+  };
+  if (again) again.onclick = () => tryStart(true);
+}
 // ---------- Words behind "Wat brengt je hier?" (tour): what a visitor types, in the 14 languages ----------
 // One cell per language in the order of LANGS (nl;en;fr;es;de;it;pt;ru;zh;ar;hi;tr;id;ja); a row without ";" counts everywhere.
 // Each word is the start of a word ("krachttrain" is found by "kracht"); "!" at the end = exactly that word;
@@ -4232,11 +4305,12 @@ function wlWishRead(){
   renderWish();
 }
 function wlGate(){
-  const sl = wlSlides()[wlAt], here = !wlReplay && !!sl && sl.dataset.wl === "kies", typed = !!$("wlWish").value.trim(), { r, on, days } = wlPlan;
-  $("wlNext").disabled = here && !wlReady();
+  const sl = wlSlides()[wlAt], here = !!sl && sl.dataset.wl === "kies", typed = !!$("wlWish").value.trim(), { r, on, days } = wlPlan;
+  $("wlNext").disabled = here && !wlReplay && !wlReady();
+  if (here && wlReplay) $("wlNext").textContent = wlReady() ? "Stel mijn week in" : "Volgende";
   const left = here && wlReady() ? wlWeekOf().left : [];
   const msg = !here ? "" : r.op ? "Na een operatie, breuk of scheur kies je je oefeningen samen met je kinesitherapeut. Je vindt de programma's later in Training → Wissel → Kinetherapie."
-    : !typed && !on.length ? (wlAsk ? "Typ iets of tik een voorbeeld aan." : "Typ iets of tik een voorbeeld aan. Liever niet? Tik bovenaan op Overslaan.")
+    : !typed && !on.length ? (wlReplay ? "Typ iets of tik een voorbeeld aan, of ga verder met Volgende." : wlAsk ? "Typ iets of tik een voorbeeld aan." : "Typ iets of tik een voorbeeld aan. Liever niet? Tik bovenaan op Overslaan.")
     : !on.length ? "Dat herkent FPT nog niet. Tik hierboven aan wat je wil doen."
     : !days.length ? "Kies minstens één dag."
     : left.length ? `Niet alles past in je week: ${left.map(k => tr(wishLabel(k))).join(", ")}. Kies een dag erbij.` : "";
@@ -13513,7 +13587,7 @@ const obExisting = answeredBefore || obByLink || lsGet("fpt.sb", null) || Object
 if (!obExisting){
   // a new device starts with Push / Pull, whether you watch the film or skip it
   if (localStorage.getItem(LS_VIEW) === null && findScheme(OB_SCHEME)){ view = { scheme: OB_SCHEME, day: 0 }; lsSet(LS_VIEW, view); }
-  showWelcome();
+  showWelcome(window.FPT_TOUR === "uitleg");
   // The tour comes in once the opening screen has been there for a moment (a slow start has already shown it long enough).
   document.documentElement.style.setProperty("--op-wait", Math.max(0, Math.round(1700 - performance.now())) + "ms");
   document.documentElement.classList.add("first-go");

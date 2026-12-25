@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-I3X51A8qpnxikd/2lw7UlUy5XpyfWbhlbxl/f5kQBw8=' 'sha256-UCARhEeBKXtmouTKGVd8IP9VStkEZ/je9oyIc7pQgcA=' 'sha256-0JQCmiK+CqqaUgvdSakDk6zV1GCig2bYIHCcODlZ3W4='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-chBS5ekIkgKsHHMA5Bup6kiXt58ljc+xHoH55lvC3oM=' 'sha256-kGSsNpS76TlXI1RWEEbGIxKRslGN/bf4d/xjOlfFPxM=' 'sha256-LRwb7eIY9rzx/pUHVlRL6ONs8REjCRvLOfCpJD2CLco='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=3d1399143c">
+<link rel="preload" as="script" href="app.js?v=e4f57d97af">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi", "tr", "id", "ja"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=6f53b0b477", "fr": "i18n/fr.js?v=4e39fcecbc", "es": "i18n/es.js?v=e18d09dea1", "de": "i18n/de.js?v=9b27e5b654", "it": "i18n/it.js?v=5129b35b9e", "pt": "i18n/pt.js?v=301165e6e7", "ru": "i18n/ru.js?v=924188de2e", "zh": "i18n/zh.js?v=27097e6848", "ar": "i18n/ar.js?v=a30248dc9d", "hi": "i18n/hi.js?v=93feb6ff6b", "tr": "i18n/tr.js?v=e2ca11a508", "id": "i18n/id.js?v=e44b3cb328", "ja": "i18n/ja.js?v=7d8c81a0c8"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=d44fff04be", "fr": "i18n/fr.js?v=8237f63f0c", "es": "i18n/es.js?v=2dda0f6f4b", "de": "i18n/de.js?v=8c20c16130", "it": "i18n/it.js?v=ff95e811ce", "pt": "i18n/pt.js?v=bc7ea1c8d9", "ru": "i18n/ru.js?v=55845c4dfd", "zh": "i18n/zh.js?v=1175646e43", "ar": "i18n/ar.js?v=3e51ce7f51", "hi": "i18n/hi.js?v=6cb9eb066b", "tr": "i18n/tr.js?v=a1addb873d", "id": "i18n/id.js?v=17aa8a47d3", "ja": "i18n/ja.js?v=e11ebacd26"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -44,13 +44,13 @@ window.FPT_I18N_FILES = {"en": "i18n/en.js?v=6f53b0b477", "fr": "i18n/fr.js?v=4e
   if (t !== "system") h.setAttribute("data-theme", t);
   // A new device: the FPT opening screen (#opening) from the first paint on, until the tour closes (move.js decides for good).
   const known = () => ["ppl.welcomed", "ppl.log", "ppl.records", "fpt.sb"].some(k => (localStorage.getItem(k) || "").length > 2);
-  // #welkom: the welcome slides as a new visitor sees them. The whole page then runs on an empty storage in memory, so your own data,
+  // #welkom: the welcome slides as a new visitor sees them; #uitleg: the full tour (tutorial.js). The whole page then runs on an empty storage in memory, so your own data,
   // login and planning are neither read nor written; closing the tour loads your own app again (closeWelcome).
-  try { if (location.hash === "#welkom" && known()) {
+  try { if (["#welkom", "#uitleg"].includes(location.hash) && known()) {
     const lang = localStorage.getItem("ppl.lang"), mem = () => { const m = new Map(); return { getItem: k => m.has(String(k)) ? m.get(String(k)) : null, setItem: (k, v) => { m.set(String(k), String(v)); }, removeItem: k => { m.delete(String(k)); }, clear: () => m.clear(), key: i => [...m.keys()][i] ?? null, get length() { return m.size; } }; };
     for (const n of ["sessionStorage", "localStorage"]) Object.defineProperty(window, n, { value: mem(), configurable: true });
     if (lang) localStorage.setItem("ppl.lang", lang);
-    window.FPT_TOUR = true; h.setAttribute("data-style", "plain"); h.removeAttribute("data-theme");
+    window.FPT_TOUR = location.hash.slice(1); h.setAttribute("data-style", "plain"); h.removeAttribute("data-theme");
   } } catch {}
   try { if (!known()
     && !/^#(move=|(.*&)?(access_token|error|error_description)=)/.test(location.hash)) h.classList.add("first"); } catch {} })();</script>
@@ -1582,6 +1582,42 @@ body.rest-each #restBar{display:none}
 .ex .ex-nl{color:var(--blue)}
 /* plus and minus for kg and reps */
 .ex .pill{background:var(--blue-soft);border-color:transparent;color:var(--blue)}
+/* the full tour (tutorial.js): larger letters, chapters, the signs of the app and an exercise card to practise on */
+.wl-top{gap:12px}.wl-count{margin-inline-end:auto}
+.wl-full .wl-top .reset{align-self:center;min-height:44px;font-size:.95rem}
+.wl-full .wl-count{font-size:.85rem;letter-spacing:.02em}
+.wl-full .wl-slide p{font-size:1.05rem;line-height:1.4}
+.wl-full .wl-slide .note{font-size:.95rem}
+.wl-full .wl-kicker{display:none}
+.wl-full .wl-list{font-size:1.05rem;line-height:1.4;gap:10px}
+.wl-full .wl-tabs b{font-size:1.05rem}
+.wl-full .wl-hero .wl-tabs li{grid-template-columns:7.6rem minmax(0,1fr)}
+.wl-full .wl-tabs small{font-size:.98rem;line-height:1.4;color:var(--ink)}
+.wl-full .wl-tabs.wl-btns li{grid-template-columns:minmax(0,1fr);gap:5px}
+.wl-full .wl-btns b{justify-self:start;padding:4px 12px}
+.wl-full .wl-next-btn{flex:1;min-height:52px;white-space:normal}
+.wl-full .wl-back{min-height:52px}
+.wl-full .wl-dots{display:none}
+.wl-book{display:grid;gap:8px}
+.wl-book .wl-scheme{flex-direction:row;align-items:center;gap:12px;min-height:60px;text-align:start}
+.wl-book i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ember);color:#fff;font-style:normal;font-weight:800}
+.wl-book span{min-width:0}.wl-book b,.wl-book small{display:block}
+.wl-book b{font-size:1.08rem}.wl-book small{font-size:.92rem}
+.wl-tabs.wl-signs{gap:6px}
+.wl-tabs.wl-signs li{grid-template-columns:3.2rem minmax(0,1fr);padding:6px 10px}
+.wl-signs b{text-align:center;font-size:1.35rem!important;line-height:1.2;white-space:nowrap}
+.wl-signs svg{display:block;margin:0 auto;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.wl-steps{margin:0;padding:0;list-style:none;counter-reset:wl;display:flex;flex-direction:column;gap:10px;font-size:1.05rem;line-height:1.4}
+.wl-steps li{display:flex;gap:10px;align-items:flex-start;counter-increment:wl}
+.wl-steps li::before{content:counter(wl);flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ember);color:#fff;font-weight:800;font-size:.95rem}
+.wl-slide .wl-trysay{font-weight:700;min-height:4.2em}
+.wl-try{gap:10px}
+.wl-tryrow{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px;align-items:center;text-align:center}
+.wl-tryrow b{font-size:1.3rem}
+.wl-step{font:inherit;font-weight:700;font-size:1.1rem;min-height:52px;border-radius:12px;border:0;background:var(--blue-soft);color:var(--blue);cursor:pointer}
+.wl-try .save,.wl-try .ghost{min-height:52px}
+.wl-tried span:first-child{color:var(--teal);font-weight:800}
+.wl-full .wl-tryrest{text-align:center;font-size:1.3rem}
 /* ---------- Your trainer: the figure with its speech balloon (tour and Planning), see js/trainer.js ---------- */
 .trainer-row{display:flex;align-items:center;gap:14px}
 .trainer-fig{flex:none;width:92px;height:97px;display:block;overflow:visible}
@@ -2734,7 +2770,7 @@ h1,h2,h3{overflow-wrap:anywhere}
 </div>
 <div class="welcome" id="welcome" hidden role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
   <div class="welcome-card wl">
-    <div class="wl-top"><span class="wl-count" id="wlCount">1 / 5</span><button class="reset" type="button" id="welcomeSkip">Overslaan</button></div>
+    <div class="wl-top"><span class="wl-count" id="wlCount">1 / 5</span><button class="reset" type="button" id="wlMenu" hidden>Hoofdstukken</button><button class="reset" type="button" id="welcomeSkip">Overslaan</button></div>
     <div class="wl-view"><div class="wl-track" id="wlTrack">
       <section class="wl-slide wl-langs" data-wl="lang">
         <div class="wl-globe" aria-hidden="true">🌐</div>
@@ -2838,7 +2874,7 @@ h1,h2,h3{overflow-wrap:anywhere}
           <li><b>Wissel</b><small>Kies een andere routine, zoek er een of maak er zelf een.</small></li>
           <li><b>Start training</b><small>Begin je training. Je ziet één oefening per keer; met Opties → Alles tonen zie je alles.</small></li>
           <li><b>Oefeningen aanpassen</b><small>Oefeningen toevoegen, verplaatsen of verwijderen.</small></li>
-          <li><b>Opties</b><small>Extra bij je sets (opwarmsets, dropsets, supersets, RPE en RIR), alles tonen of één per keer, volgorde husselen, rusttimer bij elke oefening, duur van de training en een oefening vervangen.</small></li>
+          <li><b>Opties</b><small>Extra keuzes, zoals opwarmsets, alle oefeningen tonen en een melding na je rust.</small></li>
         </ul>
       </section>
       <section class="wl-slide" data-wl="eigen">
@@ -2912,7 +2948,6 @@ h1,h2,h3{overflow-wrap:anywhere}
         <p class="wl-kicker">Planning</p>
         <h2>Alle planningstools</h2>
         <ul class="wl-tabs wl-stack">
-          <li><b>Kalender</b><small>Tik op een dag om te zien wat je deed of wat gepland staat.</small></li>
           <li><b>Gepland</b><small>Tik onder de kalender op Gepland: je komende trainingen onder elkaar.</small></li>
           <li><b>Jaaroverzicht</b><small>Tik erop om het te openen. Elk vakje is een dag, zo zie je hoe vaak je traint.</small></li>
           <li><b>Loopschema</b><small>Verschijnt als je bij Doelen een loopwedstrijd instelt: een plan per week dat meegroeit met je loopjes, met feedback op je vooruitgang.</small></li>
@@ -2967,6 +3002,142 @@ h1,h2,h3{overflow-wrap:anywhere}
           <b>Later aanpassen of deze uitleg opnieuw zien?</b>
           <div class="wl-chips"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg> Instellingen</span><i aria-hidden="true">→</i><span class="on">Uitleg opnieuw tonen</span></div>
         </div>
+      </section>
+      <section class="wl-slide" data-wl="inhoud">
+        <p class="wl-kicker">Volledige uitleg</p>
+        <h2>Wat wil je leren?</h2>
+        <p>Kies een hoofdstuk, of lees alles na elkaar met Volgende.</p>
+        <div class="wl-book" id="wlBook"></div>
+        <p class="note">Dit is een oefenversie: wat je hier kiest of invult, verandert je eigen gegevens niet.</p>
+      </section>
+      <section class="wl-slide" data-wl="app">
+        <p class="wl-kicker">De basis</p>
+        <h2>Zo werkt deze app</h2>
+        <ul class="wl-tabs wl-stack">
+          <li><b>Tikken</b><small>Raak een knop één keer kort aan. Lang duwen hoeft niet.</small></li>
+          <li><b>Schuiven</b><small>Veeg met je vinger omhoog om te zien wat er lager staat. Veel pagina's zijn langer dan je scherm.</small></li>
+          <li><b>Openklappen</b><small>Staat er een pijltje bij een titel? Tik op de titel en je ziet wat eronder zit.</small></li>
+          <li><b>Van pagina wisselen</b><small>Tik op Vandaag, Training, Data of Planning.</small></li>
+          <li><b>Sluiten</b><small>Tik op × of op Klaar.</small></li>
+        </ul>
+      </section>
+      <section class="wl-slide" data-wl="tekens">
+        <p class="wl-kicker">De basis</p>
+        <h2>Wat betekenen de tekens?</h2>
+        <ul class="wl-tabs wl-signs">
+          <li><b><span translate="no">✓</span></b><small>Je set opslaan. Staat het teken er al, dan is het gedaan.</small></li>
+          <li><b><span translate="no">− +</span></b><small>Een beetje minder of een beetje meer.</small></li>
+          <li><b><span translate="no">⇄</span></b><small>Deze oefening vervangen door een andere.</small></li>
+          <li><b><span translate="no">‹ ›</span></b><small>Naar de vorige of de volgende.</small></li>
+          <li><b><span translate="no">×</span></b><small>Sluiten of weghalen.</small></li>
+          <li><b><span translate="no">i</span></b><small>Meer uitleg lezen.</small></li>
+          <li><b><span data-icon="friendsBtn" aria-hidden="true"></span></b><small>Delen met vrienden, helemaal bovenaan.</small></li>
+          <li><b><span data-icon="settingsBtn" aria-hidden="true"></span></b><small>Instellingen, helemaal bovenaan.</small></li>
+        </ul>
+      </section>
+      <section class="wl-slide" data-wl="woorden">
+        <p class="wl-kicker">De basis</p>
+        <h2>Woorden die je vaak ziet</h2>
+        <ul class="wl-tabs wl-stack">
+          <li><b>Routine</b><small>Je trainingsplan: welke oefeningen je doet en op welke dag.</small></li>
+          <li><b>Herhaling (rep)</b><small>De beweging één keer doen.</small></li>
+          <li><b>Set</b><small>Een aantal herhalingen na elkaar. Daarna rust je.</small></li>
+          <li><b>Record</b><small>Je beste prestatie op een oefening.</small></li>
+          <li><b><span translate="no">1RM</span></b><small>Het gewicht dat je één keer zou kunnen tillen. FPT schat het, je hoeft het niet te testen.</small></li>
+          <li><b>Deloadweek</b><small>Een lichtere week om te herstellen.</small></li>
+          <li><b><span translate="no">RPE, RIR</span></b><small>Hoe zwaar een set voelde. Dit staat uit tot je het zelf aanzet.</small></li>
+        </ul>
+      </section>
+      <section class="wl-slide" data-wl="leesbaar">
+        <p class="wl-kicker">De basis</p>
+        <h2>Beter leesbaar</h2>
+        <ul class="wl-tabs wl-stack">
+          <li><b>Licht of donker</b><small>Kies wat je het best leest, bij Instellingen → Weergave.</small></li>
+          <li><b>Grote cijfertoetsen</b><small>Zet bij Instellingen → Weergave het eigen cijfertoetsenbord aan. Zo vul je makkelijker je gewicht in.</small></li>
+          <li data-web><b>Inzoomen</b><small>Zet twee vingers op het scherm en beweeg ze uit elkaar. Naar elkaar toe maakt alles weer kleiner.</small></li>
+          <li data-web><b>Grotere letters</b><small>Open je FPT in je browser? In het menu van je browser maak je de pagina groter.</small></li>
+        </ul>
+      </section>
+      <section class="wl-slide" data-wl="eerste">
+        <p class="wl-kicker">Trainen</p>
+        <h2>Je eerste training, stap voor stap</h2>
+        <ol class="wl-steps">
+          <li><span>Open het tabblad Training en tik op Start training.</span></li>
+          <li><span>Je ziet één oefening. Tik op Voorbeeld en uitleg om de beweging te bekijken.</span></li>
+          <li><span>Doe je set. Tik daarna op de knop om je set op te slaan.</span></li>
+          <li><span>Rust tot de teller op nul staat en doe dan je volgende set.</span></li>
+          <li><span>Alle sets gedaan? Met › ga je naar de volgende oefening.</span></li>
+          <li><span>Klaar met trainen? Tik helemaal onderaan op Einde training.</span></li>
+        </ol>
+      </section>
+      <section class="wl-slide" data-wl="oefenset">
+        <p class="wl-kicker">Trainen</p>
+        <h2>Probeer het zelf</h2>
+        <p>Tik gerust: dit is een oefening en er wordt niets bewaard.</p>
+        <p class="wl-trysay" id="wlTrySay" aria-live="polite"></p>
+        <div class="wl-mock wl-try" id="wlTry"></div>
+      </section>
+      <section class="wl-slide" data-wl="zwaar">
+        <p class="wl-kicker">Trainen</p>
+        <h2>Hoe zwaar begin je?</h2>
+        <ul class="wl-list">
+          <li><span>Begin liever te licht dan te zwaar. Leer eerst de beweging.</span></li>
+          <li><span>Zit je goed? Dan had je na je set nog twee of drie herhalingen kunnen doen.</span></li>
+          <li><span>Lukken al je herhalingen vlot? Dan stelt FPT de volgende keer iets meer voor.</span></li>
+          <li><span>Blijf rustig ademen en hou je adem niet in.</span></li>
+        </ul>
+        <p class="note wl-need">Stop bij pijn op de borst, duizeligheid of een scherpe pijn. Heb je klachten of is het lang geleden dat je sportte? Vraag dan eerst raad aan je arts.</p>
+      </section>
+      <section class="wl-slide" data-wl="meldrust">
+        <p class="wl-kicker">Trainen</p>
+        <h2>Een seintje na je rust</h2>
+        <ul class="wl-list">
+          <li><span>Na elke set begint de rusttimer vanzelf te lopen.</span></li>
+          <li><span>Met +30 s rust je langer. Met Stop ga je meteen verder.</span></li>
+          <li><span>Tijdens je training blijft je scherm aan, zodat je de teller ziet.</span></li>
+          <li><span>Gebruik je intussen een andere app? Zet dan bij Training → Opties → Melding na je rust de melding aan.</span></li>
+          <li><span>Komt er geen melding? Kijk in de instellingen van je telefoon of FPT meldingen mag tonen.</span></li>
+        </ul>
+      </section>
+      <section class="wl-slide" data-wl="foutje">
+        <p class="wl-kicker">Trainen</p>
+        <h2>Foutje gemaakt?</h2>
+        <p>Geen zorgen: een foutje in je training herstel je zo.</p>
+        <ul class="wl-tabs wl-stack">
+          <li><b>Net iets verwijderd</b><small>Tik onderaan op Ongedaan maken. Die knop blijft enkele seconden staan.</small></li>
+          <li><b>Verkeerd gewicht opgeslagen</b><small>Tik onder je sets op Laatste set wissen en vul je set opnieuw in.</small></li>
+          <li><b>Later pas gezien</b><small>Open Data → Logboek, tik op je training en dan op Aanpassen.</small></li>
+          <li><b>De weg kwijt</b><small>Tik op Vandaag. Daar begin je altijd opnieuw.</small></li>
+        </ul>
+      </section>
+      <section class="wl-slide" data-wl="beginscherm">
+        <p class="wl-kicker">Hulp en gegevens</p>
+        <h2>Zet FPT op je beginscherm</h2>
+        <p>Dan open je FPT met één tik, zoals elke andere app.</p>
+        <ul class="wl-tabs wl-stack">
+          <li><b><span translate="no">iPhone, iPad</span></b><small>Op iPhone en iPad: tik in Safari op Deel (het vierkantje met de pijl) en kies Zet op beginscherm.</small></li>
+          <li><b><span translate="no">Android</span></b><small>Open FPT in Chrome. Tik in Instellingen op Installeren, of kies in het menu van Chrome Toevoegen aan startscherm.</small></li>
+        </ul>
+        <p class="note">Staat FPT al op je beginscherm? Dan hoef je niets te doen.</p>
+      </section>
+      <section class="wl-slide" data-wl="nieuw">
+        <p class="wl-kicker">Hulp en gegevens</p>
+        <h2>Een nieuwe telefoon?</h2>
+        <ul class="wl-tabs wl-stack">
+          <li><b>Je hebt een account</b><small>Log op je nieuwe telefoon in met hetzelfde account. Je trainingen verschijnen vanzelf.</small></li>
+          <li><b>Je hebt geen account</b><small>Tik op je oude telefoon bij Instellingen → Account en gegevens op Downloaden en bewaar het bestand. Kies het op je nieuwe telefoon met Terugzetten.</small></li>
+        </ul>
+        <p class="note">Met een gratis account hoef je hier niet aan te denken.</p>
+      </section>
+      <section class="wl-slide" data-wl="hulp">
+        <p class="wl-kicker">Hulp en gegevens</p>
+        <h2>Hulp nodig?</h2>
+        <ul class="wl-tabs wl-stack">
+          <li><b>Deze uitleg opnieuw</b><small>Tik in Instellingen op Uitleg opnieuw tonen. Je kan ook één hoofdstuk kiezen.</small></li>
+          <li><b>Kort overzicht</b><small>Tik in Instellingen op Samenvatting: alles in acht punten.</small></li>
+          <li><b>Er werkt iets niet</b><small>Tik bij Instellingen → Account en gegevens op Mail sturen. Je mailapp opent en je leest alles na voor je verstuurt.</small></li>
+        </ul>
+        <p>Dat was alles. Veel plezier met trainen!</p>
       </section>
       <section class="wl-slide" data-wl="inzicht">
         <p class="wl-kicker">Inzicht</p>
@@ -3037,6 +3208,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=3d1399143c"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=e4f57d97af"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

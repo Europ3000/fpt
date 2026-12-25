@@ -210,7 +210,7 @@ function wlOvPlay(on){
 $("wlOvCats").addEventListener("click", e => { const b = e.target.closest("[data-c]"); if (!b) return; clearTimeout(wlOvT); wlOvCat = b.dataset.c; wlOvAll = false; wlOvId = ""; wlOverview(); });
 $("wlOv").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; clearTimeout(wlOvT); if (b.dataset.id) wlOvId = b.dataset.id; else wlOvAll = true; wlOverview(); });
 function wlDemos(slide){
-  wlOvPlay(slide.dataset.wl === "vbpush");
+  wlOvPlay(slide.dataset.wl === "vbpush"); tryStart(slide.dataset.wl === "oefenset");
   document.querySelector(".wl").classList.toggle("see", slide.dataset.wl === "lang");   // the first card lets the picture behind it through
   demoLive.forEach(d => { if (d.el.classList.contains("wl-demo")) demoLive.delete(d); });
   const box = slide.querySelector(".wl-demo");
@@ -253,10 +253,11 @@ function renderLangSlide(){
 // First open: language, then a welcome slide (swipe on or skip), the tabs, three examples, "Wat brengt je hier?" (wish.js), the film
 // that sets up your week in the app itself (tour-film.js), your week, sets, muscles, looks, then your profile with the start button.
 // The film shows how to pick and plan a routine, so the slides about that are only in the full tour.
-// "Uitleg opnieuw tonen" (Instellingen, and on top of the Samenvatting) is the full tour: it opens on the same welcome slide (no
-// language choice) and has extra slides (WL_MORE) on the features and the planning tools. The first start stays short.
-const WL_SKIP = ["summary", "inzicht", "goal", "start"], WL_MORE = ["schema", "sets", "planning", "knoppen", "eigen", "oefening", "meer", "volgen", "kalender", "vast", "doelen", "gegevens"];
-const WL_SKIP_FIRST = [...WL_SKIP, ...WL_MORE], WL_SKIP_REPLAY = ["lang", "kies", "klaar", ...WL_SKIP];   // the replay leaves your scheme and planning alone
+// The full tour (#uitleg) has all of these and the extra slides of WL_MORE, in chapters (tutorial.js). The first start stays short.
+const WL_SKIP = ["summary", "inzicht", "goal", "start"];
+const WL_MORE = ["inhoud", "app", "tekens", "woorden", "leesbaar", "schema", "eerste", "oefenset", "sets", "zwaar", "knoppen", "meldrust", "foutje", "planning", "eigen", "oefening", "meer", "volgen",
+  "kalender", "vast", "doelen", "beginscherm", "gegevens", "nieuw", "hulp"];
+const WL_SKIP_FIRST = [...WL_SKIP, ...WL_MORE], WL_SKIP_REPLAY = NATIVE ? [...WL_SKIP, "beginscherm"] : WL_SKIP;
 let wlReplay = false, wlAsk = false;   // wlAsk: only the trainer's question again, opened from Planning (trainerAsk)
 const wlSex = () => $("wSex").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === sexOf()));
 const wlSlides = () => [...document.querySelectorAll(".wl-slide")].filter(sl => !sl.hidden);
@@ -273,6 +274,8 @@ function showWelcome(replay, ask){
   });
   const pr = prefs.profile || {}, kg0 = latestBw();
   birthShow("wBirth", pr.birth); $("wAgeNote").textContent = ageNote(pr); $("wHeight").value = heightShown(pr.height); $("wHeightIn").value = inchShown(pr.height); $("wHeightIn").parentElement.hidden = !isImp(); $("wHUnit").textContent = isImp() ? "ft" : "cm"; $("wHeight").placeholder = isImp() ? "5" : "178"; $("wWeight").value = kg0 ? fmt(toU(kg0)) : ""; $("wWUnit").textContent = U(); wlSex();
+  if (wlReplay) bookOrder();
+  if (NATIVE) document.querySelectorAll(".wl-slide [data-web]").forEach(x => { x.hidden = true; });   // no browser around the app
   $("obGo").hidden = wlReplay;   // the first open ends on the profile: start from there
   $("wlLogo").innerHTML = document.querySelector(".brand .logo").outerHTML;
   $("wlIntro").textContent = wlReplay ? "Dit is de volledige uitleg, met alle functies en planningstools." : "Eén app voor je hele training, in vier tabbladen.";
@@ -307,8 +310,10 @@ function wlGo(i){
   wlAt = Math.max(0, Math.min(n - 1, i));
   $("opening").style.setProperty("--p", n > 1 ? (wlAt / (n - 1)).toFixed(3) : 0);   // the sun in the opening screen climbs with you
   // Past "Wat brengt je hier?" only with an answer, and through the film (once per week it sets up); swiping and the arrow keys too.
-  const kies = slides.findIndex(sl => sl.dataset.wl === "kies"), film = !wlReplay && !wlAsk && kies >= 0 && wlAt > kies && wlReady() && filmSeen !== wlSig();
-  if (!wlReplay && kies >= 0 && (film || !wlReady())) wlAt = Math.min(wlAt, kies);
+  // The full tour does not ask an answer: "Je week staat klaar" is only there once you gave one.
+  if (wlReplay && slides[wlAt].dataset.wl === "klaar" && !wlReady()) wlAt += wlAt >= was ? 1 : -1;
+  const kies = slides.findIndex(sl => sl.dataset.wl === "kies"), film = !wlAsk && kies >= 0 && (wlReplay ? slides[wlAt].dataset.wl === "klaar" : wlAt > kies) && wlReady() && filmSeen !== wlSig();
+  if (kies >= 0 && (film || (!wlReplay && !wlReady()))) wlAt = Math.min(wlAt, kies);
   if (slides[wlAt].dataset.wl === "klaar") renderDone();
   if (slides[wlAt].dataset.wl === "start") welcomeSchemeList();   // follows the goal picked a few slides earlier
   wlLook(slides[wlAt].dataset.wl === "weergave");
@@ -322,9 +327,10 @@ function wlGo(i){
   $("wlBack").hidden = !wlAt;
   const id = slides[wlAt].dataset.wl, last = wlAt === n - 1;
   $("welcomeSkip").style.visibility = id === "lang" || (last && wlReplay) ? "hidden" : "";   // first pick a language
-  $("welcomeSkip").textContent = wlAsk ? "Annuleren" : "Overslaan";
+  $("welcomeSkip").textContent = wlAsk ? "Annuleren" : wlReplay ? "Stoppen" : "Overslaan";
   $("wlNext").hidden = last && !wlReplay && !wlAsk;   // the first open ends with its own start button
   $("wlNext").textContent = last ? (wlAsk ? "Zet in mijn planning" : "Klaar") : id === "kies" && !wlAsk ? "Stel mijn week in" : "Volgende";
+  $("wlMenu").hidden = true; if (wlReplay) bookBar(id, last);
   wlGate();
   if (wlAt !== was) $("welcome").scrollTop = 0;   // a new slide starts at its top
   if (film) filmStart();
@@ -337,8 +343,8 @@ function openingDone(now){
 }
 // From Planning only the last button (done) puts the new week in place; every other way out leaves your planning as it was.
 function closeWelcome(done){
-  if (location.hash === "#welkom") try { history.replaceState(null, "", location.pathname + location.search); } catch {}
-  if (window.FPT_TOUR) return location.reload();   // the slides from the link #welkom: back to your own app and data
+  if (["#welkom", "#uitleg"].includes(location.hash)) try { history.replaceState(null, "", location.pathname + location.search); } catch {}
+  if (window.FPT_TOUR) return location.reload();   // the slides from the link #welkom or #uitleg: back to your own app and data
   if (wlAsk && done !== true) wlEmpty(); wlAsk = false; openingDone(); wlLook(false); $("welcome").hidden = true; wlApply(); if (!lsGet("ppl.welcomed", false) || !(prefs.dev || {})["ppl.welcomed"]) devSet("ppl.welcomed", true); }
 // "Over jou": the answers go through the same saving as the profile in Instellingen.
 $("wHeightIn").addEventListener("change", () => $("wHeight").dispatchEvent(new Event("change")));
@@ -348,17 +354,17 @@ $("wlBack").onclick = () => wlGo(wlAt - 1);
 $("wSex").onclick = e => { const b = e.target.closest("button"); if (!b) return; $("pSex").querySelector(`[data-v="${b.dataset.v}"]`).click(); wlSex(); };
 // Overslaan: the first open still ends on Vandaag (with Push / Pull if nothing was chosen), the replay just closes.
 // fptfit.app/#welkom, also from tourChoice: the slides of a new visitor (the script in the head keeps your data out of it)
-addEventListener("hashchange", () => { if (location.hash === "#welkom") location.reload(); });
+addEventListener("hashchange", () => { if (["#welkom", "#uitleg"].includes(location.hash)) location.reload(); });
 // "Uitleg opnieuw tonen": first choose which one, the slides of a new visitor or the full tour.
 function tourChoice(){
   const sh = $("shareSheet");
   sh.setAttribute("aria-label", "Uitleg opnieuw tonen");
   sh.querySelector(".ss-body").innerHTML = `<h2>Welke uitleg wil je zien?</h2>
     <button type="button" class="wl-scheme tour-pick" data-short><b>Welkomstdia's</b><small>Kort: wat je ziet als je FPT voor het eerst opent. Je eigen gegevens en planning veranderen niet.</small></button>
-    <button type="button" class="wl-scheme tour-pick" data-full><b>Volledige uitleg</b><small>Langer: alle functies en planningstools, stap voor stap.</small></button>`;
+    <button type="button" class="wl-scheme tour-pick" data-full><b>Volledige uitleg</b><small>Langer: de welkomstdia's en alle functies, rustig uitgelegd in hoofdstukken. Handig als je nieuw bent met de app of je telefoon.</small></button>`;
   sh.hidden = false;
   sh.querySelector("[data-short]").onclick = () => { location.hash = "welkom"; };
-  sh.querySelector("[data-full]").onclick = () => { sh.hidden = true; $("settingsClose").click(); showWelcome(true); };
+  sh.querySelector("[data-full]").onclick = () => { location.hash = "uitleg"; };
 }
 $("welcomeSkip").onclick = () => wlReplay || wlAsk ? closeWelcome() : obStart();
 $("welcome").addEventListener("keydown", e => {

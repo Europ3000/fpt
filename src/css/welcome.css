@@ -304,3 +304,39 @@
 .ex .ex-nl{color:var(--blue)}
 /* plus and minus for kg and reps */
 .ex .pill{background:var(--blue-soft);border-color:transparent;color:var(--blue)}
+/* the full tour (tutorial.js): larger letters, chapters, the signs of the app and an exercise card to practise on */
+.wl-top{gap:12px}.wl-count{margin-inline-end:auto}
+.wl-full .wl-top .reset{align-self:center;min-height:44px;font-size:.95rem}
+.wl-full .wl-count{font-size:.85rem;letter-spacing:.02em}
+.wl-full .wl-slide p{font-size:1.05rem;line-height:1.4}
+.wl-full .wl-slide .note{font-size:.95rem}
+.wl-full .wl-kicker{display:none}
+.wl-full .wl-list{font-size:1.05rem;line-height:1.4;gap:10px}
+.wl-full .wl-tabs b{font-size:1.05rem}
+.wl-full .wl-hero .wl-tabs li{grid-template-columns:7.6rem minmax(0,1fr)}
+.wl-full .wl-tabs small{font-size:.98rem;line-height:1.4;color:var(--ink)}
+.wl-full .wl-tabs.wl-btns li{grid-template-columns:minmax(0,1fr);gap:5px}
+.wl-full .wl-btns b{justify-self:start;padding:4px 12px}
+.wl-full .wl-next-btn{flex:1;min-height:52px;white-space:normal}
+.wl-full .wl-back{min-height:52px}
+.wl-full .wl-dots{display:none}
+.wl-book{display:grid;gap:8px}
+.wl-book .wl-scheme{flex-direction:row;align-items:center;gap:12px;min-height:60px;text-align:start}
+.wl-book i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ember);color:#fff;font-style:normal;font-weight:800}
+.wl-book span{min-width:0}.wl-book b,.wl-book small{display:block}
+.wl-book b{font-size:1.08rem}.wl-book small{font-size:.92rem}
+.wl-tabs.wl-signs{gap:6px}
+.wl-tabs.wl-signs li{grid-template-columns:3.2rem minmax(0,1fr);padding:6px 10px}
+.wl-signs b{text-align:center;font-size:1.35rem!important;line-height:1.2;white-space:nowrap}
+.wl-signs svg{display:block;margin:0 auto;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.wl-steps{margin:0;padding:0;list-style:none;counter-reset:wl;display:flex;flex-direction:column;gap:10px;font-size:1.05rem;line-height:1.4}
+.wl-steps li{display:flex;gap:10px;align-items:flex-start;counter-increment:wl}
+.wl-steps li::before{content:counter(wl);flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ember);color:#fff;font-weight:800;font-size:.95rem}
+.wl-slide .wl-trysay{font-weight:700;min-height:4.2em}
+.wl-try{gap:10px}
+.wl-tryrow{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px;align-items:center;text-align:center}
+.wl-tryrow b{font-size:1.3rem}
+.wl-step{font:inherit;font-weight:700;font-size:1.1rem;min-height:52px;border-radius:12px;border:0;background:var(--blue-soft);color:var(--blue);cursor:pointer}
+.wl-try .save,.wl-try .ghost{min-height:52px}
+.wl-tried span:first-child{color:var(--teal);font-weight:800}
+.wl-full .wl-tryrest{text-align:center;font-size:1.3rem}
