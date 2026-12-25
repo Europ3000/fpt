@@ -16,7 +16,7 @@
     window.FPT_TOUR = location.hash.slice(1); h.setAttribute("data-style", "plain"); h.removeAttribute("data-theme");
   } } catch {}
   try { if (!known()
-    && !/^#(move=|(.*&)?(access_token|error|error_description)=)/.test(location.hash)) h.classList.add("first"); } catch {} })();</script>
+    && !/^#(move=|(.*&)?(access_token|token_hash|error|error_description)=)/.test(location.hash) && !/[?&](code|error)=/.test(location.search)) h.classList.add("first"); } catch {} })();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,600..900,0..100,0..1&family=Inter:wght@400;500;600;700;800&family=Barlow+Condensed:ital,wght@0,700;1,700;1,800&family=Press+Start+2P&family=Orbitron:wght@600;800&display=swap">

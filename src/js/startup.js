@@ -1,5 +1,5 @@
 // ---------- Native app: back in the app from a link ----------
-// app.fptfit://login#access_token=… (after the mail link or Google) and https://fptfit.app/#… (app links: login, share, move).
+// app.fptfit://login?code=… (Google or the standard mail link; PKCE, see account.js) and https://fptfit.app/#… (app links: login mail, share, move).
 function nativeUrl(url){
   let u = null; try { u = new URL(url); } catch {}
   if (!u || (u.protocol !== NATIVE_ID + ":" && u.origin !== new URL(APP_HOME).origin)) return;
@@ -7,11 +7,10 @@ function nativeUrl(url){
   const mark = String([...url].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, url.length));
   try { if (sessionStorage.getItem("fpt.capUrl") === mark) return; sessionStorage.setItem("fpt.capUrl", mark); } catch {}
   capCall("Browser", "close").catch(() => {});   // the browser sheet of the Google login (iPhone)
-  const h = new URLSearchParams(u.hash.slice(1));
-  if (h.get("access_token") || h.get("error") || h.get("error_description")){
-    try { history.replaceState(null, "", location.pathname + u.hash); } catch {}
+  const link = sbReadLink(u.search, u.hash);
+  if (link){
     const was = sbSession && sbSession.access_token;
-    sbFromHash(); renderAccount();
+    sbFromLink(link); renderAccount();   // a code or mail token finishes later, by itself
     if (sbSession && sbSession.access_token !== was) connectStore();
   } else if (/^#(share|event|move|chal|own)=/.test(u.hash)){ location.hash = u.hash; location.reload(); }
 }

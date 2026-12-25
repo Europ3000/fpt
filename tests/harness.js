@@ -53,16 +53,16 @@ function appScript(){
   return scriptCache = html.slice(a + 8, b);
 }
 
-// opts: { storage: {k:v}, standalone: bool, capacitor: nagebootste brug (native app), hash: "#move=…", now: Date.parse(...) }
+// opts: { storage: {k:v}, standalone: bool, capacitor: nagebootste brug (native app), hash: "#move=…", search: "?code=…", now: Date.parse(...) }
 async function loadApp(opts = {}){
   const storage = memStorage(Object.assign({ "ppl.welcomed": "true" }, opts.storage)), toasts = [], fetchLog = [];
   const document = stubObj(), doc = stub();
   const win = {};
   const ctx = {
     console, setTimeout, clearTimeout, setInterval: () => 0, clearInterval: () => {}, Promise, JSON, Math, Date, URL, TextEncoder, TextDecoder, Blob, Response,
-    CompressionStream, DecompressionStream, atob, btoa, structuredClone, Uint8Array, Intl, encodeURIComponent, decodeURIComponent,
+    CompressionStream, DecompressionStream, atob, btoa, crypto: globalThis.crypto, structuredClone, Uint8Array, Intl, encodeURIComponent, decodeURIComponent,
     localStorage: storage, sessionStorage: memStorage(), document: doc, navigator: { language: "nl-NL", languages: ["nl-NL"], userAgent: "node" },
-    location: { hash: opts.hash || "", pathname: "/", search: "", href: "https://fptfit.app/", reload(){ ctx.__reloaded = true; } },
+    location: { hash: opts.hash || "", pathname: "/", origin: "https://fptfit.app", search: opts.search || "", href: "https://fptfit.app/", reload(){ ctx.__reloaded = true; } },
     history: { replaceState(){} }, matchMedia: () => ({ matches: false, addEventListener(){}, addListener(){} }),
     confirm: opts.confirm || (() => true), alert(){}, prompt: () => null,
     MutationObserver: function(){ return { observe(){}, disconnect(){} }; }, IntersectionObserver: function(){ return { observe(){}, disconnect(){} }; },

@@ -75,9 +75,15 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
   `records`, `prefs`, `layout`, `log/sessions/<date>`. The sync code (`connectStore`, `sbDoc`) uses the
   same document API as the old claude.ai store, so the merge logic is shared.
 - `build.py` adds the Supabase URL to the CSP `connect-src`.
-- Login links: the app only takes a session from the URL hash without asking when this device asked for a
-  login (`fpt.sbWait`); otherwise it asks "Inloggen als …?" (stops someone slipping you their own session).
-  Strava's OAuth `state` is random and checked (`fpt.stravaState`).
+- PKCE (`account.js`): every login that leaves the app (otp, recover, resend, signup, Google) sends a `code_challenge` (`sbChallenge`); the
+  verifiers stay on the device in `fpt.sbPkce` (the last 4, one day: `{v, at, type, mail}`). `sbReadLink` reads the address, `sbFromLink` acts:
+  `?code=…` → `sbExchange` tries the verifiers (a wrong one does not use up the code); without one only a card in Account en gegevens (`sbPend`).
+  A code with a `state` is Strava's. Supabase counts a code's 5 minutes for signup and recovery from the request, not from the tap, so
+  the mails must not rely on `?code=`: they hold the code to type plus `https://fptfit.app/#token_hash=…&type=…` (`supabase/mail/`, to be pasted
+  into the dashboard by hand; keep both in step). `sbVerifyLink` redeems that on any device; not asked for here → first "Hier inloggen?"
+  (redeeming uses up the code in the same mail). Another address than the one asked for, or an old `#access_token=` link, always asks
+  "Inloggen als …?" (stops someone slipping you their own session). Tests: `tests/login.test.js`.
+- Strava's OAuth `state` is random and checked (`fpt.stravaState`).
 - Deleting an account (Google Play requires it): Instellingen → Account en gegevens → Account verwijderen calls the Edge
   Function `supabase/functions/account` (`deleteAccount`): Strava deauthorize, rows in `fpt_links`/`fpt_store`, then
   `auth.admin.deleteUser`. Local data stays; `wipeDevice` (Account en gegevens → Wissen) removes all `ppl.*`/`fpt.*`.
@@ -138,7 +144,7 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
   of the plugin except reading weight, exercise, distance and active calories; add one there before using it.
 - Login back into the app: `sbBack` and the Google button ask Supabase for `redirect_to=app.fptfit://login`
   (must be in the dashboard's Redirect URLs); Google opens in the phone's browser (`@capacitor/browser`). `nativeUrl`
-  takes the session from that link, and also `https://fptfit.app/#share=…`/`#move=…` (Android app links, verified by
+  hands that link (`?code=…`, worthless to another app on that scheme) to `sbFromLink`, and also takes `https://fptfit.app/#token_hash=…`/`#share=…`/`#move=…` (Android app links, verified by
   `src/store/assetlinks.json` when the build is signed with a listed key).
 - Not in the native app: the service worker (`sw.js` is not copied and not registered), the move card, the install
   row and passkeys. The Edge Functions `account` and `strava` also accept the origins `https://localhost` (Android)

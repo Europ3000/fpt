@@ -13835,7 +13835,7 @@ function setFolds(){
   });
   if (evWaiting()) $("evFold").open = true;
   if (ownWaiting()) $("hypeFold").open = true;
-  if (sbNewPass || sbMail) $("sfData").open = true;   // a login you are in the middle of
+  if (sbNewPass || sbMail || sbPend) $("sfData").open = true;   // a login you are in the middle of
 }
 function openFriends(){
   $("settings").hidden = true; $("settingsBtn").setAttribute("aria-expanded", false);
@@ -13885,7 +13885,7 @@ if (STANDALONE && !NATIVE && MOVE_TO && new URL(MOVE_TO).origin !== location.ori
     $("moveBtn").onclick = async () => { location.href = MOVE_TO + "#move=" + await packShare(backupData()); };
   }).catch(() => {});
 }
-const obByLink = /^#(move=|(.*&)?(access_token|error|error_description)=)/.test(location.hash);   // a move or login link: never the onboarding
+const obByLink = /^#(move=|(.*&)?(access_token|token_hash|error|error_description)=)/.test(location.hash) || /[?&](code|error)=/.test(location.search);   // a move or login link: never the onboarding
 (async () => {
   const m = /^#move=([A-Za-z0-9_-]{2,8000000})$/.exec(location.hash); if (!m) return;
   try { history.replaceState(null, "", location.pathname + location.search); } catch {}
@@ -13924,8 +13924,22 @@ setStore(false, "Opgeslagen op dit toestel.");
 const SB_URL = "https://vcbyebuhmefyydevjsur.supabase.co", SB_KEY = "sb_publishable_cupM_aiMLcFREDDAlqQhCw_GUk45Cko", SB_LS = "fpt.sb";
 let sbOn = {};   // which login methods are switched on in Supabase (/auth/v1/settings); a method only shows once it is
 let sbSession = (() => { try { return JSON.parse(localStorage.getItem(SB_LS) || "null"); } catch { return null; } })(), sbMail = "", sbMailType = "email", sbNewPass = false;
-// Asking for a login (mail or Google) leaves a mark, so a link with someone else's session is not taken over unseen.
-const SB_WAIT = "fpt.sbWait", sbAsked = () => { try { localStorage.setItem(SB_WAIT, String(Date.now())); } catch {} };
+// PKCE: every login that leaves the app (mail, Google) starts with a secret, the verifier, that stays on this device. Supabase only gets
+// its hash; the link brings back a code that is worthless without the verifier, also for another app that catches app.fptfit://login.
+// fpt.sbPkce keeps the last few, newest first: {v, at, type, mail}. The address also tells which mail link was asked for here.
+const SB_PKCE = "fpt.sbPkce", SB_TYPES = /^(email|signup|magiclink|recovery|invite)$/;
+const SB_OLD = "Die inloglink werkt niet meer. Vraag een nieuwe aan bij Instellingen → Account en gegevens.";
+let sbPend = null;   // a login link opened here that was not asked for here: {token, type}, or {} when it only works elsewhere
+const sbAsks = () => { try { return JSON.parse(localStorage.getItem(SB_PKCE) || "[]").filter(a => a && a.v && Date.now() - a.at < 864e5); } catch { return []; } };
+const sbAsksSave = l => { try { l.length ? localStorage.setItem(SB_PKCE, JSON.stringify(l.slice(0, 4))) : localStorage.removeItem(SB_PKCE); } catch {} };
+const sbB64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+async function sbChallenge(type, mail = ""){
+  const v = sbB64(crypto.getRandomValues(new Uint8Array(48)));
+  sbAsksSave([{ v, at: Date.now(), type, mail: mail.toLowerCase() }, ...sbAsks()]);
+  // a web view without crypto.subtle: "plain", as Supabase's own library does; the challenge then only travels to Supabase itself
+  try { return { code_challenge: sbB64(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v))), code_challenge_method: "s256" }; }
+  catch { return { code_challenge: v, code_challenge_method: "plain" }; }
+}
 const sbSave = x => { sbSession = x; try { x ? localStorage.setItem(SB_LS, JSON.stringify(x)) : localStorage.removeItem(SB_LS); } catch {} };
 // Android's own back-up (and moving to a new phone) copies the app's storage, login included. A refresh token works once,
 // so two phones with one copied login would log each other out: a login that came with a back-up is dropped, the data stays.
@@ -13957,13 +13971,13 @@ async function sbAuth(path, body, jwt, method = "POST"){
 const sbKeep = j => sbSave({ access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600), user: { id: j.user.id, email: j.user.email } });
 // Logged in without leaving the app. After a password reset (type "recovery") the next step is choosing a new password.
 function sbDone(j, type){
-  sbKeep(j); sbMail = ""; sbNewPass = type === "recovery";
+  sbKeep(j); sbMail = ""; sbPend = null; sbAsksSave([]); sbNewPass = type === "recovery";
   toast("Ingelogd. Je gegevens worden gesynchroniseerd."); renderAccount(); connectStore();
 }
 // The native app asks Supabase to send you back to the app itself (app.fptfit://login) instead of to the website.
 const sbBack = path => NATIVE ? path + (path.includes("?") ? "&" : "?") + "redirect_to=" + encodeURIComponent(NATIVE_BACK) : path;
 async function sbMailSend(email, path, body, type = "email"){
-  try { await sbAuth(sbBack(path), { email, ...body }); sbAsked(); sbMail = email; sbMailType = type; renderAccount(); toast("Mail verstuurd. Kijk in je mailbox."); }
+  try { await sbAuth(sbBack(path), { email, ...body, ...await sbChallenge(path === "resend" ? "signup" : type, email) }); sbMail = email; sbMailType = type; renderAccount(); toast("Mail verstuurd. Kijk in je mailbox."); }
   catch (err) { toast(err.status === 429 ? "Je vroeg te veel codes aan. Probeer het over een uur opnieuw." : "Versturen lukt niet. Controleer je e-mailadres en je verbinding."); }
 }
 // Passkeys: the browser's own WebAuthn JSON helpers do the conversion, so a browser without them simply gets no passkey button.
@@ -14054,7 +14068,14 @@ function renderAccount(){
   $("backupNote").hidden = !!sbSession;   // "only on this device" is no longer true once you are logged in
   box.hidden = false;
   $("acctDelRow").hidden = !sbSession; $("acctDel").disabled = false;
-  if (sbSession && sbNewPass){
+  if (sbPend){
+    box.innerHTML = sbPend.token ? `<p class="acct-h">Hier inloggen?</p><p class="note">Je opende een inloglink uit een mail. Vroeg je die aan in de app of op een ander toestel? Typ daar dan de code uit de mail. Je kan ook hier inloggen.</p>
+      <button class="save" type="button" id="acctHere">Hier inloggen</button><button class="ghost-sm acct-back" type="button" id="acctPendOff">Annuleren</button>`
+      : `<p class="acct-h">Account</p><p class="note">Deze inloglink werkt alleen op het toestel en in de app of browser waar je hem aanvroeg. Vraag daar een nieuwe mail aan en typ de code uit die mail. Maakte je net een account? Dan is je e-mailadres bevestigd en log je in met je wachtwoord.</p>
+      <button class="save" type="button" id="acctPendOff">Sluiten</button>`;
+    $("acctPendOff").onclick = () => { sbPend = null; renderAccount(); };
+    if (sbPend.token) $("acctHere").onclick = e => { e.currentTarget.disabled = true; sbVerifyLink(sbPend); };
+  } else if (sbSession && sbNewPass){
     const me = sbSession.user.email || "";
     box.innerHTML = `<p class="acct-h">Account</p><p class="note">Kies een wachtwoord voor <b translate="no">${esc(me)}</b>. Daarmee log je voortaan ook in.</p>
       <form class="acct-form" id="acctPwForm"><input type="email" autocomplete="username" value="${esc(me)}" hidden><input type="password" id="acctNewPass" autocomplete="new-password" minlength="8" placeholder="Nieuw wachtwoord" aria-label="Nieuw wachtwoord" required><button class="save" type="submit">Opslaan</button></form>
@@ -14078,18 +14099,18 @@ function renderAccount(){
       setStore(false, "Uitgelogd. Je gegevens blijven op dit toestel staan."); renderAccount();
     };
   } else if (sbMail){
-    box.innerHTML = `<p class="acct-h">Account</p><p class="note">We stuurden een mail naar <b translate="no">${esc(sbMail)}</b>. Kijk ook in je spam. Tik op de link in de mail; daarna ben je ingelogd. Opende de link in je browser, kom dan terug naar de app.</p>
-      <button class="save" type="button" id="acctCheck">Ik heb op de link getikt</button>
-      <p class="note"><b>Lukt dat niet?</b> Tik niet op de link, maar hou hem ingedrukt in de mail en kies <b>Link kopiëren</b>. Plak hem hieronder.</p>
-      <form class="acct-form" id="acctLinkForm"><input id="acctLink" type="url" inputmode="url" autocomplete="off" placeholder="https://…supabase.co/auth/v1/verify?…" aria-label="Link uit de mail" required><button class="save" type="submit">Inloggen met link</button></form>
-      <p class="note">Staat er een code in de mail? Vul die dan hier in.</p>
+    box.innerHTML = `<p class="acct-h">Account</p><p class="note">We stuurden een mail naar <b translate="no">${esc(sbMail)}</b>. Kijk ook in je spam. Typ hier de code uit de mail, of tik op dit toestel op de link in de mail.</p>
       <form class="acct-form" id="acctCodeForm"><input id="acctCode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456" aria-label="Code uit de mail" required><button class="save" type="submit">Inloggen</button></form>
+      <button class="ghost wide" type="button" id="acctCheck">Ik heb op de link getikt</button>
+      <p class="note"><b>Lukt dat niet?</b> Tik niet op de link, maar hou hem ingedrukt in de mail en kies <b>Link kopiëren</b>. Plak hem hieronder.</p>
+      <form class="acct-form" id="acctLinkForm"><input id="acctLink" type="url" inputmode="url" autocomplete="off" placeholder="https://…" aria-label="Link uit de mail" required><button class="save" type="submit">Inloggen met link</button></form>
       <button class="ghost-sm acct-back" type="button" id="acctBack">Ander e-mailadres</button>`;
     $("acctBack").onclick = () => { sbMail = ""; renderAccount(); };
     $("acctLinkForm").onsubmit = async e => {
       e.preventDefault();
       let u = null; try { u = new URL($("acctLink").value.trim()); } catch {}
-      const token = u && (u.searchParams.get("token") || u.searchParams.get("token_hash")), type = (u && u.searchParams.get("type")) || "magiclink";
+      const p = u && (/token_hash=/.test(u.hash) ? new URLSearchParams(u.hash.slice(1)) : u.searchParams);
+      const token = p && (p.get("token") || p.get("token_hash")), type = (p && p.get("type")) || "magiclink";
       if (!token){ toast("Dat is geen inloglink uit de mail. Kopieer de link achter Sign in."); return; }
       try { sbDone(await sbAuth("verify", { type, token_hash: token }), type); }
       catch (err) { toast(err.status === 429 ? "Even wachten en dan opnieuw proberen." : "Die link werkt niet meer (al gebruikt of verlopen). Vraag een nieuwe aan."); }
@@ -14111,9 +14132,9 @@ function renderAccount(){
       <button class="ghost-sm acct-back" type="button" id="acctForgot">Wachtwoord vergeten?</button>
       <p class="note acct-or">Liever geen wachtwoord? Je krijgt dan een mail met een inloglink.</p>
       <button class="ghost wide" type="button" id="acctLinkBtn">Stuur inloglink</button>`;
-    box.querySelectorAll("[data-sb]").forEach(b => b.onclick = () => {
-      sbAsked();
-      const url = `${SB_URL}/auth/v1/authorize?provider=${b.dataset.sb}&redirect_to=${encodeURIComponent(NATIVE ? NATIVE_BACK : location.origin + location.pathname)}`;
+    box.querySelectorAll("[data-sb]").forEach(b => b.onclick = async () => {
+      const c = await sbChallenge("oauth");
+      const url = `${SB_URL}/auth/v1/authorize?provider=${b.dataset.sb}&redirect_to=${encodeURIComponent(NATIVE ? NATIVE_BACK : location.origin + location.pathname)}&${new URLSearchParams(c)}`;
       // Google refuses to log in inside an app's own web view: the native app opens the phone's browser on top instead
       if (NATIVE) capCall("Browser", "open", { url }).catch(() => toast("Inloggen lukt niet. Controleer je verbinding."));
       else location.href = url;
@@ -14134,11 +14155,11 @@ function renderAccount(){
       const email = mail(), password = $("acctPass").value;
       if (password.length < 8){ toast("Kies een wachtwoord van minstens 8 tekens."); return; }
       try {
-        const j = await sbAuth(sbBack("signup"), { email, password });
+        const j = await sbAuth(sbBack("signup"), { email, password, ...await sbChallenge("signup", email) });
         if (j.access_token) return sbDone(j);
         // An address that already has an account answers like a new one, but with no identities and no mail.
         if ((j.user || j).identities && !(j.user || j).identities.length){ toast("Dit e-mailadres heeft al een account. Log in, of kies Wachtwoord vergeten."); return; }
-        sbAsked(); sbMail = email; sbMailType = "email"; renderAccount(); toast("Mail verstuurd. Kijk in je mailbox.");
+        sbMail = email; sbMailType = "email"; renderAccount(); toast("Mail verstuurd. Kijk in je mailbox.");
       } catch (err) { toast(err.code === "weak_password" ? "Kies een sterker wachtwoord van minstens 8 tekens." : err.status === 429 ? "Je vroeg te veel codes aan. Probeer het over een uur opnieuw." : "Versturen lukt niet. Controleer je e-mailadres en je verbinding."); }
     };
     $("acctForgot").onclick = () => { if ($("acctMail").reportValidity()) sbMailSend(mail(), "recover", {}, "recovery"); };
@@ -14178,31 +14199,94 @@ function wipeDevice(){
   toast("Alles op dit toestel is gewist. De app laadt opnieuw.");
   setTimeout(() => location.reload(), 900);
 }
-// Back from the sign-in link in the mail: the session is in the address after the #.
+// Back from a login: what the address holds. PKCE: ?code=… (Google, or the standard mail link), worth nothing without the verifier on
+// this device. #token_hash=… is the link in FPT's own mails (supabase/mail). #access_token=… is a link from before PKCE.
+// Strava also comes back with ?code=, but always with a state.
+function sbReadLink(search, hash){
+  const h = new URLSearchParams(hash.replace(/^#/, "")), all = new URLSearchParams(search), q = all.get("state") ? new URLSearchParams() : all;
+  const token = h.get("token_hash") || "", type = h.get("type") || "";
+  const x = { code: q.get("code") || "", token: /^[\w-]{16,200}$/.test(token) ? token : "", type: SB_TYPES.test(type) ? type : "email",
+    at: h.get("access_token") || "", rt: h.get("refresh_token") || "", exp: +h.get("expires_at") || 0,
+    error: !!(h.get("error") || h.get("error_description") || q.get("error") || q.get("error_description")) };
+  return x.error || x.code || x.token || (x.at && x.rt) ? x : null;
+}
+function sbFromLink(x){
+  if (!x) return;
+  const later = m => setTimeout(() => toast(m), 600);
+  if (x.error) return void later(SB_OLD);
+  if (x.code) return sbExchange(x.code);
+  if (x.token){
+    if (sbAsks().some(a => a.mail)) return sbVerifyLink(x);
+    // Not asked here: opening the link uses it up, and with it the code in the same mail. So ask first.
+    sbPend = x; renderAccount(); setTimeout(sbShow, 0); return;
+  }
+  // A new login never comes back like this, so it can be somebody else's session: always ask.
+  let claims = {};
+  try { claims = JSON.parse(new TextDecoder().decode(unb64u(x.at.split(".")[1]))); } catch {}
+  if (!claims.sub || !confirm(tr(`Inloggen als ${claims.email || "?"}? Doe dit alleen als je zelf om deze inloglink vroeg.`))) return;
+  sbSave({ access_token: x.at, refresh_token: x.rt, expires_at: x.exp || claims.exp || Math.floor(Date.now() / 1000) + 3600, user: { id: claims.sub, email: claims.email || "" } });
+  sbMail = ""; sbNewPass = x.type === "recovery";   // back from "Wachtwoord vergeten?": choose a new one first
+  later("Ingelogd. Je gegevens worden gesynchroniseerd.");
+}
 function sbFromHash(){
-  const h = new URLSearchParams(location.hash.slice(1));
-  if (h.get("error_description") || h.get("error")){
-    try { history.replaceState(null, "", location.pathname + location.search); } catch {}
-    setTimeout(() => toast("Die inloglink werkt niet meer. Vraag een nieuwe aan bij Instellingen → Account en gegevens."), 600);
+  const x = sbReadLink(location.search, location.hash); if (!x) return;
+  const q = new URLSearchParams(location.search);
+  if (!q.get("state")) ["code", "error", "error_code", "error_description"].forEach(k => q.delete(k));
+  try { history.replaceState(null, "", location.pathname + (String(q) ? "?" + q : "")); } catch {}
+  return sbFromLink(x);
+}
+// A sync that is still running belongs to the login before this one: let it finish first.
+async function sbLand(j, type){
+  while (connecting) await new Promise(r => setTimeout(r, 100));
+  sbDone(j, type);
+  if (sbNewPass) sbShow();
+}
+// The code from the address plus the verifier of this device give the login. More than one login may be open (Google tapped, then a mail
+// asked): Supabase refuses a wrong verifier without using up the code, so try them, newest first.
+async function sbExchange(code){
+  for (const a of sbAsks()){
+    const ask = () => sbAuth("token?grant_type=pkce", { auth_code: code, code_verifier: a.v });
+    let j;
+    try { j = await ask().catch(async e => { if (e.status) throw e; await new Promise(r => setTimeout(r, 1500)); return ask(); }); }
+    catch (e) {
+      if (e.code === "bad_code_verifier") continue;
+      // Supabase counts the 5 minutes of a new account's link from the request: too late to log in, but the address is confirmed.
+      toast(!e.status ? "Inloggen lukt niet. Controleer je verbinding." : a.type === "signup" ? "Je e-mailadres is bevestigd. Log nu in met je wachtwoord." : SB_OLD);
+      return;
+    }
+    return sbLand(j, a.type);
+  }
+  sbPend = {}; renderAccount(); setTimeout(sbShow, 0);   // asked in another browser, in the app or on another device
+}
+// The link in FPT's own mails works on every device. The address it logs in must be the one asked for here; if not, ask.
+async function sbVerifyLink(x){
+  let j;
+  try { j = await sbAuth("verify", { type: x.type, token_hash: x.token }); if (!j.access_token) throw new Error("auth"); }
+  catch (e) {
+    const off = !e.status && e.message !== "auth";   // no connection: the link still works, so keep the button to try again
+    toast(off ? "Inloggen lukt niet. Controleer je verbinding." : SB_OLD);
+    sbPend = off ? x : null; renderAccount(); if (off) sbShow();
     return;
   }
-  const at = h.get("access_token"), rt = h.get("refresh_token"); if (!at || !rt) return;
-  try { history.replaceState(null, "", location.pathname + location.search); } catch {}
-  let claims = {};
-  try { claims = JSON.parse(new TextDecoder().decode(unb64u(at.split(".")[1]))); } catch {}
-  if (!claims.sub) return;
-  let asked = 0; try { asked = +localStorage.getItem(SB_WAIT) || 0; localStorage.removeItem(SB_WAIT); } catch {}
-  if (Date.now() - asked > 864e5 && !confirm(tr(`Inloggen als ${claims.email || "?"}? Doe dit alleen als je zelf om deze inloglink vroeg.`))) return;
-  sbSave({ access_token: at, refresh_token: rt, expires_at: +h.get("expires_at") || claims.exp || Math.floor(Date.now() / 1000) + 3600, user: { id: claims.sub, email: claims.email || "" } });
-  sbMail = ""; sbNewPass = h.get("type") === "recovery";   // back from "Wachtwoord vergeten?": choose a new one first
-  setTimeout(() => toast("Ingelogd. Je gegevens worden gesynchroniseerd."), 600);
+  const mail = (j.user.email || "").toLowerCase();
+  if (!sbAsks().some(a => a.mail === mail) && !confirm(tr(`Inloggen als ${mail || "?"}? Doe dit alleen als je zelf om deze inloglink vroeg.`))){
+    sbAuth("logout?scope=local", {}, j.access_token).catch(() => {});
+    sbPend = null; renderAccount(); return;
+  }
+  return sbLand(j, x.type);
+}
+// Instellingen → Account en gegevens, for a login that still needs you.
+function sbShow(){
+  if (!$("welcome").hidden) closeWelcome();
+  if ($("settings").hidden) $("settingsBtn").click();
+  $("sfData").open = true; $("acctBox").scrollIntoView({ block: "center" });
 }
 // Logged in from the link in another tab (e.g. Chrome next to the installed app): pick that session up here too.
 function sbAdopt(){
   const x = sbStored();
   if (!x || (sbSession && sbSession.access_token === x.access_token)) return false;
   if (sbSession && sbSession.user.id === x.user.id){ sbSession = x; return false; }   // the same login, refreshed in another tab
-  sbSession = x; sbMail = ""; renderAccount(); connectStore();
+  sbSession = x; sbMail = ""; sbPend = null; renderAccount(); connectStore();
   toast("Ingelogd. Je gegevens worden gesynchroniseerd.");
   return true;
 }
@@ -15131,7 +15215,7 @@ async function healthPull(manual){
   healthBusy = false;
 }
 // ---------- Native app: back in the app from a link ----------
-// app.fptfit://login#access_token=… (after the mail link or Google) and https://fptfit.app/#… (app links: login, share, move).
+// app.fptfit://login?code=… (Google or the standard mail link; PKCE, see account.js) and https://fptfit.app/#… (app links: login mail, share, move).
 function nativeUrl(url){
   let u = null; try { u = new URL(url); } catch {}
   if (!u || (u.protocol !== NATIVE_ID + ":" && u.origin !== new URL(APP_HOME).origin)) return;
@@ -15139,11 +15223,10 @@ function nativeUrl(url){
   const mark = String([...url].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, url.length));
   try { if (sessionStorage.getItem("fpt.capUrl") === mark) return; sessionStorage.setItem("fpt.capUrl", mark); } catch {}
   capCall("Browser", "close").catch(() => {});   // the browser sheet of the Google login (iPhone)
-  const h = new URLSearchParams(u.hash.slice(1));
-  if (h.get("access_token") || h.get("error") || h.get("error_description")){
-    try { history.replaceState(null, "", location.pathname + u.hash); } catch {}
+  const link = sbReadLink(u.search, u.hash);
+  if (link){
     const was = sbSession && sbSession.access_token;
-    sbFromHash(); renderAccount();
+    sbFromLink(link); renderAccount();   // a code or mail token finishes later, by itself
     if (sbSession && sbSession.access_token !== was) connectStore();
   } else if (/^#(share|event|move|chal|own)=/.test(u.hash)){ location.hash = u.hash; location.reload(); }
 }

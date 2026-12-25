@@ -14,7 +14,7 @@ if (STANDALONE && !NATIVE && MOVE_TO && new URL(MOVE_TO).origin !== location.ori
     $("moveBtn").onclick = async () => { location.href = MOVE_TO + "#move=" + await packShare(backupData()); };
   }).catch(() => {});
 }
-const obByLink = /^#(move=|(.*&)?(access_token|error|error_description)=)/.test(location.hash);   // a move or login link: never the onboarding
+const obByLink = /^#(move=|(.*&)?(access_token|token_hash|error|error_description)=)/.test(location.hash) || /[?&](code|error)=/.test(location.search);   // a move or login link: never the onboarding
 (async () => {
   const m = /^#move=([A-Za-z0-9_-]{2,8000000})$/.exec(location.hash); if (!m) return;
   try { history.replaceState(null, "", location.pathname + location.search); } catch {}

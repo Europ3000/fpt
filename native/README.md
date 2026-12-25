@@ -104,7 +104,9 @@ De teksten die iOS toont bij de vraag om Gezondheid staan in `ios/App/App/Info.p
 
 ## Login: wat de eigenaar moet instellen
 
-De app vraagt Supabase om terug te sturen naar `app.fptfit://login#access_token=…`.
+De app vraagt Supabase om terug te sturen naar `app.fptfit://login?code=…` (PKCE). Een andere app die dat schema ook registreert, heeft
+niets aan die code: de verifier die erbij hoort, verlaat het toestel niet. De mails bevatten een code om in te typen en een link naar
+`https://fptfit.app/#token_hash=…`; zet daarvoor de sjablonen uit `supabase/mail/` in het dashboard (zie `supabase/mail/README.md`).
 
 1. **Supabase-dashboard → Authentication → URL Configuration → Redirect URLs**: voeg toe
    `app.fptfit://login`. Laat Site URL `https://fptfit.app/` en de bestaande redirect-URL's staan. Zonder deze

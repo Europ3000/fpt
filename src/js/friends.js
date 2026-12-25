@@ -158,7 +158,7 @@ function setFolds(){
   });
   if (evWaiting()) $("evFold").open = true;
   if (ownWaiting()) $("hypeFold").open = true;
-  if (sbNewPass || sbMail) $("sfData").open = true;   // a login you are in the middle of
+  if (sbNewPass || sbMail || sbPend) $("sfData").open = true;   // a login you are in the middle of
 }
 function openFriends(){
   $("settings").hidden = true; $("settingsBtn").setAttribute("aria-expanded", false);
