@@ -362,9 +362,11 @@ function setChalToday(m, on){ prefs.chalToday = Object.assign({}, prefs.chalToda
 function chalToday(){
   const now = monthOf(today()), mine = prefs.chal || {};
   const ch = [now, nextMonth(now)].filter(chalOnToday);
-  const cards = ch.map(m => chalCard(m, "", false) + (mine[m] ? "" : `<button class="reset ch-no" type="button" data-chno="${m}">Niet nu</button>`)).join("")
+  // "Zelf challenge maken" sits where it does in Delen: beside the first "Ik doe mee", else under the cards.
+  const free = ch.find(m => !mine[m]);
+  const cards = ch.map(m => chalCard(m, m === free ? ownNewBtn() : "", false) + (mine[m] ? "" : `<button class="reset ch-no" type="button" data-chno="${m}">Niet nu</button>`)).join("")
     + ownList().filter(([, c]) => c.from <= today() && c.to >= today()).map(([id, c]) => ownCard(id, c)).join("");
-  return cards ? todayBlock("chal", ch.length ? "Challenge van de maand" : "Je challenge", cards) : "";
+  return cards ? todayBlock("chal", ch.length ? "Challenge van de maand" : "Je challenge", cards + (free ? "" : `<div class="own-new">${ownNewBtn()}</div>`) + ownFormHtml()) : "";
 }
 function wireHype(){
   const box = $("todayView"); wireYear(box); wireChal(box, renderToday); wireOwn(box, renderToday);

@@ -6484,9 +6484,11 @@ function setChalToday(m, on){ prefs.chalToday = Object.assign({}, prefs.chalToda
 function chalToday(){
   const now = monthOf(today()), mine = prefs.chal || {};
   const ch = [now, nextMonth(now)].filter(chalOnToday);
-  const cards = ch.map(m => chalCard(m, "", false) + (mine[m] ? "" : `<button class="reset ch-no" type="button" data-chno="${m}">Niet nu</button>`)).join("")
+  // "Zelf challenge maken" sits where it does in Delen: beside the first "Ik doe mee", else under the cards.
+  const free = ch.find(m => !mine[m]);
+  const cards = ch.map(m => chalCard(m, m === free ? ownNewBtn() : "", false) + (mine[m] ? "" : `<button class="reset ch-no" type="button" data-chno="${m}">Niet nu</button>`)).join("")
     + ownList().filter(([, c]) => c.from <= today() && c.to >= today()).map(([id, c]) => ownCard(id, c)).join("");
-  return cards ? todayBlock("chal", ch.length ? "Challenge van de maand" : "Je challenge", cards) : "";
+  return cards ? todayBlock("chal", ch.length ? "Challenge van de maand" : "Je challenge", cards + (free ? "" : `<div class="own-new">${ownNewBtn()}</div>`) + ownFormHtml()) : "";
 }
 function wireHype(){
   const box = $("todayView"); wireYear(box); wireChal(box, renderToday); wireOwn(box, renderToday);
@@ -12343,11 +12345,14 @@ function ownBlock(withButton){
       <button class="save" type="button" data-ownin="join">Ik doe mee</button><button class="reset" type="button" data-ownin="no">Niet nu</button></div>` : ""}
     ${ownList().map(([id, c]) => ownCard(id, c)).join("")}
     ${withButton ? `<div class="own-new">${ownNewBtn()}</div>` : ""}
-    ${ownForm ? `<form class="ev-form" id="ownForm"><label>Wat is je challenge?<input id="ownN" maxlength="40" required placeholder="Bv. elke dag wandelen"></label>
+    ${ownFormHtml()}`;
+}
+function ownFormHtml(){
+  return ownForm ? `<form class="ev-form" id="ownForm"><label>Wat is je challenge?<input id="ownN" maxlength="40" required placeholder="Bv. elke dag wandelen"></label>
       <label>Wat telt?<select id="ownT">${Object.entries(OWN_TYPES).map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join("")}</select></label>
       <label>Doel (dagen of km)<input id="ownV" inputmode="numeric" maxlength="4" required></label>
       <label>Hoe lang?<select id="ownL">${OWN_LEN.map(n => `<option value="${n}"${n === 30 ? " selected" : ""}>${n} dagen</option>`).join("")}</select></label>
-      <button class="save" type="submit">Challenge starten</button></form>` : ""}`;
+      <button class="save" type="submit">Challenge starten</button></form>` : "";
 }
 // Someone else's (or typed) data: a short plain name, a known kind, a possible target and real dates.
 function cleanOwn(o){
@@ -12394,7 +12399,7 @@ function wireOwn(box, redraw){
   on('[data-ownin="join"]', () => { const x = ownWaiting(); if (x) addOwn(x); lsSet(OWN_IN, null); redraw(); friendsBadge(); toast("Je doet mee. Daag nu je vrienden uit!"); });
   on('[data-ownin="no"]', () => { lsSet(OWN_IN, null); redraw(); friendsBadge(); });
   const form = box.querySelector("#ownForm");
-  if (form) form.onsubmit = ev => { ev.preventDefault(); startOwn($("ownN").value, $("ownT").value, $("ownV").value, +$("ownL").value, redraw); };
+  if (form) form.onsubmit = ev => { ev.preventDefault(); const val = id => form.querySelector("#" + id).value; startOwn(val("ownN"), val("ownT"), val("ownV"), +val("ownL"), redraw); };
 }
 function startOwn(n, t, v, len, redraw){
   const c = cleanOwn({ v: 1, n, t, g: parseInt(v, 10), a: today(), b: addDays(today(), (OWN_LEN.includes(len) ? len : 30) - 1) });
