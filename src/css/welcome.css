@@ -114,7 +114,13 @@
 .wl-chips span.on{background:var(--ember-soft);border-color:var(--ember);color:var(--ember)}
 .wl-chips.days span{border-radius:8px}
 .wl-slide .wl-body svg{max-width:220px}
-.wl-body .bm{cursor:default;pointer-events:none}
+.wl-body{cursor:pointer;gap:8px}
+.wl-body>.bm-info,.wl-body>.bm-legend{display:none}
+.wl-body.open{cursor:default;overflow:hidden auto;max-height:calc(100vh - 400px);max-height:calc(100dvh - 400px);min-height:220px;padding:2px 3px 4px}
+.wl-body.open>*{flex-shrink:0}
+.wl-body.open>.bm-info{display:block}
+.wl-body.open>.bm-legend{display:flex}
+.wl-body.open>.wl-musopen,.wl-body:not(.open)>.musbars{display:none}
 .wl-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .wl-week span{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:8px;background:var(--card);border:1.5px solid var(--line);font-size:.7rem;font-weight:700;color:var(--muted);min-width:0;overflow:hidden}
 .wl-week small{font-size:.65rem;font-weight:600}

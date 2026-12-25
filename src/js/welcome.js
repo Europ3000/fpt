@@ -284,16 +284,38 @@ function showWelcome(replay, ask){
   wlPictures();
   wlGo(0);
 }
+// The slide about muscles: an example week (Upper / Lower, 4 trainings), shown the way Data → Sets per spiergroep shows yours.
+function wlWeek(){
+  const days = findScheme("ul").days;
+  return days.map((day, i) => [String(i), { ex: Object.fromEntries(day.ex.map(e => [e[0], { name: e[0], sets: Array.from({ length: +e[1] }, () => ({})) }])) }]);
+}
+// The picture opens the overview; then a muscle on the map or in the list shows its sets, exercises and parts.
+function wlMuscles(){
+  const box = $("wlBody"), st = muscleStats(wlWeek());
+  let open = "";
+  box.classList.remove("open", "has-sel");
+  box.innerHTML = bodyMapSvg(st.mus).replace('id="bmInfo"', 'id="wlBmInfo"') + `<button type="button" class="ghost wl-musopen">Tik op de afbeelding voor het overzicht</button><div class="musbars" id="wlMusBars"></div>`;
+  const list = box.querySelector("#wlMusBars"), info = box.querySelector("#wlBmInfo");
+  const pick = g => {
+    open = g;
+    showMuscle(g, st.mus, box, info);
+    list.innerHTML = muscleBars(st, open);
+    list.querySelectorAll(".mb").forEach(b => b.onclick = e => { e.stopPropagation(); pick(open === b.dataset.g ? "" : b.dataset.g); });
+  };
+  box.onclick = e => {
+    const m = e.target.closest("svg [data-g]"), first = !box.classList.contains("open");
+    if (!first && !m) return;
+    box.classList.add("open");
+    pick(!m || (!first && m.dataset.g === open) ? "" : m.dataset.g);
+  };
+}
 // The pictures on the how-to slides: the first schemes and days as chips, and the muscle map of an example week.
-const WL_SAMPLE = { "Borst": 12, "Voorkant schouders": 11, "Zijkant schouders": 8, "Biceps": 14, "Triceps": 12, "Lats": 11, "Bovenrug": 9,
-  "Trapezius": 6, "Achterkant schouders": 7, "Onderarmen": 6, "Buikspieren": 5, "Quadriceps": 7, "Hamstrings": 4, "Billen": 4, "Kuiten": 2 };
 function wlPictures(){
   const chips = (names) => names.map((n, i) => `<span${i ? "" : ' class="on"'}>${esc(n)}</span>`).join("");
   const list = ["pp2", "ul", "ppl"].map(findScheme).filter(Boolean);
   $("wlPick").innerHTML = chips(list.map(s => s.name));
   $("wlPickDays").innerHTML = chips(list[0].days.map(d => d.name));
-  // the map and its colour key, without the "tap a muscle" line (that one has an id of the real map)
-  $("wlBody").innerHTML = bodyMapSvg(WL_SAMPLE).replace(/<p class="bm-info"[\s\S]*?<\/p>/, "");
+  wlMuscles();
 }
 // The slide about looks is shown in the dark retro style itself; leaving it puts your own choice back.
 let wlDemo = false;
