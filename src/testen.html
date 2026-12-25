@@ -28,26 +28,11 @@ a{color:var(--accent)}
 .steps li{margin:10px 0}
 .btn{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:10px;margin:4px 0}
 .warn{border:2px solid var(--accent);border-radius:10px;padding:10px 12px;margin:8px 0}
-.mock{background:#fff;color:#444;border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0;max-width:300px;text-align:center;font-size:.85rem;user-select:none}
-.mock .join{display:inline-block;position:relative;border:1px solid #ccc;border-radius:6px;padding:5px 12px;color:#1a73e8;font-weight:700}
-.mock .join::after{content:"";position:absolute;inset:-11px -20px;border:4px solid #e8500a;border-radius:50%;transform:rotate(-2deg)}
-.first{text-align:center;margin:8px 0 20px}
-.first .mock{margin:8px auto}
-.btn.big{display:block;font-size:1.15rem;padding:16px}
-.mock .tap{color:#c2410c;font-weight:800;font-size:1rem;margin:10px 0}
-.mock .noise{color:#999;margin:10px 0 0}
 </style>
 </head>
 <body>
 <main>
 <header><img src="icon-192.png" alt=""><h1>FPT testen · Test FPT</h1></header>
-<div class="first">
-<a class="btn big" href="https://groups.google.com/g/fpt-testgroep">Naar de testgroep · Go to the test group</a>
-<p>Tik daar op <b>Lid worden van groep</b> · Tap <b>Join group</b></p>
-<div class="mock" aria-hidden="true"><div><b>FPT testgroep</b></div><div class="tap">👇</div><span class="join">Lid worden van groep</span><p class="noise">Nog geen gesprekken</p></div>
-<p class="muted">Daarna: stap 2 hieronder · Then: step 2 below</p>
-<div class="warn"><b>Let op:</b> het kan enkele minuten tot maximaal een uur duren eer de download beschikbaar komt. Gebruik intussen de <a href="https://fptfit.app/">webversie op fptfit.app</a> en installeer de app later. Maak daar een account om je gegevens mee te nemen.<br><span lang="en" class="muted"><b>Please note:</b> it can take from a few minutes up to an hour before the download becomes available. Meanwhile use the <a href="https://fptfit.app/">web version</a> for now and install the app later. Create an account there to keep your data.</span></div>
-</div>
 <p class="muted">Fitness Progress Tracker (FPT) · <a href="https://fptfit.app/">fptfit.app</a></p>
 <p class="lang"><a href="#nl">Nederlands</a><a href="#en">English</a></p>
 <section lang="nl" id="nl">
@@ -56,15 +41,16 @@ a{color:var(--accent)}
 <div class="box">
 <h3>Zo doe je mee (op je Android-telefoon)</h3>
 <ol class="steps">
-<li><b>Word lid van de testgroep</b> met het Google-account dat je in de Play Store gebruikt.
+<li><b>Word lid van de testgroep</b> met het Google-account dat je in de Play Store gebruikt.<br><a class="btn" href="https://groups.google.com/g/fpt-testgroep">Naar de testgroep</a>
 <div class="warn">Tik <b>bovenaan</b> op <b>Lid worden van groep</b>. Zonder die stap werkt stap 2 niet. Dat de groep verder leeg is, is normaal.</div>
-<a class="btn" href="https://groups.google.com/g/fpt-testgroep">Naar de testgroep</a><br><span class="muted">Bevestig met <i>Lid worden</i>. Zie je de knop niet, log dan eerst in (<i>Inloggen</i>, rechtsboven). Je krijgt geen mails van de groep.</span></li>
+<span class="muted">Bevestig met <i>Lid worden</i>. Zie je de knop niet, log dan eerst in (<i>Inloggen</i>, rechtsboven). Je krijgt geen mails van de groep.</span></li>
 <li><b>Meld je aan als tester</b> (pas als stap 1 gelukt is):<br><a class="btn" href="https://play.google.com/apps/testing/app.fptfit">Tester worden</a><br><span class="muted">Tik op <i>Word tester</i>. Zie je "App not available" of "Niet gevonden"? Controleer of stap 1 gelukt is met hetzelfde Google-account, wacht een paar minuten en probeer opnieuw.</span></li>
 <li><b>Installeer FPT</b> via de link <i>Downloaden op Google Play</i> op die pagina.
+<div class="warn"><b>Let op:</b> het kan enkele minuten tot maximaal een uur duren eer de download beschikbaar komt. Gebruik intussen de <a href="https://fptfit.app/">webversie op fptfit.app</a> en installeer de app later. Maak daar een account om je gegevens mee te nemen.</div>
 <div class="warn"><b>Lukt downloaden niet?</b><ul>
 <li>Staat er op de pagina van stap 2 <i>Je bent een tester</i>? Zo niet, doe stap 2 eerst.</li>
 <li>Kies in de Play Store (rondje rechtsboven) <b>hetzelfde Google-account</b> als in stap 1.</li>
-<li>Net aangemeld? Sluit de Play Store en probeer na een uur of twee opnieuw.</li>
+<li>Net aangemeld? Sluit de Play Store en probeer na een uur opnieuw.</li>
 <li>Had je FPT al eens buiten de Play Store geïnstalleerd (als los bestand)? Maak eerst een back-up in die app, verwijder hem en installeer dan opnieuw.</li>
 <li>Je telefoon heeft Android 8 of nieuwer nodig.</li>
 <li>Nog steeds een fout? Stuur een schermafbeelding van de melding.</li>
@@ -100,15 +86,16 @@ a{color:var(--accent)}
 <div class="box">
 <h3>How to join (on your Android phone)</h3>
 <ol class="steps">
-<li><b>Join the test group</b> with the Google account you use in the Play Store.
+<li><b>Join the test group</b> with the Google account you use in the Play Store.<br><a class="btn" href="https://groups.google.com/g/fpt-testgroep">Go to the test group</a>
 <div class="warn">Tap <b>Join group</b> <b>at the top</b>. Step 2 does not work without it. The group being empty is normal.</div>
-<a class="btn" href="https://groups.google.com/g/fpt-testgroep">Go to the test group</a><br><span class="muted">Confirm to join. No button? Sign in first (<i>Sign in</i>, top right). You will not get emails from the group.</span></li>
+<span class="muted">Confirm to join. No button? Sign in first (<i>Sign in</i>, top right). You will not get emails from the group.</span></li>
 <li><b>Become a tester</b> (only after step 1 worked):<br><a class="btn" href="https://play.google.com/apps/testing/app.fptfit">Become a tester</a><br><span class="muted">Tap <i>Become a tester</i>. "App not available" or "Not found"? Check that step 1 worked with the same Google account, wait a few minutes and try again.</span></li>
 <li><b>Install FPT</b> through the <i>Download it on Google Play</i> link on that page.
+<div class="warn"><b>Please note:</b> it can take from a few minutes up to an hour before the download becomes available. Meanwhile, use the <a href="https://fptfit.app/">web version at fptfit.app</a> and install the app later. Create an account there to keep your data.</div>
 <div class="warn"><b>Download not working?</b><ul>
 <li>Does the page of step 2 say <i>You are a tester</i>? If not, do step 2 first.</li>
 <li>In the Play Store (circle, top right) pick <b>the same Google account</b> as in step 1.</li>
-<li>Just signed up? Close the Play Store and try again after an hour or two.</li>
+<li>Just signed up? Close the Play Store and try again after an hour.</li>
 <li>Installed FPT before from outside the Play Store (a separate file)? Make a backup in that app, remove it and install again.</li>
 <li>Your phone needs Android 8 or newer.</li>
 <li>Still an error? Send a screenshot of the message.</li>
