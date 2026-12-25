@@ -79,8 +79,6 @@ body.resting .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .sr-prev{font-size:.82rem;color:var(--muted);line-height:1.2;min-width:0}
 .sr-v{text-align:center;font-weight:600}
 .sr.did{background:var(--teal-soft);border-radius:10px;min-height:40px}
-/* kg in green: column title, weights and the label by the plus and minus */
-.sr .kg,.sr.act .field.weight input,.sr.todo .sr-v.kg{color:var(--good)}
 .sr.todo{min-height:36px}
 .sr.todo .sr-v{color:var(--muted);opacity:.6;font-weight:500}
 .sr.act{background:var(--paper);border-radius:12px;padding:8px 0}
