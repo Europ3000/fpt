@@ -281,7 +281,7 @@ function showWelcome(replay, ask){
   $("wlFilm").hidden = wlAsk; $("wlSwap").hidden = !wlAsk || !planCount();
   $("wlDots").innerHTML = wlSlides().length > 9 ? "" : wlSlides().map(() => "<i></i>").join("");   // the full tour: no room for dots on a phone, the count on top is enough
   $("welcome").hidden = false;
-  wlPictures();
+  wlPictures(); drawTrainers();
   wlGo(0);
 }
 // The pictures on the how-to slides: the first schemes and days as chips, and the muscle map of an example week.

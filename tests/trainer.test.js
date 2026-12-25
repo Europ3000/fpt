@@ -55,3 +55,15 @@ test("de vraag vanuit Planning: annuleren verandert niets, bevestigen wel", asyn
   assert.equal(a.ev("prefs.trainer.on"), "run,str"); assert.equal(a.ev("prefs.trainer.at"), "2026-10-14");
   assert.equal(a.ev("wlAsk"), false);
 });
+
+test("mascottes: de vos is de standaard, een onbekende keuze valt daarop terug, en elke figuur heeft drie houdingen", async () => {
+  const a = await loadApp({});
+  assert.equal(a.ev("mascotKey()"), "fox");
+  for (const bad of ["draak", "constructor", 5]) { a.ev(`prefs.mascot = ${JSON.stringify(bad)}`); assert.equal(a.ev("mascotKey()"), "fox"); }
+  a.ev(`prefs.mascot = "owl"`); assert.equal(a.ev("mascotKey()"), "owl");
+  for (const k of ["fox", "gorilla", "crane", "owl"]) {
+    const s = ["", "hi", "yay"].map(m => a.ev(`trainerSvg("${m}", "${k}")`));
+    assert.equal(new Set(s).size, 3);
+    s.forEach(x => { assert.match(x, />FPT<\/text>/); assert.doesNotMatch(x, /NaN|undefined/); });
+  }
+});

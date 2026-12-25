@@ -1,6 +1,6 @@
 /* ---------- Your trainer: the figure with its speech balloon (tour and Planning), see js/trainer.js ---------- */
 .trainer-row{display:flex;align-items:center;gap:14px}
-.trainer-fig{flex:none;width:76px;height:76px;display:block;overflow:visible}
+.trainer-fig{flex:none;width:92px;height:97px;display:block;overflow:visible}
 .trainer-say{position:relative;flex:1;min-width:0;margin:0;padding:11px 14px;border-radius:14px;background:var(--paper);border:1.5px solid var(--line);color:var(--ink);font-size:.95rem;line-height:1.4}
 .trainer-say::before{content:"";position:absolute;top:50%;inset-inline-start:-7.5px;width:12px;height:12px;margin-top:-6px;background:inherit;border:inherit;border-width:0 0 1.5px 1.5px;transform:rotate(45deg)}
 [dir=rtl] .trainer-say::before{transform:rotate(-135deg)}
@@ -15,6 +15,14 @@
 .trainer-dots i.on{background:#15803d;border-color:#15803d}
 .trainer-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .trainer-btns .ghost{min-height:44px}
-.trainer-arm{transform-origin:82px 58px}
+.trainer-arm{transform-origin:77px 82px}
+.trainer-arm.left{transform-origin:45px 82px}
+.mascot-row{flex-direction:column;align-items:stretch}
+.mascots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mascots button{display:flex;flex-direction:column;align-items:center;min-width:0;padding:10px 1px 8px;border:2px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);font:inherit;cursor:pointer}
+.mascots button[aria-pressed="true"]{border-color:var(--ember);background:var(--ember-soft)}
+.mascots .trainer-fig{width:100%;max-width:84px;height:auto;margin-bottom:6px}
+.mascots b{font-size:.88rem}
+.mascots small{font-size:.72rem;color:var(--muted);overflow-wrap:anywhere;text-align:center}
 @media (prefers-reduced-motion:no-preference){.trainer-fig.hi .trainer-arm{animation:trainer-wave .5s ease-in-out 4 alternate}}
-@keyframes trainer-wave{to{transform:rotate(16deg)}}
+@keyframes trainer-wave{to{transform:rotate(9deg)}}

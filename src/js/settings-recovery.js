@@ -50,6 +50,7 @@ function renderSettings(){
   seg("segStyle", styleNow());
   seg("segUnit", prefs.unit === "lb" ? "lb" : "kg");
   seg("segKb", kbOn() ? "on" : "off");
+  renderMascots();
   unitsRedraw();
   renderRestPick();
 }

@@ -3,22 +3,6 @@
 // prefs.trainer = { on: the topics of your answer ("run,str"), at: the day you gave it, snooze: no remark on missed weeks until this date }.
 // trainerOk() is the one place that decides who may use the trainer (everyone, for now).
 const trainerOk = () => true;
-// The figure: the green of the badge, a headband with the red FPT and a whistle. mood: "hi" (waves), "yay" (both arms up), "" (at rest).
-function trainerSvg(mood){
-  const arm = (x1, y1, x2, y2) => `<path d="M${x1} ${y1}Q${(x1 + x2) / 2 + (x2 > x1 ? 5 : -5)} ${(y1 + y2) / 2 + 4} ${x2} ${y2}" fill="none" stroke="#0f5c30" stroke-width="7" stroke-linecap="round"/><circle cx="${x2}" cy="${y2}" r="5.5" fill="#fff" stroke="#0f5c30" stroke-width="2"/>`;
-  const up = mood === "yay", hi = mood === "hi";
-  return `<svg class="trainer-fig${hi ? " hi" : ""}" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-    <path d="M40 84v9M60 84v9" stroke="#0f5c30" stroke-width="7" stroke-linecap="round"/><path d="M31 95h13M56 95h13" stroke="#cf3a1d" stroke-width="6" stroke-linecap="round"/>
-    ${up ? arm(18, 58, 9, 30) : arm(19, 62, 12, 78)}<g class="trainer-arm">${up || hi ? arm(82, 58, 91, 30) : arm(81, 62, 88, 78)}</g>
-    <circle cx="50" cy="51" r="35" fill="#15803d" stroke="#0f5c30" stroke-width="2.5"/>
-    <path d="M17.2 39A35 35 0 0 1 82.8 39L82 41.500Q50 33 18 41.500Z" fill="#0f5c30" opacity=".25"/>
-    <path d="M19.500 34Q50 24 80.500 34L84.500 45Q50 35 15.500 45Z" fill="#fdf6e6" stroke="#0f5c30" stroke-width="2" stroke-linejoin="round"/>
-    <text x="50" y="38" text-anchor="middle" font-family="'Cooper Black',Georgia,serif" font-weight="900" font-size="11" fill="#cf3a1d">FPT</text>
-    <ellipse cx="38" cy="53" rx="5.500" ry="6.500" fill="#fff"/><ellipse cx="62" cy="53" rx="5.500" ry="6.500" fill="#fff"/><circle cx="39" cy="54" r="3" fill="#16261b"/><circle cx="61" cy="54" r="3" fill="#16261b"/>
-    <path d="${up ? "M38 64Q50 80 62 64Z" : "M39 65Q50 74 61 65"}" fill="${up ? "#fff" : "none"}" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M33 80Q50 90 67 80" fill="none" stroke="#fdf6e6" stroke-width="2.500"/><circle cx="50" cy="86" r="5" fill="#f2b134" stroke="#8a5a00" stroke-width="1.500"/><circle cx="50" cy="86" r="1.600" fill="#8a5a00"/>
-  </svg>`;
-}
 // The trainings you planned and did in the week that starts on this Monday; late = planned, before today and not done.
 // In the week you gave your answer the plan counts from that day on; in the first week of a schedule you made yourself nothing is late.
 function trainerWeek(mon){
@@ -63,4 +47,15 @@ function renderTrainer(){
   $("trainerBody").querySelectorAll("[data-i]").forEach(b => b.onclick = () => s.btns[+b.dataset.i][1]());
 }
 // The figures in the tour stand still in the markup of the slides.
-document.querySelectorAll("[data-trainer]").forEach(el => { el.innerHTML = trainerSvg(el.dataset.trainer); });
+const drawTrainers = () => document.querySelectorAll("[data-trainer]").forEach(el => { el.innerHTML = trainerSvg(el.dataset.trainer); });
+drawTrainers();
+// Instellingen → Weergave: which mascot is your trainer. The chosen one waves.
+function renderMascots(){
+  const on = mascotKey();
+  $("mascotPick").innerHTML = Object.entries(MASCOTS).map(([k, m]) => `<button type="button" data-v="${k}" aria-pressed="${k === on}">${trainerSvg(k === on ? "hi" : "", k)}<b translate="no">${m.name}</b><small>${m.kind}</small></button>`).join("");
+}
+$("mascotPick").onclick = e => {
+  const b = e.target.closest("button"); if (!b || b.dataset.v === mascotKey()) return;
+  prefs.mascot = b.dataset.v; savePrefs(); renderMascots(); drawTrainers(); renderTrainer();
+  $("mascotPick").querySelector(`[data-v="${b.dataset.v}"]`).focus({ preventScroll: true });
+};

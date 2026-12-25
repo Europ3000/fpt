@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-I3X51A8qpnxikd/2lw7UlUy5XpyfWbhlbxl/f5kQBw8=' 'sha256-Vp3VFlVdWcHWax8DHnH4PZHAYK0/1NojhKb9Si8kKP8=' 'sha256-9XXhFRmzLp2V9XZPM5HuAPvQH1wTNRLhT9WrymmouH8='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-I3X51A8qpnxikd/2lw7UlUy5XpyfWbhlbxl/f5kQBw8=' 'sha256-NBjIqO1Z4v08P8FUwyS7vZta/VN9u8Uar4a8zClFFso=' 'sha256-nxJvu2lxKJvUYZBnjRrdQ77/qNgaoGFijygD7w/Es8U='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=a224c65bb7">
+<link rel="preload" as="script" href="app.js?v=0d57ac3560">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi", "tr", "id", "ja"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=3a26881513", "fr": "i18n/fr.js?v=057418eaef", "es": "i18n/es.js?v=43702ac2c6", "de": "i18n/de.js?v=68e5bcbcc2", "it": "i18n/it.js?v=095db911ab", "pt": "i18n/pt.js?v=26eb1cf659", "ru": "i18n/ru.js?v=30953be896", "zh": "i18n/zh.js?v=089f68815d", "ar": "i18n/ar.js?v=2947f74d30", "hi": "i18n/hi.js?v=4fe5de9ff8", "tr": "i18n/tr.js?v=df3b710878", "id": "i18n/id.js?v=240ee5f17a", "ja": "i18n/ja.js?v=431d97a5ca"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=5ba8a48214", "fr": "i18n/fr.js?v=72046ecff2", "es": "i18n/es.js?v=90a683ca06", "de": "i18n/de.js?v=5fb86afb6d", "it": "i18n/it.js?v=3f1b0c396b", "pt": "i18n/pt.js?v=6aa5303983", "ru": "i18n/ru.js?v=9469f13d59", "zh": "i18n/zh.js?v=c7bb4a4d82", "ar": "i18n/ar.js?v=4a882ea7ab", "hi": "i18n/hi.js?v=a3d59d1f7c", "tr": "i18n/tr.js?v=9e77c73e56", "id": "i18n/id.js?v=8540ff7524", "ja": "i18n/ja.js?v=1f25c5776e"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -1583,7 +1583,7 @@ body.rest-each #restBar{display:none}
 .ex .pill{background:var(--blue-soft);border-color:transparent;color:var(--blue)}
 /* ---------- Your trainer: the figure with its speech balloon (tour and Planning), see js/trainer.js ---------- */
 .trainer-row{display:flex;align-items:center;gap:14px}
-.trainer-fig{flex:none;width:76px;height:76px;display:block;overflow:visible}
+.trainer-fig{flex:none;width:92px;height:97px;display:block;overflow:visible}
 .trainer-say{position:relative;flex:1;min-width:0;margin:0;padding:11px 14px;border-radius:14px;background:var(--paper);border:1.5px solid var(--line);color:var(--ink);font-size:.95rem;line-height:1.4}
 .trainer-say::before{content:"";position:absolute;top:50%;inset-inline-start:-7.5px;width:12px;height:12px;margin-top:-6px;background:inherit;border:inherit;border-width:0 0 1.5px 1.5px;transform:rotate(45deg)}
 [dir=rtl] .trainer-say::before{transform:rotate(-135deg)}
@@ -1598,9 +1598,17 @@ body.rest-each #restBar{display:none}
 .trainer-dots i.on{background:#15803d;border-color:#15803d}
 .trainer-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .trainer-btns .ghost{min-height:44px}
-.trainer-arm{transform-origin:82px 58px}
+.trainer-arm{transform-origin:77px 82px}
+.trainer-arm.left{transform-origin:45px 82px}
+.mascot-row{flex-direction:column;align-items:stretch}
+.mascots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.mascots button{display:flex;flex-direction:column;align-items:center;min-width:0;padding:10px 1px 8px;border:2px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);font:inherit;cursor:pointer}
+.mascots button[aria-pressed="true"]{border-color:var(--ember);background:var(--ember-soft)}
+.mascots .trainer-fig{width:100%;max-width:84px;height:auto;margin-bottom:6px}
+.mascots b{font-size:.88rem}
+.mascots small{font-size:.72rem;color:var(--muted);overflow-wrap:anywhere;text-align:center}
 @media (prefers-reduced-motion:no-preference){.trainer-fig.hi .trainer-arm{animation:trainer-wave .5s ease-in-out 4 alternate}}
-@keyframes trainer-wave{to{transform:rotate(16deg)}}
+@keyframes trainer-wave{to{transform:rotate(9deg)}}
 /* Animated example */
 /* A small gym: a wall lit from above and a floor that runs on under the caption */
 .demo-stage{--dm-wall:color-mix(in srgb,var(--teal-soft) 50%,var(--card));--dm-wall2:color-mix(in srgb,var(--ink) 6%,var(--paper));
@@ -2216,6 +2224,7 @@ h1,h2,h3{overflow-wrap:anywhere}
       <div class="set-body">
         <div class="set-row"><span>Stijl</span><div class="seg" id="segStyle"><button type="button" data-v="retro">Retro</button><button type="button" data-v="plain">Standaard</button><button type="button" data-v="future">Future</button></div></div>
         <div class="set-row"><span>Licht of donker</span><div class="seg" id="segTheme"><button type="button" data-v="system">Systeem</button><button type="button" data-v="light">Licht</button><button type="button" data-v="dark">Donker</button></div></div>
+        <div class="set-row mascot-row"><span id="mascotLbl">Je trainer</span><div class="mascots" id="mascotPick" role="group" aria-labelledby="mascotLbl"></div></div>
         <div class="set-row"><span>Eenheden</span><div class="seg" id="segUnit"><button type="button" data-v="kg">Metrisch</button><button type="button" data-v="lb">Imperiaal</button></div></div>
         <p class="note">Metrisch is kg, km en cm. Imperiaal is lb, mi, ft en inch.</p>
         <div class="set-row"><span>Eigen cijfertoetsenbord</span><div class="seg" id="segKb"><button type="button" data-v="off">Uit</button><button type="button" data-v="on">Aan</button></div></div>
@@ -3028,6 +3037,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=a224c65bb7"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=0d57ac3560"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

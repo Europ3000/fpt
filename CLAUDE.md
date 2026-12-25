@@ -229,6 +229,8 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
 
 ## Trainer (`src/js/trainer.js`, `src/css/trainer.css`)
 
+- The figure is one of four mascots (`src/js/mascots.js`, `MASCOTS`): Vinnie the fox (default), Bruno the silverback, Kiki the crane, Otto the owl; picked in
+  Instellingen → Weergave (`prefs.mascot`, synced; never rename a key). Each has three moods and a green headband with a small red FPT (`mcBand`).
 - The figure (`trainerSvg(mood)`) asks "Wat brengt je hier?" in the tour (`[data-trainer]` in the slides `kies` and `klaar`) and has the first block of Planning
   (`data-mod="trainer"`). `trainerSay` picks one remark with fixed rules, first match wins: no plan, lighter week, deload (`deloadReason`), two weeks with at most
   60% of the plan done, week complete, missed training, on track. Weeks before the plan or the last answer never count (`trainerSince`).
