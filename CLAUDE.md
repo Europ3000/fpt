@@ -227,8 +227,8 @@ Phone-first training app (Dutch source text, translated in the page to 13 more l
 - "In mijn buurt": `EV_AT` in events-data.js holds the coordinates of every place (a new event needs its place there); the list is then sorted
   by distance. Your place (geolocation or picked) stays on the device in `fpt.near`, rounded to ~10 km.
 
-- The list is grouped by country (`EV_LANDS`, a new country needs a line there) and sport (`EV_GROUPS`); with a place known the nearest
-  country comes first.
+- The list is grouped by sport (`EV_GROUPS`); every row names date, place, country (`EV_LANDS`, a new country needs a line there), sport and, with
+  a place known, the distance to it. Filters in `fpt.evFilter` (this device): radius `r` (only while "In mijn buurt" is on) and sport `sp`.
 
 ## Tip van de dag
 
