@@ -37,9 +37,3 @@
 :root[data-style="plain"] .logo{filter:drop-shadow(0 4px 10px rgba(0,0,0,.18))}
 :root[data-style="plain"] .mb-fill,:root[data-style="plain"] .goal .mb-fill{background:linear-gradient(90deg,var(--ember),var(--mustard))}
 :root[data-style="plain"] .label{letter-spacing:.12em;font-weight:700}
-/* light: the blocks (modules) get the colour, the app behind them keeps its own */
-:root[data-style="plain"]{--module:#e8f5ea; --module-open:#d9ecdd}
-@media (prefers-color-scheme: dark){:root[data-style="plain"]:not([data-theme="light"]){--module:var(--card); --module-open:var(--paper)}}
-:root[data-style="plain"][data-theme="dark"]{--module:var(--card); --module-open:var(--paper)}
-:where(:root[data-style="plain"]) :is(.panel,.ex,.tile,.add){background:var(--module)}
-:where(:root[data-style="plain"]) .sr.act{background:var(--module-open)}
