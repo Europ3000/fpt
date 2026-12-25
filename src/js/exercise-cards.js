@@ -17,9 +17,10 @@ function scrollToKey(k){
 }
 
 // "Opties" next to the start button: the tools for this day.
-function setDayMore(open){ $("dayMore").hidden = !open; $("moreBtn").setAttribute("aria-expanded", open); if (!open) setDayExtras(false); }
+function setDayMore(open){ $("dayMore").hidden = !open; $("moreBtn").setAttribute("aria-expanded", open); if (!open){ setDayExtras(false); setDayRest(false); } }
 // "Extra bij je sets" in that menu: folded until you tap it.
 function setDayExtras(open){ $("dayExtras").hidden = !open; $("extraToggle").setAttribute("aria-expanded", open); }
+function setDayRest(open){ $("dayRest").hidden = !open; $("restToggle").setAttribute("aria-expanded", open); }
 // What the empty fields of a set suggest, as shown: { sg, w: "62,5", r: "8" }. A program week can set the reps.
 const itemReps = (item, i, pw) => pw && pw.reps && (!pw.mainOnly || i === 0) && !item[5] ? pw.reps : item[2];
 function setHints(item, i, pw){
@@ -48,6 +49,10 @@ function renderExercisesNow(){
   $("restEachBtn").hidden = editing || !items.length;
   $("varyBtn").hidden = editing || !items.length || !!s.youth;
   $("varyBtn").setAttribute("aria-pressed", !!activeRotation(exercisesFor(s, view.day).map(goalAdjust)));
+  $("varyAuto").hidden = $("varyNote").hidden = editing || !items.length || !!s.youth;
+  $("varyAuto").setAttribute("aria-pressed", varyOn());
+  $("routineLabel").hidden = $("varyBtn").hidden && $("varyAuto").hidden;
+  renderRestPick();
   document.querySelectorAll("[data-show]").forEach(b => { b.hidden = editing || !items.length; b.setAttribute("aria-pressed", cardShow[b.dataset.show]); });
   $("stepLabel").textContent = isLb() ? "Knoppen voor lb (±5)" : "Knoppen voor kg (±2,5)";
   $("moreBtn").hidden = editing || ["shuffleBtn", "restEachBtn", "varyBtn"].every(id => $(id).hidden) && !items.length;

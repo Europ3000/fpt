@@ -1507,9 +1507,10 @@ function scrollToKey(k){
 }
 
 // "Opties" next to the start button: the tools for this day.
-function setDayMore(open){ $("dayMore").hidden = !open; $("moreBtn").setAttribute("aria-expanded", open); if (!open) setDayExtras(false); }
+function setDayMore(open){ $("dayMore").hidden = !open; $("moreBtn").setAttribute("aria-expanded", open); if (!open){ setDayExtras(false); setDayRest(false); } }
 // "Extra bij je sets" in that menu: folded until you tap it.
 function setDayExtras(open){ $("dayExtras").hidden = !open; $("extraToggle").setAttribute("aria-expanded", open); }
+function setDayRest(open){ $("dayRest").hidden = !open; $("restToggle").setAttribute("aria-expanded", open); }
 // What the empty fields of a set suggest, as shown: { sg, w: "62,5", r: "8" }. A program week can set the reps.
 const itemReps = (item, i, pw) => pw && pw.reps && (!pw.mainOnly || i === 0) && !item[5] ? pw.reps : item[2];
 function setHints(item, i, pw){
@@ -1538,6 +1539,10 @@ function renderExercisesNow(){
   $("restEachBtn").hidden = editing || !items.length;
   $("varyBtn").hidden = editing || !items.length || !!s.youth;
   $("varyBtn").setAttribute("aria-pressed", !!activeRotation(exercisesFor(s, view.day).map(goalAdjust)));
+  $("varyAuto").hidden = $("varyNote").hidden = editing || !items.length || !!s.youth;
+  $("varyAuto").setAttribute("aria-pressed", varyOn());
+  $("routineLabel").hidden = $("varyBtn").hidden && $("varyAuto").hidden;
+  renderRestPick();
   document.querySelectorAll("[data-show]").forEach(b => { b.hidden = editing || !items.length; b.setAttribute("aria-pressed", cardShow[b.dataset.show]); });
   $("stepLabel").textContent = isLb() ? "Knoppen voor lb (±5)" : "Knoppen voor kg (±2,5)";
   $("moreBtn").hidden = editing || ["shuffleBtn", "restEachBtn", "varyBtn"].every(id => $(id).hidden) && !items.length;
@@ -3771,7 +3776,7 @@ function showWelcome(replay){
     view = { scheme: b.dataset.s, day: 0 }; lsSet(LS_VIEW, view); closeWelcome(); showPage("train"); render(); window.scrollTo(0, 0);
   });
   const pr = prefs.profile || {}, kg0 = latestBw();
-  birthShow("wBirth", pr.birth); $("wAgeNote").textContent = ageNote(pr); $("wHeight").value = pr.height || ""; $("wWeight").value = kg0 ? fmt(toU(kg0)) : ""; $("wWUnit").textContent = U(); wlSex();
+  birthShow("wBirth", pr.birth); $("wAgeNote").textContent = ageNote(pr); $("wHeight").value = heightShown(pr.height); $("wHUnit").textContent = isLb() ? "inch" : "cm"; $("wWeight").value = kg0 ? fmt(toU(kg0)) : ""; $("wWUnit").textContent = U(); wlSex();
   $("obGo").hidden = wlReplay;   // the first open ends on the profile: start from there
   $("wlLogo").innerHTML = document.querySelector(".brand .logo").outerHTML;
   $("wlIntro").textContent = wlReplay ? "Dit is de volledige uitleg, met alle functies en planningstools." : "In een paar slides zie je hoe alles werkt. Liever meteen beginnen? Dat kan ook.";
@@ -3878,6 +3883,7 @@ function obAccount(){
   d.querySelector("[data-ob-acct]").onclick = () => {
     lsSet(OB_ACCT, 1); p.hidden = true;
     if ($("settings").hidden) $("settingsBtn").click();
+    $("sfData").open = true;
     renderAccount();
     // once Instellingen has its full height: the account block just under the top bar
     setTimeout(() => { const top = document.querySelector(".top"); window.scrollTo({ top: Math.max(0, $("acctBox").getBoundingClientRect().top + window.scrollY - (top ? top.getBoundingClientRect().height + 10 : 10)), behavior: "instant" }); }, 250);
@@ -3960,9 +3966,12 @@ function renderSettings(){
   seg("segStyle", styleNow());
   seg("segUnit", prefs.unit === "lb" ? "lb" : "kg");
   seg("segKb", kbOn() ? "on" : "off");
-  seg("segVary", prefs.vary === true ? "on" : "off");
-  seg("segRestNote", watchOn() ? "watch" : restNoteOn() ? "on" : "off");
-  renderChatPick();
+  renderRestPick();
+}
+// Melding na je rust sits in Training → Opties.
+function renderRestPick(){
+  const val = watchOn() ? "watch" : restNoteOn() ? "on" : "off";
+  $("segRestNote").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === val));
 }
 
 // ---------- Recovery per muscle ----------
@@ -4775,9 +4784,11 @@ function renderTrainGoalPick(){
 // ---------- Variation: now and then one exercise of a day makes way for a similar one ----------
 // prefs.rot["<scheme>:<day>"] = { ex, alt, at, until, hist: {name: times rotated} }. One rotation per training day
 // at a time, so a session never changes more than one exercise. It lasts ROT_DAYS, then the original returns for
-// at least ROT_GAP days. Only exercises you did in ROT_MIN sessions or more take part. Automatic only with
-// prefs.vary === true (off by default); the ⇄ button at the top (varyBtn) starts one by hand (manual: true).
+// at least ROT_GAP days. Only exercises you did in ROT_MIN sessions or more take part. Automatic only when switched on for
+// the routine (Opties → Vanzelf afwisselen, off by default); Oefening vervangen (varyBtn) starts one by hand (manual: true).
 const ROT_DAYS = 28, ROT_GAP = 21, ROT_MIN = 6;
+// prefs.varyBy[scheme id] per routine; prefs.vary is the old setting for all routines, still the default.
+const varyOn = () => { const v = (prefs.varyBy || {})[scheme().id]; return v == null ? prefs.vary === true : v; };
 const sessionsWith = name => { const k = keyOf(name); return Object.keys(log).filter(d => ((log[d].ex || {})[k] || { sets: [] }).sets.length).length; };
 const daySets = n => ((log[today()] || { ex: {} }).ex[keyOf(n)] || { sets: [] }).sets.length;
 // The rotation running on this training day, if any (an automatic one only while the setting is on).
@@ -4785,12 +4796,12 @@ function activeRotation(items){
   if (editing) return null;
   const s = scheme(); if (s.youth) return null;
   const r = (prefs.rot || {})[dayKey(s, view.day)], plan = items.map(x => x[0]);
-  if (!r || today() >= r.until || (!r.manual && prefs.vary !== true)) return null;
+  if (!r || today() >= r.until || (!r.manual && !varyOn())) return null;
   return plan.includes(r.ex) && !plan.includes(r.alt) ? r : null;
 }
 function rotation(items){
   const act = activeRotation(items);
-  if (act || prefs.vary !== true || editing || scheme().youth) return act;
+  if (act || !varyOn() || editing || scheme().youth) return act;
   const r = (prefs.rot || {})[dayKey(scheme(), view.day)], t = today();
   if (r && t < addDays(r.until, ROT_GAP)) return null;
   // Never in the middle of a workout: only before the first set of this day.
@@ -4919,7 +4930,7 @@ function chatSend(text, link, w){
   }
   sheetShare(text, "je berichtenapp");
 }
-// Where you pick the app: Instellingen, Delen and the ▾ beside every share button.
+// Where you pick the app: the ▾ beside every share button.
 function renderChatPick(){
   document.querySelectorAll(".chat-sel").forEach(sel => { sel.innerHTML = chatOptions(); });
   document.querySelectorAll(".chat-go").forEach(b => { b.className = `share-btn chat-go sb-${chatNow()}`; b.innerHTML = chatFace(); });
@@ -11055,14 +11066,17 @@ function birthPicked(id){
   $(id).dispatchEvent(new Event("change"));
 }
 ["pBirth", "wBirth"].forEach(id => { birthFill(id); birthParts(id).forEach(s => s.addEventListener("change", () => birthPicked(id))); });
+// Height is kept in cm; imperial shows and takes inches.
+const heightShown = cm => !cm ? "" : String(isLb() ? Math.round(cm / 2.54 * 10) / 10 : Math.round(cm)).replace(".", ",");
 function renderProfile(){
   const pr = prefs.profile || {}, sex = sexOf(), kg = latestBw(), age = profileAge(pr), cm = pr.height;
   if (pr.age && !pr.ageSet){ pr.ageSet = today(); savePrefs(); }
   $("pWUnit").textContent = U();
+  $("pHUnit").textContent = isLb() ? "inch" : "cm"; $("pHeight").placeholder = isLb() ? "70" : "178"; $("pWeight").placeholder = isLb() ? "170" : "78";
   const setVal = (id, v) => { const el = $(id); if (document.activeElement !== el) el.value = v ? String(v).replace(".", ",") : ""; };
   birthShow("pBirth", pr.birth);
   $("pAgeNote").textContent = ageNote(pr);
-  setVal("pHeight", cm); setVal("pWeight", kg ? fmt(toU(kg)) : "");
+  setVal("pHeight", heightShown(cm)); setVal("pWeight", kg ? fmt(toU(kg)) : "");
   const waist = latestWaist();
   renderWaist();
   $("pSex").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === sex));
@@ -11176,7 +11190,11 @@ function saveProfileField(id){
     if (raw && !(a >= 10 && a <= 100)){ toast("Vul een geldige geboortedatum in (tussen 10 en 100 jaar oud)"); return; }
     prefs.profile.birth = raw ? $(id).value : undefined; prefs.profile.age = undefined; prefs.profile.ageSet = undefined;
   }
-  if (id === "pHeight"){ if (raw && !(v >= 100 && v <= 250)){ toast("Vul je lengte in cm in (bv. 178)"); return; } prefs.profile.height = raw ? Math.round(v) : undefined; }
+  if (id === "pHeight"){
+    const h = isLb() ? v * 2.54 : v;
+    if (raw && !(h >= 100 && h <= 250)){ toast(isLb() ? "Vul je lengte in inch in (bv. 70)" : "Vul je lengte in cm in (bv. 178)"); return; }
+    prefs.profile.height = raw ? Math.round(h * 10) / 10 : undefined;
+  }
   if (id === "pWeight"){
     if (!raw) return;
     const kg = fromU(v); if (!(kg > 20 && kg < 400)){ toast("Vul je gewicht in " + U() + " in"); return; }
@@ -11738,7 +11756,7 @@ $("viewTrain").onclick = () => tabTo("train");
 $("viewStats").onclick = () => tabTo("stats");
 $("viewPlan").onclick = () => tabTo("plan");
 $("viewToday").onclick = () => tabTo("today");
-$("settingsBtn").onclick = () => { const st = $("settings"); closeFriends(); st.hidden = !st.hidden; $("settingsBtn").setAttribute("aria-expanded", !st.hidden); renderSettings(); renderProfile(); if (!st.hidden) window.scrollTo(0, 0); };
+$("settingsBtn").onclick = () => { const st = $("settings"); closeFriends(); st.hidden = !st.hidden; $("settingsBtn").setAttribute("aria-expanded", !st.hidden); setFolds(); renderSettings(); renderProfile(); if (!st.hidden) window.scrollTo(0, 0); };
 $("settingsClose").onclick = () => { $("settings").hidden = true; $("settingsBtn").setAttribute("aria-expanded", false); };
 $("settingsSummary").onclick = () => openSummary();
 $("showWelcomeBtn").onclick = () => { $("settings").hidden = true; showWelcome(true); };
@@ -11828,10 +11846,10 @@ document.addEventListener("focusout", () => setTimeout(() => { if (!kbOn() || !k
 new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType !== 1) return; kbMark(n); n.querySelectorAll && n.querySelectorAll("input").forEach(kbMark); }))).observe(document.documentElement, { childList: true, subtree: true });
 kbApply();
 $("segKb").onclick = e => { const b = e.target.closest("button"); if (!b) return; devSet(LS_KBD, b.dataset.v === "on"); kbApply(); renderSettings(); };
-$("segVary").onclick = e => { const b = e.target.closest("button"); if (!b) return; prefs.vary = b.dataset.v === "on"; savePrefs(); renderSettings(); render(); };
+$("varyAuto").onclick = () => { prefs.varyBy = Object.assign({}, prefs.varyBy, { [scheme().id]: !varyOn() }); savePrefs(); render(); };
 $("segRestNote").onclick = e => { const b = e.target.closest("button"); if (b) setRestNote(b.dataset.v !== "off", b.dataset.v === "watch"); };
 $("csvFile").addEventListener("change", e => { const f = e.target.files[0]; if (f) importCsv(f); e.target.value = ""; });
-$("segUnit").onclick = e => { const b = e.target.closest("button"); if (!b) return; prefs.unit = b.dataset.v; savePrefs(); renderSettings(); render(); if (page === "stats") renderStats(); toast("Gewichten in " + U()); };
+$("segUnit").onclick = e => { const b = e.target.closest("button"); if (!b) return; prefs.unit = b.dataset.v; delete prefs.waistUnit; savePrefs(); renderSettings(); renderProfile(); render(); if (page === "stats") renderStats(); toast("Gewichten in " + U()); };
 $("gType").addEventListener("change", goalFormSync);
 $("goalForm").addEventListener("submit", e => {
   e.preventDefault();
@@ -11965,6 +11983,7 @@ $("editToggle").onclick =() => { editing = !editing; renderDayTools(); renderExe
 $("durBtn").onclick = () => { durOpen = !durOpen; renderDayTools(); };
 $("moreBtn").onclick = () => setDayMore($("dayMore").hidden);
 $("extraToggle").onclick = () => setDayExtras($("dayExtras").hidden);
+$("restToggle").onclick = () => setDayRest($("dayRest").hidden);
 $("varyBtn").onclick = () => { setDayMore(false); toggleRotation(); };
 $("restEachBtn").setAttribute("aria-pressed", restEach);
 $("restEachBtn").onclick = () => {
@@ -12541,8 +12560,8 @@ function openRoutineStory(r){
     rows: r.days.map(d => [tr(d.n), tr(`${d.ex.length} oefeningen`), ""]), pr: "", prLabel: "", rtl: document.documentElement.dir === "rtl" };
   shareStory($("frShare").querySelector(".share-out"), { date: "routine", story });
 }
-// The folding blocks in Delen: what you opened or closed stays (prefs.folds). An invitation opens its block.
-const FOLDS = { linksSec: false, hypeFold: true, evFold: false };
+// The folding blocks in Delen and Instellingen: what you opened or closed stays (prefs.folds). An invitation opens its block.
+const FOLDS = { linksSec: false, hypeFold: true, evFold: false, sfProfile: true, sfLook: false, sfData: false, sfHelp: false };
 function setFolds(){
   Object.entries(FOLDS).forEach(([id, open]) => {
     const d = $(id), head = d.querySelector("summary"), set = (prefs.folds || {})[id];
@@ -12551,6 +12570,7 @@ function setFolds(){
   });
   if (evWaiting()) $("evFold").open = true;
   if (ownWaiting()) $("hypeFold").open = true;
+  if (sbNewPass || sbMail) $("sfData").open = true;   // a login you are in the middle of
 }
 function openFriends(){
   $("settings").hidden = true; $("settingsBtn").setAttribute("aria-expanded", false);
@@ -12723,7 +12743,7 @@ async function sbToken(){
   try { await (sbRefreshing = sbRefreshing || sbRefresh().finally(() => { sbRefreshing = null; })); return sbSession.access_token; }
   catch (e) {
     if (sbSession && SB_GONE.test(e.code)){
-      const msg = "Je login is niet meer geldig. Log opnieuw in bij Instellingen → Account.";
+      const msg = "Je login is niet meer geldig. Log opnieuw in bij Instellingen → Account en gegevens.";
       sbSave(null); recordsRef = prefsRef = layoutRef = logCol = null;
       setStore(false, msg); toast(msg); renderAccount();
     }
@@ -12898,7 +12918,7 @@ function sbFromHash(){
   const h = new URLSearchParams(location.hash.slice(1));
   if (h.get("error_description") || h.get("error")){
     try { history.replaceState(null, "", location.pathname + location.search); } catch {}
-    setTimeout(() => toast("Die inloglink werkt niet meer. Vraag een nieuwe aan bij Instellingen → Account."), 600);
+    setTimeout(() => toast("Die inloglink werkt niet meer. Vraag een nieuwe aan bij Instellingen → Account en gegevens."), 600);
     return;
   }
   const at = h.get("access_token"), rt = h.get("refresh_token"); if (!at || !rt) return;
@@ -13666,7 +13686,7 @@ function pullLinks(){ if (!STANDALONE) return; stravaPull(); icuPull(); healthPu
 function statsSync(){ if (!STANDALONE) return; bodySync(); if (!(prefs.links || {}).intervals || Date.now() - icuAt < 60000) return; icuAt = 0; icuPull(); }
 setInterval(() => { if (!document.hidden) pullLinks(); }, 5 * 60000);
 async function stravaConnect(){
-  if (!sbSession){ toast("Log eerst in bij Instellingen → Account. Zo blijft je koppeling bewaard."); return; }
+  if (!sbSession){ toast("Log eerst in bij Instellingen → Account en gegevens. Zo blijft je koppeling bewaard."); return; }
   let cfg = {}; try { cfg = await sbFn("strava", { action: "config" }); } catch {}
   if (!cfg.client_id){ toast("De Strava-koppeling is nog niet ingesteld op de server."); return; }
   linksChecked = 0;
@@ -13921,7 +13941,7 @@ async function connectStore(){
   if (connecting) return;
   connecting = true;
   try {
-    const got = STANDALONE ? (await cloudStore()) || { msg: "Je gegevens staan op dit toestel. Log in bij Instellingen → Account om ze op al je toestellen te hebben." } : await claudeStore();
+    const got = STANDALONE ? (await cloudStore()) || { msg: "Je gegevens staan op dit toestel." } : await claudeStore();
     if (got.msg){ prefsBooting = false; setStore(false, got.msg); pullLinks(); return; }
     const { db, uid } = got;
     setStore(false, "Synchroniseren…");

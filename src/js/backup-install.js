@@ -101,6 +101,7 @@ $("editToggle").onclick =() => { editing = !editing; renderDayTools(); renderExe
 $("durBtn").onclick = () => { durOpen = !durOpen; renderDayTools(); };
 $("moreBtn").onclick = () => setDayMore($("dayMore").hidden);
 $("extraToggle").onclick = () => setDayExtras($("dayExtras").hidden);
+$("restToggle").onclick = () => setDayRest($("dayRest").hidden);
 $("varyBtn").onclick = () => { setDayMore(false); toggleRotation(); };
 $("restEachBtn").setAttribute("aria-pressed", restEach);
 $("restEachBtn").onclick = () => {

@@ -50,9 +50,12 @@ function renderSettings(){
   seg("segStyle", styleNow());
   seg("segUnit", prefs.unit === "lb" ? "lb" : "kg");
   seg("segKb", kbOn() ? "on" : "off");
-  seg("segVary", prefs.vary === true ? "on" : "off");
-  seg("segRestNote", watchOn() ? "watch" : restNoteOn() ? "on" : "off");
-  renderChatPick();
+  renderRestPick();
+}
+// Melding na je rust sits in Training → Opties.
+function renderRestPick(){
+  const val = watchOn() ? "watch" : restNoteOn() ? "on" : "off";
+  $("segRestNote").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === val));
 }
 
 // ---------- Recovery per muscle ----------

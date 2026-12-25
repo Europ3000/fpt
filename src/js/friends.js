@@ -144,8 +144,8 @@ function openRoutineStory(r){
     rows: r.days.map(d => [tr(d.n), tr(`${d.ex.length} oefeningen`), ""]), pr: "", prLabel: "", rtl: document.documentElement.dir === "rtl" };
   shareStory($("frShare").querySelector(".share-out"), { date: "routine", story });
 }
-// The folding blocks in Delen: what you opened or closed stays (prefs.folds). An invitation opens its block.
-const FOLDS = { linksSec: false, hypeFold: true, evFold: false };
+// The folding blocks in Delen and Instellingen: what you opened or closed stays (prefs.folds). An invitation opens its block.
+const FOLDS = { linksSec: false, hypeFold: true, evFold: false, sfProfile: true, sfLook: false, sfData: false, sfHelp: false };
 function setFolds(){
   Object.entries(FOLDS).forEach(([id, open]) => {
     const d = $(id), head = d.querySelector("summary"), set = (prefs.folds || {})[id];
@@ -154,6 +154,7 @@ function setFolds(){
   });
   if (evWaiting()) $("evFold").open = true;
   if (ownWaiting()) $("hypeFold").open = true;
+  if (sbNewPass || sbMail) $("sfData").open = true;   // a login you are in the middle of
 }
 function openFriends(){
   $("settings").hidden = true; $("settingsBtn").setAttribute("aria-expanded", false);

@@ -282,7 +282,7 @@ function showWelcome(replay){
     view = { scheme: b.dataset.s, day: 0 }; lsSet(LS_VIEW, view); closeWelcome(); showPage("train"); render(); window.scrollTo(0, 0);
   });
   const pr = prefs.profile || {}, kg0 = latestBw();
-  birthShow("wBirth", pr.birth); $("wAgeNote").textContent = ageNote(pr); $("wHeight").value = pr.height || ""; $("wWeight").value = kg0 ? fmt(toU(kg0)) : ""; $("wWUnit").textContent = U(); wlSex();
+  birthShow("wBirth", pr.birth); $("wAgeNote").textContent = ageNote(pr); $("wHeight").value = heightShown(pr.height); $("wHUnit").textContent = isLb() ? "inch" : "cm"; $("wWeight").value = kg0 ? fmt(toU(kg0)) : ""; $("wWUnit").textContent = U(); wlSex();
   $("obGo").hidden = wlReplay;   // the first open ends on the profile: start from there
   $("wlLogo").innerHTML = document.querySelector(".brand .logo").outerHTML;
   $("wlIntro").textContent = wlReplay ? "Dit is de volledige uitleg, met alle functies en planningstools." : "In een paar slides zie je hoe alles werkt. Liever meteen beginnen? Dat kan ook.";
@@ -389,6 +389,7 @@ function obAccount(){
   d.querySelector("[data-ob-acct]").onclick = () => {
     lsSet(OB_ACCT, 1); p.hidden = true;
     if ($("settings").hidden) $("settingsBtn").click();
+    $("sfData").open = true;
     renderAccount();
     // once Instellingen has its full height: the account block just under the top bar
     setTimeout(() => { const top = document.querySelector(".top"); window.scrollTo({ top: Math.max(0, $("acctBox").getBoundingClientRect().top + window.scrollY - (top ? top.getBoundingClientRect().height + 10 : 10)), behavior: "instant" }); }, 250);

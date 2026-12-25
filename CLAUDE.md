@@ -63,7 +63,7 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
   one) and email link are always shown. Google, Facebook (`SB_SOCIAL`) and passkeys only show once
   `/auth/v1/settings` says they are on, so switching one on in the Supabase dashboard (Authentication →
   Providers / Passkeys) is enough. Passkeys need Relying Party ID `fptfit.app`, are added after logging in
-  (Instellingen → Account → Passkey toevoegen) and call the `passkeys/*` REST paths directly; supabase-js still
+  (Instellingen → Account en gegevens → Passkey toevoegen) and call the `passkeys/*` REST paths directly; supabase-js still
   marks that API experimental.
 - Account mails go out through Resend (custom SMTP in Supabase: Authentication → Emails; sender `noreply@mail.fptfit.app`, domain
   `mail.fptfit.app` with its DNS records at Cloudflare, a send-only API key as password). Limit: 30 an hour in Supabase
@@ -78,11 +78,11 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
 - Login links: the app only takes a session from the URL hash without asking when this device asked for a
   login (`fpt.sbWait`); otherwise it asks "Inloggen als …?" (stops someone slipping you their own session).
   Strava's OAuth `state` is random and checked (`fpt.stravaState`).
-- Deleting an account (Google Play requires it): Instellingen → Account → Account verwijderen calls the Edge
+- Deleting an account (Google Play requires it): Instellingen → Account en gegevens → Account verwijderen calls the Edge
   Function `supabase/functions/account` (`deleteAccount`): Strava deauthorize, rows in `fpt_links`/`fpt_store`, then
-  `auth.admin.deleteUser`. Local data stays; `wipeDevice` (Back-up en gegevens → Wissen) removes all `ppl.*`/`fpt.*`.
+  `auth.admin.deleteUser`. Local data stays; `wipeDevice` (Account en gegevens → Wissen) removes all `ppl.*`/`fpt.*`.
 - Privacy policy: `src/privacy.html` (Dutch + English, no scripts), copied to https://fptfit.app/privacy.html; linked
-  under Back-up en gegevens. Contact privacy@fptfit.app (mail forwarding at the registrar). Keep it in line with what the
+  under Account en gegevens. Contact privacy@fptfit.app (mail forwarding at the registrar). Keep it in line with what the
   app stores when you add features.
 - `supabase/limits.sql` (run once): key/value size limits and at most 20 000 rows per user.
 - The Strava function only answers the app's own origin (`https://europ3000.github.io`; optional secret
@@ -125,7 +125,7 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
 - Rest notification: `restPlan` schedules a local notification for `restEnd` at the start of each rest (and at +30 s),
   `restUnplan` cancels it when you stop the rest or are looking at the app in its last second. Android delivers on the
   second only with "Wekkers en herinneringen" allowed (`restExact`, `SCHEDULE_EXACT_ALARM`); the setting offers that.
-- Watch (`src/js/watch.js`, Instellingen → Melding na je rust → + Horloge, `ppl.restWatch`): one notification follows the training
+- Watch (`src/js/watch.js`, Training → Opties → Melding na je rust → + Horloge, `ppl.restWatch`): one notification follows the training
   (rest, next set, buttons "Set gedaan" / "+30 s" / "Rust stoppen" / "Andere reps"); phones mirror it to a Wear OS or Apple Watch, there is
   no watch app. `watchSteps` lists the sets still to come, `watchPush` sends them after every change, `watchDone` logs a tap (`step.total`
   guards against double taps). Android: own plugin `FptRest` (`RestPlugin`/`RestNote`/`RestReceiver.java`), which handles taps with the page
@@ -160,12 +160,12 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
 
 ## Import, rest notification, heatmap
 
-- Instellingen → Back-up en gegevens → Importeren (`importCsv`): the csv export of Hevy, Strong, FitNotes or JEFIT.
+- Instellingen → Account en gegevens → Uit een andere app (`importCsv`): the csv export of Hevy, Strong, FitNotes or JEFIT.
   `csvSets` finds the columns by header name, `importName` maps names such as `Bench Press (Barbell)` to FPT's own
   exercises (`IMPORT_ALIAS`), warm-up sets are skipped, and an exercise that is already in the log on that day stays
   untouched (so importing twice adds nothing). The JEFIT reader is written from the documented format, not tested
   with a real export.
-- Instellingen → Melding na je rust (`ppl.restNote`, per device): `restNotify` shows a notification through the service
+- Training → Opties → Melding na je rust (`ppl.restNote`, per device): `restNotify` shows a notification through the service
   worker when the rest ends while the page is hidden. No server push: a frozen page (iOS, screen locked) stays silent.
 - `renderHeat`: one square per day of the past year above the calendar (Planning).
 - Weekplanning → Vast schema per dag (`prefs.weekMap = {n, start, s}`): per weekday a scheme day (`"ppl:0"`), the next day
@@ -191,6 +191,13 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
   (close-ups of hand/foot with `draw`, `lie` = on the side, `plan` = seen from above, `top` = drawn over the figure).
 - The programs are general rehab practice, not reviewed by a physiotherapist. Old day names are in `KINE_WAS` / `was`.
   Tests: `tests/kine.test.js`.
+
+## Instellingen
+
+- Four folding blocks (`<details class="fold">`, `FOLDS` in `friends.js`, `prefs.folds`): Taal en profiel, Weergave (with Eenheden:
+  `prefs.unit` kg/lb; lb also means inches for height and waist, stored in cm; distances stay km), Account en gegevens, App en hulp.
+- What belongs to training sits in Training → Opties: Melding na je rust, and per routine Vanzelf afwisselen
+  (`prefs.varyBy[scheme id]`, falling back to the old `prefs.vary`). The messaging app is picked with the ▾ beside a share button.
 
 ## Uitleg and Samenvatting
 

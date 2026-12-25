@@ -87,7 +87,7 @@ async function sbToken(){
   try { await (sbRefreshing = sbRefreshing || sbRefresh().finally(() => { sbRefreshing = null; })); return sbSession.access_token; }
   catch (e) {
     if (sbSession && SB_GONE.test(e.code)){
-      const msg = "Je login is niet meer geldig. Log opnieuw in bij Instellingen → Account.";
+      const msg = "Je login is niet meer geldig. Log opnieuw in bij Instellingen → Account en gegevens.";
       sbSave(null); recordsRef = prefsRef = layoutRef = logCol = null;
       setStore(false, msg); toast(msg); renderAccount();
     }
@@ -262,7 +262,7 @@ function sbFromHash(){
   const h = new URLSearchParams(location.hash.slice(1));
   if (h.get("error_description") || h.get("error")){
     try { history.replaceState(null, "", location.pathname + location.search); } catch {}
-    setTimeout(() => toast("Die inloglink werkt niet meer. Vraag een nieuwe aan bij Instellingen → Account."), 600);
+    setTimeout(() => toast("Die inloglink werkt niet meer. Vraag een nieuwe aan bij Instellingen → Account en gegevens."), 600);
     return;
   }
   const at = h.get("access_token"), rt = h.get("refresh_token"); if (!at || !rt) return;

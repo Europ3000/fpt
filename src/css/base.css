@@ -149,6 +149,13 @@ button.mb.open span{font-weight:700;text-decoration:none}
 .day-more .dm-sub button{padding-inline-start:30px}
 .day-more button[aria-pressed="true"]{color:var(--ember)}
 .day-more button[aria-pressed="true"]::after{content:"✓";margin-inline-start:auto}
+.dm-box{display:grid;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}
+.dm-box[hidden]{display:none}
+.dm-box .note,.dm-note{margin:0}
+.day-more .dm-box .seg button{flex:1;justify-content:center;padding:8px 6px;border:0;color:var(--muted)}
+.day-more .dm-box .seg button[aria-pressed="true"]{color:var(--ink)}
+.day-more .dm-box .seg button[aria-pressed="true"]::after{content:none}
+.dm-note{padding:0 14px 12px}
 .edit-bar{display:flex;gap:6px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px dashed var(--line)}
 .edit-bar button{font:inherit;font-size:.85rem;font-weight:600;padding:6px 10px;border-radius:8px;border:1.5px solid var(--line);
   background:var(--paper);color:var(--ink);cursor:pointer;min-width:38px}

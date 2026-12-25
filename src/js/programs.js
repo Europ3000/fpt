@@ -89,9 +89,11 @@ function renderTrainGoalPick(){
 // ---------- Variation: now and then one exercise of a day makes way for a similar one ----------
 // prefs.rot["<scheme>:<day>"] = { ex, alt, at, until, hist: {name: times rotated} }. One rotation per training day
 // at a time, so a session never changes more than one exercise. It lasts ROT_DAYS, then the original returns for
-// at least ROT_GAP days. Only exercises you did in ROT_MIN sessions or more take part. Automatic only with
-// prefs.vary === true (off by default); the ⇄ button at the top (varyBtn) starts one by hand (manual: true).
+// at least ROT_GAP days. Only exercises you did in ROT_MIN sessions or more take part. Automatic only when switched on for
+// the routine (Opties → Vanzelf afwisselen, off by default); Oefening vervangen (varyBtn) starts one by hand (manual: true).
 const ROT_DAYS = 28, ROT_GAP = 21, ROT_MIN = 6;
+// prefs.varyBy[scheme id] per routine; prefs.vary is the old setting for all routines, still the default.
+const varyOn = () => { const v = (prefs.varyBy || {})[scheme().id]; return v == null ? prefs.vary === true : v; };
 const sessionsWith = name => { const k = keyOf(name); return Object.keys(log).filter(d => ((log[d].ex || {})[k] || { sets: [] }).sets.length).length; };
 const daySets = n => ((log[today()] || { ex: {} }).ex[keyOf(n)] || { sets: [] }).sets.length;
 // The rotation running on this training day, if any (an automatic one only while the setting is on).
@@ -99,12 +101,12 @@ function activeRotation(items){
   if (editing) return null;
   const s = scheme(); if (s.youth) return null;
   const r = (prefs.rot || {})[dayKey(s, view.day)], plan = items.map(x => x[0]);
-  if (!r || today() >= r.until || (!r.manual && prefs.vary !== true)) return null;
+  if (!r || today() >= r.until || (!r.manual && !varyOn())) return null;
   return plan.includes(r.ex) && !plan.includes(r.alt) ? r : null;
 }
 function rotation(items){
   const act = activeRotation(items);
-  if (act || prefs.vary !== true || editing || scheme().youth) return act;
+  if (act || !varyOn() || editing || scheme().youth) return act;
   const r = (prefs.rot || {})[dayKey(scheme(), view.day)], t = today();
   if (r && t < addDays(r.until, ROT_GAP)) return null;
   // Never in the middle of a workout: only before the first set of this day.

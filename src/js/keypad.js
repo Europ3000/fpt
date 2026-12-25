@@ -81,10 +81,10 @@ document.addEventListener("focusout", () => setTimeout(() => { if (!kbOn() || !k
 new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType !== 1) return; kbMark(n); n.querySelectorAll && n.querySelectorAll("input").forEach(kbMark); }))).observe(document.documentElement, { childList: true, subtree: true });
 kbApply();
 $("segKb").onclick = e => { const b = e.target.closest("button"); if (!b) return; devSet(LS_KBD, b.dataset.v === "on"); kbApply(); renderSettings(); };
-$("segVary").onclick = e => { const b = e.target.closest("button"); if (!b) return; prefs.vary = b.dataset.v === "on"; savePrefs(); renderSettings(); render(); };
+$("varyAuto").onclick = () => { prefs.varyBy = Object.assign({}, prefs.varyBy, { [scheme().id]: !varyOn() }); savePrefs(); render(); };
 $("segRestNote").onclick = e => { const b = e.target.closest("button"); if (b) setRestNote(b.dataset.v !== "off", b.dataset.v === "watch"); };
 $("csvFile").addEventListener("change", e => { const f = e.target.files[0]; if (f) importCsv(f); e.target.value = ""; });
-$("segUnit").onclick = e => { const b = e.target.closest("button"); if (!b) return; prefs.unit = b.dataset.v; savePrefs(); renderSettings(); render(); if (page === "stats") renderStats(); toast("Gewichten in " + U()); };
+$("segUnit").onclick = e => { const b = e.target.closest("button"); if (!b) return; prefs.unit = b.dataset.v; delete prefs.waistUnit; savePrefs(); renderSettings(); renderProfile(); render(); if (page === "stats") renderStats(); toast("Gewichten in " + U()); };
 $("gType").addEventListener("change", goalFormSync);
 $("goalForm").addEventListener("submit", e => {
   e.preventDefault();

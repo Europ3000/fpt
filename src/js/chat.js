@@ -40,7 +40,7 @@ function chatSend(text, link, w){
   }
   sheetShare(text, "je berichtenapp");
 }
-// Where you pick the app: Instellingen, Delen and the ▾ beside every share button.
+// Where you pick the app: the ▾ beside every share button.
 function renderChatPick(){
   document.querySelectorAll(".chat-sel").forEach(sel => { sel.innerHTML = chatOptions(); });
   document.querySelectorAll(".chat-go").forEach(b => { b.className = `share-btn chat-go sb-${chatNow()}`; b.innerHTML = chatFace(); });

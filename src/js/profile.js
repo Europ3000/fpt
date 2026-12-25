@@ -128,14 +128,17 @@ function birthPicked(id){
   $(id).dispatchEvent(new Event("change"));
 }
 ["pBirth", "wBirth"].forEach(id => { birthFill(id); birthParts(id).forEach(s => s.addEventListener("change", () => birthPicked(id))); });
+// Height is kept in cm; imperial shows and takes inches.
+const heightShown = cm => !cm ? "" : String(isLb() ? Math.round(cm / 2.54 * 10) / 10 : Math.round(cm)).replace(".", ",");
 function renderProfile(){
   const pr = prefs.profile || {}, sex = sexOf(), kg = latestBw(), age = profileAge(pr), cm = pr.height;
   if (pr.age && !pr.ageSet){ pr.ageSet = today(); savePrefs(); }
   $("pWUnit").textContent = U();
+  $("pHUnit").textContent = isLb() ? "inch" : "cm"; $("pHeight").placeholder = isLb() ? "70" : "178"; $("pWeight").placeholder = isLb() ? "170" : "78";
   const setVal = (id, v) => { const el = $(id); if (document.activeElement !== el) el.value = v ? String(v).replace(".", ",") : ""; };
   birthShow("pBirth", pr.birth);
   $("pAgeNote").textContent = ageNote(pr);
-  setVal("pHeight", cm); setVal("pWeight", kg ? fmt(toU(kg)) : "");
+  setVal("pHeight", heightShown(cm)); setVal("pWeight", kg ? fmt(toU(kg)) : "");
   const waist = latestWaist();
   renderWaist();
   $("pSex").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === sex));
@@ -249,7 +252,11 @@ function saveProfileField(id){
     if (raw && !(a >= 10 && a <= 100)){ toast("Vul een geldige geboortedatum in (tussen 10 en 100 jaar oud)"); return; }
     prefs.profile.birth = raw ? $(id).value : undefined; prefs.profile.age = undefined; prefs.profile.ageSet = undefined;
   }
-  if (id === "pHeight"){ if (raw && !(v >= 100 && v <= 250)){ toast("Vul je lengte in cm in (bv. 178)"); return; } prefs.profile.height = raw ? Math.round(v) : undefined; }
+  if (id === "pHeight"){
+    const h = isLb() ? v * 2.54 : v;
+    if (raw && !(h >= 100 && h <= 250)){ toast(isLb() ? "Vul je lengte in inch in (bv. 70)" : "Vul je lengte in cm in (bv. 178)"); return; }
+    prefs.profile.height = raw ? Math.round(h * 10) / 10 : undefined;
+  }
   if (id === "pWeight"){
     if (!raw) return;
     const kg = fromU(v); if (!(kg > 20 && kg < 400)){ toast("Vul je gewicht in " + U() + " in"); return; }

@@ -58,7 +58,7 @@ $("viewTrain").onclick = () => tabTo("train");
 $("viewStats").onclick = () => tabTo("stats");
 $("viewPlan").onclick = () => tabTo("plan");
 $("viewToday").onclick = () => tabTo("today");
-$("settingsBtn").onclick = () => { const st = $("settings"); closeFriends(); st.hidden = !st.hidden; $("settingsBtn").setAttribute("aria-expanded", !st.hidden); renderSettings(); renderProfile(); if (!st.hidden) window.scrollTo(0, 0); };
+$("settingsBtn").onclick = () => { const st = $("settings"); closeFriends(); st.hidden = !st.hidden; $("settingsBtn").setAttribute("aria-expanded", !st.hidden); setFolds(); renderSettings(); renderProfile(); if (!st.hidden) window.scrollTo(0, 0); };
 $("settingsClose").onclick = () => { $("settings").hidden = true; $("settingsBtn").setAttribute("aria-expanded", false); };
 $("settingsSummary").onclick = () => openSummary();
 $("showWelcomeBtn").onclick = () => { $("settings").hidden = true; showWelcome(true); };

@@ -74,7 +74,7 @@ async function connectStore(){
   if (connecting) return;
   connecting = true;
   try {
-    const got = STANDALONE ? (await cloudStore()) || { msg: "Je gegevens staan op dit toestel. Log in bij Instellingen → Account om ze op al je toestellen te hebben." } : await claudeStore();
+    const got = STANDALONE ? (await cloudStore()) || { msg: "Je gegevens staan op dit toestel." } : await claudeStore();
     if (got.msg){ prefsBooting = false; setStore(false, got.msg); pullLinks(); return; }
     const { db, uid } = got;
     setStore(false, "Synchroniseren…");

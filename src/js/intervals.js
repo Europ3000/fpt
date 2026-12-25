@@ -164,7 +164,7 @@ function pullLinks(){ if (!STANDALONE) return; stravaPull(); icuPull(); healthPu
 function statsSync(){ if (!STANDALONE) return; bodySync(); if (!(prefs.links || {}).intervals || Date.now() - icuAt < 60000) return; icuAt = 0; icuPull(); }
 setInterval(() => { if (!document.hidden) pullLinks(); }, 5 * 60000);
 async function stravaConnect(){
-  if (!sbSession){ toast("Log eerst in bij Instellingen → Account. Zo blijft je koppeling bewaard."); return; }
+  if (!sbSession){ toast("Log eerst in bij Instellingen → Account en gegevens. Zo blijft je koppeling bewaard."); return; }
   let cfg = {}; try { cfg = await sbFn("strava", { action: "config" }); } catch {}
   if (!cfg.client_id){ toast("De Strava-koppeling is nog niet ingesteld op de server."); return; }
   linksChecked = 0;
