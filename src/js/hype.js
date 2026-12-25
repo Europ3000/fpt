@@ -234,7 +234,7 @@ function chalShown(){
   const m = monthOf(today()), day = +today().slice(8), nx = nextMonth(m), mine = prefs.chal || {};
   return [mine[m] || day <= 20 ? m : "", mine[nx] || day > 20 ? nx : ""].filter(Boolean);
 }
-function chalCard(m, extra = ""){
+function chalCard(m, extra = "", share = true){   // share: invite buttons before you joined (not on Vandaag)
   const s = chalState(m), [icon, name] = chalInfo(m), pick = CHAL_N.some(x => x[0] === chalPick[m]) ? chalPick[m] : 12;
   const when = s.wait ? (s.wait === 1 ? "Start morgen" : `Start over ${s.wait} dagen`) : s.left === 1 ? "Laatste dag" : `Nog ${s.left} dagen`;
   return `<div class="ch-card${s.ok ? " ok" : ""}" data-chal="${m}">
@@ -246,7 +246,7 @@ function chalCard(m, extra = ""){
     : `<p class="note">Hoeveel dagen wil je trainen? Elke training telt, ook cardio, yoga of een rustige sessie.</p>
       <div class="seg" aria-label="Kies je aantal">${CHAL_N.map(([n, l]) => `<button type="button" data-chn="${n}" aria-pressed="${n === pick}"><span>${l}</span> <span>${n}×</span></button>`).join("")}</div>
       <div class="ch-join"><button class="save" type="button" data-ch="join">Ik doe mee</button>${extra}</div>
-      ${chalButtons("data-ch")}`}
+      ${share ? chalButtons("data-ch") : ""}`}
   </div>`;
 }
 // The same three buttons everywhere in Delen: your messaging app, a picture for Instagram and a copy.
@@ -362,7 +362,7 @@ function setChalToday(m, on){ prefs.chalToday = Object.assign({}, prefs.chalToda
 function chalToday(){
   const now = monthOf(today()), mine = prefs.chal || {};
   const ch = [now, nextMonth(now)].filter(chalOnToday);
-  const cards = ch.map(m => chalCard(m) + (mine[m] ? "" : `<button class="reset ch-no" type="button" data-chno="${m}">Niet nu</button>`)).join("")
+  const cards = ch.map(m => chalCard(m, "", false) + (mine[m] ? "" : `<button class="reset ch-no" type="button" data-chno="${m}">Niet nu</button>`)).join("")
     + ownList().filter(([, c]) => c.from <= today() && c.to >= today()).map(([id, c]) => ownCard(id, c)).join("");
   return cards ? todayBlock("chal", ch.length ? "Challenge van de maand" : "Je challenge", cards) : "";
 }
