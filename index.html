@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-oeijs0dlzJ9krjxn+UXjGBcQAgDjBsy0697V6sKZkO8=' 'sha256-8XKVmOp726U6a8xYvPzUccm/3p4xjtzplX1n3T/TZsU=' 'sha256-WIF/G+WpYUiItB5TIIKFuw/dkTWpfjG+J8w9FRNTpqE='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-oeijs0dlzJ9krjxn+UXjGBcQAgDjBsy0697V6sKZkO8=' 'sha256-8XKVmOp726U6a8xYvPzUccm/3p4xjtzplX1n3T/TZsU=' 'sha256-bX97ch+C1twvdJW+CvYRBcNe3FPgj8Zy5sajUZ172bk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=51ab14d34e">
+<link rel="preload" as="script" href="app.js?v=eff35c403f">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
@@ -399,11 +399,12 @@ body.resting .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .sr.nw{grid-template-columns:1.8rem 4.6rem minmax(0,1fr) 2.9rem}
 .sr.head{font-size:.66rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
 .sr.head span:nth-child(n+3){text-align:center}
-.sr-n{font-weight:600;text-align:center;color:var(--muted)}
+.sr-n{font-weight:700;text-align:center;color:var(--blue)}
 .sr-prev{font-size:.82rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sr-v{text-align:center;font-weight:600}
 .sr.did{background:var(--teal-soft);border-radius:10px;min-height:40px}
-.sr.did .sr-n{color:var(--teal)}
+/* kg in green: column title, weights and the label by the plus and minus */
+.sr .kg,.sr.act .field.weight input,.sr.todo .sr-v.kg,.tool-group small.kg{color:var(--good)}
 .sr.todo{min-height:36px}
 .sr.todo .sr-v{color:var(--muted);opacity:.6;font-weight:500}
 .sr.act{background:var(--paper);border-radius:12px;padding:8px 0}
@@ -414,6 +415,9 @@ body.resting .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .sr.act .field input{text-align:center;padding:8px 4px;font-size:1.1rem;font-weight:600}
 .sr-ck{width:2.9rem;height:2.2rem;border-radius:10px;display:grid;place-items:center;color:var(--muted);font-weight:700}
 .sr-ck.on{background:var(--teal);color:var(--on-accent)}
+/* the check in the open row: take the suggestion (or what you typed) */
+button.sr-ck{font:inherit;font-size:1.2rem;font-weight:700;padding:0;height:46px;border:2px solid var(--teal);background:none;color:var(--teal);cursor:pointer}
+button.sr-ck:active{background:var(--teal);color:var(--on-accent)}
 .tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .pill{font:inherit;font-size:.85rem;font-weight:700;padding:7px 12px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer}
 .plates{font-size:.8rem;color:var(--muted);flex:1;min-width:10rem}
@@ -1461,9 +1465,10 @@ body.rest-each #restBar{display:none}
 .wl-demo .demo-key{display:none}
 .wl-slide .wl-how{font-size:.85rem}
 .wl-scheme[aria-pressed="true"]{border-color:var(--ember);background:var(--ember-soft)}
-/* the exercise name in a black oval */
-.ex .ex-title{background:#0f172a;color:#fff;border-radius:28px;padding:8px 20px}
-.ex .ex-title .ex-nl{color:#cbd5e1}
+/* the exercise name in a bar over the whole card, outlined like "Training beëindigen"; rest chip and counter under it */
+.ex .ex-head{flex-wrap:wrap;justify-content:flex-end;align-items:center;row-gap:8px}
+.ex .ex-title{flex:1 0 100%;align-items:center;justify-content:center;text-align:center;min-height:56px;border:2px solid var(--ink);border-radius:12px;padding:8px 16px}
+.ex .ex-head .rest-chip{margin-inline-end:auto}
 /* plus and minus for kg and reps */
 .ex .pill{background:var(--blue-soft);border-color:transparent;color:var(--blue)}
 /* Animated example */
@@ -2882,6 +2887,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=51ab14d34e"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=eff35c403f"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

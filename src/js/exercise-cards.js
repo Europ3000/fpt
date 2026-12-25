@@ -110,12 +110,12 @@ function renderExercisesNow(){
     const cls = mode ? " nw" : "";
     const rstep = d => `<button class="pill rp" type="button" data-rstep="${d * (mode === "time" ? 5 : 1)}" aria-label="${mode === "time" ? "5 seconden" : "1 rep"} ${d < 0 ? "minder" : "meer"}">${d < 0 ? "−" : "+"}${mode === "time" ? 5 : 1}</button>`;
     const around = mode && cardShow.rstep;
-    let rows = `<div class="sr head${cls}"><span>Set</span><span>Vorige</span>${mode ? "" : `<span>${U()}</span>`}<span>${unit}</span><span></span></div>`;
+    let rows = `<div class="sr head${cls}"><span>Set</span><span>Vorige</span>${mode ? "" : `<span class="kg">${U()}</span>`}<span>${unit}</span><span></span></div>`;
     let nr = 0;
     todaySets.forEach(st => {
       const side = st.warm || st.drop, j = side ? -1 : nr++;
       const tags = [st.warm ? "Opwarmset" : "", st.drop ? "Dropset" : "", st.rpe != null ? "RPE " + st.rpe : "", st.rir != null ? "RIR " + st.rir : ""].filter(Boolean);
-      rows += `<div class="sr did${cls}${side ? " side" : ""}"><span class="sr-n">${st.warm ? "~" : st.drop ? "↓" : j < planned ? j + 1 : "+"}</span><span class="sr-prev">${side ? "—" : esc(shortSet(prev[j], mode))}</span>${mode ? "" : `<span class="sr-v">${fmt(toU(st.w))}</span>`}<span class="sr-v">${st.r || "—"}</span><span class="sr-ck on" aria-label="Gedaan">✓</span>${tags.length ? `<span class="sr-tags">${tags.map(t => `<span>${t}</span>`).join("")}</span>` : ""}</div>`;
+      rows += `<div class="sr did${cls}${side ? " side" : ""}"><span class="sr-n">${st.warm ? "~" : st.drop ? "↓" : j < planned ? j + 1 : "+"}</span><span class="sr-prev">${side ? "—" : esc(shortSet(prev[j], mode))}</span>${mode ? "" : `<span class="sr-v kg">${fmt(toU(st.w))}</span>`}<span class="sr-v">${st.r || "—"}</span><span class="sr-ck on" aria-label="Gedaan">✓</span>${tags.length ? `<span class="sr-tags">${tags.map(t => `<span>${t}</span>`).join("")}</span>` : ""}</div>`;
     });
     if (!skipped){
       const opt = (from, to) => `<option value="">—</option>` + Array.from({ length: Math.abs(to - from) + 1 }, (_, n) => `<option>${from > to ? from - n : from + n}</option>`).join("");
@@ -126,11 +126,11 @@ function renderExercisesNow(){
         extraOn("rir") && plain ? `<label class="x-pick"><span>RIR</span><select data-x="rir">${opt(0, 5)}</select></label>` : ""].join("");
       rows += `<form class="sr act${cls}" id="f-${k}"><span class="sr-n">${pending ? "↓" : mainN < planned ? mainN + 1 : "+"}</span><span class="sr-prev">${pending ? "—" : esc(shortSet(prev[mainN], mode))}</span>${mode ? "" : `
           <label class="field weight"><input id="w-${k}" type="text" inputmode="decimal" autocomplete="off" value="" placeholder="${esc(wHint)}" aria-label="Gewicht set ${mainN + 1} voor ${esc(name)} in ${U()}"></label>`}
-          ${around ? `<span class="rstep">${rstep(-1)}` : ""}<label class="field reps"><input id="r-${k}" type="text" inputmode="numeric" autocomplete="off" value="" placeholder="${esc(rHint)}" aria-label="${mode === "time" ? "Seconden" : "Reps"} set ${mainN + 1} voor ${esc(name)}"></label>${around ? `${rstep(1)}</span>` : ""}${xtra ? `<div class="sr-x">${xtra}</div>` : ""}</form>`;
+          ${around ? `<span class="rstep">${rstep(-1)}` : ""}<label class="field reps"><input id="r-${k}" type="text" inputmode="numeric" autocomplete="off" value="" placeholder="${esc(rHint)}" aria-label="${mode === "time" ? "Seconden" : "Reps"} set ${mainN + 1} voor ${esc(name)}"></label>${around ? `${rstep(1)}</span>` : ""}<button type="submit" class="sr-ck go" aria-label="${done ? "Extra set opslaan" : pending ? "Dropset opslaan" : "Set " + (mainN + 1) + " opslaan"}">✓</button>${xtra ? `<div class="sr-x">${xtra}</div>` : ""}</form>`;
       if (pending) rows += `<button type="button" class="link x-cancel" data-nodrop>Toch geen dropset</button>`;
     }
     for (let j = pending ? mainN : mainN + 1; !done && j < planned; j++)
-      rows += `<div class="sr todo${cls}"><span class="sr-n">${j + 1}</span><span class="sr-prev">${esc(shortSet(prev[j], mode))}</span>${mode ? "" : `<span class="sr-v">${esc(hints.w)}</span>`}<span class="sr-v">${esc(hints.r)}</span><span class="sr-ck"></span></div>`;
+      rows += `<div class="sr todo${cls}"><span class="sr-n">${j + 1}</span><span class="sr-prev">${esc(shortSet(prev[j], mode))}</span>${mode ? "" : `<span class="sr-v kg">${esc(hints.w)}</span>`}<span class="sr-v">${esc(hints.r)}</span><span class="sr-ck"></span></div>`;
 
     const recHtml = !cardShow.rec ? "" : `
         <button type="button" class="sub-toggle rec-toggle" data-recs aria-expanded="${recsOpen}"><span aria-hidden="true">${recsOpen ? "▾" : "▸"}</span> Records</button>
@@ -168,7 +168,7 @@ function renderExercisesNow(){
         ${extraOn("ss") && !editing && !finished && plain && i < items.length - 1 && items[i + 1][5] !== "cardio" ? `<button type="button" class="chip ss-btn" data-act="ss" aria-pressed="${ss}">${ss ? "Superset ✓" : "Superset met ↓"}</button>` : ""}
         <div class="sets">${rows}</div>
         ${mode ? "" : `<div class="tools">${!cardShow.step ? "" : `
-          <span class="tool-group"><small>${U()}</small>
+          <span class="tool-group"><small class="kg">${U()}</small>
           <button class="pill" type="button" data-step="${isLb() ? -5 : -2.5}" aria-label="${isLb() ? "5 lb" : "2,5 kg"} minder">${isLb() ? "−5" : "−2,5"}</button>
           <button class="pill" type="button" data-step="${isLb() ? 5 : 2.5}" aria-label="${isLb() ? "5 lb" : "2,5 kg"} meer">${isLb() ? "+5" : "+2,5"}</button></span>`}
           ${!cardShow.rstep ? "" : `<span class="tool-group"><small>${unit}</small>${rstep(-1)}${rstep(1)}</span>`}

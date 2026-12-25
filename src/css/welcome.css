@@ -211,8 +211,9 @@
 .wl-demo .demo-key{display:none}
 .wl-slide .wl-how{font-size:.85rem}
 .wl-scheme[aria-pressed="true"]{border-color:var(--ember);background:var(--ember-soft)}
-/* the exercise name in a black oval */
-.ex .ex-title{background:#0f172a;color:#fff;border-radius:28px;padding:8px 20px}
-.ex .ex-title .ex-nl{color:#cbd5e1}
+/* the exercise name in a bar over the whole card, outlined like "Training beëindigen"; rest chip and counter under it */
+.ex .ex-head{flex-wrap:wrap;justify-content:flex-end;align-items:center;row-gap:8px}
+.ex .ex-title{flex:1 0 100%;align-items:center;justify-content:center;text-align:center;min-height:56px;border:2px solid var(--ink);border-radius:12px;padding:8px 16px}
+.ex .ex-head .rest-chip{margin-inline-end:auto}
 /* plus and minus for kg and reps */
 .ex .pill{background:var(--blue-soft);border-color:transparent;color:var(--blue)}
