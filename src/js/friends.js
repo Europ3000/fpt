@@ -54,10 +54,10 @@ function cleanShare(o){
 }
 function renderFriends(){
   renderHype();
-  // your last workout, ready for Instagram or Strava
+  // your last workout, ready for Instagram, Strava or WhatsApp (top of Delen)
   const lastDone = Object.keys(log).sort().reverse().find(d => Object.keys(log[d].ex || {}).length || (log[d].cardio || []).length);
   $("frShare").innerHTML = lastDone ? `<section class="share-today"><p class="label">Deel je training</p><p class="note">${esc(longDate(lastDone))} · ${esc(daySummary(lastDone).title)}</p>
-    <div class="share-row"><button class="share-btn sb-ig" type="button" data-tsh="ig"><span aria-hidden="true">◎</span> Instagram</button><button class="share-btn sb-strava" type="button" data-tsh="strava"><span aria-hidden="true">▲</span> Strava</button></div></section>` : "";
+    <div class="share-row"><button class="share-btn sb-ig" type="button" data-tsh="ig"><span aria-hidden="true">◎</span> Instagram</button><button class="share-btn sb-strava" type="button" data-tsh="strava"><span aria-hidden="true">▲</span> Strava</button><button class="share-btn sb-wa" type="button" data-tsh="wa"><span aria-hidden="true">✆</span> WhatsApp</button></div></section>` : "";
   $("frShare").querySelectorAll("[data-tsh]").forEach(b => b.onclick = () => { openShareSheet(lastDone); const go = $("shareSheet").querySelector(`[data-sh="${b.dataset.tsh}"]`); if (go) go.click(); });
   // one choice for everyone; you pick the friend in WhatsApp itself
   const items = shareables(), f = { show: prefs.shareShow };

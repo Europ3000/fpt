@@ -38,7 +38,8 @@
 .tips-list li{line-height:1.45}
 .share-today{margin:12px 0 4px;padding:12px;border-radius:14px;background:color-mix(in srgb,var(--teal) 9%,var(--card));border:1.5px solid color-mix(in srgb,var(--teal) 30%,transparent)}
 .share-today .label,.share-today .note{margin:0 0 4px}
-.share-today .share-row{margin-top:8px}
+.share-today .share-row{margin-top:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.share-today .share-btn{font-size:.82rem;gap:4px;padding:0 4px}
 /* Events */
 .ev-sec{margin-top:16px;display:grid;gap:10px;scroll-margin-top:100px}
 .ev-sec h3,.ev-sec .note,.ev-sec .fr-card{margin:0}

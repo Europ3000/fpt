@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-oeijs0dlzJ9krjxn+UXjGBcQAgDjBsy0697V6sKZkO8=' 'sha256-6kkeSsfRyMNIb6W+BMUqirYcpw2Wuh2aEvpPXmBgCfA=' 'sha256-QB77W6f6XY28XYfEt3X/6ZBjd6vZL7Lz14OdjVc1L80='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-oeijs0dlzJ9krjxn+UXjGBcQAgDjBsy0697V6sKZkO8=' 'sha256-6kkeSsfRyMNIb6W+BMUqirYcpw2Wuh2aEvpPXmBgCfA=' 'sha256-XkLtI1lHAbQe6F9kT45+TrtQFo24bRdSYsWMFhxZLK8='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=c459bef8dd">
+<link rel="preload" as="script" href="app.js?v=499b53bbf6">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
@@ -722,7 +722,8 @@ body.focus .ex.focused{margin-top:0}
 .tips-list li{line-height:1.45}
 .share-today{margin:12px 0 4px;padding:12px;border-radius:14px;background:color-mix(in srgb,var(--teal) 9%,var(--card));border:1.5px solid color-mix(in srgb,var(--teal) 30%,transparent)}
 .share-today .label,.share-today .note{margin:0 0 4px}
-.share-today .share-row{margin-top:8px}
+.share-today .share-row{margin-top:8px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.share-today .share-btn{font-size:.82rem;gap:4px;padding:0 4px}
 /* Events */
 .ev-sec{margin-top:16px;display:grid;gap:10px;scroll-margin-top:100px}
 .ev-sec h3,.ev-sec .note,.ev-sec .fr-card{margin:0}
@@ -2022,9 +2023,9 @@ h1,h2,h3{overflow-wrap:anywhere}
 
   <section class="panel settings friends" id="friends" hidden>
     <h2>Delen</h2>
+    <div id="frShare"></div>
     <p class="note">Deel je schema's en doelen met vrienden. Met het oogje kies je wat ze zien en wat niet. Tik op WhatsApp en kies daar met wie je deelt; er gaat niets naar een server.</p>
     <div id="frHype"></div>
-    <div id="frShare"></div>
     <div class="ev-sec" id="evSec"></div>
     <div id="frList"></div>
     <div id="frInbox"></div>
@@ -2783,6 +2784,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=c459bef8dd"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=499b53bbf6"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>
