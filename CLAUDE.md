@@ -201,6 +201,15 @@ Phone-first training app (Dutch source text, translated in the page to 13 more l
   training). The tour does not go past `kies` without both (`wlReady`), only Overslaan does. Finishing or skipping ends on Vandaag
   (`obStart`); Start training there starts the session. Keep both in line with the app when a tab, block or button changes.
 
+## Evenementen (Delen)
+
+- `src/js/events-data.js`: the curated list (`EVENTS`: plain names without sponsors, no logos, no suggestion of a partnership). Only dates read on the
+  organiser's own site or calendar; set `EV_CHECKED` after checking again. Never change an id: `prefs.events` and links use it. Past ones drop out by date.
+- `src/js/events.js`: the block in Delen (`renderEvents`). "Ik doe mee" (`evJoin`) writes `prefs.events[key]` and, when `evRace` finds a race within 10% of
+  the distance, a race goal (`goal`, removed again by "Toch niet"); an existing goal on that distance is only replaced after asking. Hyrox opens scheme `hyrox`.
+- Link `#event=<packed>`: `cleanEvent` treats it as untrusted; for a listed event only the id counts and a link never carries a web address. It waits in
+  `fpt.evIn` (this device) until you answer. Tests: `tests/events.test.js`.
+
 ## Tip van de dag
 
 - `src/js/daily-tip-data.js`: `GENERAL_TIPS` (everyone; third field `"gym"` = only with weights, `"adult"` = not under 18) and `FOR_TIPS`, keyed by

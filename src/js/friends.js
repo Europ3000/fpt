@@ -68,6 +68,7 @@ function renderFriends(){
     </div>`;
   $("frList").querySelectorAll(".eye").forEach(b => b.onclick = () => { prefs.shareShow = Object.assign({}, prefs.shareShow, { [b.dataset.k]: b.getAttribute("aria-pressed") !== "true" }); savePrefs(); renderFriends(); });
   $("frList").querySelectorAll("[data-frs]").forEach(b => b.onclick = () => shareWithFriends(f, b.dataset.frs));
+  renderEvents();
   const inbox = prefs.fromFriends || [];
   $("frInbox").innerHTML = inbox.length ? `<div class="fr-in"><h3>Gedeeld met jou</h3>${inbox.map((x, i) => `<div class="fr-card" data-ii="${i}">
       <div class="fr-top"><span class="fr-av" aria-hidden="true">${esc((x.from[0] || "?").toUpperCase())}</span><b>${esc(x.from)}</b><small>${esc(shortDate(x.d))}</small><button type="button" class="goal-x" data-ix aria-label="Verwijderen">×</button></div>
@@ -82,7 +83,7 @@ function renderFriends(){
   if (inbox.some(x => !x.seen)){ inbox.forEach(x => { x.seen = true; }); savePrefs(); }
   friendsBadge();
 }
-const friendsBadge = () => $("friendsBtn").classList.toggle("has-new", (prefs.fromFriends || []).some(x => !x.seen));
+const friendsBadge = () => $("friendsBtn").classList.toggle("has-new", (prefs.fromFriends || []).some(x => !x.seen) || !!evWaiting());
 function addSharedScheme(x, from){
   const id = "c" + Date.now().toString(36);
   prefs.custom = (prefs.custom || []).concat([{ id, name: `${x.n} (${from})`.slice(0, 60), note: x.note || `Gedeeld door ${from}.`,
@@ -117,4 +118,5 @@ $("friendsClose").onclick = closeFriends;
   if ($("welcome").hidden) openFriends(); else friendsBadge();
   toast(`${data.from} deelt schema's en doelen met je.`);
 })();
+openEventLink();
 
