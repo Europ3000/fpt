@@ -210,7 +210,7 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
   Upright screens get `src/img/welcome-tall.jpg`: the same photo with the track and its white line drawn on downwards
   (`py src/tools/make_welcome_tall.py ORIGINAL.jpg`); wide screens `welcome.jpg` fills. No blur, it does not move. After the film `filmEnd` brings it back (`filmScene`).
 - `showWelcome(true)` ("Uitleg opnieuw tonen", in Instellingen and on top of the Samenvatting) is the full tour of 19 slides, from the
-  welcome slide on; the first start (language, welcome slide with the four tabs and "Uitleg overslaan", 10 slides in all) skips those in `WL_MORE` (`src/js/welcome.js`). `SUMMARY` (`src/js/share-strava.js`)
+  welcome slide on; the first start (language, welcome slide with the four tabs, 10 slides in all) skips those in `WL_MORE` (`src/js/welcome.js`). `SUMMARY` (`src/js/share-strava.js`)
   holds the points of the Samenvatting. Slides `vbpush` (the overview of routines in small, `wlOverview`: a dot picks Push / Pull, tapping around sets nothing)/`vbyoga`/`vbkine` are examples. Keep both in line with the app when a tab, block or button changes.
 - `https://fptfit.app/#welkom` (Instellingen → Welkomstdia's bekijken) always opens the slides of a new visitor. With data on the device the head script swaps
   `localStorage`/`sessionStorage` for an empty one in memory (`window.FPT_TOUR`), so nothing is read, written or synced; `closeWelcome` reloads your own app.

@@ -3858,7 +3858,7 @@ function wlGo(i){
   $("wlCount").hidden = $("wlDots").parentElement.hidden = n < 2;   // the first start is a single screen
   $("wlBack").hidden = !wlAt;
   const id = slides[wlAt].dataset.wl, last = wlAt === n - 1;
-  $("welcomeSkip").style.visibility = id === "lang" || id === "hero" || (last && wlReplay) ? "hidden" : "";   // first pick a language; the welcome slide has its own skip button
+  $("welcomeSkip").style.visibility = id === "lang" || (last && wlReplay) ? "hidden" : "";   // first pick a language
   $("welcomeSkip").textContent = wlAsk ? "Annuleren" : "Overslaan";
   $("wlNext").hidden = last && !wlReplay && !wlAsk;   // the first open ends with its own start button
   $("wlNext").textContent = last ? (wlAsk ? "Zet in mijn planning" : "Klaar") : id === "kies" && !wlAsk ? "Stel mijn week in" : "Volgende";
@@ -3887,7 +3887,7 @@ $("wSex").onclick = e => { const b = e.target.closest("button"); if (!b) return;
 // fptfit.app/#welkom, also from Instellingen: the slides of a new visitor (the script in the head keeps your data out of it)
 addEventListener("hashchange", () => { if (location.hash === "#welkom") location.reload(); });
 $("showFirstBtn").onclick = () => { location.hash = "welkom"; };
-$("welcomeSkip").onclick = $("wlSkipAll").onclick = () => wlReplay || wlAsk ? closeWelcome() : obStart();
+$("welcomeSkip").onclick = () => wlReplay || wlAsk ? closeWelcome() : obStart();
 $("welcome").addEventListener("keydown", e => {
   const rtl = document.documentElement.dir === "rtl", typing = e.target.closest("input,textarea,select");
   if (typing && e.key.startsWith("Arrow")) return;

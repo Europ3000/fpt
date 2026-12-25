@@ -83,7 +83,6 @@
 .wl-tabs.wl-btns{gap:6px}
 .wl-tabs.wl-btns li{grid-template-columns:5.8rem minmax(0,1fr);padding:6px 8px}
 .wl-btns b{justify-self:stretch;text-align:center;padding:4px 2px;border-radius:999px;border:1.5px solid var(--ember);font-size:.85rem;overflow-wrap:anywhere}
-.wl-skip{align-self:center;min-height:44px}
 .wl-again{padding:10px 12px;gap:8px;font-size:.9rem}
 .wl-again .wl-chips{align-items:center;gap:4px 6px}
 .wl-again .wl-chips span{display:inline-flex;align-items:center;gap:5px;font-size:.8rem;padding:5px 10px}
