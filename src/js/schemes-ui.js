@@ -315,7 +315,7 @@ function removeByName(n){
   undoToast("Oefening verwijderd van deze dag", sn);
   renderExercises();
 }
-// "Terug naar standaard": every day of this scheme as it came, without your own changes.
+// "Terug naar standaardroutine": every day of this scheme as it came, without your own changes.
 function resetScheme(){
   const s = scheme(), sn = takeSnapshot();
   // Days of the schemes this one replaced go too, or carryOverOldSchemes would bring your changes back.
