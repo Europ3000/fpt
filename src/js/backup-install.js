@@ -88,12 +88,13 @@ $("chartEx").addEventListener("change", e => { statsEx = e.target.value; renderS
 $("chartAllToggle").addEventListener("click", () => { statsAll = !statsAll; renderStats(); });
 let resizeTimer;
 // PC: the mouse wheel also scrolls the rows that only scroll sideways (day tabs, the jump bar in Analytics).
-["days", "statsJump", "addCats", "heatWrap"].forEach(id => $(id).addEventListener("wheel", e => {
+function wheelSideways(el){ el.addEventListener("wheel", e => {
   const row = e.currentTarget, max = row.scrollWidth - row.clientWidth;
   if (e.ctrlKey || !max || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
   if ((e.deltaY < 0 && row.scrollLeft <= 0) || (e.deltaY > 0 && row.scrollLeft >= max - 1)) return;
   row.scrollLeft += e.deltaY; e.preventDefault();
-}, { passive: false }));
+}, { passive: false }); }
+["days", "statsJump", "addCats", "heatWrap"].forEach(id => wheelSideways($(id)));
 try { document.fonts.ready.then(() => { fitTabs(); if (page === "train") renderSchemes(); }); } catch {}
 window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { fitTabs(); if (page === "train") renderSchemes(); if (page === "stats") renderStats(); }, 150); });
 $("editToggle").onclick =() => { editing = !editing; renderDayTools(); renderExercises(); };

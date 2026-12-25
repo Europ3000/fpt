@@ -29,18 +29,15 @@ const NS_TEMPLATES = [
     ["Rug + biceps", ["Deadlift", "Lat Pulldown", "Barbell Row", "Seated Cable Row", "Face Pull", "Barbell Curl", "Hammer Curl"]],
     ["Benen", ["Back Squat", "Romanian Deadlift", "Leg Press", "Leg Curl", "Walking Lunge", "Standing Calf Raise"]]]]
 ];
-// Library groups offered in step 3, per kind of scheme
-const NS_GROUPS = { "": ["push", "pull", "legs", "core", "cardio", "mobility"], crd: ["cardio", "mobility"], cls: ["class", "cardio", "core"],
-  spt: ["legs", "push", "pull", "core", "mobility"], kine: ["kine", "mobility", "core"], mind: ["mind", "yoga", "mobility"] };
-const NS_GROUP_SHORT = { push: "Borst, schouders, triceps", pull: "Rug, biceps", legs: "Benen en billen", core: "Core", cardio: "Cardio",
-  class: "Groepslessen", mobility: "Mobiliteit", yoga: "Yoga", kine: "Kinetherapie", mind: "Meditatie" };
+// The category the exercise picker opens on for an empty day, per kind of scheme
+const NS_FIRST = { "": "push", crd: "cardio", cls: "class", spt: "legs", kine: "kine", mind: "mind" };
 const nsLabel = n => tr(NL[n] ? NL[n][0] : n);
 
 // The wizard: step 0 name + starting point, step 1 the days, step 2 the exercises per day.
 let newKind = "", nsAt = 0, ns = null;
 function openNewScheme(kind){
   newKind = kind || "";
-  ns = { name: "", start: "", days: [{ name: NS_KINDS[newKind][3], focus: "", ex: [] }], day: 0, group: NS_GROUPS[newKind][0], q: "" };
+  ns = { name: "", start: "", days: [{ name: NS_KINDS[newKind][3], focus: "", ex: [] }], day: 0 };
   nsAt = 0;
   $("newScheme").querySelector("h2").textContent = NS_KINDS[newKind][0];
   $("newScheme").hidden = false; nsRender();
@@ -99,15 +96,35 @@ function nsRender(){
     box.innerHTML = `<p class="ns-q">Kies per dag je oefeningen</p>
       <div class="chips ns-daytabs" id="nsDayTabs"></div>
       <ul class="ns-ex" id="nsEx"></ul>
-      <div class="chips ns-groups" id="nsGroups"></div>
-      <input id="nsSearch" type="search" autocomplete="off" placeholder="Zoek bv. borst, curl, buik" value="${esc(ns.q)}">
-      <div class="ns-pick" id="nsPick" translate="no"></div>`;
-    $("nsSearch").oninput = e => { ns.q = e.target.value; nsRenderDay(); };
-    $("nsSearch").onkeydown = e => { if (e.key !== "Enter") return; e.preventDefault(); const b = $("nsPick").querySelector("[data-n]"); if (b) b.click(); };
+      <div class="add-grid" id="nsPick">${pickerHtml("nsp")}</div>`;
+    nsPicker.at = "";
+    wirePickerFolds(nsPicker); wheelSideways($("nspCats"));
+    $("nspName").oninput = () => renderPickerList(nsPicker);
+    // Enter takes the first exercise found, or else your own name.
+    $("nspName").onkeydown = e => {
+      if (e.key !== "Enter") return;
+      e.preventDefault();
+      const hit = $("nspFound").querySelector(".add-hit");
+      if (hit){ if (hit.dataset.add) hit.click(); } else if (!$("nspOwnBtn").hidden) $("nspOwnBtn").click();
+    };
+    $("nspOwnBtn").onclick = () => nsPicker.add($("nspName").value.trim());
     nsRenderDay();
   }
 }
-// Step 3: the day tabs, the exercises of the chosen day and the library to tap from.
+// The same exercise picker as under Oefeningen aanpassen, here for the chosen day of the new routine.
+const nsPicker = makePicker("nsp", { day: () => "ns" + ns.day, items: () => ns.days[ns.day].ex, first: () => NS_FIRST[newKind],
+  add: n => nsChange(ex => {
+    if (!ex.some(e => e[0].toLowerCase() === n.toLowerCase())) ex.push(libItem(n) || defaultItem(n, nsPicker.cat));
+    $("nspName").value = "";
+  }),
+  remove: n => nsChange(ex => { const at = ex.findIndex(e => e[0].toLowerCase() === n.toLowerCase()); if (at >= 0) ex.splice(at, 1); }) });
+// The list of the day sits above the picker and grows or shrinks: scroll along, so the picker stays under your finger.
+function nsChange(fn){
+  const top = () => $("nsPick").getBoundingClientRect().top, was = top();
+  fn(ns.days[ns.day].ex); nsRenderDay();
+  const d = top() - was; if (Math.abs(d) > 1) window.scrollBy({ top: d, behavior: "instant" });
+}
+// Step 3: the day tabs, the exercises of the chosen day and the picker.
 function nsRenderDay(){
   const d = ns.days[ns.day];
   $("nsDayTabs").innerHTML = ns.days.map((x, i) => `<button type="button" class="chip" data-tab="${i}" aria-pressed="${i === ns.day}">${esc(x.name)} <small>(${x.ex.length})</small></button>`).join("");
@@ -115,22 +132,7 @@ function nsRenderDay(){
   $("nsEx").innerHTML = d.ex.length ? d.ex.map((e, i) => `<li><span translate="no">${esc(nsLabel(e[0]))}</span><small>${esc(e[1])} × ${esc(e[2])}</small><button type="button" data-del="${i}" aria-label="Verwijderen">×</button></li>`).join("")
     : `<li class="ns-empty">${esc(tr("Nog geen oefeningen. Tik hieronder op een oefening om ze toe te voegen."))}</li>`;
   $("nsEx").querySelectorAll("[data-del]").forEach(b => b.onclick = () => { d.ex.splice(+b.dataset.del, 1); nsRenderDay(); });
-  const groups = NS_GROUPS[newKind];
-  $("nsGroups").innerHTML = groups.map(g => `<button type="button" class="chip" data-g="${g}" aria-pressed="${!ns.q && ns.group === g}">${esc(NS_GROUP_SHORT[g])}</button>`).join("");
-  $("nsGroups").querySelectorAll("[data-g]").forEach(b => b.onclick = () => { ns.group = b.dataset.g; ns.q = ""; $("nsSearch").value = ""; nsRenderDay(); });
-  if (addCatalogLang !== lang) buildAddCatalog();
-  const q = normSearch(ns.q.trim()), on = new Set(d.ex.map(e => e[0].toLowerCase()));
-  const list = addCatalog.filter(it => q ? it.hay.includes(q) : it.g === ns.group).sort((a, b) => a.label.localeCompare(b.label, LOC())).slice(0, 80);
-  const own = ns.q.trim() && !addCatalog.some(it => it.n.toLowerCase() === ns.q.trim().toLowerCase())
-    ? `<button type="button" class="ns-opt own" data-n="${esc(ns.q.trim())}">+ ${esc(ns.q.trim())} <small>${esc(tr("eigen oefening"))}</small></button>` : "";
-  $("nsPick").innerHTML = list.map(it => `<button type="button" class="ns-opt" data-n="${esc(it.n)}" aria-pressed="${on.has(it.n.toLowerCase())}">${on.has(it.n.toLowerCase()) ? "✓" : "+"} ${esc(it.label)}</button>`).join("") + own
-    || `<p class="note">${esc(tr("Niets gevonden."))}</p>`;
-  $("nsPick").querySelectorAll("[data-n]").forEach(b => b.onclick = () => {
-    const n = b.dataset.n, at = d.ex.findIndex(e => e[0].toLowerCase() === n.toLowerCase());
-    if (at >= 0) d.ex.splice(at, 1);
-    else d.ex.push(libItem(n) || defaultItem(n, ns.group));
-    nsRenderDay();
-  });
+  renderPickerList(nsPicker);
 }
 function nsBack(){
   if (!nsAt){ $("newScheme").hidden = true; return; }

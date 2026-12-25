@@ -43,3 +43,24 @@ test("wizard: kopie van een bestaand schema neemt dagen en oefeningen over", asy
   assert.ok(out.n > 3);
   assert.match(out.name, /Push \/ Pull \/ Legs/);
 });
+
+test("wizard: de kiezer van Oefeningen aanpassen zet oefeningen op de gekozen dag en haalt ze eraf", async () => {
+  const a = await loadApp({});
+  const out = JSON.parse(JSON.stringify(a.ev(`(() => {
+    const ev = { preventDefault(){} };
+    const before = JSON.stringify(dayItems());
+    openNewScheme("kine"); ns.name = "Test"; createScheme(ev);
+    ns.days.push({ name: "Fase 2", focus: "", ex: [] });
+    createScheme(ev);
+    const empty = nsPicker.cat;             // an empty day opens on the kind of routine
+    ns.day = 1; nsRenderDay();
+    nsPicker.add("Bench Press"); nsPicker.add("bench press"); nsPicker.add("Mijn oefening");
+    const added = ns.days.map(d => d.ex.map(e => e[0]));
+    nsPicker.remove("Bench Press");
+    return { empty, added, left: ns.days[1].ex.map(e => e[0]), same: before === JSON.stringify(dayItems()) };
+  })()`)));
+  assert.equal(out.empty, "kine");
+  assert.deepEqual(out.added, [[], ["Bench Press", "Mijn oefening"]]);
+  assert.deepEqual(out.left, ["Mijn oefening"]);
+  assert.ok(out.same);
+});

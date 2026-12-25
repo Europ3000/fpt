@@ -312,3 +312,9 @@ working there, e.g. with Claude Code in the cloud.
 - Een set kan `warm: 1`, `drop: 1`, `rpe` en `rir` hebben. `workSets()` (`workout.js`) laat opwarm- en dropsets weg: gebruik die
   voor alles wat sets telt tegen het plan, records of voorstellen. "Hierna een dropset" (`dropNext`, niet bewaard) slaat de rust over.
   Tests: `tests/extras.test.js`.
+
+## Oefeningen kiezen
+
+- One picker (`renderPickerList(p)`, `src/js/schemes-ui.js`): search, the two figures (Kies per spier) and the categories. Used by Oefeningen aanpassen
+  (`addPicker`, ids `add…`, markup in the page) and step 3 of a new routine (`nsPicker`, ids `nsp…`, markup from `pickerHtml`, `src/js/welcome.js`).
+  A change to the markup goes in both `#addForm` and `pickerHtml`.

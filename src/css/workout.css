@@ -171,10 +171,6 @@ body.focus .ex.focused{margin-top:0}
 .ns-ex li small{color:var(--muted);white-space:nowrap}
 .ns-ex li button{font:inherit;font-size:1.2rem;border:0;background:none;color:var(--muted);width:32px;height:32px;cursor:pointer}
 .ns-ex li.ns-empty{border-style:dashed;color:var(--muted);padding:10px 12px}
-.ns-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;max-height:340px;overflow-y:auto}
-.ns-opt{text-align:left;font:inherit;font-size:.9rem;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:9px 10px;cursor:pointer}
-.ns-opt[aria-pressed="true"]{border-color:var(--ember);background:var(--card);font-weight:600}
-.ns-opt small{color:var(--muted)}
 /* Quick add: the extra fields fold away */
 .edit-foot{display:flex;flex-direction:column;align-items:center;gap:8px}
 .edit-foot[hidden],.edit-foot [hidden]{display:none}

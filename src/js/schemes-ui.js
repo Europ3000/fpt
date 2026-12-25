@@ -202,24 +202,46 @@ function buildAddCatalog(){
   addCatalog = [...cat].map(([n, g]) => { const l = label(n); return { n, g, label: l, hay: addNameHaystack(n, l) }; });
 }
 // The exercise picker: a search field (or your own name), the two figures to tap a muscle on, and category chips.
-// Each has its own list you tap to add. The chip starts on the category most of this day's exercises are in.
+// Each has its own list you tap to add. The chip starts on the category most of the day's exercises are in.
+// Used twice: Oefeningen aanpassen (`addPicker`, markup in the page) and a new routine (`nsPicker`, markup from `pickerHtml`).
 const ADD_CATS = { push: "Duwen", pull: "Trekken", legs: "Benen", core: "Core", cardio: "Cardio", class: "Les", mobility: "Mobiliteit", yoga: "Yoga", kine: "Kine", mind: "Meditatie" };
 const ADD_SHOWN = 2, ADD_FOUND = 5;   // rows before "Toon meer": under the figures and the chips, and when you search
-let addCat = "", addCatAt = "", addAll = false, addMus = "", addMusAll = false, addFoundAll = "";
-// Folding "Kies per spier" or "Kies per categorie" is remembered on this device.
+// `pre` = start of the ids; day() = which day it adds to, items() = that day's exercises, first() = category for an empty day.
+const makePicker = (pre, o) => Object.assign({ el: id => $(pre + id), cat: "", at: "", all: false, mus: "", musAll: false, foundAll: "" }, o);
+const addPicker = makePicker("add", { day: () => dayKey(scheme(), view.day), items: () => dayItems(), first: () => "push", add: n => quickAdd(n), remove: n => removeByName(n) });
+// Folding "Kies per spier" or "Kies per categorie" is remembered on this device, for both places.
 const addFold = lsGet("ppl.addFold", {});
-["addByMus", "addByCat"].forEach(id => {
-  $(id).open = !addFold[id];
-  $(id).addEventListener("toggle", () => {
-    const shut = !$(id).open; if (!!addFold[id] === shut) return;
-    addFold[id] = shut; lsSet("ppl.addFold", addFold);
-    if (!shut) renderAddNameList();   // brings the chosen category into sight
+function wirePickerFolds(p){
+  ["ByMus", "ByCat"].forEach(id => {
+    const el = p.el(id), key = "add" + id;
+    el.open = !addFold[key];
+    el.addEventListener("toggle", () => {
+      const shut = !el.open; if (!!addFold[key] === shut) return;
+      addFold[key] = shut; lsSet("ppl.addFold", addFold);
+      if (!shut) renderPickerList(p);   // brings the chosen category into sight
+    });
   });
-});
-function dayCategory(){
+}
+wirePickerFolds(addPicker);
+// The same markup as #addForm in the page, for a second place.
+const pickerHtml = pre => `<input class="add-search" id="${pre}Name" type="search" autocomplete="off" placeholder="Zoek of typ een oefening, bv. borst, curl" aria-label="Oefening zoeken in bibliotheek">
+  <div class="add-name-list" id="${pre}Found" translate="no" hidden></div>
+  <button class="save add-btn" type="button" id="${pre}OwnBtn" translate="no" hidden></button>
+  <details class="add-fold" id="${pre}ByMus" open>
+    <summary>Kies per spier <span class="chev" aria-hidden="true">▾</span></summary>
+    <div class="bodymap add-map" id="${pre}Map"></div>
+    <p class="bm-info" id="${pre}MusInfo" aria-live="polite"></p>
+    <div class="add-name-list" id="${pre}MusList" translate="no"></div>
+  </details>
+  <details class="add-fold" id="${pre}ByCat" open>
+    <summary>Kies per categorie <span class="chev" aria-hidden="true">▾</span></summary>
+    <div class="add-cats" id="${pre}Cats" role="group" aria-label="Categorie" translate="no"></div>
+    <div class="add-name-list" id="${pre}NameList" translate="no"></div>
+  </details>`;
+function dayCategory(p){
   const n = {};
-  dayItems().forEach(x => { const it = addCatalog.find(a => a.n === x[0]), g = it ? it.g : x[4]; if (ADD_CATS[g]) n[g] = (n[g] || 0) + 1; });
-  return Object.keys(n).sort((a, b) => n[b] - n[a])[0] || "push";
+  p.items().forEach(x => { const it = addCatalog.find(a => a.n === x[0]), g = it ? it.g : x[4]; if (ADD_CATS[g]) n[g] = (n[g] || 0) + 1; });
+  return Object.keys(n).sort((a, b) => n[b] - n[a])[0] || p.first();
 }
 // How an exercise trains a muscle of the figure: 2 = mainly, 1 = also, 0 = not. "Schouders" counts for all three heads.
 const ADD_TENDON = { "Achillespees": "Kuiten", "Patellapees": "Quadriceps" };
@@ -235,52 +257,54 @@ function exercisesForMuscle(g){
     .sort((a, b) => b.w - a.w || strength(b.it) - strength(a.it) || a.it.label.localeCompare(b.it.label, LOC())).map(x => x.it);
 }
 // One list of exercises to add (or take off again); past `max` rows the rest sits behind "Toon meer". `also` = the muscle you tapped.
-function addList(box, found, max, all, setAll, also){
-  const on = new Set(dayItems().map(x => x[0].toLowerCase())), shown = all ? found : found.slice(0, max);
+function addList(p, box, found, max, all, setAll, also){
+  const on = new Set(p.items().map(x => x[0].toLowerCase())), shown = all ? found : found.slice(0, max);
   box.innerHTML = shown.map(it => {
     const has = on.has(it.n.toLowerCase()), mus = MUSCLES[it.n] ? MUSCLES[it.n][0].map(m => tr(m)).join(", ") : "";
     const sub = mus + (also && trainsMuscle(it.n, also) === 1 ? ` · ${tr("ook")} ${tr(also)}` : "");
     return `<button type="button" class="add-hit${has ? " on" : ""}" ${has ? `data-del="${esc(it.n)}" aria-label="${esc(tr(`Verwijder ${it.label} van deze dag`))}"` : `data-add="${esc(it.n)}"`}><span><b>${esc(it.label)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span><i aria-hidden="true">${has ? "−" : "+"}</i></button>`;
   }).join("") + (found.length > max ? `<button type="button" class="reset add-all" data-more>${esc(tr(all ? "Minder tonen" : `Toon meer (${found.length - max})`))}</button>` : "")
     + (found.length ? "" : `<p class="note">${esc(tr("Niets gevonden."))}</p>`);
-  box.querySelectorAll("[data-add]").forEach(b => b.onclick = () => quickAdd(b.dataset.add));
-  box.querySelectorAll("[data-del]").forEach(b => b.onclick = () => removeByName(b.dataset.del));
+  box.querySelectorAll("[data-add]").forEach(b => b.onclick = () => p.add(b.dataset.add));
+  box.querySelectorAll("[data-del]").forEach(b => b.onclick = () => p.remove(b.dataset.del));
   const more = box.querySelector("[data-more]");
-  if (more) more.onclick = () => { setAll(!all); renderAddNameList(); };
+  if (more) more.onclick = () => { setAll(!all); renderPickerList(p); };
 }
 // The two figures: tap a muscle for its exercises, tap it again to let go.
-function renderAddMuscles(){
-  const map = $("addMap");
+function renderAddMuscles(p){
+  const map = p.el("Map");
   map.innerHTML = bodyMapSvg({}, true);
-  markMuscle(map, addMus);
+  markMuscle(map, p.mus);
   map.querySelectorAll("svg [data-g]").forEach(el => el.addEventListener("click", () => {
-    addMus = addMus === el.dataset.g ? "" : el.dataset.g; addMusAll = false; renderAddMuscles();
+    p.mus = p.mus === el.dataset.g ? "" : el.dataset.g; p.musAll = false; renderAddMuscles(p);
   }));
-  const found = addMus ? exercisesForMuscle(addMus) : [];
-  $("addMusInfo").innerHTML = addMus ? `<b>${esc(addMus)}</b> · <span>${found.length} oefeningen</span>` : "Tik op een spier om er oefeningen voor te kiezen.";
-  $("addMusList").hidden = !addMus;
-  if (addMus) addList($("addMusList"), found, ADD_SHOWN, addMusAll, v => addMusAll = v, addMus);
+  const found = p.mus ? exercisesForMuscle(p.mus) : [];
+  p.el("MusInfo").innerHTML = p.mus ? `<b>${esc(p.mus)}</b> · <span>${found.length} oefeningen</span>` : "Tik op een spier om er oefeningen voor te kiezen.";
+  p.el("MusList").hidden = !p.mus;
+  if (p.mus) addList(p, p.el("MusList"), found, ADD_SHOWN, p.musAll, v => p.musAll = v, p.mus);
 }
-function renderAddNameList(){
-  const val = $("addName").value.trim(), q = normSearch(val), byLabel = (a, b) => a.label.localeCompare(b.label, LOC());
+function renderAddNameList(){ renderPickerList(addPicker); }
+function renderPickerList(p){
+  const val = p.el("Name").value.trim(), q = normSearch(val), byLabel = (a, b) => a.label.localeCompare(b.label, LOC());
   if (addCatalogLang !== lang) buildAddCatalog();
-  const at = dayKey(scheme(), view.day);
-  if (addCatAt !== at){ addCatAt = at; addCat = dayCategory(); addAll = false; addMus = ""; addMusAll = false; }
+  const at = p.day();
+  if (p.at !== at){ p.at = at; p.cat = dayCategory(p); p.all = false; p.mus = ""; p.musAll = false; }
   // Typing searches every category; the figures and the chips step aside until the field is empty again.
-  $("addFound").hidden = !q; $("addByMus").hidden = $("addByCat").hidden = !!q;
-  if (q) addList($("addFound"), addCatalog.filter(it => it.hay.includes(q)).sort(byLabel), ADD_FOUND, addFoundAll === q, v => addFoundAll = v ? q : "");
+  ["ByMus", "ByCat"].forEach(id => { p.el(id).open = !addFold["add" + id]; });   // folded in the other place
+  p.el("Found").hidden = !q; p.el("ByMus").hidden = p.el("ByCat").hidden = !!q;
+  if (q) addList(p, p.el("Found"), addCatalog.filter(it => it.hay.includes(q)).sort(byLabel), ADD_FOUND, p.foundAll === q, v => p.foundAll = v ? q : "");
   else {
-    renderAddMuscles();
-    const row = $("addCats");
+    renderAddMuscles(p);
+    const row = p.el("Cats");
     row.innerHTML = ADD_GROUPS.filter(([g]) => addCatalog.some(it => it.g === g))
-      .map(([g]) => `<button type="button" class="chip" data-cat="${g}" aria-pressed="${g === addCat}">${esc(tr(ADD_CATS[g]))}</button>`).join("");
-    row.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => { addCat = b.dataset.cat; addAll = false; renderAddNameList(); });
+      .map(([g]) => `<button type="button" class="chip" data-cat="${g}" aria-pressed="${g === p.cat}">${esc(tr(ADD_CATS[g]))}</button>`).join("");
+    row.querySelectorAll("[data-cat]").forEach(b => b.onclick = () => { p.cat = b.dataset.cat; p.all = false; renderPickerList(p); });
     // The row scrolls sideways: keep the chosen category in sight.
     const cur = row.querySelector('[aria-pressed="true"]');
     if (cur){ const r = row.getBoundingClientRect(), c = cur.getBoundingClientRect(); if (c.left < r.left || c.right > r.right) row.scrollLeft += c.left - r.left; }
-    addList($("addNameList"), addCatalog.filter(it => it.g === addCat).sort(byLabel), ADD_SHOWN, addAll, v => addAll = v);
+    addList(p, p.el("NameList"), addCatalog.filter(it => it.g === p.cat).sort(byLabel), ADD_SHOWN, p.all, v => p.all = v);
   }
-  const own = $("addOwnBtn");
+  const own = p.el("OwnBtn");
   own.hidden = !val || addCatalog.some(it => it.n.toLowerCase() === val.toLowerCase() || it.label.toLowerCase() === val.toLowerCase());
   own.textContent = tr(`“${val}” als eigen oefening toevoegen`);
 }
