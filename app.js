@@ -12817,6 +12817,16 @@ function renderLinks(){
   // The native app cannot finish a Strava login yet (Strava sends you back to the website): there Strava only shows once linked.
   const showStrava = !NATIVE || !!S;
   $("linksBox").innerHTML =
+    row("G", "garmin", "Garmin Connect", `<small>Garmin geeft alleen goedgekeurde partners rechtstreeks toegang. Daarom loopt het via intervals.icu (gratis, hieronder): elke activiteit op je Garmin, zoals een looptocht, komt dan vanzelf als training in je logboek. Garmin → intervals.icu → FPT.</small>
+        <small>Of eenmalig: exporteer de activiteit op connect.garmin.com (⚙ → Origineel exporteren) en laad het bestand hier in.</small>`,
+      I ? "Via intervals.icu" : viaS ? "Via Strava" : "Via bestand", !!(I || viaS), `<button class="ghost" type="button" data-lk-in>Garmin-bestand inladen</button><button class="ghost" type="button" data-lk-file>Bestand van je laatste training</button>`) +
+    (NATIVE ? row("♥", NATIVE_OS === "ios" ? "apple" : "hc", HEALTH_NAME, H ? "<small>Gekoppeld. Je gewicht en je activiteiten (lopen, fietsen, zwemmen …) van je horloge of andere apps komen vanzelf in de app.</small>"
+          : "<small>Haalt je gewicht en je activiteiten (lopen, fietsen, zwemmen …) van je horloge of andere apps op. Ze blijven op je toestel en in je eigen account.</small>",
+        H ? "Gekoppeld" : "Niet gekoppeld", !!H,
+        H ? `<button class="ghost" type="button" id="lkHealthGet">Nu ophalen</button><button class="ghost" type="button" id="lkHealthOff">Ontkoppelen</button>` : `<button class="save" type="button" id="lkHealthOn">Koppelen</button>`)
+      : row("♥", "apple", "Apple Health", "<small>Komt met de iPhone-app van FPT.</small>", "iPhone-app", false) +
+        row("♥", "hc", "Samsung Health · Health Connect", "<small>Werkt in de Android-app van FPT: je gewicht en je activiteiten uit Samsung Health en andere apps komen dan vanzelf in FPT. Een website kan daar niet bij.</small>",
+          "Android-app", false)) +
     (showStrava ? row("▲", "strava", "Strava", S ? `<small>Gekoppeld met je Strava-account.</small>${S.name ? `<small translate="no">${esc(S.name)}</small>` : ""}${S.read === false ? "<small>Koppel opnieuw en vink het lezen van je activiteiten aan, dan komen je activiteiten (ook van je Garmin) in je logboek.</small>" : ""}`
         : "<small>Na Einde training komt je training vanzelf op Strava, met je oefeningen in de beschrijving. Je activiteiten op Strava, ook die van je Garmin-horloge, komen vanzelf in je logboek.</small>",
       S ? "Gekoppeld" : "Niet gekoppeld", !!S,
@@ -12824,21 +12834,11 @@ function renderLinks(){
           ${S.read === false ? `<button class="save" type="button" id="lkStravaOn">Opnieuw koppelen</button>` : `<label class="lk-auto"><input type="checkbox" id="lkStravaPull"${S.pull !== false ? " checked" : ""}>Activiteiten in je logboek zetten</label><button class="ghost" type="button" id="lkStravaGet">Nu ophalen</button>`}
           <button class="ghost" type="button" id="lkStravaOff">Ontkoppelen</button>`
         : `<button class="save" type="button" id="lkStravaOn">Strava koppelen</button>`) : "") +
-    row("G", "garmin", "Garmin Connect", `<small>Garmin geeft alleen goedgekeurde partners rechtstreeks toegang. Daarom loopt het via intervals.icu (gratis, hieronder): elke activiteit op je Garmin, zoals een looptocht, komt dan vanzelf als training in je logboek. Garmin → intervals.icu → FPT.</small>
-        <small>Of eenmalig: exporteer de activiteit op connect.garmin.com (⚙ → Origineel exporteren) en laad het bestand hier in.</small>`,
-      I ? "Via intervals.icu" : viaS ? "Via Strava" : "Via bestand", !!(I || viaS), `<button class="ghost" type="button" data-lk-in>Garmin-bestand inladen</button><button class="ghost" type="button" data-lk-file>Bestand van je laatste training</button>`) +
     row("i", "icu", "intervals.icu", I ? `<small>Gekoppeld. Nieuwe activiteiten (ook van je Garmin) komen vanzelf in je logboek, je gewicht en je fysiologie (slaap, HRV, stappen …) bij Data → Lichaam.</small>${I.name ? `<small translate="no">${esc(I.name)}</small>` : ""}${I.bad ? "<small>intervals.icu weigert je API-sleutel. Koppel opnieuw met een nieuwe sleutel.</small>" : ""}`
         : `<small>Gratis en automatisch. Zo koppel je het:</small><small>1. Maak een gratis account op intervals.icu en koppel daar Garmin Connect (Settings → Connections).</small><small>2. Kopieer bij Settings → Developer Settings je Athlete ID en API key en vul ze hier in.</small>`,
       I ? (I.bad ? "Opnieuw koppelen" : "Gekoppeld") : "Niet gekoppeld", !!(I && !I.bad),
       I && !I.bad ? `<label class="lk-auto"><input type="checkbox" id="lkIcuPull"${I.pull !== false ? " checked" : ""}>Activiteiten in je logboek zetten</label><label class="lk-auto"><input type="checkbox" id="lkIcuWell"${I.well !== false ? " checked" : ""}>Gewicht en fysiologie ophalen</label><button class="ghost" type="button" id="lkIcuGet">Nu ophalen</button><button class="ghost" type="button" id="lkIcuOff">Ontkoppelen</button>`
         : `<form class="lk-form" id="lkIcuForm"><input id="lkIcuId" autocomplete="off" spellcheck="false" placeholder="Athlete ID (bv. i123456)" aria-label="Athlete ID" value="${I ? esc(I.id) : ""}"><input id="lkIcuKey" type="password" autocomplete="off" spellcheck="false" placeholder="API key" aria-label="API key" required><button class="save" type="submit">intervals.icu koppelen</button></form>${I ? `<button class="ghost" type="button" id="lkIcuOff">Ontkoppelen</button>` : ""}`) +
-    (NATIVE ? row("♥", NATIVE_OS === "ios" ? "apple" : "hc", HEALTH_NAME, H ? "<small>Gekoppeld. Je gewicht en je activiteiten (lopen, fietsen, zwemmen …) van je horloge of andere apps komen vanzelf in de app.</small>"
-          : "<small>Haalt je gewicht en je activiteiten (lopen, fietsen, zwemmen …) van je horloge of andere apps op. Ze blijven op je toestel en in je eigen account.</small>",
-        H ? "Gekoppeld" : "Niet gekoppeld", !!H,
-        H ? `<button class="ghost" type="button" id="lkHealthGet">Nu ophalen</button><button class="ghost" type="button" id="lkHealthOff">Ontkoppelen</button>` : `<button class="save" type="button" id="lkHealthOn">Koppelen</button>`)
-      : row("♥", "hc", "Samsung Health · Health Connect", "<small>Werkt in de Android-app van FPT: je gewicht en je activiteiten uit Samsung Health en andere apps komen dan vanzelf in FPT. Een website kan daar niet bij.</small>",
-          "Android-app", false) +
-        row("♥", "apple", "Apple Health", "<small>Komt met de iPhone-app van FPT.</small>", "iPhone-app", false)) +
     (showStrava ? row("⇄", "other", "Andere apps", "<small>Veel apps, zoals TrainingPeaks, halen je trainingen uit Strava. Anders werkt het bestand (.tcx) bij bijna elke sport-app.</small>", "Via Strava", false)
       : row("⇄", "other", "Andere apps", "<small>Het bestand (.tcx) van je laatste training werkt bij bijna elke sport-app.</small>", "Via bestand", false));
   const on = $("lkStravaOn"); if (on) on.onclick = () => stravaConnect();
