@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-oeijs0dlzJ9krjxn+UXjGBcQAgDjBsy0697V6sKZkO8=' 'sha256-iCDNIMlcFVye6CPlEzK1/EKsk/fRzoRAqEufKF/hmSQ=' 'sha256-OTTiHab9YzztquLtkbPRSJIrtN2/xy0X+wOWperbKh0='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-oeijs0dlzJ9krjxn+UXjGBcQAgDjBsy0697V6sKZkO8=' 'sha256-BbMd3LaTaIzCejTXxz5RztCusTsHdiM8DaGwqImRNZQ=' 'sha256-Z/Jot7vXA58RZQG4sPQsw1iXwk+6pqR7N+fnYaLpqI4='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=9289a99bd5">
+<link rel="preload" as="script" href="app.js?v=abe8f7d909">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi", "tr", "id", "ja"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=416381b3e9", "fr": "i18n/fr.js?v=8043e93dd0", "es": "i18n/es.js?v=fba00ad9b8", "de": "i18n/de.js?v=4e2e2b890f", "it": "i18n/it.js?v=28c811d0fb", "pt": "i18n/pt.js?v=7eaf15d380", "ru": "i18n/ru.js?v=0208aafc0f", "zh": "i18n/zh.js?v=7e54191ba3", "ar": "i18n/ar.js?v=1ccc487954", "hi": "i18n/hi.js?v=ea7227cb60", "tr": "i18n/tr.js?v=3900b1598d", "id": "i18n/id.js?v=5ed93b2347", "ja": "i18n/ja.js?v=5c97f17c8a"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=71b1a7fd25", "fr": "i18n/fr.js?v=a1630be2a0", "es": "i18n/es.js?v=058e84a6d2", "de": "i18n/de.js?v=d29fcc75d3", "it": "i18n/it.js?v=b8a4f44367", "pt": "i18n/pt.js?v=2c9963e1bf", "ru": "i18n/ru.js?v=bfb7e6818f", "zh": "i18n/zh.js?v=4354ea638f", "ar": "i18n/ar.js?v=177a88c454", "hi": "i18n/hi.js?v=3d18d4e301", "tr": "i18n/tr.js?v=a9e4511dc9", "id": "i18n/id.js?v=10ea762138", "ja": "i18n/ja.js?v=002ab83774"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -696,13 +696,6 @@ body.focus .ex.focused{margin-top:0}
 .fr-top .goal-x{position:static;margin:0}
 .fr-av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--teal-soft);color:var(--teal);flex:none}
 .fr-card .label{margin:0}
-.fr-items{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.fr-items li{display:flex;align-items:center;gap:10px;font-size:.93rem;min-width:0}
-.fr-items li span{overflow:hidden;text-overflow:ellipsis}
-.fr-items li.off span{color:var(--muted);text-decoration:line-through}
-.eye{width:40px;height:34px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--teal);display:grid;place-items:center;cursor:pointer;flex:none}
-.eye[aria-pressed="false"]{color:var(--muted);background:color-mix(in srgb,var(--ink) 5%,var(--card))}
-.eye svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .fr-share .share-btn{min-height:42px;font-size:.88rem}
 .fr-in h3{margin:18px 0 0;font-size:1.05rem}
 .fr-sch{display:flex;align-items:center;gap:10px;justify-content:space-between}
@@ -721,12 +714,17 @@ body.focus .ex.focused{margin-top:0}
 .tips-list li{line-height:1.45}
 .share-today{margin:12px 0 4px;padding:12px;border-radius:14px;background:color-mix(in srgb,var(--teal) 9%,var(--card));border:1.5px solid color-mix(in srgb,var(--teal) 30%,transparent)}
 .share-today .label,.share-today .note{margin:0 0 4px}
-.share-today .share-row{margin-top:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
-.share-today .chat-split{grid-column:1/-1}
-.share-today .share-btn{font-size:.82rem;gap:4px;padding:0 4px}
-.sh-pick{display:grid;gap:4px;margin-top:12px;font-weight:700;font-size:.9rem;min-width:0}
+.sh-slide{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:8px;padding:4px;border-radius:999px;background:var(--card);border:1.5px solid var(--line)}
+.sh-slide::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:var(--teal);transition:transform .25s}
+.sh-slide[data-mode="routine"]::before{transform:translateX(100%)}
+[dir="rtl"] .sh-slide::before{left:auto;right:4px}
+[dir="rtl"] .sh-slide[data-mode="routine"]::before{transform:translateX(-100%)}
+.sh-slide button{position:relative;min-height:38px;border:0;background:none;font:inherit;font-weight:700;color:var(--muted);cursor:pointer}
+.sh-slide button[aria-pressed="true"]{color:#fff}
+.sh-pick{margin-top:10px}
 .sh-pick select{font:inherit;font-weight:600;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;width:100%;min-width:0}
-.share-today .sh-goals{margin:10px 0 6px}
+.share-today .share-row.sh-grid{margin-top:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.share-today .share-btn{min-height:46px;font-size:.88rem;gap:4px;padding:0 4px}
 /* Events */
 .ev-sec{margin-top:4px;display:grid;gap:10px;scroll-margin-top:100px}
 .ev-sec h3,.ev-sec .note,.ev-sec .fr-card{margin:0}
@@ -1049,6 +1047,7 @@ body.rest-each #restBar{display:none}
 .share-btn span{font-size:1.1rem}
 .sb-ig{background:linear-gradient(135deg,#f58529,#dd2a7b 55%,#8134af);color:#fff;border-color:transparent}
 .sb-strava{background:#fc4c02;color:#fff;border-color:transparent}
+.sb-link{background:#2563eb;color:#fff;border-color:transparent}
 .sb-wa{background:#25d366;color:#08331a;border-color:transparent}
 .sb-tg{background:#2aabee;color:#06283a;border-color:transparent}
 .sb-me{background:linear-gradient(135deg,#0866ff,#a033ff);color:#fff;border-color:transparent}
@@ -2820,6 +2819,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=9289a99bd5"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=abe8f7d909"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>
