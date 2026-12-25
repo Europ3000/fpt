@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-oeijs0dlzJ9krjxn+UXjGBcQAgDjBsy0697V6sKZkO8=' 'sha256-HttYdcb+PbImygEIyN8Nlu2DfLnUtffKJTThEOppQYA=' 'sha256-daE7pjpGne+iagq7vHB01IWm/zGhPMkoGFLo+UPumxE='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-oeijs0dlzJ9krjxn+UXjGBcQAgDjBsy0697V6sKZkO8=' 'sha256-8XKVmOp726U6a8xYvPzUccm/3p4xjtzplX1n3T/TZsU=' 'sha256-WIF/G+WpYUiItB5TIIKFuw/dkTWpfjG+J8w9FRNTpqE='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=4bfa6276b0">
+<link rel="preload" as="script" href="app.js?v=51ab14d34e">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi", "tr", "id", "ja"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=1e94dc5cfa", "fr": "i18n/fr.js?v=509658ec14", "es": "i18n/es.js?v=d36a95e0b6", "de": "i18n/de.js?v=abc562a465", "it": "i18n/it.js?v=a267c4202a", "pt": "i18n/pt.js?v=332a079122", "ru": "i18n/ru.js?v=85410da134", "zh": "i18n/zh.js?v=daa9e7ed65", "ar": "i18n/ar.js?v=14b7603d16", "hi": "i18n/hi.js?v=4d79ea4d47", "tr": "i18n/tr.js?v=15e8491916", "id": "i18n/id.js?v=3a47469578", "ja": "i18n/ja.js?v=2786417f46"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=81f50454e0", "fr": "i18n/fr.js?v=cc10c45fb9", "es": "i18n/es.js?v=101dea1c9a", "de": "i18n/de.js?v=4b2e16383d", "it": "i18n/it.js?v=f5936e9a54", "pt": "i18n/pt.js?v=232fcce803", "ru": "i18n/ru.js?v=92a0b6461e", "zh": "i18n/zh.js?v=bb26c1b9a7", "ar": "i18n/ar.js?v=fa9385c3e3", "hi": "i18n/hi.js?v=403e66e6d1", "tr": "i18n/tr.js?v=4dcc4e9caf", "id": "i18n/id.js?v=14d55eb7ba", "ja": "i18n/ja.js?v=f1cbff2759"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -742,8 +742,14 @@ body.focus .ex.focused{margin-top:0}
 .sh-slide[data-mode="routine"]::before{transform:translateX(100%)}
 [dir="rtl"] .sh-slide::before{left:auto;right:4px}
 [dir="rtl"] .sh-slide[data-mode="routine"]::before{transform:translateX(-100%)}
+.sh-slide.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sh-slide.three::before{width:calc((100% - 8px)/3)}
+.sh-slide[data-mode="year"]::before{transform:translateX(200%)}
+[dir="rtl"] .sh-slide[data-mode="year"]::before{transform:translateX(-200%)}
 .sh-slide button{position:relative;min-height:38px;border:0;background:none;font:inherit;font-weight:700;color:var(--muted);cursor:pointer}
 .sh-slide button[aria-pressed="true"]{color:#fff}
+.sh-slide.three button{padding:0 2px;line-height:1.15;font-size:.9rem}
+@media (max-width:400px){.sh-slide.three button{font-size:.76rem}}
 .sh-pick{margin-top:10px}
 .sh-pick select{font:inherit;font-weight:600;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;width:100%;min-width:0}
 .share-today .share-row.sh-grid{margin-top:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -1208,6 +1214,7 @@ body.rest-each #restBar{display:none}
 .chat-more .chat-sel{position:absolute;inset:0;width:100%;max-width:none;opacity:0;cursor:pointer}
 .share-trio{grid-template-columns:repeat(2,minmax(0,1fr))}
 .share-trio .sb-link{grid-column:1/-1}
+.share-today .yr-card{margin-top:10px;padding:0;border:0;background:none}
 .yr-card .share-row{grid-column:1/-1}
 .ev-search{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:end}
 .ev-search label{display:grid;gap:4px;font-size:.82rem;font-weight:700;min-width:0}
@@ -2107,7 +2114,7 @@ h1,h2,h3{overflow-wrap:anywhere}
       <div id="linksBox"></div>
     </details>
     <details class="fold" id="hypeFold" open>
-      <summary><h3>Challenges en jaaroverzicht</h3></summary>
+      <summary><h3>Challenges</h3></summary>
       <div id="frHype"></div>
     </details>
     <details class="fold" id="evFold">
@@ -2875,6 +2882,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=4bfa6276b0"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=51ab14d34e"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

@@ -221,7 +221,8 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
 - Challenge of the month: `CHAL` has one theme per month (returns every year), you pick 8, 12 or 16 training days. `prefs.chal["2027-01"] = {n, at}`;
   progress and badges are worked out from `log`. `#chal=2027-01.12` is the invitation: it only fills in the number, joining is a tap.
 - Challenges, the year and your events share with the same three buttons (`shareTrio`: messaging app, Instagram, copy). On Vandaag an invitation shows them only after "Ik doe mee".
-- Shown in Delen (`renderHype`: the year card under the challenge of the month) and on Vandaag (blocks `year` on top and `chal` right above the tip of the day).
+- Shown in Delen (the year card is the third choice, 🎬 Jouw jaar, of the slider under Training of routine delen, `renderSharePick`;
+  the challenge of the month in `renderHype`) and on Vandaag (blocks `year` on top and `chal` right above the tip of the day).
   An invitation shows the first 7 days; "Niet nu" hides it, a tap on the card in Delen brings it back (`prefs.chalToday`). Nothing goes to a server. Tests: `tests/hype.test.js`.
 - Own challenge (`src/js/own-chal.js`): you choose name, what counts (training days, cardio km, ticking it off yourself) and the length.
   `prefs.own[id] = {n, t, v, from, to, ticks}`. `#own=<packed>` is a friend's invitation with the same dates (`cleanOwn`, untrusted), waiting

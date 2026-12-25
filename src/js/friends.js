@@ -79,12 +79,13 @@ function addSharedScheme(x, from){
   savePrefs(); render();
   toast(`${x.n} staat nu bij je schema's.`);
 }
-// Top of Delen: a slider between a logged workout and one of your routines, then where it goes.
+// Top of Delen: a slider between a logged workout, one of your routines and (15 Dec – 31 Jan) your year, then where it goes.
 let pickMode = "", pickLog = "", pickRoutine = "";
 function renderSharePick(){
   const dates = Object.keys(log).filter(d => Object.keys(log[d].ex || {}).length || (log[d].cardio || []).length).sort().reverse();
   const routines = myRoutines();
-  if (!pickMode) pickMode = dates.length ? "log" : "routine";
+  const year = yearReady();
+  if (!pickMode || (pickMode === "year" && !year)) pickMode = dates.length ? "log" : "routine";
   if (!dates.includes(pickLog)) pickLog = dates[0] || "";
   const sc = routines.find(r => r.id === pickRoutine) || routines[0]; pickRoutine = sc.id;
   const opt = (v, label, cur) => `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(label)}</option>`;
@@ -92,9 +93,10 @@ function renderSharePick(){
   const grid = a => `<div class="share-row sh-grid">${chatBtn(`${a}="chat"`)}<button class="share-btn sb-ig" type="button" ${a}="ig"><span aria-hidden="true">◎</span> Instagram</button><button class="share-btn sb-strava" type="button" ${a}="strava"><span aria-hidden="true">▲</span> Strava</button><button class="share-btn sb-link" type="button" ${a}="copy"><span aria-hidden="true">⧉</span> Kopieer link</button></div>`;
   const box = $("frShare");
   box.innerHTML = `<section class="share-today"><p class="label">Training of routine delen</p>
-    <div class="sh-slide" data-mode="${pickMode}"><button type="button" data-mode="log" aria-pressed="${pickMode === "log"}">Training</button><button type="button" data-mode="routine" aria-pressed="${pickMode === "routine"}">Routine</button></div>
+    <div class="sh-slide${year ? " three" : ""}" data-mode="${pickMode}"><button type="button" data-mode="log" aria-pressed="${pickMode === "log"}">Training</button><button type="button" data-mode="routine" aria-pressed="${pickMode === "routine"}">Routine</button>${year ? `<button type="button" data-mode="year" aria-pressed="${pickMode === "year"}"><span aria-hidden="true">🎬</span> Jouw jaar</button>` : ""}</div>
     <div data-pane="log"${pickMode === "log" ? "" : " hidden"}>${dates.length ? `<div class="sh-pick"><select id="shLog" aria-label="Training">${dates.map(d => opt(d, `${day(d)} · ${tr(daySummary(d).title)}`, pickLog)).join("")}</select></div>${grid("data-tsh")}` : `<p class="note">Nog geen trainingen. Na je eerste training kan je ze hier delen.</p>`}</div>
     <div data-pane="routine"${pickMode === "routine" ? "" : " hidden"}><div class="sh-pick"><select id="shRoutine" aria-label="Routine">${routines.map(r => opt(r.id, tr(r.name), sc.id)).join("")}</select></div>${grid("data-frs")}</div>
+    ${year ? `<div data-pane="year"${pickMode === "year" ? "" : " hidden"}>${yearCard(year, shareTrio("data-yrs", "ig", "Kopieer"))}</div>` : ""}
     <div class="share-out" hidden></div></section>`;
   const out = box.querySelector(".share-out");
   box.querySelectorAll(".sh-slide button").forEach(b => b.onclick = () => {   // no redraw, so the slider can glide
@@ -102,6 +104,8 @@ function renderSharePick(){
     box.querySelectorAll(".sh-slide button").forEach(o => o.setAttribute("aria-pressed", o === b));
     box.querySelectorAll("[data-pane]").forEach(p => { p.hidden = p.dataset.pane !== pickMode; });
   });
+  wireYear(box);
+  box.querySelectorAll("[data-yrs]").forEach(b => b.onclick = () => shareYear(year, b.dataset.yrs));
   if (dates.length) $("shLog").onchange = e => { pickLog = e.target.value; };
   $("shRoutine").onchange = e => { pickRoutine = e.target.value; out.hidden = true; };
   box.querySelectorAll("[data-tsh]").forEach(b => b.onclick = () => shareWorkout(pickLog, b.dataset.tsh));

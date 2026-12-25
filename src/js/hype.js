@@ -326,16 +326,14 @@ async function shareYear(y, how){
 }
 // Delen: everything there is now, plus the badges you earned.
 function renderHype(){
-  const box = $("frHype"), y = yearReady(), won = chalBadges();
+  const box = $("frHype"), won = chalBadges();
   // "Zelf challenge maken" sits beside the first "Ik doe mee"; joined every month already, it stays with your own ones.
   const months = chalList(), free = months.find(m => !chalState(m).joined);
   box.innerHTML = `<h3>Challenge van de maand</h3>${months.map(m => chalCard(m, m === free ? ownNewBtn() : "")).join("")}
-    ${y ? yearCard(y, shareTrio("data-yrs", "ig", "Kopieer")) : ""}
     ${ownBlock(!free)}
     ${won.length ? `<p class="label">Je badges</p><div class="ch-won">${won.map(m => `<button type="button" data-won="${m}"><span aria-hidden="true">${chalInfo(m)[0]}</span><b>${esc(chalInfo(m)[1])}</b><small>${esc(chalMonth(m))}</small></button>`).join("")}</div>` : ""}`;
   const redraw = () => { renderHype(); if (page === "today") renderToday(); };
-  wireYear(box); wireChal(box, redraw); wireOwn(box, redraw);
-  box.querySelectorAll("[data-yrs]").forEach(b => b.onclick = () => shareYear(y, b.dataset.yrs));
+  wireChal(box, redraw); wireOwn(box, redraw);
   // A tap on a challenge here puts it (back) on Vandaag, until you tap "Niet nu" there.
   box.querySelectorAll("[data-chal]").forEach(card => card.addEventListener("click", e => {
     const m = card.dataset.chal;

@@ -35,8 +35,14 @@
 .sh-slide[data-mode="routine"]::before{transform:translateX(100%)}
 [dir="rtl"] .sh-slide::before{left:auto;right:4px}
 [dir="rtl"] .sh-slide[data-mode="routine"]::before{transform:translateX(-100%)}
+.sh-slide.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sh-slide.three::before{width:calc((100% - 8px)/3)}
+.sh-slide[data-mode="year"]::before{transform:translateX(200%)}
+[dir="rtl"] .sh-slide[data-mode="year"]::before{transform:translateX(-200%)}
 .sh-slide button{position:relative;min-height:38px;border:0;background:none;font:inherit;font-weight:700;color:var(--muted);cursor:pointer}
 .sh-slide button[aria-pressed="true"]{color:#fff}
+.sh-slide.three button{padding:0 2px;line-height:1.15;font-size:.9rem}
+@media (max-width:400px){.sh-slide.three button{font-size:.76rem}}
 .sh-pick{margin-top:10px}
 .sh-pick select{font:inherit;font-weight:600;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;width:100%;min-width:0}
 .share-today .share-row.sh-grid{margin-top:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -501,6 +507,7 @@ body.rest-each #restBar{display:none}
 .chat-more .chat-sel{position:absolute;inset:0;width:100%;max-width:none;opacity:0;cursor:pointer}
 .share-trio{grid-template-columns:repeat(2,minmax(0,1fr))}
 .share-trio .sb-link{grid-column:1/-1}
+.share-today .yr-card{margin-top:10px;padding:0;border:0;background:none}
 .yr-card .share-row{grid-column:1/-1}
 .ev-search{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:end}
 .ev-search label{display:grid;gap:4px;font-size:.82rem;font-weight:700;min-width:0}
