@@ -19,3 +19,7 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Moves the renamed classes into one package: smaller DEX (Play Console: "Klassen opnieuw verpakken").
+# Classes that are kept by name (the Capacitor plugins) stay where they are.
+-repackageclasses

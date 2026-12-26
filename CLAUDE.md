@@ -134,6 +134,9 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
   The debug APK builds (JDK 21, SDK platform 36) and runs on a Galaxy S26 Ultra (2026-12-26; `gradlew assembleDebug -PfptTest` gives `app.fptfit.test`, next to the app from Play); the iOS project was generated on
   Windows and never built. On the owner's PC the JDK and SDK are in `%LOCALAPPDATA%\Android` (`jdk-21…`, `Sdk`): set
   `JAVA_HOME` and `ANDROID_HOME` to them before `npm run apk`.
+- Release builds go through R8 (Play Console: DEX-codeoptimalisatie; Google asks for at least 25% from 2027-02-15, FPT has about 87%), with optimized
+  resource shrinking (`gradle.properties`) and `-repackageclasses` (`proguard-rules.pro`). A resource looked up by name (`getIdentifier`) must be in
+  `res/raw/keep.xml`, or R8 removes it. Debug builds skip R8, so they do not show such a mistake.
 - In the app's source everything native sits behind `NATIVE` (`src/js/core.js`: `window.Capacitor.isNativePlatform()`; a website
   never has it). Plugins are called through the bridge, `capCall("LocalNotifications", "schedule", {...})` =
   `Capacitor.nativePromise`, and `capOn` for events: no bundler, no new script, so the CSP stays as it is.

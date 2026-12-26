@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Looked up by name (getIdentifier), so R8 cannot see that they are used: config.xml by Capacitor at the start,
+     ic_stat_fpt by the notification plugin (capacitor.config.json). -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@xml/config,@drawable/ic_stat_fpt" />
