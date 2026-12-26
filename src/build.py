@@ -33,10 +33,10 @@ page = page.replace('<meta name="claude:viewport-fit-sides" content="cover">\n',
 font_links = [l for l in page.splitlines(True) if "fonts.googleapis.com" in l or "fonts.gstatic.com" in l]
 assert len(font_links) == 3, "expected the two preconnects and the Google Fonts stylesheet"
 for l in font_links: page = page.replace(l, "")
-fonts_css = (ROOT / "fonts" / "fonts.css").read_text(encoding="utf-8").strip()
+fonts_css = "".join((ROOT / "fonts" / f).read_text(encoding="utf-8").strip() for f in ("fonts.css", "arrows.css"))   # arrows.css: tools/make_arrow_font.py
 (OUT / "fonts").mkdir(exist_ok=True)
-font_files = sorted(p.name for p in (ROOT / "fonts").glob("*.woff2"))
-for old in (OUT / "fonts").glob("*.woff2"):
+font_files = sorted(p.name for p in (ROOT / "fonts").iterdir() if p.suffix in (".woff2", ".ttf"))
+for old in [p for p in (OUT / "fonts").iterdir() if p.suffix in (".woff2", ".ttf")]:
     if old.name not in font_files: old.unlink()
 for name in font_files: shutil.copyfile(ROOT / "fonts" / name, OUT / "fonts" / name)
 

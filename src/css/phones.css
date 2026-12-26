@@ -12,6 +12,7 @@ h1,h2,h3{overflow-wrap:anywhere}
 .set-pill button{width:30px;height:30px}
 .goal-x{width:32px;height:32px;flex:none}
 .demo-play{width:36px;height:36px}
+@media (pointer:coarse){.seg button{min-height:38px}}
 @media (max-width:480px){
   .tile small,.rec small,.mus small,.dt-label{font-size:.72rem}
   .panel,.add{padding:14px}
@@ -27,6 +28,7 @@ h1,h2,h3{overflow-wrap:anywhere}
   .sr{grid-template-columns:1.4rem 3.4rem minmax(0,1fr) minmax(0,1fr) 2.2rem;gap:3px}
   .sr.nw{grid-template-columns:1.4rem 3.4rem minmax(0,1fr) 2.2rem}
   .sr-ck{width:2.2rem}
+  .sr.head{font-size:.62rem;letter-spacing:0}   /* "SET" fits its column, so it does not run into "VORIGE" */
   .sr-prev{font-size:.7rem}
   .chip{padding:9px 12px}
   .edit-toggle{padding:8px 12px}
