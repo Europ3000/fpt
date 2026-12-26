@@ -38,7 +38,7 @@ function dayDetail(iso, noShare){
   const btns = [];
   if (d.state === "done"){
     const sm = daySummary(iso);
-    body = `<p><b>${esc(d.label)}</b></p><p class="note">${sm.sets ? `<span>${sm.sets} sets</span> · ` : ""}<span>${sm.mins} min</span></p>`;
+    body = `<p><b>${esc(d.label)}</b></p><p class="note">${sm.sets ? `<span>${sm.sets === 1 ? "1 set" : sm.sets + " sets"}</span> · ` : ""}<span>${sm.mins} min</span></p>`;
     if (log[iso] && !noShare) btns.push(`<button class="ghost-sm" type="button" data-dd="share">Delen</button>`);
   } else if (d.p){
     body = `<p><b>${esc(d.label)}</b></p><p class="note"><span>${esc(d.p.scheme.name.replace(/^Programma: /, ""))}</span>${d.p.fixed ? ` · <span>vaste dag</span>` : ""}</p>`;
