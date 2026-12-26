@@ -437,7 +437,15 @@ document.addEventListener("visibilitychange", () => dateFmts.clear());   // a fo
 const fmtDate = iso => { try { return dateText(new Date(iso), { day: "numeric", month: "short" }); } catch { return ""; } };
 
 function lsGet(k, fallback){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v, (key, x) => key === "__proto__" ? undefined : x) : fallback; } catch { return fallback; } }
-function lsSet(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+// What did not fit on the device any more (ppl.* only): kept in memory, tried again, and in the back-up you download. The card #fullCard says so.
+const lsFull = new Map();
+function lsSet(k, v){
+  const s = JSON.stringify(v), was = lsFull.size;
+  try { localStorage.setItem(k, s); lsFull.delete(k); } catch { if (k.startsWith("ppl.")) lsFull.set(k, s); }
+  if (lsFull.size !== was) $("fullCard").hidden = !lsFull.size;
+}
+const lsRetry = () => [...lsFull].forEach(([k, s]) => lsSet(k, JSON.parse(s)));
+document.addEventListener("visibilitychange", () => { if (!document.hidden) lsRetry(); });
 // Layout, theme, focus and welcome: on this device and in your prefs, so a new version or device keeps them.
 const DEV_KEYS = ["ppl.style", "ppl.theme", "ppl.kbd", "ppl.storyStyle", "ppl.storyFmt", "ppl.focus", "ppl.welcomed"];
 function devSet(k, v){ lsSet(k, v); prefs.dev = Object.assign({}, prefs.dev, { [k]: v }); savePrefs(); }
@@ -465,8 +473,12 @@ function savePrefs(){
 // the app reads the account copy again and keeps the changes of both sides since then, so a device that stood open
 // for hours never writes an old copy over what another device (or Garmin, Strava) added in the meantime.
 const SYNC_LS = "fpt.synced";   // not "ppl.": a back-up must never bring an old copy of this back
-let synced = lsGet(SYNC_LS, null);   // { uid, docs: { prefs, records, layout, "log/<date>" } }
-const saveSynced = () => lsSet(SYNC_LS, synced);
+// `synced.at` = the version of each of those documents, so a sync only fetches the training days that changed.
+let synced = lsGet(SYNC_LS, null);   // { uid, docs: { prefs, records, layout, "log/<date>" }, at: { the same keys: ms } }
+// Not while something of your own could not be stored (lsFull): the common copy would then be newer than your data on this device, and after
+// a restart your last sets would look deleted here and disappear from the account too.
+const saveSynced = () => { if (!lsFull.size) lsSet(SYNC_LS, synced); };
+const syncedAt = (id, at) => { synced.at = synced.at || {}; if (at) synced.at[id] = at; else delete synced.at[id]; };
 const isObj = x => !!x && typeof x === "object" && !Array.isArray(x);
 const clone = x => x === undefined ? x : JSON.parse(JSON.stringify(x));
 // Equal content, whatever the key order (the database hands keys back in its own order).
@@ -516,9 +528,11 @@ function syncDoc(id, ref, get, put){
     if (!synced) return;
     const mine = clone(get()), snap = await ref.get(), theirs = snap.exists ? snap.data() : undefined;
     const merged = merge3(synced.docs[id], mine, theirs);
-    if (merged === undefined){ if (theirs !== undefined) await ref.delete(); }
-    else if (!deepEq(merged, theirs)) await ref.set(merged);
+    let at = snap.at;
+    if (merged === undefined){ at = 0; if (theirs !== undefined) await ref.delete(); }
+    else if (!deepEq(merged, theirs)) at = await ref.set(merged);
     if (merged === undefined) delete synced.docs[id]; else synced.docs[id] = clone(merged);
+    syncedAt(id, at);
     saveSynced();
     if (!deepEq(merged, mine)){ put(merge3(mine, clone(get()), merged)); syncRender(); }   // edits made during the wait stay
   }).catch(() => {
@@ -13952,13 +13966,14 @@ function restoreItems(d){
   const items = Object.entries(d.items).filter(([k, v]) => /^ppl\.[\w.-]{1,40}$/.test(k) && typeof v === "string" && v.length < 5e6);
   if (!items.length) return false;
   try { items.forEach(([k, v]) => { JSON.parse(v); }); } catch { return false; }
+  localStorage.removeItem(SYNC_LS);   // the back-up is added to your account, it does not count as deleting what it lacks (first: that makes room)
   items.forEach(([k, v]) => localStorage.setItem(k, v));
-  localStorage.removeItem(SYNC_LS);   // the back-up is added to your account, it does not count as deleting what it lacks
   return true;
 }
 function backupData(){
   const data = { app: "FPT", version: 1, date: new Date().toISOString(), items: {} };
   for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k && k.startsWith("ppl.")) data.items[k] = localStorage.getItem(k); }
+  lsFull.forEach((v, k) => { data.items[k] = v; });   // newer than what is stored
   return data;
 }
 function importBackup(file){
@@ -13975,7 +13990,7 @@ function importBackup(file){
 if (STANDALONE){
   $("backupRow").hidden = false; $("backupNote").hidden = false; $("wipeRow").hidden = false; $("privacyNote").hidden = false; $("termsNote").hidden = false;
   $("wipeBtn").onclick = wipeDevice;
-  $("backupDl").onclick = exportBackup;
+  $("backupDl").onclick = $("fullBackup").onclick = exportBackup;
   $("backupFile").addEventListener("change", e => { const f = e.target.files[0]; if (f) importBackup(f); e.target.value = ""; });
   // The native app has its files on the device already: no service worker there (and none left from an older build).
   if (NATIVE){ try { navigator.serviceWorker.getRegistrations().then(l => l.forEach(r => r.unregister())).catch(() => {}); } catch {} }
@@ -14836,15 +14851,42 @@ async function sbRest(method, query, body){
   if (!r.ok) throw new Error("rest " + r.status);
   return method === "GET" ? r.json() : null;
 }
+// All rows whose key starts with `pre`, page by page: Supabase hands out at most 1000 rows per question, without saying that it left some out.
+// Every page starts after the last key (not at a row number), so a row that is added or deleted meanwhile never makes another one drop out.
+const SB_PAGE = 500;
+async function sbRows(select, pre){
+  const all = [];
+  for (let last = "";;){
+    const rows = await sbRest("GET", `?select=${select}&key=like.${encodeURIComponent(pre)}*${last && "&key=gt." + encodeURIComponent(last)}&order=key.asc&limit=${SB_PAGE}`);
+    all.push(...rows);
+    if (rows.length < SB_PAGE) return all;
+    last = rows[rows.length - 1].key;
+  }
+}
+const sbAt = r => Date.parse(r && r.updated_at) || 0;   // when the row was last written, in ms
 // The same small document API the app uses on claude.ai, on top of one table of (user, key, value).
+// `at` (of a get, and what set answers) tells which version of the row it was.
 function sbDoc(key){
   return {
-    async get(){ const rows = await sbRest("GET", `?select=value&key=eq.${encodeURIComponent(key)}`); return { exists: rows.length > 0, data: () => rows[0] && rows[0].value }; },
-    set: value => sbRest("POST", "?on_conflict=user_id,key", { user_id: sbSession.user.id, key, value, updated_at: new Date().toISOString() }),
+    async get(){ const rows = await sbRest("GET", `?select=value,updated_at&key=eq.${encodeURIComponent(key)}`); return { exists: rows.length > 0, at: sbAt(rows[0]), data: () => rows[0] && rows[0].value }; },
+    async set(value){ const now = new Date(); await sbRest("POST", "?on_conflict=user_id,key", { user_id: sbSession.user.id, key, value, updated_at: now.toISOString() }); return now.getTime(); },
     delete: () => sbRest("DELETE", `?key=eq.${encodeURIComponent(key)}`),
     collection: name => ({
       doc: id => sbDoc(`${key}/${name}/${id}`),
-      limit: () => ({ async get(){ const pre = `${key}/${name}/`, rows = await sbRest("GET", `?select=key,value&key=like.${encodeURIComponent(pre)}*`); return { docs: rows.map(r => ({ id: r.key.slice(pre.length), data: () => r.value })) }; } })
+      // seen(id) = { at, value } this device already has: then only the list of versions is fetched, and the documents that changed.
+      limit: () => ({ async get(seen){
+        const pre = `${key}/${name}/`, id = r => r.key.slice(pre.length), doc = r => ({ id: id(r), at: sbAt(r), data: () => r.value });
+        if (seen){
+          const list = await sbRows("key,updated_at", pre), have = r => { const s = seen(id(r)); return s && s.at && s.at === sbAt(r) ? s : null; };
+          const same = list.filter(have).map(r => ({ id: id(r), at: sbAt(r), data: () => clone(have(r).value) })), other = list.filter(r => !have(r));
+          if (!other.length) return { docs: same };
+          if (other.length <= 100){
+            const rows = await sbRest("GET", `?select=key,value,updated_at&key=in.${encodeURIComponent("(" + other.map(r => JSON.stringify(r.key)).join(",") + ")")}`);
+            return { docs: same.concat(rows.map(doc)) };
+          }
+        }
+        return { docs: (await sbRows("key,value,updated_at", pre)).map(doc) };
+      } })
     })
   };
 }
@@ -16096,12 +16138,12 @@ async function connectStore(){
     const { db, uid } = got;
     setStore(false, "Synchroniseren…");
     await waitForSync();
-    const known = synced && synced.uid === uid ? synced.docs : null, docs = {};
+    const known = synced && synced.uid === uid ? synced.docs : null, docs = {}, ats = {};
     // Write the merged copy where the account differs, and keep it as the common copy.
-    const put = async (id, ref, merged, theirs) => {
+    const put = async (id, ref, merged, theirs, at) => {
       if (merged === undefined){ if (theirs !== undefined) await ref.delete(); return; }
-      if (!deepEq(merged, theirs)) await ref.set(merged);
-      docs[id] = clone(merged);
+      if (!deepEq(merged, theirs)) at = await ref.set(merged);
+      docs[id] = clone(merged); if (at) ats[id] = at;
     };
 
     const ref = db.doc("data/users/" + uid + "/records");
@@ -16137,13 +16179,14 @@ async function connectStore(){
 
     // Session log: one document per date.
     const lcol = db.doc("data/users/" + uid + "/log").collection("sessions");
-    const remoteLog = {}, knownLog = {};
-    (await lcol.limit(1000).get()).docs.forEach(d => { remoteLog[d.id] = d.data(); });
+    const remoteLog = {}, remoteAt = {}, knownLog = {};
+    const seen = known && synced.at ? d => ({ at: synced.at["log/" + d], value: known["log/" + d] }) : undefined;
+    (await lcol.limit(1000).get(seen)).docs.forEach(d => { remoteLog[d.id] = d.data(); remoteAt[d.id] = d.at; });
     if (known) Object.keys(known).filter(k => k.startsWith("log/")).forEach(k => { knownLog[k.slice(4)] = known[k]; });
     log = Object.assign({}, known ? merge3(knownLog, log, remoteLog) : mergeLog(remoteLog, log)); lsSet(LS_LOG, log);
-    await Promise.all([...new Set(Object.keys(log).concat(Object.keys(remoteLog)))].map(d => put("log/" + d, lcol.doc(d), log[d], remoteLog[d])));
+    await Promise.all([...new Set(Object.keys(log).concat(Object.keys(remoteLog)))].map(d => put("log/" + d, lcol.doc(d), log[d], remoteLog[d], remoteAt[d])));
     logCol = lcol;
-    synced = { uid, docs }; saveSynced(); connectedAt = Date.now();
+    synced = { uid, docs, at: ats }; saveSynced(); connectedAt = Date.now();
 
     if (Object.keys(log).length && !$("welcome").hidden) closeWelcome();
     render(); if (page === "stats") renderStats();

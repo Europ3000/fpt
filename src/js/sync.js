@@ -3,8 +3,12 @@
 // the app reads the account copy again and keeps the changes of both sides since then, so a device that stood open
 // for hours never writes an old copy over what another device (or Garmin, Strava) added in the meantime.
 const SYNC_LS = "fpt.synced";   // not "ppl.": a back-up must never bring an old copy of this back
-let synced = lsGet(SYNC_LS, null);   // { uid, docs: { prefs, records, layout, "log/<date>" } }
-const saveSynced = () => lsSet(SYNC_LS, synced);
+// `synced.at` = the version of each of those documents, so a sync only fetches the training days that changed.
+let synced = lsGet(SYNC_LS, null);   // { uid, docs: { prefs, records, layout, "log/<date>" }, at: { the same keys: ms } }
+// Not while something of your own could not be stored (lsFull): the common copy would then be newer than your data on this device, and after
+// a restart your last sets would look deleted here and disappear from the account too.
+const saveSynced = () => { if (!lsFull.size) lsSet(SYNC_LS, synced); };
+const syncedAt = (id, at) => { synced.at = synced.at || {}; if (at) synced.at[id] = at; else delete synced.at[id]; };
 const isObj = x => !!x && typeof x === "object" && !Array.isArray(x);
 const clone = x => x === undefined ? x : JSON.parse(JSON.stringify(x));
 // Equal content, whatever the key order (the database hands keys back in its own order).
@@ -54,9 +58,11 @@ function syncDoc(id, ref, get, put){
     if (!synced) return;
     const mine = clone(get()), snap = await ref.get(), theirs = snap.exists ? snap.data() : undefined;
     const merged = merge3(synced.docs[id], mine, theirs);
-    if (merged === undefined){ if (theirs !== undefined) await ref.delete(); }
-    else if (!deepEq(merged, theirs)) await ref.set(merged);
+    let at = snap.at;
+    if (merged === undefined){ at = 0; if (theirs !== undefined) await ref.delete(); }
+    else if (!deepEq(merged, theirs)) at = await ref.set(merged);
     if (merged === undefined) delete synced.docs[id]; else synced.docs[id] = clone(merged);
+    syncedAt(id, at);
     saveSynced();
     if (!deepEq(merged, mine)){ put(merge3(mine, clone(get()), merged)); syncRender(); }   // edits made during the wait stay
   }).catch(() => {

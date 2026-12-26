@@ -70,9 +70,8 @@ test("Hyrox: geen loopdoel, wel het bestaande schema", async () => {
 
 test("link: heen en terug, met dezelfde sleutel bij de ontvanger", async () => {
   const a = await loadApp({});
-  a.ev(`prefs.myName = "An"; evAddOwn("Dorpsloop", addDays(today(), 90), "Mol", "run", "10"); evLink(evMine()[0][1]).then(l => { globalThis.__l = l; })`);
-  await wait();
-  const b = await loadApp({ hash: "#" + a.ev("__l").split("#")[1] }); await wait();
+  const link = await a.ev(`prefs.myName = "An"; evAddOwn("Dorpsloop", addDays(today(), 90), "Mol", "run", "10"); evLink(evMine()[0][1])`);
+  const b = await loadApp({ hash: "#" + link.split("#")[1] }); await wait();
   const x = J(b, "evWaiting()");
   assert.equal(x.from, "An"); assert.equal(x.n, "Dorpsloop"); assert.equal(x.km, 10);
   assert.equal(x.key, J(a, "evMine()")[0][0]);

@@ -152,7 +152,15 @@ document.addEventListener("visibilitychange", () => dateFmts.clear());   // a fo
 const fmtDate = iso => { try { return dateText(new Date(iso), { day: "numeric", month: "short" }); } catch { return ""; } };
 
 function lsGet(k, fallback){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v, (key, x) => key === "__proto__" ? undefined : x) : fallback; } catch { return fallback; } }
-function lsSet(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+// What did not fit on the device any more (ppl.* only): kept in memory, tried again, and in the back-up you download. The card #fullCard says so.
+const lsFull = new Map();
+function lsSet(k, v){
+  const s = JSON.stringify(v), was = lsFull.size;
+  try { localStorage.setItem(k, s); lsFull.delete(k); } catch { if (k.startsWith("ppl.")) lsFull.set(k, s); }
+  if (lsFull.size !== was) $("fullCard").hidden = !lsFull.size;
+}
+const lsRetry = () => [...lsFull].forEach(([k, s]) => lsSet(k, JSON.parse(s)));
+document.addEventListener("visibilitychange", () => { if (!document.hidden) lsRetry(); });
 // Layout, theme, focus and welcome: on this device and in your prefs, so a new version or device keeps them.
 const DEV_KEYS = ["ppl.style", "ppl.theme", "ppl.kbd", "ppl.storyStyle", "ppl.storyFmt", "ppl.focus", "ppl.welcomed"];
 function devSet(k, v){ lsSet(k, v); prefs.dev = Object.assign({}, prefs.dev, { [k]: v }); savePrefs(); }

@@ -80,12 +80,12 @@ async function connectStore(){
     const { db, uid } = got;
     setStore(false, "Synchroniseren…");
     await waitForSync();
-    const known = synced && synced.uid === uid ? synced.docs : null, docs = {};
+    const known = synced && synced.uid === uid ? synced.docs : null, docs = {}, ats = {};
     // Write the merged copy where the account differs, and keep it as the common copy.
-    const put = async (id, ref, merged, theirs) => {
+    const put = async (id, ref, merged, theirs, at) => {
       if (merged === undefined){ if (theirs !== undefined) await ref.delete(); return; }
-      if (!deepEq(merged, theirs)) await ref.set(merged);
-      docs[id] = clone(merged);
+      if (!deepEq(merged, theirs)) at = await ref.set(merged);
+      docs[id] = clone(merged); if (at) ats[id] = at;
     };
 
     const ref = db.doc("data/users/" + uid + "/records");
@@ -121,13 +121,14 @@ async function connectStore(){
 
     // Session log: one document per date.
     const lcol = db.doc("data/users/" + uid + "/log").collection("sessions");
-    const remoteLog = {}, knownLog = {};
-    (await lcol.limit(1000).get()).docs.forEach(d => { remoteLog[d.id] = d.data(); });
+    const remoteLog = {}, remoteAt = {}, knownLog = {};
+    const seen = known && synced.at ? d => ({ at: synced.at["log/" + d], value: known["log/" + d] }) : undefined;
+    (await lcol.limit(1000).get(seen)).docs.forEach(d => { remoteLog[d.id] = d.data(); remoteAt[d.id] = d.at; });
     if (known) Object.keys(known).filter(k => k.startsWith("log/")).forEach(k => { knownLog[k.slice(4)] = known[k]; });
     log = Object.assign({}, known ? merge3(knownLog, log, remoteLog) : mergeLog(remoteLog, log)); lsSet(LS_LOG, log);
-    await Promise.all([...new Set(Object.keys(log).concat(Object.keys(remoteLog)))].map(d => put("log/" + d, lcol.doc(d), log[d], remoteLog[d])));
+    await Promise.all([...new Set(Object.keys(log).concat(Object.keys(remoteLog)))].map(d => put("log/" + d, lcol.doc(d), log[d], remoteLog[d], remoteAt[d])));
     logCol = lcol;
-    synced = { uid, docs }; saveSynced(); connectedAt = Date.now();
+    synced = { uid, docs, at: ats }; saveSynced(); connectedAt = Date.now();
 
     if (Object.keys(log).length && !$("welcome").hidden) closeWelcome();
     render(); if (page === "stats") renderStats();

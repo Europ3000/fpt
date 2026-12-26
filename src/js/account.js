@@ -116,15 +116,42 @@ async function sbRest(method, query, body){
   if (!r.ok) throw new Error("rest " + r.status);
   return method === "GET" ? r.json() : null;
 }
+// All rows whose key starts with `pre`, page by page: Supabase hands out at most 1000 rows per question, without saying that it left some out.
+// Every page starts after the last key (not at a row number), so a row that is added or deleted meanwhile never makes another one drop out.
+const SB_PAGE = 500;
+async function sbRows(select, pre){
+  const all = [];
+  for (let last = "";;){
+    const rows = await sbRest("GET", `?select=${select}&key=like.${encodeURIComponent(pre)}*${last && "&key=gt." + encodeURIComponent(last)}&order=key.asc&limit=${SB_PAGE}`);
+    all.push(...rows);
+    if (rows.length < SB_PAGE) return all;
+    last = rows[rows.length - 1].key;
+  }
+}
+const sbAt = r => Date.parse(r && r.updated_at) || 0;   // when the row was last written, in ms
 // The same small document API the app uses on claude.ai, on top of one table of (user, key, value).
+// `at` (of a get, and what set answers) tells which version of the row it was.
 function sbDoc(key){
   return {
-    async get(){ const rows = await sbRest("GET", `?select=value&key=eq.${encodeURIComponent(key)}`); return { exists: rows.length > 0, data: () => rows[0] && rows[0].value }; },
-    set: value => sbRest("POST", "?on_conflict=user_id,key", { user_id: sbSession.user.id, key, value, updated_at: new Date().toISOString() }),
+    async get(){ const rows = await sbRest("GET", `?select=value,updated_at&key=eq.${encodeURIComponent(key)}`); return { exists: rows.length > 0, at: sbAt(rows[0]), data: () => rows[0] && rows[0].value }; },
+    async set(value){ const now = new Date(); await sbRest("POST", "?on_conflict=user_id,key", { user_id: sbSession.user.id, key, value, updated_at: now.toISOString() }); return now.getTime(); },
     delete: () => sbRest("DELETE", `?key=eq.${encodeURIComponent(key)}`),
     collection: name => ({
       doc: id => sbDoc(`${key}/${name}/${id}`),
-      limit: () => ({ async get(){ const pre = `${key}/${name}/`, rows = await sbRest("GET", `?select=key,value&key=like.${encodeURIComponent(pre)}*`); return { docs: rows.map(r => ({ id: r.key.slice(pre.length), data: () => r.value })) }; } })
+      // seen(id) = { at, value } this device already has: then only the list of versions is fetched, and the documents that changed.
+      limit: () => ({ async get(seen){
+        const pre = `${key}/${name}/`, id = r => r.key.slice(pre.length), doc = r => ({ id: id(r), at: sbAt(r), data: () => r.value });
+        if (seen){
+          const list = await sbRows("key,updated_at", pre), have = r => { const s = seen(id(r)); return s && s.at && s.at === sbAt(r) ? s : null; };
+          const same = list.filter(have).map(r => ({ id: id(r), at: sbAt(r), data: () => clone(have(r).value) })), other = list.filter(r => !have(r));
+          if (!other.length) return { docs: same };
+          if (other.length <= 100){
+            const rows = await sbRest("GET", `?select=key,value,updated_at&key=in.${encodeURIComponent("(" + other.map(r => JSON.stringify(r.key)).join(",") + ")")}`);
+            return { docs: same.concat(rows.map(doc)) };
+          }
+        }
+        return { docs: (await sbRows("key,value,updated_at", pre)).map(doc) };
+      } })
     })
   };
 }

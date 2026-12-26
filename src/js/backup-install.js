@@ -22,13 +22,14 @@ function restoreItems(d){
   const items = Object.entries(d.items).filter(([k, v]) => /^ppl\.[\w.-]{1,40}$/.test(k) && typeof v === "string" && v.length < 5e6);
   if (!items.length) return false;
   try { items.forEach(([k, v]) => { JSON.parse(v); }); } catch { return false; }
+  localStorage.removeItem(SYNC_LS);   // the back-up is added to your account, it does not count as deleting what it lacks (first: that makes room)
   items.forEach(([k, v]) => localStorage.setItem(k, v));
-  localStorage.removeItem(SYNC_LS);   // the back-up is added to your account, it does not count as deleting what it lacks
   return true;
 }
 function backupData(){
   const data = { app: "FPT", version: 1, date: new Date().toISOString(), items: {} };
   for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k && k.startsWith("ppl.")) data.items[k] = localStorage.getItem(k); }
+  lsFull.forEach((v, k) => { data.items[k] = v; });   // newer than what is stored
   return data;
 }
 function importBackup(file){
@@ -45,7 +46,7 @@ function importBackup(file){
 if (STANDALONE){
   $("backupRow").hidden = false; $("backupNote").hidden = false; $("wipeRow").hidden = false; $("privacyNote").hidden = false; $("termsNote").hidden = false;
   $("wipeBtn").onclick = wipeDevice;
-  $("backupDl").onclick = exportBackup;
+  $("backupDl").onclick = $("fullBackup").onclick = exportBackup;
   $("backupFile").addEventListener("change", e => { const f = e.target.files[0]; if (f) importBackup(f); e.target.value = ""; });
   // The native app has its files on the device already: no service worker there (and none left from an older build).
   if (NATIVE){ try { navigator.serviceWorker.getRegistrations().then(l => l.forEach(r => r.unregister())).catch(() => {}); } catch {} }

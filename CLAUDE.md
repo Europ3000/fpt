@@ -79,6 +79,10 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
 - One table `public.fpt_store (user_id, key, value jsonb)`, created by `supabase/schema.sql`. Keys:
   `records`, `prefs`, `layout`, `log/sessions/<date>`. The sync code (`connectStore`, `sbDoc`) uses the
   same document API as the old claude.ai store, so the merge logic is shared.
+- Supabase hands out at most 1000 rows per question: `sbRows` reads page by page (500, after the last key). A sync first fetches only the versions (`updated_at`) of the
+  training days and compares them with `synced.at`; only days that changed are downloaded.
+- Storage full: `lsSet` keeps what did not fit in `lsFull` (tried again when you come back, part of the back-up) and shows `#fullCard`. While something waits there,
+  `saveSynced` writes nothing: a common copy newer than your data would delete your last sets from the account after a restart. Use `lsSet` for every `ppl.*` key.
 - `build.py` adds the Supabase URL to the CSP `connect-src`.
 - PKCE (`account.js`): every login that leaves the app (otp, recover, resend, signup, Google) sends a `code_challenge` (`sbChallenge`); the
   verifiers stay on the device in `fpt.sbPkce` (the last 4, one day: `{v, at, type, mail}`). `sbReadLink` reads the address, `sbFromLink` acts:
