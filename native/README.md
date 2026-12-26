@@ -24,7 +24,7 @@ Wat de native app meer kan dan de website:
 | Web-laag (`src/training-log.html`, achter `NATIVE`) | Getest in de browser met een nagebootste Capacitor-bridge: inplannen/annuleren van de melding, Health-import, login-terugkeer. De gewone website gedraagt zich ongewijzigd. |
 | Android-project (`android/`) | Bouwt: `npm run apk` geeft een debug-APK van ongeveer 10 MB (JDK 21, Android SDK 36). In de APK nagekeken: alleen de vier lees-permissies van Health Connect, het schema `app.fptfit` en de app link naar fptfit.app, geen `sw.js`. Draait op een Galaxy S26 Ultra (Android 17, 2026-12-26). |
 | iOS-project (`ios/`) | Aangemaakt op Windows en ingesteld (`Info.plist`). **Bouwen kan alleen op een Mac met Xcode.** HealthKit en Associated Domains moet je daar in Xcode nog aanzetten (zie onder). |
-| Op een echt toestel | Galaxy S26 Ultra, 2026-12-26, met een jaar voorbeelddata. In orde: sets loggen, eigen cijfertoetsenbord, terugknop, scherm aan tijdens de training, trillen (vanaf de build na 1.0.8: daarvoor ontbrak het recht `VIBRATE`), rustmelding met het scherm uit, de trainingsmelding met +30 s en Set gedaan. **Niet getest**: Health Connect-toestemming, de login-redirect, een echt horloge, het deelmenu bij een bestand, Andere reps. |
+| Op een echt toestel | Galaxy S26 Ultra, 2026-12-26, met een jaar voorbeelddata. In orde: sets loggen, eigen cijfertoetsenbord, terugknop, scherm aan tijdens de training, trillen (vanaf 1.0.9: daarvoor ontbrak het recht `VIBRATE`), rustmelding met het scherm uit, de trainingsmelding met +30 s en Set gedaan. **Niet getest**: Health Connect-toestemming, de login-redirect, een echt horloge, het deelmenu bij een bestand, Andere reps. |
 
 ## Bouwen
 
@@ -59,7 +59,7 @@ npm run aab                # android/app/build/outputs/bundle/release/app-releas
 ```
 
 Dan klopt `src/store/assetlinks.json` al en openen links naar fptfit.app in de app. Verhoog bij elke store-update
-`versionCode` in `android/app/build.gradle` (nu 9 / 1.0.8; versie 1 is op 2026-12-21 geüpload). `npm run apk`/`aab` vinden een JDK en SDK in
+`versionCode` in `android/app/build.gradle` (nu 10 / 1.0.9; versie 1 is op 2026-12-21 geüpload). `npm run apk`/`aab` vinden een JDK en SDK in
 `%LOCALAPPDATA%\Android` zelf.
 
 ### iOS (alleen op een Mac)
