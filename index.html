@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6rbJRIdP2mVltgNyveaH9rfsbE2I86g3iCZP5TZXldI=' 'sha256-LdisqmTNpBrzwf3UNPBwpV3F9p3kkQ9qAWA9JxV4oYk=' 'sha256-/sXx0huOQKnnZPW5GuUYj84qz5XEaG03TVgqskcu+cw='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6rbJRIdP2mVltgNyveaH9rfsbE2I86g3iCZP5TZXldI=' 'sha256-hdjna11Gt9ziTM4BTz1Ixmo9pU2s/kgDlRaQorqB+O0=' 'sha256-Bb1gD8JxC5yRKM8QpiLt5ThVu86s9uJl4A9YG5v6eSQ='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=713739f6de">
+<link rel="preload" as="script" href="app.js?v=5f525cf557">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi", "tr", "id", "ja"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=ab41e799c8", "fr": "i18n/fr.js?v=97166d5b3f", "es": "i18n/es.js?v=11f29182e1", "de": "i18n/de.js?v=d80fa43b49", "it": "i18n/it.js?v=57b0d7244b", "pt": "i18n/pt.js?v=0b8c3f101c", "ru": "i18n/ru.js?v=9c624cedea", "zh": "i18n/zh.js?v=45d5b3a6b7", "ar": "i18n/ar.js?v=5d32f3ae88", "hi": "i18n/hi.js?v=e4e469c60a", "tr": "i18n/tr.js?v=f045ef9901", "id": "i18n/id.js?v=3943015427", "ja": "i18n/ja.js?v=20721d8331"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=a6947edd2e", "fr": "i18n/fr.js?v=bc2eaf0439", "es": "i18n/es.js?v=4a55e282a7", "de": "i18n/de.js?v=b7561c4f9f", "it": "i18n/it.js?v=ef071781f1", "pt": "i18n/pt.js?v=d97a833cc1", "ru": "i18n/ru.js?v=e3887ece75", "zh": "i18n/zh.js?v=75778f69ab", "ar": "i18n/ar.js?v=0b347b6b25", "hi": "i18n/hi.js?v=cbe7d33923", "tr": "i18n/tr.js?v=b4a17ad2c1", "id": "i18n/id.js?v=4d70d87624", "ja": "i18n/ja.js?v=f8b3791df4"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -1248,6 +1248,7 @@ body.rest-each #restBar{display:none}
 .yr-bars i{flex:1;height:4px;border-radius:2px;background:rgba(128,128,128,.45);overflow:hidden}
 .yr-bars b{display:block;height:100%;width:0;background:var(--ember)}
 .maker{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 14px;align-items:center}
+#makerBox{border-top:1.5px solid var(--line);margin-top:4px;padding-top:14px}
 .mk-pic{width:84px;height:84px;border-radius:50%;border:2.5px solid var(--ember);background:url(maker.jpg?v=e8401e3f08) center/cover no-repeat}
 .maker h3{margin:0}
 .maker .mk-text{color:var(--ink);grid-column:1/-1;display:grid;gap:8px}
@@ -2286,10 +2287,10 @@ h1,h2,h3{overflow-wrap:anywhere}
       </div>
     </details>
     <div class="set-foot">
-      <div id="makerBox"></div>
       <div class="set-row" id="installRow" hidden><span>App installeren</span><button class="save" type="button" id="installBtn" hidden>Installeren</button></div>
       <p class="note" id="installNote" hidden></p>
       <div class="entry-row"><button class="ghost wide sum-btn" type="button" id="settingsSummary">Samenvatting</button><button class="ghost wide sum-btn" type="button" id="showWelcomeBtn">Uitleg opnieuw tonen</button></div>
+      <div id="makerBox"></div>
       <p class="note"><a href="https://www.magnific.com/" target="_blank" rel="noopener">Foto in de uitleg: magnific.com</a></p>
     </div>
     <div class="entry-row"><button class="save" type="button" id="settingsClose">Klaar</button></div>
@@ -2895,6 +2896,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=713739f6de"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=5f525cf557"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>
