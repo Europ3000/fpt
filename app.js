@@ -13542,8 +13542,8 @@ function renderInstall(){
     : ios ? (/CriOS|FxiOS|EdgiOS/.test(ua) ? "Op iPhone en iPad: tik op Deel (het vierkantje met de pijl) en kies Zet op beginscherm. Lukt dat niet, open deze pagina dan in Safari." : "Op iPhone en iPad: tik in Safari op Deel (het vierkantje met de pijl) en kies Zet op beginscherm.")
     : macSafari ? "Op een Mac: kies in Safari Archief → Voeg toe aan Dock."
     : /Firefox\//.test(ua) && !/Android/.test(ua) ? "Firefox installeert geen apps. Open deze pagina in Chrome of Edge om FPT als app te installeren, of gebruik hem hier gewoon als website."
-    : "Kies in het menu van je browser App installeren of Toevoegen aan startscherm.";
-  row.hidden = false; $("installBtn").hidden = !installEvt; note.hidden = false; note.textContent = tip;
+    : "";   // nothing to tap here: no row at all
+  row.hidden = note.hidden = !tip; $("installBtn").hidden = !installEvt; note.textContent = tip;
 }
 window.addEventListener("beforeinstallprompt", e => { installEvt = e; renderInstall(); });
 window.addEventListener("appinstalled", () => { installEvt = null; renderInstall(); toast("FPT is geïnstalleerd. Je vindt de app bij je andere apps."); });
