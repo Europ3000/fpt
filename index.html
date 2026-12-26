@@ -1541,8 +1541,15 @@ body.rest-each #restBar{display:none}
 /* upright the photo is above the languages: no haze over it, light letters on the track colour */
 @media (max-aspect-ratio:1/1){
   .first .wl.wl.see{background-color:transparent}
-  /* the languages at the very bottom, but above the phone's own button bar (82px = the card around the slide) */
-  .first .wl.see .wl-langs{--off:calc(82px + max(16px,env(safe-area-inset-top,0px)) + max(16px,env(safe-area-inset-bottom,0px)));min-height:calc(100vh - var(--off));min-height:calc(100dvh - var(--off))}
+  /* the languages start right under the feet in the photo (at .65 of its drawn width; 1080 x 2336, cover) and fill the rest, down to just
+     above the phone's own button bar (82px = the card around the slide, 63px of it above); on a short or wide screen the list goes first */
+  .first .wl.see .wl-langs{--vh:100vh;--st:env(safe-area-inset-top,0px);--h:calc(var(--vh) - 82px - max(16px,var(--st)) - max(16px,env(safe-area-inset-bottom,0px)));
+    align-self:flex-start;box-sizing:border-box;min-height:0;height:var(--h);justify-content:flex-start;
+    padding-top:max(0px,min(max(100vw,(var(--vh) - var(--st))*.4623)*.65 + 12px + var(--st) - max(16px,var(--st)) - 63px,var(--h) - 330px))}
+  @supports (height:100dvh){.first .wl.see .wl-langs{--vh:100dvh}}
+  .first .wl.see .wl-langgrid{flex:0 1 500px;min-height:0;max-height:none;grid-auto-rows:minmax(46px,1fr)}
+  .first .wl.see .wl-langbtn{min-height:0}
+  .op-photo::after{filter:contrast(1.08) saturate(1.1)}   /* the two people a little clearer */
   .first .wl.see .wl-count{visibility:hidden}   /* it would sit on a face */
   .first .wl.see :is(h2,.note,h2 small){color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.8)}
 }
