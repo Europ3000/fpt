@@ -54,9 +54,13 @@ function tickRest(){
   $("restLabel").textContent = "Tijd voor je volgende set";
   $("restBar").classList.add("over");
   updateRestChips();
-  beep();
-  try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch {}
-  restNotify(); watchPush();
+  // An iPhone stops the page as soon as you leave FPT; it only gets here when you come back, minutes too late. Then there is nothing left to warn about.
+  if (Date.now() - restEnd < 5000){
+    beep();
+    try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch {}
+    restNotify();
+  }
+  watchPush();
 }
 // A notification when the rest is over while FPT is in the background (another app in front). The page has to stay
 // alive for it: there is no server push, so a phone that freezes the page (iOS with the screen locked) stays silent.

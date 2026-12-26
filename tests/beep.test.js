@@ -24,3 +24,12 @@ test("piep: blijft het geluid uit, dan komt er later geen verlate piep", async (
   const { ev } = await loadApp(); withSound(ev, "interrupted", false);
   ev("beep()"); await tick(); assert.equal(ev("__n"), 0);
 });
+test("rust: op tijd voorbij piept en meldt, minuten te laat (iPhone legde de pagina stil) niet meer", async () => {
+  const { ev } = await loadApp(); withSound(ev, "running", true);
+  ev(`globalThis.__m = 0; restNotify = () => { __m++; }; startRest(60, "Bench Press"); restEnd = Date.now() - 200; tickRest()`);
+  assert.equal(ev("__n"), 2); assert.equal(ev("__m"), 1);
+  ev(`startRest(60, "Bench Press"); restEnd = Date.now() - 9e5; tickRest()`);
+  assert.equal(ev("__n"), 2); assert.equal(ev("__m"), 1);
+  assert.equal(ev("restTimer"), null, "de teller stopt wel");
+  ev("stopRest()");
+});

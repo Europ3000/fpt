@@ -35,7 +35,8 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
 - The small arrows ▾ ▸ ▴ ◂ and ↶ come from an own font of 1 KB (`py src/tools/make_arrow_font.py` → `src/fonts/arrows.css`), added to the four text fonts:
   an iPhone draws its own so small that you hardly see them. A new sign of that kind: add it there.
 - iPhone: the sound stops ("interrupted") when another app comes in front; `beep` switches it on again first (`tests/beep.test.js`). Tested on an iPhone 14 (iOS 27)
-  in Safari on 2026-12-26, not as an app on the home screen.
+  on 2026-12-26, in Safari and from the home screen. From the home screen iOS freezes the page as soon as you leave it: the rest notification then only came
+  when FPT was opened again, so `tickRest` stays silent when the rest ended more than 5 s ago. In time would need web push from a server, or the native app.
 - Install as an app: Chrome/Edge/Samsung Internet (Android, Windows, macOS, Linux, ChromeOS) via the
   Installeren button in Instellingen (`beforeinstallprompt`); iPhone/iPad via Safari → Zet op beginscherm;
   Mac Safari via Archief → Voeg toe aan Dock. On PC the column is 720 px wide and the mouse wheel scrolls
