@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-iKEYaMcRxrwcNkJJBJnV7pD0PTfaEZoXUPtVdGzBMLk=' 'sha256-twCvgjpQTkNRyxOKnWLXB7HaQ7YeGEZNqgHhSsrqlKE=' 'sha256-a9QDi5/i6rWXXsNgqSSMQOQNayQ482j3n+ZXbe85U48='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6rbJRIdP2mVltgNyveaH9rfsbE2I86g3iCZP5TZXldI=' 'sha256-twCvgjpQTkNRyxOKnWLXB7HaQ7YeGEZNqgHhSsrqlKE=' 'sha256-r1kmfWdJNzLm5K7Z2n1ZVw01cJVzwB8CUOiqHL5VUz8='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=721ea1d56f">
+<link rel="preload" as="script" href="app.js?v=c3abc14d56">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
@@ -42,6 +42,7 @@ window.FPT_I18N_FILES = {"en": "i18n/en.js?v=b5cf0de690", "fr": "i18n/fr.js?v=5a
   try { s = JSON.parse(localStorage.getItem("ppl.style")) || s; t = JSON.parse(localStorage.getItem("ppl.theme")) || t; } catch {}
   h.setAttribute("data-style", ["retro", "plain", "future"].includes(s) ? s : "plain");
   if (t !== "system") h.setAttribute("data-theme", t);
+  try { const b = localStorage.getItem("fpt.bar"), m = document.querySelector('meta[name="theme-color"]'); if (m && /^#[0-9a-f]{6}$/.test(b || "")) m.content = b; } catch {}   // barColour
   // A new device: the FPT opening screen (#opening) from the first paint on, until the tour closes (move.js decides for good).
   const known = () => ["ppl.welcomed", "ppl.log", "ppl.records", "fpt.sb"].some(k => (localStorage.getItem(k) || "").length > 2);
   // #welkom: the welcome slides as a new visitor sees them; #uitleg: the full tour (tutorial.js). The whole page then runs on an empty storage in memory, so your own data,
@@ -1848,6 +1849,9 @@ body::before{background:var(--paper)}
 :root[data-style="plain"][data-theme="dark"]{
   --paper:#0a0f1a; --card:#161b23; --ink:#f1f5f9; --muted:#94a3b8; --line:#252c37;
   --ember:#c8ff2e; --ember-soft:#263011; --teal:#3ea6ff; --teal-soft:#12263a; --mustard:#ffcf3a; --mustard-soft:#2e2610; --on-accent:#0b0e13; --good:#4ade80; --shadow:rgba(0,0,0,.45)}
+/* --bar: the colour of the wash at the top edge, for the strip with the clock (barColour) */
+:root[data-style="plain"]{--bar:color-mix(in srgb,var(--ember) 6%,var(--paper))}
+body::before{background:var(--bar,var(--paper))}
 /* the soft colour wash behind everything; the top bar paints the same one, so it blends in */
 :root[data-style="plain"]{--wash:radial-gradient(760px 420px at 0% -80px,color-mix(in srgb,var(--ember) 13%,transparent),transparent 70%),radial-gradient(820px 520px at 100% 20%,color-mix(in srgb,var(--teal) 14%,transparent),transparent 70%),radial-gradient(900px 500px at 30% 108%,color-mix(in srgb,var(--ember) 8%,transparent),transparent 70%)}
 :root[data-style="plain"] body{background-image:var(--wash);background-attachment:fixed}
@@ -2147,7 +2151,10 @@ h1,h2,h3{overflow-wrap:anywhere}
   :root[data-style] body{padding-bottom:calc(var(--tabbar) + 36px + env(safe-area-inset-bottom,0px))}
   :root[data-style] .top .views{position:fixed;left:0;right:0;bottom:0;z-index:19;height:auto;gap:2px;border-radius:0;
     padding:6px max(10px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));
-    background:color-mix(in srgb,var(--card) 94%,transparent);border-top:1px solid var(--line);box-shadow:0 -8px 24px -12px color-mix(in srgb,var(--ink) 22%,transparent)}
+    background:color-mix(in srgb,var(--card) 94%,transparent);border-top:1px solid var(--line);overflow:visible;
+    box-shadow:0 -8px 24px -12px color-mix(in srgb,var(--ink) 22%,transparent)}
+  /* iPhone: Safari lays its own bar over the bottom of the page; the tab bar runs on behind it */
+  :root[data-style] .top .views::after{content:"";position:absolute;inset:100% 0 auto;height:160px;background:var(--card);pointer-events:none}
   @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
     :root[data-style] .top .views{background:color-mix(in srgb,var(--card) 80%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4)}
   }
@@ -2872,6 +2879,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=721ea1d56f"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=c3abc14d56"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

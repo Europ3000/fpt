@@ -3825,7 +3825,7 @@ function wlPictures(){
 // The slide about looks is shown in the dark retro style itself; leaving it puts your own choice back.
 let wlDemo = false;
 function wlLook(on){
-  if (on){ document.documentElement.setAttribute("data-style", "retro"); document.documentElement.setAttribute("data-theme", "dark"); }
+  if (on){ document.documentElement.setAttribute("data-style", "retro"); document.documentElement.setAttribute("data-theme", "dark"); barColour(); }
   else if (wlDemo) applyTheme();
   wlDemo = on;
 }
@@ -3861,7 +3861,7 @@ function wlGo(i){
 }
 // The opening screen (#opening, a new device only) lies behind the tour and fades to Vandaag when that closes.
 function openingDone(now){
-  const c = document.documentElement.classList, end = () => c.remove("first", "first-go", "first-out");
+  const c = document.documentElement.classList, end = () => { c.remove("first", "first-go", "first-out"); barColour(); };
   if (now) return end();
   c.add("first-out"); setTimeout(end, 500);
 }
@@ -5121,8 +5121,22 @@ function applyTheme(){
   const t = lsGet(LS_THEME, "system"), st = styleNow();
   document.documentElement.setAttribute("data-style", st);
   if (t === "system") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t);
-  fitTabs();
+  barColour(); fitTabs();
 }
+// The strip with the clock (a phone colours it with theme-color) in the colour the page has at its top edge (--bar), so the app runs on behind it.
+// The opening screen keeps its green. `fpt.bar` keeps the colour for the script in the head: the next start has it from the first paint.
+function barColour(){
+  const m = document.querySelector('meta[name="theme-color"]'), h = document.documentElement; if (!m) return;
+  if (h.classList.contains("first")) return void (m.content = "#15803d");
+  try {
+    const p = document.createElement("i"); p.style.cssText = "position:absolute;visibility:hidden;background-color:var(--paper);background-color:var(--bar,var(--paper))"; document.body.appendChild(p);
+    const c = document.createElement("canvas"); c.width = c.height = 1; const x = c.getContext("2d");
+    x.fillStyle = getComputedStyle(p).backgroundColor; p.remove(); x.fillRect(0, 0, 1, 1);
+    const hex = "#" + [...x.getImageData(0, 0, 1, 1).data].slice(0, 3).map(v => v.toString(16).padStart(2, "0")).join("");
+    m.content = hex; localStorage.setItem("fpt.bar", hex);
+  } catch {}
+}
+if (window.matchMedia) try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", barColour); } catch {}
 function renderSettings(){
   const seg = (id, val) => $(id).querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === val));
   seg("segTheme", lsGet(LS_THEME, "system"));

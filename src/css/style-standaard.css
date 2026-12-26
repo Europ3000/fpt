@@ -9,6 +9,9 @@
 :root[data-style="plain"][data-theme="dark"]{
   --paper:#0a0f1a; --card:#161b23; --ink:#f1f5f9; --muted:#94a3b8; --line:#252c37;
   --ember:#c8ff2e; --ember-soft:#263011; --teal:#3ea6ff; --teal-soft:#12263a; --mustard:#ffcf3a; --mustard-soft:#2e2610; --on-accent:#0b0e13; --good:#4ade80; --shadow:rgba(0,0,0,.45)}
+/* --bar: the colour of the wash at the top edge, for the strip with the clock (barColour) */
+:root[data-style="plain"]{--bar:color-mix(in srgb,var(--ember) 6%,var(--paper))}
+body::before{background:var(--bar,var(--paper))}
 /* the soft colour wash behind everything; the top bar paints the same one, so it blends in */
 :root[data-style="plain"]{--wash:radial-gradient(760px 420px at 0% -80px,color-mix(in srgb,var(--ember) 13%,transparent),transparent 70%),radial-gradient(820px 520px at 100% 20%,color-mix(in srgb,var(--teal) 14%,transparent),transparent 70%),radial-gradient(900px 500px at 30% 108%,color-mix(in srgb,var(--ember) 8%,transparent),transparent 70%)}
 :root[data-style="plain"] body{background-image:var(--wash);background-attachment:fixed}

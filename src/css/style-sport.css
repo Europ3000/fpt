@@ -27,7 +27,10 @@
   :root[data-style] body{padding-bottom:calc(var(--tabbar) + 36px + env(safe-area-inset-bottom,0px))}
   :root[data-style] .top .views{position:fixed;left:0;right:0;bottom:0;z-index:19;height:auto;gap:2px;border-radius:0;
     padding:6px max(10px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));
-    background:color-mix(in srgb,var(--card) 94%,transparent);border-top:1px solid var(--line);box-shadow:0 -8px 24px -12px color-mix(in srgb,var(--ink) 22%,transparent)}
+    background:color-mix(in srgb,var(--card) 94%,transparent);border-top:1px solid var(--line);overflow:visible;
+    box-shadow:0 -8px 24px -12px color-mix(in srgb,var(--ink) 22%,transparent)}
+  /* iPhone: Safari lays its own bar over the bottom of the page; the tab bar runs on behind it */
+  :root[data-style] .top .views::after{content:"";position:absolute;inset:100% 0 auto;height:160px;background:var(--card);pointer-events:none}
   @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
     :root[data-style] .top .views{background:color-mix(in srgb,var(--card) 80%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4)}
   }

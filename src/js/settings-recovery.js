@@ -42,8 +42,22 @@ function applyTheme(){
   const t = lsGet(LS_THEME, "system"), st = styleNow();
   document.documentElement.setAttribute("data-style", st);
   if (t === "system") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t);
-  fitTabs();
+  barColour(); fitTabs();
 }
+// The strip with the clock (a phone colours it with theme-color) in the colour the page has at its top edge (--bar), so the app runs on behind it.
+// The opening screen keeps its green. `fpt.bar` keeps the colour for the script in the head: the next start has it from the first paint.
+function barColour(){
+  const m = document.querySelector('meta[name="theme-color"]'), h = document.documentElement; if (!m) return;
+  if (h.classList.contains("first")) return void (m.content = "#15803d");
+  try {
+    const p = document.createElement("i"); p.style.cssText = "position:absolute;visibility:hidden;background-color:var(--paper);background-color:var(--bar,var(--paper))"; document.body.appendChild(p);
+    const c = document.createElement("canvas"); c.width = c.height = 1; const x = c.getContext("2d");
+    x.fillStyle = getComputedStyle(p).backgroundColor; p.remove(); x.fillRect(0, 0, 1, 1);
+    const hex = "#" + [...x.getImageData(0, 0, 1, 1).data].slice(0, 3).map(v => v.toString(16).padStart(2, "0")).join("");
+    m.content = hex; localStorage.setItem("fpt.bar", hex);
+  } catch {}
+}
+if (window.matchMedia) try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", barColour); } catch {}
 function renderSettings(){
   const seg = (id, val) => $(id).querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === val));
   seg("segTheme", lsGet(LS_THEME, "system"));

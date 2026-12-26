@@ -264,7 +264,7 @@ function wlPictures(){
 // The slide about looks is shown in the dark retro style itself; leaving it puts your own choice back.
 let wlDemo = false;
 function wlLook(on){
-  if (on){ document.documentElement.setAttribute("data-style", "retro"); document.documentElement.setAttribute("data-theme", "dark"); }
+  if (on){ document.documentElement.setAttribute("data-style", "retro"); document.documentElement.setAttribute("data-theme", "dark"); barColour(); }
   else if (wlDemo) applyTheme();
   wlDemo = on;
 }
@@ -300,7 +300,7 @@ function wlGo(i){
 }
 // The opening screen (#opening, a new device only) lies behind the tour and fades to Vandaag when that closes.
 function openingDone(now){
-  const c = document.documentElement.classList, end = () => c.remove("first", "first-go", "first-out");
+  const c = document.documentElement.classList, end = () => { c.remove("first", "first-go", "first-out"); barColour(); };
   if (now) return end();
   c.add("first-out"); setTimeout(end, 500);
 }

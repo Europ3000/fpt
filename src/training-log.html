@@ -5,6 +5,7 @@
   try { s = JSON.parse(localStorage.getItem("ppl.style")) || s; t = JSON.parse(localStorage.getItem("ppl.theme")) || t; } catch {}
   h.setAttribute("data-style", ["retro", "plain", "future"].includes(s) ? s : "plain");
   if (t !== "system") h.setAttribute("data-theme", t);
+  try { const b = localStorage.getItem("fpt.bar"), m = document.querySelector('meta[name="theme-color"]'); if (m && /^#[0-9a-f]{6}$/.test(b || "")) m.content = b; } catch {}   // barColour
   // A new device: the FPT opening screen (#opening) from the first paint on, until the tour closes (move.js decides for good).
   const known = () => ["ppl.welcomed", "ppl.log", "ppl.records", "fpt.sb"].some(k => (localStorage.getItem(k) || "").length > 2);
   // #welkom: the welcome slides as a new visitor sees them; #uitleg: the full tour (tutorial.js). The whole page then runs on an empty storage in memory, so your own data,
