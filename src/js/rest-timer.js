@@ -135,8 +135,15 @@ function stopRest(){
 function warmUpSound(){
   try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume(); } catch {}
 }
+// An iPhone cuts the sound off ("interrupted") as soon as you open another app or get a call: switch it on again first. A sound that is off
+// keeps what you give it and plays it much later, so nothing is handed over until it runs, and only while the rest has just ended.
 function beep(){
   if (!audioCtx) return;
+  if (audioCtx.state === "running") return void beepNow();
+  const at = Date.now();
+  try { audioCtx.resume().then(() => { if (audioCtx.state === "running" && Date.now() - at < 1500) beepNow(); }, () => {}); } catch {}
+}
+function beepNow(){
   try {
     [0, 0.25].forEach(t => {
       const o = audioCtx.createOscillator(), g = audioCtx.createGain();
@@ -164,6 +171,7 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "visible") return;
   if (autoCloseWorkout()){ stopRest(); render(); toast("Je vorige training werd automatisch afgesloten."); }
   if (training) keepAwake();
+  if (audioCtx && audioCtx.state !== "running") try { audioCtx.resume().catch(() => {}); } catch {}
   clearRestNote();
   if (restTimer) tickRest();
 });
