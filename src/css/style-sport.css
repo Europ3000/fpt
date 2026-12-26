@@ -47,3 +47,8 @@
   :root[data-style] body.resting{padding-bottom:calc(var(--tabbar) + 120px + env(safe-area-inset-bottom,0px))}
 }
 @media (max-width:760px) and (prefers-reduced-motion:reduce){:root[data-style="plain"] .vb-ico{transition:none}}
+/* Light only: the next training and the routine you follow stand out as a light blue block with dark blue buttons. */
+@media not all and (prefers-color-scheme: dark){:root[data-style="plain"]:not([data-theme="dark"]) :is(.next-card,.plan-card){--ember:#14213d;--ember-soft:#dfe6f5;--on-accent:#d6ff4d;background:linear-gradient(160deg,#d3e2ff,#f3f7ff 75%);border:1.5px solid #b7ccf7;box-shadow:0 16px 32px -18px rgba(11,18,32,.4)}
+  :root[data-style="plain"]:not([data-theme="dark"]) :is(.next-card,.plan-card) .save{background:var(--ember)}}
+@media (prefers-color-scheme: dark){:root[data-style="plain"][data-theme="light"] :is(.next-card,.plan-card){--ember:#14213d;--ember-soft:#dfe6f5;--on-accent:#d6ff4d;background:linear-gradient(160deg,#d3e2ff,#f3f7ff 75%);border:1.5px solid #b7ccf7;box-shadow:0 16px 32px -18px rgba(11,18,32,.4)}
+  :root[data-style="plain"][data-theme="light"] :is(.next-card,.plan-card) .save{background:var(--ember)}}

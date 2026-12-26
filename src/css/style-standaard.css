@@ -1,7 +1,7 @@
 /* ---------- Style: Standaard (modern and clear) ---------- */
 :root[data-style="plain"]{
-  --paper:#ebf1fc; --card:#ffffff; --ink:#0f172a; --muted:#64748b; --line:#d9e1ef;
-  --ember:#ff4d17; --ember-soft:#ffe5db; --teal:#1d64f2; --teal-soft:#dde8ff; --mustard:#ffb800; --mustard-soft:#fff3cc; --on-accent:#fff;
+  --paper:#eef1f7; --card:#ffffff; --ink:#0b1220; --muted:#47536a; --line:#cfd6e6;
+  --ember:#e8420e; --ember-soft:#ffe5db; --teal:#1657d9; --teal-soft:#dde8ff; --mustard:#ffb800; --mustard-soft:#fff3cc; --on-accent:#fff;
   --good:#16a34a; --shadow:rgba(15,23,42,.08); --display:"Barlow Condensed","Inter",system-ui,sans-serif}
 @media (prefers-color-scheme: dark){:root[data-style="plain"]:not([data-theme="light"]){
   --paper:#0a0f1a; --card:#161b23; --ink:#f1f5f9; --muted:#94a3b8; --line:#252c37;

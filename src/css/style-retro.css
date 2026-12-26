@@ -63,3 +63,5 @@ body::before{background:var(--paper)}
 @keyframes retro-pop{0%{opacity:0;transform:translateY(14px) scale(.96)}60%{opacity:1;transform:translateY(-3px) scale(1.01)}100%{transform:none}}
 @keyframes retro-boing{0%{transform:scale(1)}35%{transform:scale(1.08)}65%{transform:scale(.97)}100%{transform:scale(1)}}
 @keyframes retro-bob{0%,100%{transform:rotate(0) translateY(0)}25%{transform:rotate(-6deg) translateY(-1px)}50%{transform:rotate(0) translateY(-2px)}75%{transform:rotate(6deg) translateY(-1px)}}
+/* Phones: the header is a bar from edge to edge that runs on into the strip with the clock. */
+@media (max-width:760px){:root[data-style="retro"] .top{margin:-20px calc(50% - 50vw) 0;padding:20px calc(50vw - 50%) 10px}}

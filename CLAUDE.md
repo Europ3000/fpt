@@ -132,6 +132,9 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
 - In the app's source everything native sits behind `NATIVE` (`src/js/core.js`: `window.Capacitor.isNativePlatform()`; a website
   never has it). Plugins are called through the bridge, `capCall("LocalNotifications", "schedule", {...})` =
   `Capacitor.nativePromise`, and `capOn` for events: no bundler, no new script, so the CSP stays as it is.
+- Phone bars: `barColour` (`settings-recovery.js`) makes the strip with the clock and the bar at the bottom follow FPT's style and theme: `theme-color` and
+  `color-scheme` in the browser; in the app the icon shade (`SystemBars.setStyle`) and, for Android versions that do not draw behind the bars, the colours
+  (own plugin `FptBars`, `BarsPlugin.java`). A new style needs `--paper` and `--card` (and `--bar` when the top edge differs); nothing else.
 - Rest notification: `restPlan` schedules a local notification for `restEnd` at the start of each rest (and at +30 s),
   `restUnplan` cancels it when you stop the rest or are looking at the app in its last second. Android delivers on the
   second only with "Wekkers en herinneringen" allowed (`restExact`, `SCHEDULE_EXACT_ALARM`); the setting offers that.

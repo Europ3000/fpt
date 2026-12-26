@@ -178,7 +178,7 @@
 .wp.done{background:var(--teal-soft);border-color:transparent} .wp.done span{color:var(--teal)}
 .wp.planned span,.wp.today span{color:var(--ember)}
 .wp.today{border:2px solid var(--ember)}
-.wp.missed span{color:var(--muted);text-decoration:line-through}
+.wp.missed{padding-inline:0} .wp.missed span{color:var(--muted);text-decoration:line-through;font-size:.6rem;letter-spacing:-.03em}   /* "Gemist" must fit one day */
 .wp.free span{color:var(--muted);font-weight:500}
 /* Today has its own frame: blue would read as a run day. */
 .wp.now{outline:3px solid var(--ink);outline-offset:-3px}

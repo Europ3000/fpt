@@ -44,18 +44,32 @@ function applyTheme(){
   if (t === "system") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t);
   barColour(); fitTabs();
 }
-// The strip with the clock (a phone colours it with theme-color) in the colour the page has at its top edge (--bar), so the app runs on behind it.
-// The opening screen keeps its green. `fpt.bar` keeps the colour for the script in the head: the next start has it from the first paint.
+// The strip with the clock and the bar at the bottom of the phone follow the style: theme-color and color-scheme for the browser, the icons and
+// (where the page does not run behind them) the colours for the app. The top takes the colour of the page's top edge (--bar), the bottom that
+// of the tab bar (--card). The opening screen keeps its green. `fpt.bar` keeps the top colour for the script in the head: right from the first paint.
 function barColour(){
   const m = document.querySelector('meta[name="theme-color"]'), h = document.documentElement; if (!m) return;
-  if (h.classList.contains("first")) return void (m.content = "#15803d");
+  if (h.classList.contains("first")) { m.content = "#15803d"; return nativeBars("#15803d", "#15803d"); }
   try {
-    const p = document.createElement("i"); p.style.cssText = "position:absolute;visibility:hidden;background-color:var(--paper);background-color:var(--bar,var(--paper))"; document.body.appendChild(p);
     const c = document.createElement("canvas"); c.width = c.height = 1; const x = c.getContext("2d");
-    x.fillStyle = getComputedStyle(p).backgroundColor; p.remove(); x.fillRect(0, 0, 1, 1);
-    const hex = "#" + [...x.getImageData(0, 0, 1, 1).data].slice(0, 3).map(v => v.toString(16).padStart(2, "0")).join("");
-    m.content = hex; localStorage.setItem("fpt.bar", hex);
+    const colour = css => {
+      const p = document.createElement("i"); p.style.cssText = "position:absolute;visibility:hidden;background-color:var(--paper);background-color:" + css; document.body.appendChild(p);
+      x.fillStyle = getComputedStyle(p).backgroundColor; p.remove(); x.fillRect(0, 0, 1, 1);
+      return "#" + [...x.getImageData(0, 0, 1, 1).data].slice(0, 3).map(v => v.toString(16).padStart(2, "0")).join("");
+    };
+    const top = colour("var(--bar,var(--paper))");
+    m.content = top; localStorage.setItem("fpt.bar", top);
+    h.style.colorScheme = darkColour(colour("var(--paper)")) ? "dark" : "light";
+    nativeBars(top, colour("var(--card)"));
   } catch {}
+}
+const darkColour = hex => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)); return .299 * r + .587 * g + .114 * b < 128; };
+// In the app the icons would follow the phone, not FPT's style. "DARK" = a dark bar, so light icons.
+function nativeBars(top, bottom){
+  if (!NATIVE) return;
+  const icons = (bar, hex) => capCall("SystemBars", "setStyle", { bar, style: darkColour(hex) ? "DARK" : "LIGHT" }).catch(() => {});
+  Promise.all([icons("StatusBar", top), icons("NavigationBar", bottom)])
+    .then(() => NATIVE_OS === "android" && capCall("FptBars", "set", { top, bottom })).catch(() => {});
 }
 if (window.matchMedia) try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", barColour); } catch {}
 function renderSettings(){
