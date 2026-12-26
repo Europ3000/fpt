@@ -17,11 +17,14 @@ function kindOf(sc){
   return "strength";
 }
 const schemeByName = name => allSchemes().find(x => x.name === name) || null;
-// Kinds of a logged day: from the day labels, plus cardio when only cardio was logged.
+// Kinds of a logged day: from the day labels, plus cardio when a cardio sport was logged (also after your sets)
+// or when the day holds nothing but cardio. Class lessons and Hyrox keep the colour of their routine.
 function dayKinds(iso){
   const d = log[iso]; if (!d) return [];
-  const k = [...new Set((d.days || []).map(l => kindOf(schemeByName(splitLabel(l)[0]))))];
-  if (!k.length && (d.cardio || []).length) k.push("cardio");
+  const kind = name => name === "Cardio" && !schemeByName(name) ? "cardio" : kindOf(schemeByName(name));   // "Cardio · Zwemmen": imported without a fitting routine
+  const k = [...new Set((d.days || []).map(l => kind(splitLabel(l)[0])))];
+  const c = d.cardio || [];
+  if (c.length && !k.includes("cardio") && (!k.length || c.some(e => CARDIO_SPORTS.has(e.type)))) k.push("cardio");
   return k;
 }
 // ---------- Fixed week schedule: a scheme (day) per weekday, repeating every 1 to 4 weeks ----------

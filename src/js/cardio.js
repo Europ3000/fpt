@@ -45,6 +45,8 @@ const CARDIO_TYPES = [
   ["Armergometer", "Handfiets (armergometer)", "Draai met je armen op schouderhoogte. Goed voor je conditie als je je benen wil sparen of een blessure hebt.", ["min","level","rpm","watt","hr","kcal"], "level", "10–25", ["Schouders","Triceps"], ["Biceps","Bovenrug"]],
   ["Battle ropes", "Battle ropes", "Slaan met de touwen in golven, met lichte knieën en een stevige romp. Werk in blokken van 20–40 sec met rust ertussen.", ["rounds","work","rest","min","hr","kcal"], "rounds", "8–15", ["Schouders","Buikspieren"], ["Bovenrug","Biceps","Quadriceps"]]
 ];
+// Running, cycling, swimming…: taken before schemes-more.js adds the class lessons and Hyrox to CARDIO_TYPES.
+const CARDIO_SPORTS = new Set(CARDIO_TYPES.map(t => t[0]));
 CARDIO_TYPES.forEach(([n, nl, desc, , , , strong, less]) => { if (!NL[n]) NL[n] = [nl, desc]; if (!MUSCLES[n]) MUSCLES[n] = [strong, less]; });
 const cardioType = n => CARDIO_TYPES.find(c => c[0] === n);
 // Cardio: its own category under the group classes. Running, swimming, cycling, walking and rowing.
