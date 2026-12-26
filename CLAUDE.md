@@ -122,7 +122,7 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
   3. Android: `npm run apk` (needs a JDK 21 and the Android SDK, e.g. from Android Studio) writes
      `native/android/app/build/outputs/apk/debug/app-debug.apk`. iOS: only on a Mac, `npm run open:ios`, then in Xcode
      set the Team and add the HealthKit capability.
-  The debug APK builds (JDK 21, SDK platform 36) but has not been run on a device; the iOS project was generated on
+  The debug APK builds (JDK 21, SDK platform 36) and runs on a Galaxy S26 Ultra (2026-12-26; `gradlew assembleDebug -PfptTest` gives `app.fptfit.test`, next to the app from Play); the iOS project was generated on
   Windows and never built. On the owner's PC the JDK and SDK are in `%LOCALAPPDATA%\Android` (`jdk-21…`, `Sdk`): set
   `JAVA_HOME` and `ANDROID_HOME` to them before `npm run apk`.
 - In the app's source everything native sits behind `NATIVE` (`src/js/core.js`: `window.Capacitor.isNativePlatform()`; a website
@@ -137,7 +137,7 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
   guards against double taps). Android: own plugin `FptRest` (`RestPlugin`/`RestNote`/`RestReceiver.java`), which handles taps with the page
   frozen and keeps them until `watchDrain`; the notification must not be `ongoing` (Android does not send those to a watch). iOS: local
   notification with actions; only reaches the watch with the iPhone locked, so `keepAwake` is off there. Website: service worker
-  notification with actions, needs the page alive. Not tried on a phone or watch yet. Tests: `tests/watch.test.js`.
+  notification with actions, needs the page alive. Tried on an Android phone, not on a watch yet. Tests: `tests/watch.test.js`.
 - Health Connect (Android) and Apple Health (iOS) through `@capgo/capacitor-health`, reading only: `healthLink` asks
   access, `healthPull` puts weight in `prefs.body` and workouts through `healthActivity` into `importActivity(a, "health")`.
   The link is per device (`ppl.health = {on, from, got, wAt}`). `AndroidManifest.xml` removes every health permission
@@ -343,6 +343,11 @@ on Linux/Codespaces point `FONT` to another bold serif). Copy the results to `sr
 
 The `.devcontainer` lets you open this repo in GitHub Codespaces (Python + Pillow ready) and keep
 working there, e.g. with Claude Code in the cloud.
+
+## Snelheid
+
+- Dates in lists: `dateText(date, options)` (`i18n-storage.js`), never `toLocaleDateString` in a loop: that makes a new formatter per date.
+- The Logboek only draws a month once it is open (`renderStats`): every element costs twice in another language (the translation observer).
 
 ## Tests
 

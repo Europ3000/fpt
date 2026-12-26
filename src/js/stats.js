@@ -1,12 +1,12 @@
 // ---------- Analytics ----------
 const setText = st => st.u === "s" ? st.r + " sec" : !st.w && st.r ? st.r + " reps" : fw(st.w) + (st.r ? " × " + st.r : "");
-const shortDate = date => new Date(date + "T12:00").toLocaleDateString(LOC(), { day: "numeric", month: "short" });
+const shortDate = date => dateText(new Date(date + "T12:00"), { day: "numeric", month: "short" });
 const daysAgo = date => Math.round((new Date(today() + "T12:00") - new Date(date + "T12:00")) / 864e5);
 function relDate(date){
   const d = daysAgo(date);
   if (d === 0) return "Vandaag";
   if (d === 1) return "Gisteren";
-  return new Date(date + "T12:00").toLocaleDateString(LOC(), { weekday: "short", day: "numeric", month: "short" });
+  return dateText(new Date(date + "T12:00"), { weekday: "short", day: "numeric", month: "short" });
 }
 const splitLabel = label => { const i = label.lastIndexOf(" · "); return i < 0 ? ["", label] : [label.slice(0, i).replace(/^Athletisch$/, "Atletisch"), label.slice(i + 3)]; };
 let statsEx = null;   // exercise key shown in the big chart
@@ -104,7 +104,7 @@ function sparkline(pts){
 // ---------- Sliding through a long history ----------
 // The chart shows half a year at a time, or 3 months when it gets crowded. Windows count back from the last training.
 let chartPos = { key: null, back: 0 };   // back = how many windows before the current one
-const yearDate = date => new Date(date + "T12:00").toLocaleDateString(LOC(), { day: "numeric", month: "short", year: "2-digit" });
+const yearDate = date => dateText(new Date(date + "T12:00"), { day: "numeric", month: "short", year: "2-digit" });
 function monthsBefore(date, n){
   const [y, m, d] = date.split("-").map(Number), t = new Date(y, m - 1 - n, 1);
   const day = Math.min(d, new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate());
@@ -280,7 +280,9 @@ function renderStats(){
   const q = ($("logSearch").value || "").trim().toLowerCase(), f = logFilter;
   const match = txt => !q || txt.toLowerCase().includes(q) || ((NL[txt] || [""])[0]).toLowerCase().includes(q);
   let hits = 0, monthBody = null, monthKey = "", monthN = 0;
-  // Grouped per month: the newest month is open, older months fold (what you open stays open).
+  // Grouped per month: the newest month is open, older months fold (what you open stays open). A folded month is only drawn once you
+  // open it: a year of trainings is some 20 000 elements, and in another language each of them is translated as well.
+  let later = [];
   const closeMonth = () => { if (monthBody) monthBody.parentElement.querySelector(".lm-n").textContent = `${monthN} ${monthN === 1 ? "training" : "trainingen"}`; };
   dates.forEach((date, di) => {
     const s0 = log[date];
@@ -297,10 +299,12 @@ function renderStats(){
       const m = document.createElement("details"); m.className = "log-month"; m.dataset.m = monthKey;
       m.open = !!q || (logMonths.has(monthKey) ? logMonths.get(monthKey) : !box.children.length);
       m.innerHTML = `<summary><b>${esc(new Date(monthKey + "-15T12:00").toLocaleDateString(LOC(), { month: "long", year: "numeric" }))}</b><span class="lm-n"></span></summary><div class="lm-body"></div>`;
-      m.addEventListener("toggle", () => { if (!q) logMonths.set(m.dataset.m, m.open); });
+      const todo = later = [];
+      m.addEventListener("toggle", () => { if (!q) logMonths.set(m.dataset.m, m.open); if (m.open) todo.splice(0).forEach(f => f()); });
       box.appendChild(m); monthBody = m.querySelector(".lm-body");
     }
     monthN++;
+    const body = monthBody, draw = () => {
     const exs = Object.entries(s.ex).sort((a, b) => a[1].order - b[1].order);
     const total = exs.reduce((n, [, e]) => n + e.sets.length, 0), cmin = (s.cardio || []).reduce((a, c) => a + (c.min || 0), 0);
     const det = document.createElement("details"); det.className = "session";
@@ -321,7 +325,7 @@ function renderStats(){
       det.open = true;
       det.querySelector("ul").outerHTML = logEditor(date);
       wireLogEditor(det, date);
-      monthBody.appendChild(det);
+      body.appendChild(det);
       return;
     }
     const ul = det.querySelector("ul");
@@ -345,7 +349,9 @@ function renderStats(){
       li.innerHTML = `<span class="sx-name">${esc(c.type)}${from ? `<small translate="no">${esc(from)}</small>` : ""}</span><span class="sx-sets"><span class="set-pill">${esc(cardioParts(c)[1])}</span></span>${runDetail(c)}`;
       ul.appendChild(li);
     });
-    monthBody.appendChild(det);
+    body.appendChild(det);
+    };
+    body.parentElement.open || editDate === date ? draw() : later.push(draw);
   });
   closeMonth();
   $("logHits").textContent = q || f !== "all" ? (hits ? hits + (hits === 1 ? " training gevonden." : " trainingen gevonden.") : "Niets gevonden.") : "";

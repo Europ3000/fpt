@@ -425,7 +425,16 @@ const U = () => isLb() ? "lb" : "kg";
 const toU = kg => isLb() ? Math.round(kg * 2.20462 * 2) / 2 : kg;
 const fromU = v => isLb() ? v / 2.20462 : v;
 const fw = kg => fmt(toU(kg)) + " " + U();
-const fmtDate = iso => { try { return new Date(iso).toLocaleDateString(LOC(),{day:"numeric",month:"short"}); } catch { return ""; } };
+// One formatter per language and form: toLocaleDateString makes a new one for every date, which was more than half the time Data took to open.
+const dateFmts = new Map();
+function dateText(d, opt){
+  if (isNaN(d)) return "Invalid Date";
+  const k = LOC() + JSON.stringify(opt);
+  let f = dateFmts.get(k); if (!f) dateFmts.set(k, f = new Intl.DateTimeFormat(LOC(), opt));
+  return f.format(d);
+}
+document.addEventListener("visibilitychange", () => dateFmts.clear());   // a formatter keeps the time zone it was made in: you may have travelled
+const fmtDate = iso => { try { return dateText(new Date(iso), { day: "numeric", month: "short" }); } catch { return ""; } };
 
 function lsGet(k, fallback){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v, (key, x) => key === "__proto__" ? undefined : x) : fallback; } catch { return fallback; } }
 function lsSet(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
@@ -539,7 +548,7 @@ let recordsRef = null, layoutRef = null, logCol = null;   // db refs once availa
 
 const dayOf = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
 const today = () => dayOf(new Date());
-const longDate = date => { try { return new Date(date + "T12:00").toLocaleDateString(LOC(),{weekday:"long",day:"numeric",month:"long",year:"numeric"}); } catch { return date; } };
+const longDate = date => { try { return dateText(new Date(date + "T12:00"), {weekday:"long",day:"numeric",month:"long",year:"numeric"}); } catch { return date; } };
 
 // `at`: the moment of a set that was ticked off on the watch earlier.
 function logSet(name, w, r, timed, at, extra){
@@ -660,13 +669,13 @@ function mergeLog(a, b){
 
 // ---------- Analytics ----------
 const setText = st => st.u === "s" ? st.r + " sec" : !st.w && st.r ? st.r + " reps" : fw(st.w) + (st.r ? " × " + st.r : "");
-const shortDate = date => new Date(date + "T12:00").toLocaleDateString(LOC(), { day: "numeric", month: "short" });
+const shortDate = date => dateText(new Date(date + "T12:00"), { day: "numeric", month: "short" });
 const daysAgo = date => Math.round((new Date(today() + "T12:00") - new Date(date + "T12:00")) / 864e5);
 function relDate(date){
   const d = daysAgo(date);
   if (d === 0) return "Vandaag";
   if (d === 1) return "Gisteren";
-  return new Date(date + "T12:00").toLocaleDateString(LOC(), { weekday: "short", day: "numeric", month: "short" });
+  return dateText(new Date(date + "T12:00"), { weekday: "short", day: "numeric", month: "short" });
 }
 const splitLabel = label => { const i = label.lastIndexOf(" · "); return i < 0 ? ["", label] : [label.slice(0, i).replace(/^Athletisch$/, "Atletisch"), label.slice(i + 3)]; };
 let statsEx = null;   // exercise key shown in the big chart
@@ -764,7 +773,7 @@ function sparkline(pts){
 // ---------- Sliding through a long history ----------
 // The chart shows half a year at a time, or 3 months when it gets crowded. Windows count back from the last training.
 let chartPos = { key: null, back: 0 };   // back = how many windows before the current one
-const yearDate = date => new Date(date + "T12:00").toLocaleDateString(LOC(), { day: "numeric", month: "short", year: "2-digit" });
+const yearDate = date => dateText(new Date(date + "T12:00"), { day: "numeric", month: "short", year: "2-digit" });
 function monthsBefore(date, n){
   const [y, m, d] = date.split("-").map(Number), t = new Date(y, m - 1 - n, 1);
   const day = Math.min(d, new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate());
@@ -940,7 +949,9 @@ function renderStats(){
   const q = ($("logSearch").value || "").trim().toLowerCase(), f = logFilter;
   const match = txt => !q || txt.toLowerCase().includes(q) || ((NL[txt] || [""])[0]).toLowerCase().includes(q);
   let hits = 0, monthBody = null, monthKey = "", monthN = 0;
-  // Grouped per month: the newest month is open, older months fold (what you open stays open).
+  // Grouped per month: the newest month is open, older months fold (what you open stays open). A folded month is only drawn once you
+  // open it: a year of trainings is some 20 000 elements, and in another language each of them is translated as well.
+  let later = [];
   const closeMonth = () => { if (monthBody) monthBody.parentElement.querySelector(".lm-n").textContent = `${monthN} ${monthN === 1 ? "training" : "trainingen"}`; };
   dates.forEach((date, di) => {
     const s0 = log[date];
@@ -957,10 +968,12 @@ function renderStats(){
       const m = document.createElement("details"); m.className = "log-month"; m.dataset.m = monthKey;
       m.open = !!q || (logMonths.has(monthKey) ? logMonths.get(monthKey) : !box.children.length);
       m.innerHTML = `<summary><b>${esc(new Date(monthKey + "-15T12:00").toLocaleDateString(LOC(), { month: "long", year: "numeric" }))}</b><span class="lm-n"></span></summary><div class="lm-body"></div>`;
-      m.addEventListener("toggle", () => { if (!q) logMonths.set(m.dataset.m, m.open); });
+      const todo = later = [];
+      m.addEventListener("toggle", () => { if (!q) logMonths.set(m.dataset.m, m.open); if (m.open) todo.splice(0).forEach(f => f()); });
       box.appendChild(m); monthBody = m.querySelector(".lm-body");
     }
     monthN++;
+    const body = monthBody, draw = () => {
     const exs = Object.entries(s.ex).sort((a, b) => a[1].order - b[1].order);
     const total = exs.reduce((n, [, e]) => n + e.sets.length, 0), cmin = (s.cardio || []).reduce((a, c) => a + (c.min || 0), 0);
     const det = document.createElement("details"); det.className = "session";
@@ -981,7 +994,7 @@ function renderStats(){
       det.open = true;
       det.querySelector("ul").outerHTML = logEditor(date);
       wireLogEditor(det, date);
-      monthBody.appendChild(det);
+      body.appendChild(det);
       return;
     }
     const ul = det.querySelector("ul");
@@ -1005,7 +1018,9 @@ function renderStats(){
       li.innerHTML = `<span class="sx-name">${esc(c.type)}${from ? `<small translate="no">${esc(from)}</small>` : ""}</span><span class="sx-sets"><span class="set-pill">${esc(cardioParts(c)[1])}</span></span>${runDetail(c)}`;
       ul.appendChild(li);
     });
-    monthBody.appendChild(det);
+    body.appendChild(det);
+    };
+    body.parentElement.open || editDate === date ? draw() : later.push(draw);
   });
   closeMonth();
   $("logHits").textContent = q || f !== "all" ? (hits ? hits + (hits === 1 ? " training gevonden." : " trainingen gevonden.") : "Niets gevonden.") : "";
@@ -5207,7 +5222,7 @@ const wpCell = d => {
 // Details of one day, with what you can do from there.
 function dayDetail(iso, noShare){
   const d = dayInfo(iso, plannedMap(iso)), wd = (new Date(iso + "T12:00").getDay() + 6) % 7;
-  const wdName = new Date(iso + "T12:00").toLocaleDateString(LOC(), { weekday: "long" }), isPlanDay = isPlanDate(iso);
+  const wdName = dateText(new Date(iso + "T12:00"), { weekday: "long" }), isPlanDay = isPlanDate(iso);
   let body = "";
   const btns = [];
   if (d.state === "done"){
@@ -5293,7 +5308,7 @@ function renderWeek(){
 }
 // Fixed schedule editor: per weekday a scheme or a day of one, for each week of the cycle.
 let wmTab = null;   // the week of the cycle you are editing (null = the current one)
-const WD_LONG = i => new Date(addDays(weekOf(today()), i) + "T12:00").toLocaleDateString(LOC(), { weekday: "long" });
+const WD_LONG = i => dateText(new Date(addDays(weekOf(today()), i) + "T12:00"), { weekday: "long" });
 let wmPlus = null;   // the day whose extra scheme was just opened ("week.weekday")
 function wmExtraOptions(v){
   return `<option value="">Kies een routine</option>` + orderedSchemes().map(s => `<option value="${esc(s.id)}"${s.id === v ? " selected" : ""}>${esc(s.name.replace(/^Programma: /, ""))}</option>`).join("");
@@ -5791,7 +5806,7 @@ function runProgressHtml(p){
 }
 const RACE_PHASE = { base: "Basis", build: "Opbouw", easy: "Rustigere week", peak: "Piekweek", taper: "Afbouwen", race: "Wedstrijdweek" };
 let raceSel = "";
-const wdShort = iso => new Date(iso + "T12:00").toLocaleDateString(LOC(), { weekday: "short" }).replace(/\.$/, "");
+const wdShort = iso => dateText(new Date(iso + "T12:00"), { weekday: "short" }).replace(/\.$/, "");
 function renderRacePlan(){
   const mod = document.querySelector('#planBody .mod[data-mod="race"]'); if (!mod) return;
   const goals = raceGoals(); mod.hidden = !goals.length; if (!goals.length) return;

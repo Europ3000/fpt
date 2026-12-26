@@ -22,9 +22,9 @@ Wat de native app meer kan dan de website:
 | Onderdeel | Stand |
 | --- | --- |
 | Web-laag (`src/training-log.html`, achter `NATIVE`) | Getest in de browser met een nagebootste Capacitor-bridge: inplannen/annuleren van de melding, Health-import, login-terugkeer. De gewone website gedraagt zich ongewijzigd. |
-| Android-project (`android/`) | Bouwt: `npm run apk` geeft een debug-APK van ongeveer 10 MB (JDK 21, Android SDK 36). In de APK nagekeken: alleen de vier lees-permissies van Health Connect, het schema `app.fptfit` en de app link naar fptfit.app, geen `sw.js`. De APK is **niet gestart** op een toestel of emulator. |
+| Android-project (`android/`) | Bouwt: `npm run apk` geeft een debug-APK van ongeveer 10 MB (JDK 21, Android SDK 36). In de APK nagekeken: alleen de vier lees-permissies van Health Connect, het schema `app.fptfit` en de app link naar fptfit.app, geen `sw.js`. Draait op een Galaxy S26 Ultra (Android 17, 2026-12-26). |
 | iOS-project (`ios/`) | Aangemaakt op Windows en ingesteld (`Info.plist`). **Bouwen kan alleen op een Mac met Xcode.** HealthKit en Associated Domains moet je daar in Xcode nog aanzetten (zie onder). |
-| Op een echt toestel | Niets getest: meldingen met scherm uit, Health Connect-toestemming, de login-redirect. |
+| Op een echt toestel | Galaxy S26 Ultra, 2026-12-26, met een jaar voorbeelddata. In orde: sets loggen, eigen cijfertoetsenbord, terugknop, scherm aan tijdens de training, trillen (vanaf de build na 1.0.8: daarvoor ontbrak het recht `VIBRATE`), rustmelding met het scherm uit, de trainingsmelding met +30 s en Set gedaan. **Niet getest**: Health Connect-toestemming, de login-redirect, een echt horloge, het deelmenu bij een bestand, Andere reps. |
 
 ## Bouwen
 
@@ -47,6 +47,8 @@ npm run apk                # debug-APK: android/app/build/outputs/apk/debug/app-
 ```
 
 Installeren op een telefoon met usb-foutopsporing: `adb install -r android/app/build/outputs/apk/debug/app-debug.apk`.
+Staat FPT uit Play er al op, bouw dan met `gradlew assembleDebug -PfptTest`: die versie (`app.fptfit.test`) komt ernaast, met eigen gegevens.
+De pagina meekijken: `chrome://inspect` op de pc.
 
 Voor Play (AAB, ondertekend) met **dezelfde sleutel als de TWA** (uit de zip van `src/tools/android_package.py`,
 buiten de repo, in `C:\Documents\Applicaties\Fitness Progress Tracker\FPT-store\android-1.0.0-1\`): kopieer `android/keystore.properties.example` naar
@@ -175,5 +177,4 @@ Instellingen → Back-up en gegevens → Probleem melden opent de mailapp met to
 - Strava koppelen vanuit de app is verborgen (alleen zichtbaar als Strava al via de website gekoppeld is).
 
 - Strava: de terugkeer-URL na het koppelen is die van de webview, en de secrets op de server zijn nog niet gezet.
-- Scherm aan houden tijdens de training hangt af van `navigator.wakeLock` in de webview; niet op een toestel nagekeken.
 - Schrijven naar Health Connect / Apple Health (krachttraining als workout).

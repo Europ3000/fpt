@@ -402,8 +402,9 @@ body.rest-each #restBar{display:none}
 .sv-steps{margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:6px;font-size:.92rem}
 .sv-h{margin:0;color:#fc4c02}
 .h-share{display:flex;justify-content:flex-end;padding-bottom:10px}
-.sheet{position:fixed;inset:0;z-index:31;background:color-mix(in srgb,#1b1510 55%,transparent);display:flex;align-items:flex-end;justify-content:center;padding:12px}
-.sheet-card{position:relative;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;background:var(--card);border-radius:18px;padding:18px;box-shadow:4px 4px 0 var(--ember)}
+.sheet{position:fixed;inset:0;z-index:31;background:color-mix(in srgb,#1b1510 55%,transparent);display:flex;align-items:flex-end;justify-content:center;
+  padding:max(12px,env(safe-area-inset-top,0px)) 12px max(12px,env(safe-area-inset-bottom,0px))}
+.sheet-card{position:relative;width:100%;max-width:520px;max-height:min(90vh,100%);overflow-y:auto;background:var(--card);border-radius:18px;padding:18px;box-shadow:4px 4px 0 var(--ember)}
 .sheet-card h2{font-family:var(--display);font-weight:800;margin:0 40px 2px 0}
 .ss-body{display:flex;flex-direction:column;gap:10px}
 .sheet-x{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:0;background:var(--paper);color:var(--ink);font-size:1.3rem;cursor:pointer}

@@ -33,7 +33,7 @@ const wpCell = d => {
 // Details of one day, with what you can do from there.
 function dayDetail(iso, noShare){
   const d = dayInfo(iso, plannedMap(iso)), wd = (new Date(iso + "T12:00").getDay() + 6) % 7;
-  const wdName = new Date(iso + "T12:00").toLocaleDateString(LOC(), { weekday: "long" }), isPlanDay = isPlanDate(iso);
+  const wdName = dateText(new Date(iso + "T12:00"), { weekday: "long" }), isPlanDay = isPlanDate(iso);
   let body = "";
   const btns = [];
   if (d.state === "done"){
@@ -119,7 +119,7 @@ function renderWeek(){
 }
 // Fixed schedule editor: per weekday a scheme or a day of one, for each week of the cycle.
 let wmTab = null;   // the week of the cycle you are editing (null = the current one)
-const WD_LONG = i => new Date(addDays(weekOf(today()), i) + "T12:00").toLocaleDateString(LOC(), { weekday: "long" });
+const WD_LONG = i => dateText(new Date(addDays(weekOf(today()), i) + "T12:00"), { weekday: "long" });
 let wmPlus = null;   // the day whose extra scheme was just opened ("week.weekday")
 function wmExtraOptions(v){
   return `<option value="">Kies een routine</option>` + orderedSchemes().map(s => `<option value="${esc(s.id)}"${s.id === v ? " selected" : ""}>${esc(s.name.replace(/^Programma: /, ""))}</option>`).join("");

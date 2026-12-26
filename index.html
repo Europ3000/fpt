@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-iKEYaMcRxrwcNkJJBJnV7pD0PTfaEZoXUPtVdGzBMLk=' 'sha256-twCvgjpQTkNRyxOKnWLXB7HaQ7YeGEZNqgHhSsrqlKE=' 'sha256-ojKQnqjf91VkD1gbLb0sv0HZP9DE4+b6uYUPz2q+PDg='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-iKEYaMcRxrwcNkJJBJnV7pD0PTfaEZoXUPtVdGzBMLk=' 'sha256-twCvgjpQTkNRyxOKnWLXB7HaQ7YeGEZNqgHhSsrqlKE=' 'sha256-q6qTgU0zzP75UlW1ZUKz/lsDRQP2VT/dMEuGXWcmblc='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=dac44589d6">
+<link rel="preload" as="script" href="app.js?v=d27c48a1f0">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
@@ -396,7 +396,7 @@ body.resting .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .suggest{display:flex;flex-direction:column;gap:2px;font-size:.85rem;color:var(--muted)}
 .suggest b{color:var(--ink);font-size:.95rem;font-variant-numeric:tabular-nums}
 .sg-why{display:block}
-.sg-why > summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:6px}
+.sg-why > summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:6px;padding-block:7px;margin-block:-7px}
 .sg-why > summary::-webkit-details-marker{display:none}
 .sg-why > summary::after{content:"▸";color:var(--muted);font-size:.8rem;margin-left:auto}
 .sg-why[open] > summary::after{content:"▾"}
@@ -663,6 +663,9 @@ body.focus .ex.focused{margin-top:0}
 /* Own scheme button: clearly visible under the scheme row */
 .plus-btn{font:inherit;font-size:1rem;font-weight:700;line-height:1;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);
   background:var(--card);color:var(--muted);cursor:pointer;display:grid;place-items:center;padding:0}
+.plus-btn,.mod-today{position:relative}
+.plus-btn::after{content:"";position:absolute;inset:-9px}   /* the finger gets 42px, the eye 24 */
+.mod-today::after{content:"";position:absolute;inset:-7px -4px}
 .plus-btn:hover,.plus-btn:focus-visible{border-color:var(--ember);color:var(--ember)}
 
 /* Analytics modules: collapsible and draggable */
@@ -693,7 +696,7 @@ body.focus .ex.focused{margin-top:0}
   -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
 .mod-jump::-webkit-scrollbar{display:none}
 .mod-jump[hidden]{display:none}
-.mod-jump .chip{flex:none;font-size:.8rem;padding:5px 12px}
+.mod-jump .chip{flex:none;font-size:.8rem;padding:5px 12px;min-height:36px}
 :root .mod-jump .chip[aria-current="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .mod-jump .jump-all{color:var(--muted);border-style:dashed}
 .mod-jump .chip:last-child{margin-inline-end:20px}
@@ -1117,8 +1120,9 @@ body.rest-each #restBar{display:none}
 .sv-steps{margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:6px;font-size:.92rem}
 .sv-h{margin:0;color:#fc4c02}
 .h-share{display:flex;justify-content:flex-end;padding-bottom:10px}
-.sheet{position:fixed;inset:0;z-index:31;background:color-mix(in srgb,#1b1510 55%,transparent);display:flex;align-items:flex-end;justify-content:center;padding:12px}
-.sheet-card{position:relative;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;background:var(--card);border-radius:18px;padding:18px;box-shadow:4px 4px 0 var(--ember)}
+.sheet{position:fixed;inset:0;z-index:31;background:color-mix(in srgb,#1b1510 55%,transparent);display:flex;align-items:flex-end;justify-content:center;
+  padding:max(12px,env(safe-area-inset-top,0px)) 12px max(12px,env(safe-area-inset-bottom,0px))}
+.sheet-card{position:relative;width:100%;max-width:520px;max-height:min(90vh,100%);overflow-y:auto;background:var(--card);border-radius:18px;padding:18px;box-shadow:4px 4px 0 var(--ember)}
 .sheet-card h2{font-family:var(--display);font-weight:800;margin:0 40px 2px 0}
 .ss-body{display:flex;flex-direction:column;gap:10px}
 .sheet-x{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:0;background:var(--paper);color:var(--ink);font-size:1.3rem;cursor:pointer}
@@ -1304,7 +1308,7 @@ body.rest-each #restBar{display:none}
 .wl{max-width:420px;padding:16px 18px 18px;gap:10px;background-color:var(--card);background-image:var(--grain);border:1.5px solid color-mix(in srgb,var(--ink) 18%,transparent);box-shadow:5px 5px 0 var(--ember)}
 .wl-top{display:flex;justify-content:space-between;align-items:center}
 .wl-count{font-size:.72rem;font-weight:700;letter-spacing:.12em;color:var(--muted)}
-.wl-view{overflow:hidden;overflow:clip;margin:0 -4px}   /* clip: typing on a slide cannot shift the strip */
+.wl-view{width:auto;overflow:hidden;overflow:clip;margin:0 -4px}   /* clip: typing on a slide cannot shift the strip */
 .wl-track{display:flex;transition:transform .35s cubic-bezier(.3,.7,.2,1)}
 .wl-slide{flex:0 0 100%;min-width:0;padding:0 4px;display:flex;flex-direction:column;gap:10px;min-height:min(430px,62vh)}
 .wl-slide h2:where(:not(.shot *)){font-family:var(--display);font-weight:800;font-variation-settings:"SOFT" 100,"WONK" 1;font-size:1.55rem;line-height:1.12;margin:0;text-wrap:balance}
@@ -1353,7 +1357,7 @@ body.rest-each #restBar{display:none}
 .wl-langbtn{font:inherit;font-weight:700;font-size:.95rem;padding:12px 10px;border-radius:12px;cursor:pointer;background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
 .wl-langbtn[aria-pressed="true"]{border-color:var(--ember);background:var(--ember-soft);box-shadow:2px 2px 0 var(--ember)}
 .wl-langbtn:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
-.wl-langbtn.wl-golang{background:var(--ember);border-color:var(--ember);color:#fff}
+.wl-langbtn.wl-golang{background:var(--ember);border-color:var(--ember);color:var(--on-accent)}
 .wl.see .wl-nav{display:none}
 .wl-mock{background:var(--paper);border:1.5px solid color-mix(in srgb,var(--ink) 14%,transparent);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
 .wl-set{gap:12px}
@@ -1529,7 +1533,8 @@ body.rest-each #restBar{display:none}
 /* upright the photo is above the languages: no haze over it, light letters on the track colour */
 @media (max-aspect-ratio:1/1){
   .first .wl.wl.see{background-color:transparent}
-  .first .wl.see .wl-langs{min-height:calc(100vh - 96px);min-height:calc(100dvh - 96px)}   /* the languages at the very bottom */
+  /* the languages at the very bottom, but above the phone's own button bar (82px = the card around the slide) */
+  .first .wl.see .wl-langs{--off:calc(82px + max(16px,env(safe-area-inset-top,0px)) + max(16px,env(safe-area-inset-bottom,0px)));min-height:calc(100vh - var(--off));min-height:calc(100dvh - var(--off))}
   .first .wl.see .wl-count{visibility:hidden}   /* it would sit on a face */
   .first .wl.see :is(h2,.note,h2 small){color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.8)}
 }
@@ -1561,12 +1566,12 @@ body.rest-each #restBar{display:none}
 .wl-full .wl-dots{display:none}
 .wl-book{display:grid;gap:8px}
 .wl-book .wl-scheme{flex-direction:row;align-items:center;gap:12px;min-height:60px;text-align:start}
-.wl-book i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ember);color:#fff;font-style:normal;font-weight:800}
+.wl-book i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--ember);color:var(--on-accent);font-style:normal;font-weight:800}
 .wl-book span{min-width:0}.wl-book b,.wl-book small{display:block}
 .wl-book b{font-size:1.08rem}.wl-book small{font-size:.92rem}
 .wl-steps{margin:0;padding:0;list-style:none;counter-reset:wl;display:flex;flex-direction:column;gap:10px;font-size:1.05rem;line-height:1.4}
 .wl-steps li{display:flex;gap:10px;align-items:flex-start;counter-increment:wl}
-.wl-steps li::before{content:counter(wl);flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ember);color:#fff;font-weight:800;font-size:.95rem}
+.wl-steps li::before{content:counter(wl);flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ember);color:var(--on-accent);font-weight:800;font-size:.95rem}
 .wl-slide .wl-trysay{font-weight:700;min-height:4.2em}
 .wl-full .wl-tryrest{text-align:center;font-size:1.3rem}
 /* a real piece of the app in a slide (tour-shots.js), scaled to its width, with numbers that match the list under it */
@@ -1580,7 +1585,7 @@ body.rest-each #restBar{display:none}
 .shot.cut::after{content:"";position:absolute;inset:auto 0 0;height:44px;background:linear-gradient(transparent,var(--paper))}
 .shot.wait .shot-in{opacity:.45}
 .shot-pin{position:absolute;z-index:1;box-sizing:border-box;border:2.5px solid var(--ember);border-radius:12px;pointer-events:none}
-.shot-pin b{position:absolute;top:-19px;left:50%;margin-left:-12px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ember);color:#fff;font-size:.85rem;font-weight:800;line-height:1;box-shadow:0 0 0 2px var(--card)}
+.shot-pin b{position:absolute;top:-19px;left:50%;margin-left:-12px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ember);color:var(--on-accent);font-size:.85rem;font-weight:800;line-height:1;box-shadow:0 0 0 2px var(--card)}
 .shot-pin.side b{top:50%;margin:-12px 0 0;left:-23px}
 [dir=rtl] .shot-pin.side b{left:auto;right:-23px}
 /* ---------- Your trainer: the figure with its speech balloon (tour and Planning), see js/trainer.js ---------- */
@@ -2865,6 +2870,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=dac44589d6"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=d27c48a1f0"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

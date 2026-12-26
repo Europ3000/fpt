@@ -15,7 +15,9 @@ import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.app.RemoteInput;
 import java.text.DateFormat;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -197,12 +199,16 @@ final class RestNote {
         } catch (SecurityException ignored) {}   // the permission was taken back in between
     }
 
-    /** Reps around the suggestion, to pick on the watch without typing (for a timed exercise steps of 5 seconds). */
+    /** Reps around the suggestion, nearest first (a phone only shows the first three), to pick without typing; for a timed exercise steps of 5
+     *  seconds. The suggestion itself is the button "Set gedaan". */
     private static CharSequence[] choices(JSONObject step) {
-        int r = number(step.optString("r")), by = "time".equals(step.optString("mode")) ? 5 : 1, from = Math.max(by, r - 3 * by);
-        CharSequence[] out = new CharSequence[7];
-        for (int i = 0; i < out.length; i++) out[i] = String.valueOf(from + i * by);
-        return out;
+        int r = number(step.optString("r")), by = "time".equals(step.optString("mode")) ? 5 : 1;
+        List<CharSequence> out = new ArrayList<>();
+        for (int i = 1; i <= 3; i++) {
+            if (r - i * by > 0) out.add(String.valueOf(r - i * by));
+            out.add(String.valueOf(r + i * by));
+        }
+        return out.toArray(new CharSequence[0]);
     }
 
     private static PendingIntent intent(Context c, String action, int code, JSONObject step, boolean input) {

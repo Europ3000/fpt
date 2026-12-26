@@ -140,7 +140,16 @@ const U = () => isLb() ? "lb" : "kg";
 const toU = kg => isLb() ? Math.round(kg * 2.20462 * 2) / 2 : kg;
 const fromU = v => isLb() ? v / 2.20462 : v;
 const fw = kg => fmt(toU(kg)) + " " + U();
-const fmtDate = iso => { try { return new Date(iso).toLocaleDateString(LOC(),{day:"numeric",month:"short"}); } catch { return ""; } };
+// One formatter per language and form: toLocaleDateString makes a new one for every date, which was more than half the time Data took to open.
+const dateFmts = new Map();
+function dateText(d, opt){
+  if (isNaN(d)) return "Invalid Date";
+  const k = LOC() + JSON.stringify(opt);
+  let f = dateFmts.get(k); if (!f) dateFmts.set(k, f = new Intl.DateTimeFormat(LOC(), opt));
+  return f.format(d);
+}
+document.addEventListener("visibilitychange", () => dateFmts.clear());   // a formatter keeps the time zone it was made in: you may have travelled
+const fmtDate = iso => { try { return dateText(new Date(iso), { day: "numeric", month: "short" }); } catch { return ""; } };
 
 function lsGet(k, fallback){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v, (key, x) => key === "__proto__" ? undefined : x) : fallback; } catch { return fallback; } }
 function lsSet(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }

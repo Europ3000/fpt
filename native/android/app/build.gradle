@@ -33,6 +33,13 @@ android {
         }
     }
     buildTypes {
+        debug {
+            // gradlew assembleDebug -PfptTest: app.fptfit.test, installs next to the app from Play and has its own data
+            if (project.hasProperty('fptTest')) {
+                applicationIdSuffix '.test'
+                versionNameSuffix '-test'
+            }
+        }
         release {
             if (keyFile.exists()) signingConfig signingConfigs.release
             minifyEnabled true

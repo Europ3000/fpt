@@ -91,6 +91,9 @@
 /* Own scheme button: clearly visible under the scheme row */
 .plus-btn{font:inherit;font-size:1rem;font-weight:700;line-height:1;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);
   background:var(--card);color:var(--muted);cursor:pointer;display:grid;place-items:center;padding:0}
+.plus-btn,.mod-today{position:relative}
+.plus-btn::after{content:"";position:absolute;inset:-9px}   /* the finger gets 42px, the eye 24 */
+.mod-today::after{content:"";position:absolute;inset:-7px -4px}
 .plus-btn:hover,.plus-btn:focus-visible{border-color:var(--ember);color:var(--ember)}
 
 /* Analytics modules: collapsible and draggable */
@@ -121,7 +124,7 @@
   -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
 .mod-jump::-webkit-scrollbar{display:none}
 .mod-jump[hidden]{display:none}
-.mod-jump .chip{flex:none;font-size:.8rem;padding:5px 12px}
+.mod-jump .chip{flex:none;font-size:.8rem;padding:5px 12px;min-height:36px}
 :root .mod-jump .chip[aria-current="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .mod-jump .jump-all{color:var(--muted);border-style:dashed}
 .mod-jump .chip:last-child{margin-inline-end:20px}

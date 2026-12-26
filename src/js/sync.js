@@ -86,7 +86,7 @@ let recordsRef = null, layoutRef = null, logCol = null;   // db refs once availa
 
 const dayOf = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
 const today = () => dayOf(new Date());
-const longDate = date => { try { return new Date(date + "T12:00").toLocaleDateString(LOC(),{weekday:"long",day:"numeric",month:"long",year:"numeric"}); } catch { return date; } };
+const longDate = date => { try { return dateText(new Date(date + "T12:00"), {weekday:"long",day:"numeric",month:"long",year:"numeric"}); } catch { return date; } };
 
 // `at`: the moment of a set that was ticked off on the watch earlier.
 function logSet(name, w, r, timed, at, extra){

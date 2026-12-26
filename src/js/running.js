@@ -340,7 +340,7 @@ function runProgressHtml(p){
 }
 const RACE_PHASE = { base: "Basis", build: "Opbouw", easy: "Rustigere week", peak: "Piekweek", taper: "Afbouwen", race: "Wedstrijdweek" };
 let raceSel = "";
-const wdShort = iso => new Date(iso + "T12:00").toLocaleDateString(LOC(), { weekday: "short" }).replace(/\.$/, "");
+const wdShort = iso => dateText(new Date(iso + "T12:00"), { weekday: "short" }).replace(/\.$/, "");
 function renderRacePlan(){
   const mod = document.querySelector('#planBody .mod[data-mod="race"]'); if (!mod) return;
   const goals = raceGoals(); mod.hidden = !goals.length; if (!goals.length) return;
