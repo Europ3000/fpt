@@ -21,7 +21,7 @@ DEMO = r"""(() => {
     "Romanian Deadlift": 80, "Leg Press": 160, "Leg Curl": 40, "Walking Lunge": 16, "Standing Calf Raise": 60 };
   const iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   const L = {}, R = {}; let n = 0;
-  for (let i = 43; i >= 1; i--){
+  for (let i = 43; i >= 3; i--){
     const d = new Date(); d.setHours(18, 5, 0, 0); d.setDate(d.getDate() - i);
     if (![0, 2, 4, 5].includes((d.getDay() + 6) % 7)) continue;
     const day = s.days[n++ % 3], wk = Math.floor((43 - i) / 7), date = iso(d), ex = {};
@@ -36,7 +36,7 @@ DEMO = r"""(() => {
   const body = {}; for (let i = 42, kg = 82.4; i >= 0; i -= 7, kg -= 0.35){ const d = new Date(); d.setDate(d.getDate() - i); body[iso(d)] = Math.round(kg * 10) / 10; }
   const P = Object.assign({}, prefs, { body, daysPerWeek: 4, planDays: [0, 2, 4, 5], sex: "man", profile: { birth: "1994-05-12", height: 180 }, lang: "nl", savedAt: Date.now() });
   localStorage.setItem("ppl.log", JSON.stringify(L)); localStorage.setItem("ppl.records", JSON.stringify(R)); localStorage.setItem("ppl.prefs", JSON.stringify(P));
-  localStorage.setItem("ppl.welcomed", "true"); localStorage.setItem("ppl.lang", '"nl"'); localStorage.setItem("ppl.style", '"plain"'); localStorage.setItem("ppl.theme", '"light"');
+  localStorage.setItem("ppl.welcomed", "true"); localStorage.setItem("ppl.lang", '"nl"'); localStorage.setItem("ppl.style", '"plain"'); localStorage.setItem("ppl.theme", '"dark"');
   return Object.keys(L).length;
 })()"""
 
@@ -126,7 +126,7 @@ def run():
         for name, w, h, scale, page in SHOTS:
             load(w, h, scale)
             js(f"""(async () => {{ document.getElementById({json.dumps('view' + page.capitalize())}).click(); window.scrollTo(0, 0);
-                 document.getElementById("toast").classList.remove("show"); document.getElementById("moveCard").style.display = "none"; await new Promise(r => setTimeout(r, 900)); }})()""")
+                 document.getElementById("toast").classList.remove("show"); document.getElementById("moveCard").style.display = "none"; document.querySelectorAll('[data-mod="year"]').forEach(e => e.style.display = "none"); await new Promise(r => setTimeout(r, 900)); }})()""")
             ws.call("Page.captureScreenshot", format="png")   # thrown away: the first one after a new size can come out as repeated tiles
             js("new Promise(r => setTimeout(r, 300))")
             png = base64.b64decode(ws.call("Page.captureScreenshot", format="png")["data"])
