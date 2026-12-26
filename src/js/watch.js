@@ -94,7 +94,7 @@ async function watchWeb(live, step, end, over){
     if (alert) watchAlerted = end;
     const what = step ? step.name + " · " + step.line : tr("Open FPT en tik op Einde training.");
     await reg.showNotification(!step ? tr("Alle sets gedaan") : run ? fill("Rust tot {0}", watchClock(end)) : tr(over ? "Rust voorbij" : "Volgende set"), {
-      body: run && step ? fill("Hierna: {0}", what) : what, tag: "fpt-rest", icon: "icon-192.png", badge: "icon-192.png", data: { step },
+      body: run && step ? fill("Hierna: {0}", what) : what, tag: "fpt-rest", icon: "icon-192.png", badge: "badge-96.png", data: { step },
       ...(alert ? { renotify: true, vibrate: [200, 100, 200] } : { silent: true }),
       actions: !step ? [] : [step.can && { action: "done", title: tr("Set gedaan") }, run && { action: "plus", title: "+30 s" }].filter(Boolean) });
   } catch { watchSig = ""; }

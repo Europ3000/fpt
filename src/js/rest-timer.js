@@ -99,7 +99,7 @@ function restUnplan(){
 function restNotify(){
   if (NATIVE || !document.hidden || !restNoteOn() || watchOn() || (pushCan() && pushHas === restEnd)) return;
   const body = tr("Tijd voor je volgende set") + (restName ? " · " + restName : "");
-  navigator.serviceWorker.ready.then(r => r.showNotification(tr("Rust voorbij"), { body, tag: "fpt-rest", renotify: true, icon: "icon-192.png", badge: "icon-192.png", vibrate: [200, 100, 200] })).catch(() => {});
+  navigator.serviceWorker.ready.then(r => r.showNotification(tr("Rust voorbij"), { body, tag: "fpt-rest", renotify: true, icon: "icon-192.png", badge: "badge-96.png", vibrate: [200, 100, 200] })).catch(() => {});
 }
 function clearRestNote(){
   if (watchOn() && NATIVE_OS !== "ios") return;   // the notification follows the training (watchPush)

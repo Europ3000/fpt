@@ -183,6 +183,13 @@ for size, name in [(32, "favicon-32.png"), (192, "icon-192.png"), (512, "icon-51
 Image.open(icons / "fpt-maskable.png").convert("RGBA").resize((512, 512), Image.LANCZOS).save(OUT / "icon-maskable-512.png", optimize=True)
 Image.open(icons / "fpt-apple.png").convert("RGB").resize((180, 180), Image.LANCZOS).save(OUT / "apple-touch-icon.png", optimize=True)
 
+# The sign in Android's status bar: Android only takes the shape and makes it white, so the round logo became a white ball.
+# The same dumbbell as the native app (native/android/.../drawable/ic_stat_fpt.xml, a 24 x 24 grid) on a transparent ground.
+bell = Image.new("RGBA", (96, 96), (255, 255, 255, 0))
+for x, y, w, h in [(2, 10, 2, 4), (5, 7, 3, 10), (9, 11, 6, 2), (16, 7, 3, 10), (20, 10, 2, 4)]:
+    bell.paste((255, 255, 255, 255), (x * 4, y * 4, (x + w) * 4, (y + h) * 4))
+bell.save(OUT / "badge-96.png", optimize=True)
+
 # The photos behind the tour (src/css/welcome.css) and of the maker (src/css/pages.css): at the root, with their hash, kept offline once seen.
 page_path = OUT / "index.html"
 page_text = page_path.read_text(encoding="utf-8")
@@ -212,7 +219,7 @@ if (ROOT / "store" / "assetlinks.json").exists():
     shutil.copyfile(ROOT / "store" / "assetlinks.json", OUT / ".well-known" / "assetlinks.json")
 
 version = time.strftime("%Y%m%d%H%M%S")
-shell = ["./", app_src, "manifest.webmanifest", "favicon-32.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"]
+shell = ["./", app_src, "manifest.webmanifest", "favicon-32.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "badge-96.png"]
 kept = [f"fonts/{n}" for n in font_files] + list(lang_files.values()) + photo_srcs
 sw = """// Offline support. The app opens from the cache at once (also without network); a new version is fetched in
 // the background as soon as this file changes, and the app offers to reload into it.
@@ -233,7 +240,7 @@ self.addEventListener("activate", e => { e.waitUntil((async () => {
 self.addEventListener("push", e => { e.waitUntil((async () => {
   let t = {};
   try { t = await (await (await caches.open("fpt-rest")).match("rest-note")).json(); } catch {}
-  await self.registration.showNotification(t.title || "FPT", { body: t.body || "⏱ 0:00", tag: "fpt-rest", renotify: true, icon: "icon-192.png", badge: "icon-192.png" });
+  await self.registration.showNotification(t.title || "FPT", { body: t.body || "⏱ 0:00", tag: "fpt-rest", renotify: true, icon: "icon-192.png", badge: "badge-96.png" });
 })()); });
 self.addEventListener("notificationclick", e => {
   // a button of the training notification (set done, +30 s): hand it to the open app without bringing it forward

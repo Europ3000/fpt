@@ -2451,7 +2451,7 @@ function restUnplan(){
 function restNotify(){
   if (NATIVE || !document.hidden || !restNoteOn() || watchOn() || (pushCan() && pushHas === restEnd)) return;
   const body = tr("Tijd voor je volgende set") + (restName ? " · " + restName : "");
-  navigator.serviceWorker.ready.then(r => r.showNotification(tr("Rust voorbij"), { body, tag: "fpt-rest", renotify: true, icon: "icon-192.png", badge: "icon-192.png", vibrate: [200, 100, 200] })).catch(() => {});
+  navigator.serviceWorker.ready.then(r => r.showNotification(tr("Rust voorbij"), { body, tag: "fpt-rest", renotify: true, icon: "icon-192.png", badge: "badge-96.png", vibrate: [200, 100, 200] })).catch(() => {});
 }
 function clearRestNote(){
   if (watchOn() && NATIVE_OS !== "ios") return;   // the notification follows the training (watchPush)
@@ -2703,7 +2703,7 @@ async function watchWeb(live, step, end, over){
     if (alert) watchAlerted = end;
     const what = step ? step.name + " · " + step.line : tr("Open FPT en tik op Einde training.");
     await reg.showNotification(!step ? tr("Alle sets gedaan") : run ? fill("Rust tot {0}", watchClock(end)) : tr(over ? "Rust voorbij" : "Volgende set"), {
-      body: run && step ? fill("Hierna: {0}", what) : what, tag: "fpt-rest", icon: "icon-192.png", badge: "icon-192.png", data: { step },
+      body: run && step ? fill("Hierna: {0}", what) : what, tag: "fpt-rest", icon: "icon-192.png", badge: "badge-96.png", data: { step },
       ...(alert ? { renotify: true, vibrate: [200, 100, 200] } : { silent: true }),
       actions: !step ? [] : [step.can && { action: "done", title: tr("Set gedaan") }, run && { action: "plus", title: "+30 s" }].filter(Boolean) });
   } catch { watchSig = ""; }

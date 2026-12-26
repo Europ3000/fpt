@@ -360,6 +360,8 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
 
 `src/tools/make_icons.py OUTDIR` draws the round badge (uses the Cooper Black font from Windows;
 on Linux/Codespaces point `FONT` to another bold serif). Copy the results to `src/icons/`.
+`badge-96.png` (drawn in `build.py`) is the white dumbbell in Android's status bar for notifications of the website: only its shape counts there, so never use the round
+logo as `badge`. The native app has the same one as `ic_stat_fpt.xml`.
 
 ## Cloud
 
