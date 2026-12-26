@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6rbJRIdP2mVltgNyveaH9rfsbE2I86g3iCZP5TZXldI=' 'sha256-eMW3NGmSii3EEbQFAoM7TumfXehyXDXuJPj6fK0a0+U=' 'sha256-bgCPBJnOweiWt8jbTmIjfWGnW65YcMjV4gUFGswBTyQ='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6rbJRIdP2mVltgNyveaH9rfsbE2I86g3iCZP5TZXldI=' 'sha256-eMW3NGmSii3EEbQFAoM7TumfXehyXDXuJPj6fK0a0+U=' 'sha256-C8ajXUDQLMx8q7cAD4bXrsEXHr3tq47Y8i/PFW9P2xA='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=ffdb0632e4">
+<link rel="preload" as="script" href="app.js?v=93a228d989">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
@@ -597,6 +597,7 @@ body.focus .ex.focused{margin-top:0}
 .heat i:is(.l1,.l2,.l3,.l4),.heat-cap i:is(.l1,.l2,.l3,.l4){--h1:color-mix(in srgb,var(--c1,#f97316) var(--p),var(--w));--h2:color-mix(in srgb,var(--c2,#f97316) var(--p),var(--w));--h3:color-mix(in srgb,var(--c3,#f97316) var(--p),var(--w));background:var(--h1)}
 .heat i.two{background:linear-gradient(135deg,var(--h1) 50%,var(--h2) 50%)}
 .heat i.three{background:linear-gradient(135deg,var(--h1) 33.3%,var(--h2) 33.3% 66.7%,var(--h3) 66.7%)}
+.heat i.many{background:linear-gradient(135deg,var(--stripes))}
 .heat-levels{flex:1 0 100%;display:grid;grid-auto-flow:column;grid-template-rows:auto auto;grid-auto-columns:1fr;gap:3px 12px}
 .heat-kinds{display:flex;flex-wrap:wrap;gap:3px 12px;margin:8px 0 4px;font-size:.78rem;color:var(--muted)}
 .heat-kinds i{display:block;width:10px;height:10px;flex:none;border-radius:2px;background:var(--c1)}
@@ -863,6 +864,7 @@ body.focus .ex.focused{margin-top:0}
 .wd.on{background:var(--c1,var(--ember)) border-box;border-color:transparent;color:#fff}
 .wd.on.two{background:linear-gradient(135deg,var(--c1) 50%,var(--c2) 50%) border-box}
 .wd.on.three{background:linear-gradient(135deg,var(--c1) 33.3%,var(--c2) 33.3% 66.7%,var(--c3) 66.7%) border-box}
+.wd.on.many{background:linear-gradient(135deg,var(--stripes)) border-box}
 .wm{display:grid;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .wm-actions{display:flex;gap:8px;align-items:stretch}
 .wm-go{flex:1 1 0;min-width:0;font:inherit;font-weight:700;border:0;border-radius:10px;min-height:46px;padding:8px 14px;background:var(--teal);color:var(--on-accent);cursor:pointer}
@@ -1979,12 +1981,14 @@ button.wp{font:inherit;color:inherit;cursor:pointer;position:relative}
 /* border-box: else the gradient repeats under the see-through border and the slant turns into a Z */
 .wp.done.two,.cal-d.on.two{background:linear-gradient(135deg,var(--c1) 50%,var(--c2) 50%) border-box}
 .wp.done.three,.cal-d.on.three{background:linear-gradient(135deg,var(--c1) 33.3%,var(--c2) 33.3% 66.7%,var(--c3) 66.7%) border-box}
+.wp.done.many,.cal-d.on.many{background:linear-gradient(135deg,var(--stripes)) border-box}
 .wp.done span,.wp.done small{color:#fff}
 .wp.planned,.wp.today{background:color-mix(in srgb,var(--c1,var(--ember)) 12%,var(--card));border:2px dashed var(--c1,var(--ember))}
 .wp.planned span,.wp.today span{color:var(--ink)}
 .wp.today{border-style:solid}
 .wp:is(.planned,.today).two{border-color:var(--c1) var(--c2) var(--c2) var(--c1)}
 .wp:is(.planned,.today).three{border-color:var(--c1) var(--c2) var(--c3) var(--c1)}
+.wp:is(.planned,.today).many{border-color:var(--c1) var(--c2) var(--c3) var(--c4)}
 .wp.missed{background:var(--paper);border:2px dotted var(--c1,var(--muted));opacity:.65}
 .wp.missed span{color:var(--muted);text-decoration:line-through}
 .wp.sel:not(.now){box-shadow:0 0 0 2px color-mix(in srgb,var(--ink) 45%,transparent)}
@@ -1993,6 +1997,7 @@ button.cal-d{font:inherit;font-size:.85rem;padding:5px 0;background:none;cursor:
 .cal-d.plan{box-shadow:none;border:2px dashed var(--c1);background:color-mix(in srgb,var(--c1) 14%,transparent)}
 .cal-d.plan.two{border-color:var(--c1) var(--c2) var(--c2) var(--c1);background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 18%,transparent) 50%,color-mix(in srgb,var(--c2) 18%,transparent) 50%) border-box}
 .cal-d.plan.three{border-color:var(--c1) var(--c2) var(--c3) var(--c1);background:linear-gradient(135deg,color-mix(in srgb,var(--c1) 18%,transparent) 33.3%,color-mix(in srgb,var(--c2) 18%,transparent) 33.3% 66.7%,color-mix(in srgb,var(--c3) 18%,transparent) 66.7%) border-box}
+.cal-d.plan.many{--p:18%;border-color:var(--c1) var(--c2) var(--c3) var(--c4);background:linear-gradient(135deg,var(--stripes)) border-box}
 .cal-d.missed{border:2px dotted var(--c1);opacity:.55;text-decoration:line-through}
 .cal-d.inwk:not(.on):not(.plan){background:color-mix(in srgb,var(--ink) 6%,transparent)}
 .cal-d.sel:not(.now){box-shadow:0 0 0 2px color-mix(in srgb,var(--ink) 45%,transparent)}
@@ -2903,6 +2908,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=ffdb0632e4"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=93a228d989"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

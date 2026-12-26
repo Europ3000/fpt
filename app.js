@@ -5311,9 +5311,15 @@ let wkMonday = weekOf(today()), selDate = today(), selFrom = "wk";
 const mainPlanScheme = () => { const cur = scheme(); return (isAddon(cur) || cur.cls) && comboHome() ? comboHome() : cur; };
 const goalsOn = iso => (prefs.goals || []).filter(g => g.date === iso && !goalEval(g).done);
 const plannedMap = untilIso => { const m = {}; plannedSessions(untilIso).forEach(x => { m[x.date] = x; }); return m; };
-const kindVars = kinds => { const c = kinds.slice(0, 3).map(k => TRAIN_KINDS[k][1]); return c.length ? ` style="--c1:${c[0]};--c2:${c[1] || c[0]};--c3:${c[2] || c[0]}"` : ""; };
-// A day with two or three kinds is cut in slanted blocks, one per kind.
-const kindSplit = kinds => kinds.length > 2 ? " three" : kinds.length > 1 ? " two" : "";
+// A day with more kinds is cut in slanted blocks, one per kind. Up to three use --c1…--c3; from four on --stripes
+// holds the colour stops (--p and --w let the css make them paler: planned days, the year overview).
+const kindVars = kinds => {
+  const c = kinds.map(k => TRAIN_KINDS[k][1]); if (!c.length) return "";
+  const stop = i => Math.round(i * 1000 / c.length) / 10;
+  const more = c.length > 3 ? `;--c4:${c[3]};--stripes:${c.map((x, i) => `color-mix(in srgb,${x} var(--p,100%),var(--w,transparent)) ${stop(i)}% ${stop(i + 1)}%`).join(",")}` : "";
+  return ` style="--c1:${c[0]};--c2:${c[1] || c[0]};--c3:${c[2] || c[0]}${more}"`;
+};
+const kindSplit = kinds => kinds.length > 3 ? " many" : kinds.length > 2 ? " three" : kinds.length > 1 ? " two" : "";
 // What a day is: done (what you logged), today or planned (the next days of your scheme),
 // missed (a training weekday you skipped since you use the app) or free. The colour comes from the kind of training.
 function dayInfo(iso, planned){

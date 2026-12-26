@@ -144,6 +144,7 @@
 .wd.on{background:var(--c1,var(--ember)) border-box;border-color:transparent;color:#fff}
 .wd.on.two{background:linear-gradient(135deg,var(--c1) 50%,var(--c2) 50%) border-box}
 .wd.on.three{background:linear-gradient(135deg,var(--c1) 33.3%,var(--c2) 33.3% 66.7%,var(--c3) 66.7%) border-box}
+.wd.on.many{background:linear-gradient(135deg,var(--stripes)) border-box}
 .wm{display:grid;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .wm-actions{display:flex;gap:8px;align-items:stretch}
 .wm-go{flex:1 1 0;min-width:0;font:inherit;font-weight:700;border:0;border-radius:10px;min-height:46px;padding:8px 14px;background:var(--teal);color:var(--on-accent);cursor:pointer}

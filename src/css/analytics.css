@@ -24,6 +24,7 @@
 .heat i:is(.l1,.l2,.l3,.l4),.heat-cap i:is(.l1,.l2,.l3,.l4){--h1:color-mix(in srgb,var(--c1,#f97316) var(--p),var(--w));--h2:color-mix(in srgb,var(--c2,#f97316) var(--p),var(--w));--h3:color-mix(in srgb,var(--c3,#f97316) var(--p),var(--w));background:var(--h1)}
 .heat i.two{background:linear-gradient(135deg,var(--h1) 50%,var(--h2) 50%)}
 .heat i.three{background:linear-gradient(135deg,var(--h1) 33.3%,var(--h2) 33.3% 66.7%,var(--h3) 66.7%)}
+.heat i.many{background:linear-gradient(135deg,var(--stripes))}
 .heat-levels{flex:1 0 100%;display:grid;grid-auto-flow:column;grid-template-rows:auto auto;grid-auto-columns:1fr;gap:3px 12px}
 .heat-kinds{display:flex;flex-wrap:wrap;gap:3px 12px;margin:8px 0 4px;font-size:.78rem;color:var(--muted)}
 .heat-kinds i{display:block;width:10px;height:10px;flex:none;border-radius:2px;background:var(--c1)}

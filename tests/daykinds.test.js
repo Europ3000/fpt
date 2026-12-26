@@ -14,3 +14,12 @@ test("kleur van een dag: cardio na je krachttraining telt mee, een les houdt haa
   assert.deepEqual(kinds([], ["Zumba"]), ["cardio"]);
   assert.deepEqual(kinds(["Cardio · Zwemmen"], ["Zwemmen"]), ["cardio"]);
 });
+
+test("vier en meer soorten op een dag: elk een eigen schuine streep", async () => {
+  const a = await loadApp({});
+  const kinds = `["strength", "cardio", "flex", "mind"]`;
+  assert.equal(a.ev(`kindSplit(${kinds})`), " many");
+  const style = a.ev(`kindVars(${kinds})`);
+  assert.equal(style.match(/color-mix/g).length, 4);
+  assert.match(style, /#8b5cf6 var\(--p,100%\),var\(--w,transparent\)\) 75% 100%/);
+});
