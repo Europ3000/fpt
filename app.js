@@ -7972,6 +7972,25 @@ function openShareSheet(date){
   wireShare(sh.querySelector(".ss-body"), sm);
 }
 
+// ---------- Even voorstellen: who made the app ----------
+// On Vandaag from the third training until you close it (prefs.makerSeen, synced), and always at the bottom of Instellingen.
+// The photo is src/img/maker.jpg (.mk-pic in pages.css; build.py adds its hash).
+const MAKER_MAIL = "admin@fptfit.app", MAKER_FROM = 3;
+const makerHtml = () => `<div class="maker">
+    <span class="mk-pic" aria-hidden="true"></span>
+    <h3>Hoi, ik ben Maarten</h3>
+    <div class="mk-text">
+      <p>Ik bouwde Fitness Progress Tracker voor mezelf, om gemakkelijker te sporten, te plannen en mijn data te analyseren. Nu stel ik de app voor iedereen beschikbaar.</p>
+      <p><span>Heb je een vraag of een idee, of werkt er iets niet? Mail me gerust:</span> <a href="mailto:${MAKER_MAIL}?subject=FPT" translate="no">${MAKER_MAIL}</a></p>
+    </div>
+  </div>`;
+function makerToday(){
+  return prefs.makerSeen || Object.keys(log).length < MAKER_FROM ? "" : todayBlock("maker", "Even voorstellen", makerHtml() + `<button class="ghost wide" type="button" id="makerClose">Sluiten</button>`);
+}
+function wireMaker(){
+  const b = $("makerClose"); if (b) b.onclick = () => { prefs.makerSeen = true; savePrefs(); renderToday(); };
+}
+$("makerBox").innerHTML = makerHtml();
 // ---------- Today ----------
 // drag-head markup shared by every module on "Vandaag" (mirrors the mod-head on the other pages)
 const modHead = (title, extraBtn = "") => `<div class="mod-head"><button class="mod-toggle" type="button" aria-expanded="true"><h2>${esc(title)}</h2><span class="chev" aria-hidden="true">▾</span></button>${extraBtn}<span class="mod-order"><button class="mod-order-btn mod-order-toggle" type="button" aria-label="Volgorde aanpassen" title="Volgorde aanpassen"><span aria-hidden="true">⌃</span><span aria-hidden="true">⌄</span></button><button class="mod-order-btn mod-up" type="button" aria-label="Omhoog" title="Omhoog" hidden>▲</button><button class="mod-order-btn mod-down" type="button" aria-label="Omlaag" title="Omlaag" hidden>▼</button></span></div>`;
@@ -8033,6 +8052,7 @@ function renderToday(){
         ${modHead(goalsTitle)}
         <div class="mod-body">${goalsToday.map(goalRow).join("")}</div>
       </section>` : ""}
+      ${makerToday()}
       ${chalToday()}
       ${dailyTipHtml(s, idx)}
     </div>
@@ -8041,6 +8061,7 @@ function renderToday(){
   setupModulesIn("todayMods", "todayOrder", "todayClosed");
   wireTip(s, idx);
   wireHype();
+  wireMaker();
   $("startBtn").onclick = () => { if (fx && fx.scheme.id !== view.scheme) view = { scheme: s.id, day: idx, home: homeFor(s) }; else view.day = idx; lsSet(LS_VIEW, view); showPage("train"); render(); if (inWorkout()) scrollToExercise(); else showExercise(true); };
   $("toWeek").onclick = () => { showPage("plan"); openTrainMod("week"); };
   $("todayView").querySelectorAll(".wk-plan [data-date]").forEach(b => b.onclick = () => { showPage("plan"); selectDay(b.dataset.date, "wk"); openTrainMod("week"); });
@@ -14414,7 +14435,7 @@ function errMail(){
   const lines = [tr("Beschrijf hier wat er misging:"), "", "", "", "---",
     `FPT ${ver || "?"} · ${NATIVE ? NATIVE_OS + " app" : STANDALONE ? "web" : "embed"} · ${lang}`, navigator.userAgent,
     ...errs.slice(-10).reverse().map(e => `${new Date(e.t).toISOString().slice(0, 16)} ${e.n > 1 ? "×" + e.n + " " : ""}${e.m}`)];
-  location.href = `mailto:privacy@fptfit.app?subject=${encodeURIComponent("FPT feedback")}&body=${encodeURIComponent(lines.join("\n").slice(0, 1800))}`;
+  location.href = `mailto:${MAKER_MAIL}?subject=${encodeURIComponent("FPT feedback")}&body=${encodeURIComponent(lines.join("\n").slice(0, 1800))}`;
 }
 { const em = $("errMail"); if (em) em.onclick = errMail; }
 { const del = $("acctDel"); if (del) del.onclick = () => deleteAccount(); }

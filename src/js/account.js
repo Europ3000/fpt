@@ -253,7 +253,7 @@ function errMail(){
   const lines = [tr("Beschrijf hier wat er misging:"), "", "", "", "---",
     `FPT ${ver || "?"} · ${NATIVE ? NATIVE_OS + " app" : STANDALONE ? "web" : "embed"} · ${lang}`, navigator.userAgent,
     ...errs.slice(-10).reverse().map(e => `${new Date(e.t).toISOString().slice(0, 16)} ${e.n > 1 ? "×" + e.n + " " : ""}${e.m}`)];
-  location.href = `mailto:privacy@fptfit.app?subject=${encodeURIComponent("FPT feedback")}&body=${encodeURIComponent(lines.join("\n").slice(0, 1800))}`;
+  location.href = `mailto:${MAKER_MAIL}?subject=${encodeURIComponent("FPT feedback")}&body=${encodeURIComponent(lines.join("\n").slice(0, 1800))}`;
 }
 { const em = $("errMail"); if (em) em.onclick = errMail; }
 { const del = $("acctDel"); if (del) del.onclick = () => deleteAccount(); }

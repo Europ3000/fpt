@@ -252,6 +252,13 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
   reduced motion every caption waits for Volgende. Then slide `klaar`. The tour does not go past `kies` without an answer, only Overslaan does.
   `wlApply` puts the week in place when the tour closes; finishing or skipping ends on Vandaag (`obStart`).
 
+## Even voorstellen (`src/js/maker.js`)
+
+- The maker's card (round photo, short text, `admin@fptfit.app`): on Vandaag from the third training until "Sluiten" (`prefs.makerSeen`, synced), always at the
+  bottom of Instellingen (`#makerBox`). Photo `src/img/maker.jpg` (480 px, a crop of the original in the app folder; `.mk-pic` in `pages.css`, hash added by `build.py`).
+- `admin@fptfit.app` is for general questions and Probleem melden, `privacy@fptfit.app` stays for privacy and the terms. Both are Cloudflare Email Routing
+  rules that forward to the owner's mailbox. Tests: `tests/maker.test.js`.
+
 ## Trainer (`src/js/trainer.js`, `src/css/trainer.css`)
 
 - The figure is one of four mascots (`src/js/mascots.js`, `MASCOTS`): Vinnie the fox (default), Bruno the silverback, Kiki the crane, Otto the owl; picked in

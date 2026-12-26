@@ -528,3 +528,9 @@ body.rest-each #restBar{display:none}
 .yr-bars{position:absolute;z-index:1;top:8px;left:8px;right:8px;display:flex;gap:4px;pointer-events:none}
 .yr-bars i{flex:1;height:4px;border-radius:2px;background:rgba(128,128,128,.45);overflow:hidden}
 .yr-bars b{display:block;height:100%;width:0;background:var(--ember)}
+.maker{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 14px;align-items:center}
+.mk-pic{width:84px;height:84px;border-radius:50%;border:2.5px solid var(--ember);background:url(maker.jpg) center/cover no-repeat}
+.maker h3{margin:0}
+.maker .mk-text{color:var(--ink);grid-column:1/-1;display:grid;gap:8px}
+.maker p{margin:0}
+.maker .mk-text a{color:inherit;font-weight:700;overflow-wrap:anywhere}

@@ -183,15 +183,15 @@ for size, name in [(32, "favicon-32.png"), (192, "icon-192.png"), (512, "icon-51
 Image.open(icons / "fpt-maskable.png").convert("RGBA").resize((512, 512), Image.LANCZOS).save(OUT / "icon-maskable-512.png", optimize=True)
 Image.open(icons / "fpt-apple.png").convert("RGB").resize((180, 180), Image.LANCZOS).save(OUT / "apple-touch-icon.png", optimize=True)
 
-# The photos behind the tour (src/css/welcome.css): at the root, with their hash, kept offline once seen.
+# The photos behind the tour (src/css/welcome.css) and of the maker (src/css/pages.css): at the root, with their hash, kept offline once seen.
 page_path = OUT / "index.html"
 page_text = page_path.read_text(encoding="utf-8")
 photo_srcs = []
-for name in ("welcome.jpg", "welcome-tall.jpg"):
+for name in ("welcome.jpg", "welcome-tall.jpg", "maker.jpg"):
     photo = (ROOT / "img" / name).read_bytes()
     src = f"{name}?v={hashlib.sha256(photo).hexdigest()[:10]}"
     (OUT / name).write_bytes(photo)
-    assert page_text.count(f"url({name})") == 1, "a photo of the opening screen"
+    assert page_text.count(f"url({name})") == 1, "each photo sits in the css once"
     page_text = page_text.replace(f"url({name})", f"url({src})")
     photo_srcs.append(src)
 page_path.write_text(page_text, encoding="utf-8")
