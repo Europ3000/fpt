@@ -223,10 +223,17 @@ const KEPT = new Set(%s.map(u => new URL(u, location).href));
 const HOME = new URL("./", location).pathname;
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "no-cache" })))).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil((async () => {
-  for (const k of await caches.keys()) if (k !== CACHE && k !== FILES) await caches.delete(k);
+  for (const k of await caches.keys()) if (k !== CACHE && k !== FILES && k !== "fpt-rest") await caches.delete(k);
   const files = await caches.open(FILES);
   for (const r of await files.keys()) if (!KEPT.has(r.url)) await files.delete(r);
   await self.clients.claim();
+})()); });
+// The end of a rest on an iPhone (src/js/rest-push.js, supabase/functions/push). Every push must show something, or iOS withdraws the permission.
+// The text is the one the app put ready on this device, in its own language.
+self.addEventListener("push", e => { e.waitUntil((async () => {
+  let t = {};
+  try { t = await (await (await caches.open("fpt-rest")).match("rest-note")).json(); } catch {}
+  await self.registration.showNotification(t.title || "FPT", { body: t.body || "⏱ 0:00", tag: "fpt-rest", renotify: true, icon: "icon-192.png", badge: "icon-192.png" });
 })()); });
 self.addEventListener("notificationclick", e => {
   // a button of the training notification (set done, +30 s): hand it to the open app without bringing it forward

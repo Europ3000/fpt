@@ -272,6 +272,7 @@ async function deleteAccount(){
 // Everything FPT keeps in this browser: trainings, settings, your login. Your account (if any) is not touched.
 function wipeDevice(){
   if (!confirm(tr(sbSession ? "Alle gegevens van FPT op dit toestel wissen en uitloggen? Je account en wat erin staat, blijven bestaan." : "Alle gegevens van FPT op dit toestel wissen? Dit kan niet ongedaan worden. Download eerst een back-up als je ze wilt bewaren."))) return;
+  if (pushCan()) pushOff();
   const keys = []; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k && /^(ppl|fpt)\./.test(k)) keys.push(k); }
   keys.forEach(k => localStorage.removeItem(k));
   try { const seen = sessionStorage.getItem("fpt.capUrl"); sessionStorage.clear(); if (seen) sessionStorage.setItem("fpt.capUrl", seen); } catch {}   // native app: not the login link it was started with again

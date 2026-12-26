@@ -1,16 +1,23 @@
 // Offline support. The app opens from the cache at once (also without network); a new version is fetched in
 // the background as soon as this file changes, and the app offers to reload into it.
-const CACHE = "fpt-20261226120729", FILES = "fpt-files";
-const SHELL = ["./", "app.js?v=5f525cf557", "manifest.webmanifest", "favicon-32.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"];
+const CACHE = "fpt-20261226121431", FILES = "fpt-files";
+const SHELL = ["./", "app.js?v=f981c8ddbf", "manifest.webmanifest", "favicon-32.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"];
 // Fonts and languages: fetched when the page needs them, then kept (their names change when their content does).
-const KEPT = new Set(["fonts/barlowcondensed-3787a5a419.woff2", "fonts/barlowcondensed-3ce6b38d56.woff2", "fonts/barlowcondensed-3e91132781.woff2", "fonts/barlowcondensed-41897978bd.woff2", "fonts/barlowcondensed-59b4810062.woff2", "fonts/barlowcondensed-62bb43f8f7.woff2", "fonts/barlowcondensed-6c554f2dec.woff2", "fonts/barlowcondensed-6ed202b930.woff2", "fonts/barlowcondensed-9d351bd922.woff2", "fonts/fpt-arrows-6832d237cb.ttf", "fonts/fraunces-5847b622f5.woff2", "fonts/fraunces-7e74484902.woff2", "fonts/fraunces-e9521563d0.woff2", "fonts/inter-1be3448e29.woff2", "fonts/inter-3100e775e8.woff2", "fonts/inter-34b9c504ca.woff2", "fonts/inter-5c66f9e07e.woff2", "fonts/inter-6e9e020a25.woff2", "fonts/inter-71d5ee93cc.woff2", "fonts/inter-ca15706333.woff2", "fonts/orbitron-c25a9f9da5.woff2", "fonts/pressstart2p-3c7df3a15e.woff2", "fonts/pressstart2p-954380ff6f.woff2", "fonts/pressstart2p-afec86997f.woff2", "fonts/pressstart2p-c2a20dcb95.woff2", "fonts/pressstart2p-fb54a8f8c2.woff2", "i18n/en.js?v=a6947edd2e", "i18n/fr.js?v=bc2eaf0439", "i18n/es.js?v=4a55e282a7", "i18n/de.js?v=b7561c4f9f", "i18n/it.js?v=ef071781f1", "i18n/pt.js?v=d97a833cc1", "i18n/ru.js?v=e3887ece75", "i18n/zh.js?v=75778f69ab", "i18n/ar.js?v=0b347b6b25", "i18n/hi.js?v=cbe7d33923", "i18n/tr.js?v=b4a17ad2c1", "i18n/id.js?v=4d70d87624", "i18n/ja.js?v=f8b3791df4", "welcome.jpg?v=10962bab20", "welcome-tall.jpg?v=702ed06528", "maker.jpg?v=e8401e3f08"].map(u => new URL(u, location).href));
+const KEPT = new Set(["fonts/barlowcondensed-3787a5a419.woff2", "fonts/barlowcondensed-3ce6b38d56.woff2", "fonts/barlowcondensed-3e91132781.woff2", "fonts/barlowcondensed-41897978bd.woff2", "fonts/barlowcondensed-59b4810062.woff2", "fonts/barlowcondensed-62bb43f8f7.woff2", "fonts/barlowcondensed-6c554f2dec.woff2", "fonts/barlowcondensed-6ed202b930.woff2", "fonts/barlowcondensed-9d351bd922.woff2", "fonts/fpt-arrows-6832d237cb.ttf", "fonts/fraunces-5847b622f5.woff2", "fonts/fraunces-7e74484902.woff2", "fonts/fraunces-e9521563d0.woff2", "fonts/inter-1be3448e29.woff2", "fonts/inter-3100e775e8.woff2", "fonts/inter-34b9c504ca.woff2", "fonts/inter-5c66f9e07e.woff2", "fonts/inter-6e9e020a25.woff2", "fonts/inter-71d5ee93cc.woff2", "fonts/inter-ca15706333.woff2", "fonts/orbitron-c25a9f9da5.woff2", "fonts/pressstart2p-3c7df3a15e.woff2", "fonts/pressstart2p-954380ff6f.woff2", "fonts/pressstart2p-afec86997f.woff2", "fonts/pressstart2p-c2a20dcb95.woff2", "fonts/pressstart2p-fb54a8f8c2.woff2", "i18n/en.js?v=39e9ce3ead", "i18n/fr.js?v=c3d3ca538c", "i18n/es.js?v=b0477ec62e", "i18n/de.js?v=ed9097781d", "i18n/it.js?v=ccbb9f5960", "i18n/pt.js?v=35ed56d9f8", "i18n/ru.js?v=2f65987f4b", "i18n/zh.js?v=7770f8fa63", "i18n/ar.js?v=f9522446a4", "i18n/hi.js?v=53d2c0c81d", "i18n/tr.js?v=5126868427", "i18n/id.js?v=83169c1896", "i18n/ja.js?v=c037c3a42d", "welcome.jpg?v=10962bab20", "welcome-tall.jpg?v=702ed06528", "maker.jpg?v=e8401e3f08"].map(u => new URL(u, location).href));
 const HOME = new URL("./", location).pathname;
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "no-cache" })))).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil((async () => {
-  for (const k of await caches.keys()) if (k !== CACHE && k !== FILES) await caches.delete(k);
+  for (const k of await caches.keys()) if (k !== CACHE && k !== FILES && k !== "fpt-rest") await caches.delete(k);
   const files = await caches.open(FILES);
   for (const r of await files.keys()) if (!KEPT.has(r.url)) await files.delete(r);
   await self.clients.claim();
+})()); });
+// The end of a rest on an iPhone (src/js/rest-push.js, supabase/functions/push). Every push must show something, or iOS withdraws the permission.
+// The text is the one the app put ready on this device, in its own language.
+self.addEventListener("push", e => { e.waitUntil((async () => {
+  let t = {};
+  try { t = await (await (await caches.open("fpt-rest")).match("rest-note")).json(); } catch {}
+  await self.registration.showNotification(t.title || "FPT", { body: t.body || "⏱ 0:00", tag: "fpt-rest", renotify: true, icon: "icon-192.png", badge: "icon-192.png" });
 })()); });
 self.addEventListener("notificationclick", e => {
   // a button of the training notification (set done, +30 s): hand it to the open app without bringing it forward

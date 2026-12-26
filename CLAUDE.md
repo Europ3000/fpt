@@ -36,7 +36,7 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
   an iPhone draws its own so small that you hardly see them. A new sign of that kind: add it there.
 - iPhone: the sound stops ("interrupted") when another app comes in front; `beep` switches it on again first (`tests/beep.test.js`). Tested on an iPhone 14 (iOS 27)
   on 2026-12-26, in Safari and from the home screen. From the home screen iOS freezes the page as soon as you leave it: the rest notification then only came
-  when FPT was opened again, so `tickRest` stays silent when the rest ended more than 5 s ago. In time would need web push from a server, or the native app.
+  when FPT was opened again, so `tickRest` stays silent when the rest ended more than 5 s ago. In time goes through web push, see below.
 - Install as an app: Chrome/Edge/Samsung Internet (Android, Windows, macOS, Linux, ChromeOS) via the
   Installeren button in Instellingen (`beforeinstallprompt`); iPhone/iPad via Safari → Zet op beginscherm;
   Mac Safari via Archief → Voeg toe aan Dock. On PC the column is 720 px wide and the mouse wheel scrolls
@@ -180,7 +180,14 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
   untouched (so importing twice adds nothing). The JEFIT reader is written from the documented format, not tested
   with a real export.
 - Training → Opties → Melding na je rust (`ppl.restNote`, per device): `restNotify` shows a notification through the service
-  worker when the rest ends while the page is hidden. No server push: a frozen page (iOS, screen locked) stays silent.
+  worker when the rest ends while the page is hidden. A frozen page stays silent, so an iPhone gets it from a server.
+- Rest notification on iPhone (`src/js/rest-push.js`, only iOS from the home screen, no login): `pushPlan(end)` tells the Edge Function
+  `supabase/functions/push` the push address and the end (0 = Stop); one request at a time, the latest wish wins. `supabase/push.sql`: table `fpt_push`
+  and a pg_cron job every 10 s that calls the function (`due`) only when a rest ends within 15 s; the function waits the last seconds and sends only if
+  it could still delete the row with that same end. (Free plan: a function lives 150 s at most, so it cannot wait out a whole rest.) The text never leaves the
+  device: cache `fpt-rest`, read by the `push` handler in `sw.js` (`build.py`), which must always show something or iOS withdraws the permission.
+  Secrets `VAPID_PUBLIC`/`VAPID_PRIVATE` from `node src/tools/vapid_keys.mjs`; "Verify JWT" off. Until the function answers, `restHelp` says it cannot be done.
+  `index.ts` holds plain JavaScript without imports: `tests/push.test.js` runs it. Not tried on a real iPhone or a real database yet (2026-12-26).
 - `renderHeat`: one square per day of the past year above the calendar (Planning).
 - Weekplanning → Vast schema per dag (`prefs.weekMap = {n, start, s}`): per weekday a scheme day (`"ppl:0"`), the next day
   of a scheme (`"core:n"`) or the next training (`"*"`), in a cycle of 1–4 weeks (`start` = Monday of week 1, `wmWeek`).

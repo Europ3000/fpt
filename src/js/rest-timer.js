@@ -46,7 +46,7 @@ function tickRest(){
   const left = Math.ceil((restEnd - Date.now()) / 1000);
   if (left > 0){
     $("restTime").textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0"); updateRestChips();
-    if (left <= 1 && !document.hidden) restUnplan();   // you are looking at it: the beep is enough
+    if (left <= (NATIVE ? 1 : 3) && !document.hidden) restUnplan();   // you are looking at it: the beep is enough (the server needs a moment to hear it)
     return;
   }
   clearInterval(restTimer); restTimer = null;
@@ -63,7 +63,7 @@ function tickRest(){
   watchPush();
 }
 // A notification when the rest is over while FPT is in the background (another app in front). The page has to stay
-// alive for it: there is no server push, so a phone that freezes the page (iOS with the screen locked) stays silent.
+// alive for it; an iPhone freezes it, so there the message comes from a server (rest-push.js).
 const canNotify = () => "Notification" in window && "serviceWorker" in navigator;
 const restNoteOn = () => lsGet("ppl.restNote", false) && (NATIVE ? restNoteOk : canNotify() && Notification.permission === "granted");
 // The native app hands the notification to the phone at the start of the rest, set for the second it ends: it then
@@ -82,7 +82,8 @@ async function nativeNoteState(){
 }
 function restPlan(){
   if (watchOn()) return watchPush();
-  if (!NATIVE || !restNoteOn() || restEnd - Date.now() < 1500) return;
+  if (!NATIVE) return void pushPlan(restEnd);
+  if (!restNoteOn() || restEnd - Date.now() < 1500) return;
   restPlanned = true;
   // the same id again (a new rest, +30 s) replaces the one that was waiting
   capCall("LocalNotifications", "schedule", { notifications: [{ id: REST_NOTE_ID, title: tr("Rust voorbij"), body: tr("Tijd voor je volgende set") + (restName ? " · " + restName : ""),
@@ -90,12 +91,13 @@ function restPlan(){
     ...(NATIVE_OS === "android" ? { channelId: REST_CHANNEL } : {}) }] }).catch(() => {});
 }
 function restUnplan(){
-  if (!NATIVE || !restPlanned) return;
+  if (!NATIVE) return void pushPlan(0);
+  if (!restPlanned) return;
   restPlanned = false; watchSig = watchSig && "?";
   capCall("LocalNotifications", "cancel", { notifications: [{ id: REST_NOTE_ID }] }).catch(() => {});
 }
 function restNotify(){
-  if (NATIVE || !document.hidden || !restNoteOn() || watchOn()) return;
+  if (NATIVE || !document.hidden || !restNoteOn() || watchOn() || (pushCan() && pushHas === restEnd)) return;
   const body = tr("Tijd voor je volgende set") + (restName ? " · " + restName : "");
   navigator.serviceWorker.ready.then(r => r.showNotification(tr("Rust voorbij"), { body, tag: "fpt-rest", renotify: true, icon: "icon-192.png", badge: "icon-192.png", vibrate: [200, 100, 200] })).catch(() => {});
 }
@@ -126,9 +128,11 @@ async function setRestNote(on, watch){
     let ok = Notification.permission;
     if (ok === "default") try { ok = await Notification.requestPermission(); } catch {}
     if (ok !== "granted") return void toast("Meldingen staan uit voor FPT. Zet ze aan in de instellingen van je browser of telefoon.");
+    if (pushCan()) try { await pushSetup(); } catch { toast("De melding klaarzetten lukt nu niet. Kijk of je internet hebt en probeer het opnieuw."); }
     if (watch && !(Notification.maxActions > 0)) return void toast("Deze browser toont geen knoppen in een melding. Gebruik Chrome op Android.");
   }
   save();
+  if (!on && pushCan()) pushOff();
 }
 function stopRest(){
   restUnplan(); clearRestNote();
@@ -172,7 +176,7 @@ async function keepAwake(){
   } catch {}
 }
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState !== "visible") return;
+  if (document.visibilityState !== "visible"){ if (!NATIVE && restTimer) pushPlan(restEnd); return; }   // left in the last seconds, when it was already called off
   if (autoCloseWorkout()){ stopRest(); render(); toast("Je vorige training werd automatisch afgesloten."); }
   if (training) keepAwake();
   if (audioCtx && audioCtx.state !== "running") try { audioCtx.resume().catch(() => {}); } catch {}

@@ -14,6 +14,7 @@ function nativeUrl(url){
     if (sbSession && sbSession.access_token !== was) connectStore();
   } else if (/^#(share|event|move|chal|own)=/.test(u.hash)){ location.hash = u.hash; location.reload(); }
 }
+if (!NATIVE && STANDALONE && isIos()){ restHelp(); pushConfig().then(() => { if (pushCan() && restNoteOn()) return pushSetup(); }).catch(() => {}); }
 if (NATIVE){
   document.documentElement.classList.add("native", "native-" + NATIVE_OS);
   $("restNoteHelp").textContent = "Tijdens je training blijft het scherm vanzelf aan en trilt je telefoon als de rusttijd om is. Met de melding weet je het ook als FPT op de achtergrond staat of je scherm uit is.";

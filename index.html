@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6rbJRIdP2mVltgNyveaH9rfsbE2I86g3iCZP5TZXldI=' 'sha256-hdjna11Gt9ziTM4BTz1Ixmo9pU2s/kgDlRaQorqB+O0=' 'sha256-Bb1gD8JxC5yRKM8QpiLt5ThVu86s9uJl4A9YG5v6eSQ='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6rbJRIdP2mVltgNyveaH9rfsbE2I86g3iCZP5TZXldI=' 'sha256-NQ+BSJTnVvPYoY0WbgdMOVB/sWVgTF2995X+rkc0PM8=' 'sha256-TLdgbitrS/hTLlHDr95iNECh/1kabKuvHCdqmygps5o='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=5f525cf557">
+<link rel="preload" as="script" href="app.js?v=f981c8ddbf">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi", "tr", "id", "ja"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=a6947edd2e", "fr": "i18n/fr.js?v=bc2eaf0439", "es": "i18n/es.js?v=4a55e282a7", "de": "i18n/de.js?v=b7561c4f9f", "it": "i18n/it.js?v=ef071781f1", "pt": "i18n/pt.js?v=d97a833cc1", "ru": "i18n/ru.js?v=e3887ece75", "zh": "i18n/zh.js?v=75778f69ab", "ar": "i18n/ar.js?v=0b347b6b25", "hi": "i18n/hi.js?v=cbe7d33923", "tr": "i18n/tr.js?v=b4a17ad2c1", "id": "i18n/id.js?v=4d70d87624", "ja": "i18n/ja.js?v=f8b3791df4"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=39e9ce3ead", "fr": "i18n/fr.js?v=c3d3ca538c", "es": "i18n/es.js?v=b0477ec62e", "de": "i18n/de.js?v=ed9097781d", "it": "i18n/it.js?v=ccbb9f5960", "pt": "i18n/pt.js?v=35ed56d9f8", "ru": "i18n/ru.js?v=2f65987f4b", "zh": "i18n/zh.js?v=7770f8fa63", "ar": "i18n/ar.js?v=f9522446a4", "hi": "i18n/hi.js?v=53d2c0c81d", "tr": "i18n/tr.js?v=5126868427", "id": "i18n/id.js?v=83169c1896", "ja": "i18n/ja.js?v=c037c3a42d"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -2668,7 +2668,7 @@ h1,h2,h3{overflow-wrap:anywhere}
       <button class="dm-fold" id="restToggle" type="button" aria-expanded="false" aria-controls="dayRest"><span aria-hidden="true">◷</span> <span>Melding na je rust</span></button>
       <div class="dm-box" id="dayRest" hidden>
         <div class="seg" id="segRestNote"><button type="button" data-v="off">Uit</button><button type="button" data-v="on">Telefoon</button><button type="button" data-v="watch">+ Horloge</button></div>
-        <p class="note" id="restNoteHelp">Tijdens je training blijft je scherm aan en trilt of piept je telefoon na de rust. Met de melding weet je het ook als je een andere app open hebt. Op iPhone en iPad kan dat niet: iOS zet FPT stil zodra je het verlaat. Laat FPT daar open, dan hoor je de piep.</p>
+        <p class="note" id="restNoteHelp">Tijdens je training blijft je scherm aan en trilt of piept je telefoon na de rust. Met de melding weet je het ook als je een andere app open hebt.</p>
         <p class="note" id="watchHelp">+ Horloge: de melding toont tot wanneer je rust en wat je volgende set is, met een knop om die af te vinken. Ze komt ook op je Wear OS-horloge als dat de meldingen van je telefoon toont. Werkt in Chrome op Android, zolang FPT open blijft.</p>
         <p class="note">Geldt voor al je trainingen op dit toestel.</p>
       </div>
@@ -2896,6 +2896,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=5f525cf557"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=f981c8ddbf"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>
