@@ -1,0 +1,48 @@
+# Runs the tests and checks that the built files belong to the source. Reads only; publishing is GitHub Pages' own job.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: npm test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm test
+
+  build:
+    name: Gebouwde bestanden horen bij de bron
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: pip install pillow==12.1.0
+      - run: python src/tools/i18n_build.py src/training-log.html src/i18n
+      - run: python src/build.py
+      # Only these: sw.js holds the time of the build and the icons are redrawn by Pillow.
+      - name: Vergelijken
+        run: |
+          files="app.js i18n src/i18n/i18n-data.js"
+          new=$(git ls-files --others --exclude-standard -- $files)
+          if [ -n "$new" ] || ! git diff --exit-code --ignore-space-at-eol --stat -- $files; then
+            echo "::error::Gebouwde bestanden lopen achter op de bron. Draai src/tools/i18n_build.py en src/build.py en commit het resultaat. $new"
+            exit 1
+          fi
