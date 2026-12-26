@@ -78,3 +78,75 @@ test("een beeld van net voor de start tekent gewoon het begin", async () => {
     try { demoLast = -1e9; demoTick(80); } catch(e){} demoPose = real; demoLive.clear(); return got; })()`);
   assert.deepEqual([...got], [0]);
 });
+
+// ---------- is the exercise done the way its name and description say? ----------
+const all = `const frames = (pat, n) => { const T = pat.fn ? pat.period : (pat.loop ? pat.tm : pat.tm.slice(0, 2)).reduce((a, b) => a + b + .3, 0); return Array.from({ length: n }, (_, i) => demoPose(pat, i / n * T).P); };`;
+
+test("elke oefening heeft een eigen animatie, geen gok op haar naam", async () => {
+  const { ev } = await loadApp();
+  assert.equal(ev(`Object.keys(NL).filter(n => !BREATH[n] && !DEMOS[DEMO_OF[n]]).join(", ")`), "");
+});
+
+test("eenarmige oefeningen worden met één arm gedaan", async () => {
+  const { ev } = await loadApp();
+  const bad = ev(`(() => { ${all} const out = [];
+    for (const n of Object.keys(NL).filter(n => /one-arm|single-arm/i.test(n))){ const p = DEMOS[DEMO_OF[n]];
+      if (!p.one) out.push(n + ": niet eenarmig");
+      const W = frames(p, 20).map(P => dmSolve(P, !!p.front)), span = k => Math.max(...W.map(J => Math.hypot(J[k][0] - W[0][k][0], J[k][1] - W[0][k][1])));
+      if (span("W2") > span("W1") / 3) out.push(n + ": de andere hand doet mee"); }
+    return out.join("\\n"); })()`);
+  assert.equal(bad, "");
+});
+
+test("het gewicht in beeld past bij de naam", async () => {
+  const { ev } = await loadApp();
+  const bad = ev(`(() => { const out = [];
+    for (const n of Object.keys(NL)){ const p = DEMOS[DEMO_OF[n]]; if (!p || p.draw) continue;
+      const s = demoSvg(p, demoPose(p, .4).P), has = c => s.includes("dm-" + c), kine = KINE_EX.some(k => k[0] === n);
+      if (/dumbbell|hammer curl/i.test(n) && !/rope/i.test(n) && !has("iron")) out.push(n + ": geen dumbbell");
+      if (/barbell|bench press$|deadlift$|back squat|front squat/i.test(n) && !/dumbbell|single|romanian/i.test(n) && !has("plate")) out.push(n + ": geen halter");
+      if (/cable|pulldown|pushdown/i.test(n) && !has("cable")) out.push(n + ": geen kabel");
+      if (/^band /i.test(n) && !kine && !has("band")) out.push(n + ": geen elastiek");
+      if (/^band |cable|machine|push-up|bodyweight/i.test(n) && !/smith/i.test(n) && has("iron")) out.push(n + ": een dumbbell die er niet hoort"); }
+    return out.join("\\n"); })()`);
+  assert.equal(bad, "");
+});
+
+test("beenpers: de slede schuift langs haar rails en kantelt nooit", async () => {
+  const { ev } = await loadApp();
+  const J = JSON.parse(ev(`(() => { ${all} return JSON.stringify(frames(DEMOS.legPress, 40).map(P => { const J = dmSolve(P, false); return { a: J.A1, d: dmAng(J.A1, J.T1) }; })); })()`));
+  J.forEach(j => {
+    assert.ok(Math.abs(j.d - J[0].d) < .5, "voet draait: " + (j.d - J[0].d));
+    assert.ok(Math.abs((j.a[0] + j.a[1]) - (J[0].a[0] + J[0].a[1])) < .5, "voet wijkt van de rails af");   // rails at 45 degrees: x + y stays the same
+  });
+});
+
+test("armen met diepte verspringen niet en houden hun lengte", async () => {
+  const { ev } = await loadApp();
+  const bad = ev(`(() => { ${all} const out = new Set();
+    for (const [key, p] of Object.entries(DEMOS)){ if (!p.front || p.draw) continue; const F = frames(p, 90).map(P => dmSolve(P, true)); if (!F[0].D) continue;
+      F.forEach((J, i) => { const N = F[(i + 1) % F.length];
+        ["1", "2"].forEach(n => { if (J.D["W" + n] === undefined) return; const D = J.D, z = D["S" + n] || 0;
+          const ua = Math.hypot(J["E" + n][0] - J["S" + n][0], J["E" + n][1] - J["S" + n][1], D["E" + n] - z), fa = Math.hypot(J["W" + n][0] - J["E" + n][0], J["W" + n][1] - J["E" + n][1], D["W" + n] - D["E" + n]);
+          if (Math.abs(ua - DM_LEN.ua) > .3 || Math.abs(fa - DM_LEN.fa) > .3) out.add(key + ": lengte " + ua.toFixed(1) + " " + fa.toFixed(1));
+          ["E", "W"].forEach(k => { const d = Math.hypot(N[k + n][0] - J[k + n][0], N[k + n][1] - J[k + n][1]); if (d > 6) out.add(key + ": sprong " + k + n + " " + d.toFixed(1)); }); }); }); }
+    return [...out].join("\\n"); })()`);
+  assert.equal(bad, "");
+});
+
+test("hoofd, handen en voeten blijven in beeld", async () => {
+  const { ev } = await loadApp();
+  const bad = ev(`(() => { ${all} const out = new Set(); dmBody = { f: false, w: 1, k: 1 };
+    for (const [key, p] of Object.entries(DEMOS)){ if (p.draw || p.vb && !p.lie && !p.plan) continue;
+      let vb = ""; demoFit({ pat: p, svg: { setAttribute: (a, v) => vb = v } }); const [x, y, w, h] = vb.split(" ").map(Number);
+      frames(p, 16).forEach(P => { const J = dmTilt(dmSolve(P, !!p.front), dmView(p, dmMuscles("", p))); ["head", "W1", "W2", "A1", "A2"].forEach(k => { let q = J[k]; if (p.lie) q = [q[1] + 20, 173 - q[0]];
+        if (q[0] < x + 1 || q[0] > x + w - 1 || q[1] < y + 2 || q[1] > y + h - 1) out.add(key + ": " + k + " " + q.map(Math.round)); }); }); }
+    return [...out].join("\\n"); })()`);
+  assert.equal(bad, "");
+});
+
+test("tenen optrekken gaat omhoog, touwtjespringen onder de voeten door", async () => {
+  const { ev } = await loadApp();
+  assert.ok(ev(`(() => { const p = DEMOS.tibRaise, y = i => dmSolve(dmTween(p, i, i, 0), false).T1[1]; return y(1) < y(0) - 3; })()`));
+  assert.ok(ev(`(() => { const f = DEMOS.rope.fn, top = f(.5), low = f(0); return top.rp === .5 && top.y < low.y - 3; })()`));   // half way round the rope is under you, and then you are off the floor
+});

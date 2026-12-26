@@ -307,14 +307,21 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
 
 - An SVG figure per movement pattern, drawn anew for every frame. `demo-figure.js` solves the pose (`dmSolve`: angles or hand/foot targets with
   two-bone IK) and draws the body with depth and light; `demo-gear.js` holds the room, floor shadows and all equipment (`DG`); `demo-poses.js`
-  the patterns (`DEMOS`) and which exercise uses which (`DEMO_OF`); `demo-kine.js` the rehab ones and close-ups; `demo-runtime.js` timing and playback.
+  the patterns (`DEMOS`) and which exercise uses which (`DEMO_OF`); `demo-kine.js` the rehab ones and close-ups; `demo-gym.js` the same movements with their own gear
+  (one arm, bands, cables, machines) and, at its end, which exercise uses them; `demo-runtime.js` timing and playback.
   In a folded `<details>` an animation is only drawn once it opens (`mountDemo`): that made `render()` about 15 times faster.
 - Depth is oblique: `dmZ(p, z)` shifts a point `z` units back (z < 0 = towards you). `az: 1/-1` on a pattern = seen a bit from the front/from behind.
   Walking and running are gait tables with IK (`dmGait`), a foot that steps is `dmStep`, a hop `dmHop`. Pose keys: top of `demo-figure.js`.
 - Hands are a small 3D model (`dmHand3`: palm, four fingers, thumb), turned by the forearm. How a pattern holds its gear: `sup` (palms up), `side` (thumbs up),
   `turn` (how far a dumbbell is turned), `ax` (direction per hand), `flat` (palms on a bench), `hang` (a dumbbell under the palms), set at the end of `DEMOS`.
   A closed hand is drawn over what it holds; an arm stretched overhead, or under the head when lying on the side, is drawn behind the head.
-- `tests/demo.test.js` plays every pattern and fails on joints beyond their range, hands or feet that do not reach their target, limbs through the floor
+- Seen from the front, arms can have depth: `hz` (0 = out to the side, 90 = straight at you) with `hb` (bent elbow), or `h3`/`h32` (hands as [x, y, in front]),
+  `yw` turns the shoulders. `J.D` keeps that depth, `arm3` draws the arm as one swept shape, so nothing jumps between long and end-on.
+- Gear follows what it does in the gym: a sled keeps its direction on its rails (same `fd` in every pose = the foot never turns), the arm of a machine turns in
+  its pivot (`dmLever`, `dmDeck`, `dmLegArm`), a plate on a bar seen from the side is `DG.disc`. `one` = one arm works, `hi` = how high the gear reaches
+  (frame), `avoid` = where the arrow may not come, `vb` = a frame of its own. The figure wears running shoes (`shoe`).
+- `tests/demo.test.js` also checks what an exercise is called: its gear, one arm, a pattern of its own (no guess), everything inside the frame.
+  It plays every pattern and fails on joints beyond their range, hands or feet that do not reach their target, limbs through the floor
   and jerks. A new pattern must pass it; `OUT_OF_PLANE` is only for limbs that turn out of the plane of the picture.
 
 ## Translations

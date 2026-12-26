@@ -38,6 +38,9 @@ const DG = {
     const head = s => { const o = dmPoly(dmHull(hex(s * 3.2, 3.8).concat(hex(s * 3.8, 4.4), hex(s * 6.9, 4.4), hex(s * 7.6, 3.6))), "dm-iron"), c = at(s * 5.4, 0, 0), v = dmDir(dmAng(at(0, 0, 0), at(5, 0, .01)) + 90), n = v[0] * dmLamp[0] + v[1] * dmLamp[1] > 0 ? v : [-v[0], -v[1]];
       const f = Math.sign(U[2]) === s || !U[2] ? s * 7.6 : s * 3.2; return o + dmFillPath(o, dmGrad(c, n, 4.8)) + dmPoly(hex(f, 3.6), "dm-facet") + (Math.abs(U[2]) > .45 && f === s * 7.6 ? dmFillPath(dmPoly(hex(f, 3.6), ""), 'fill="#fff" opacity=".09"') : ""); };
     const w = U[2] > 0 ? 1 : -1; return [head(-w) + DG.rod(at(-4, 0, 0), at(4, 0, 0), 1.7), head(w)]; },
+  // a plate on a bar along angle a: you see its edge and a bit of the side
+  disc: (p, a, r = 10, w = 3.2) => { const v = dmDir(a), n = dmDir(a + 90), D = dmDepth, el = (o, R) => Array.from({ length: 28 }, (_, i) => { const t = i * Math.PI / 14, y = R * Math.sin(t), z = R * Math.cos(t); return [p[0] + v[0] * o + n[0] * y + D[0] * z, p[1] + v[1] * o + n[1] * y + D[1] * z]; });
+    const s = v[0] * D[0] + v[1] * D[1] > 0 ? w / 2 : -w / 2, b = dmPoly(dmHull(el(-w / 2, r).concat(el(w / 2, r))), "dm-plate-e"), f = dmPoly(el(s, r), "dm-plate"); return b + dmFillPath(b, dmGrad(p, n, r)) + f + dmFillPath(f, dmGrad(p, n, r)) + dmPoly(el(s, r * .4), "dm-groove"); },
   // a kettlebell hanging from the hand along angle a
   kb: (p, a = 90) => { const v = dmDir(a), n = dmDir(a + 90), c = dmAdd(p, v, 8.6), q = (x, y) => dmAdd(dmAdd(p, n, x), v, y);
     const o = dmSmooth([q(-3.2, 4.4), q(-5.9, 7.6), q(-5.4, 12), q(-2.8, 14), q(2.8, 14), q(5.4, 12), q(5.9, 7.6), q(3.2, 4.4)], "dm-iron");
@@ -52,6 +55,12 @@ const DG = {
     return DG.rod([x1 - 8, y], [x2 + 8, y], 1.9) + pl(x1 - 3.9, r * .82) + pl(x1, r) + pl(x2 + 3.9, r * .82) + pl(x2, r) + pl(x1 + 2.6, 2, 1.8) + pl(x2 - 2.6, 2, 1.8); },
   sleeve: p => dmCirc(p, 1.5, "dm-sleeve"),
   handle: p => dmCirc(p, 2.5, "dm-handle") + dmFillPath(dmCirc(p, 2.5, ""), dmBallGrad(p, 2.5)),
+  // a D-handle on a cable: the grip in the hand (u: the way it runs), two straps and the ring they hang from
+  dgrip: (p, to, u = [0, -1]) => { const a = dmAdd(p, u, 3.6), b = dmAdd(p, u, -3.6), r = dmAdd(p, dmDir(dmAng(p, to)), 8.5); return `<path d="M${dmPt(a)}L${dmPt(r)}L${dmPt(b)}" class="dm-strap"/>` + dmCirc(r, 1, "dm-hub") + DG.rod(a, b, 2.3); },
+  // an elastic band through a few points
+  band: (...p) => `<path d="M${p.map(dmPt).join("L")}" class="dm-band"/>`,
+  // a padded roller across both legs
+  roller: (p, r = 3.3, zw = 9) => { const a = dmZ(p, zw), b = dmZ(p, -zw), o = dmLimb(a, b, r, r, "dm-pad", 1), c = dmCirc(b, dmF(r), "dm-pad"); return o + dmFillPath(o, dmGrad(p, [0, 1], r)) + c + dmFillPath(c, dmBallGrad(b, r)) + dmCirc(b, 1, "dm-hub"); },
   // a grip that runs from one hand to the other
   grip: (a, b, over = 3, w = 2.6) => { const v = dmDir(dmAng(b, a)); return DG.rod(dmAdd(a, v, over), dmAdd(b, v, -over), w); },
   wheel: (p, r = 3.6) => dmCirc(p, r, "dm-pulley") + dmFillPath(dmCirc(p, r, ""), dmBallGrad(p, r)) + dmCirc(p, dmF(r * .62), "dm-groove") + dmCirc(p, dmF(r * .22), "dm-hub"),
