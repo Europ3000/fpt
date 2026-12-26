@@ -362,6 +362,12 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
 - `python src/tools/extract_strings.py src/training-log.html out.txt` lists every text run in the app (page and js/),
   to find new strings that still need a line in a `.tsv` file.
 
+## Voorbeeld bij een gedeelde link
+
+- `build.py` zet de `og:`-tags, `twitter:card` en de canonical in de head, en schrijft `robots.txt` en `sitemap.xml` (een nieuwe
+  openbare pagina ook daarin zetten). Alle deellinks (`#…`) krijgen hetzelfde voorbeeld.
+- Het plaatje `src/img/share.jpg` (1200×630) komt van `py src/tools/make_share_image.py`; de build kopieert het naar de root, met hash in de URL.
+
 ## Icons
 
 `src/tools/make_icons.py OUTDIR` draws the round badge (uses the Cooper Black font from Windows;

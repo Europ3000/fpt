@@ -104,6 +104,21 @@ csp = "; ".join([
     "form-action 'none'",
 ])
 
+# The preview of a link in WhatsApp, Instagram, Facebook etc. (tools/make_share_image.py draws the picture). Those apps
+# read no script and ignore the #… of a share link, so one preview serves every link.
+SITE = f"https://{DOMAIN}/" if DOMAIN else "https://europ3000.github.io/fpt/"
+TITLE = "Fitness Progress Tracker"
+DESCRIPTION = "Fitness Progress Tracker: schema's, voorstellen voor gewicht en reps, rusttimer en je vooruitgang."
+share = (ROOT / "img" / "share.jpg").read_bytes()
+(OUT / "share.jpg").write_bytes(share)
+share_w, share_h = Image.open(ROOT / "img" / "share.jpg").size
+share_url = f"{SITE}share.jpg?v={hashlib.sha256(share).hexdigest()[:10]}"
+share_alt = f"{TITLE}: twee sporters geven elkaar een high five op de looppiste, met het FPT-logo."
+social = "\n".join([f'<link rel="canonical" href="{SITE}">'] + [f'<meta property="og:{k}" content="{v}">' for k, v in [
+    ("type", "website"), ("site_name", TITLE), ("title", TITLE), ("description", DESCRIPTION), ("url", SITE),
+    ("image", share_url), ("image:type", "image/jpeg"), ("image:width", share_w), ("image:height", share_h), ("image:alt", share_alt)]]
+    + ['<meta name="twitter:card" content="summary_large_image">'])
+
 html = f"""<!doctype html>
 <html lang="nl">
 <head>
@@ -113,7 +128,8 @@ html = f"""<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
 <meta name="format-detection" content="telephone=no">
-<meta name="description" content="Fitness Progress Tracker: schema's, voorstellen voor gewicht en reps, rusttimer en je vooruitgang.">
+<meta name="description" content="{DESCRIPTION}">
+{social}
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -210,6 +226,11 @@ shutil.copyfile(ROOT / "terms.html", OUT / "terms.html")
 shutil.copyfile(ROOT / "delete-account.html", OUT / "delete-account.html")
 # Instructions for the closed test on Google Play (sent to testers as one link).
 shutil.copyfile(ROOT / "testen.html", OUT / "testen.html")
+
+# For search engines: everything that is published may be read.
+(OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n", encoding="utf-8")
+pages = "".join(f"  <url><loc>{SITE}{p}</loc></url>\n" for p in ("", "privacy.html", "terms.html", "delete-account.html"))
+(OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + pages + "</urlset>\n", encoding="utf-8")
 
 # Own domain for GitHub Pages; the Play Store check (Digital Asset Links) must sit at the root of that domain.
 if DOMAIN: (OUT / "CNAME").write_text(DOMAIN + "\n", encoding="utf-8")
