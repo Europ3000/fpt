@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6rbJRIdP2mVltgNyveaH9rfsbE2I86g3iCZP5TZXldI=' 'sha256-HZZmc83qNH7OSWzkX+VRlEBqSCf3EjaIk90XC30qa/0=' 'sha256-ZfSI3MJcsNxIosPQC8tgTW/bI/9VbW/0znFRUG70iqE='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6rbJRIdP2mVltgNyveaH9rfsbE2I86g3iCZP5TZXldI=' 'sha256-+wHokjCSsH5ddrYygFsSbdtkoJTMGJLwNnNqY9yYHF0=' 'sha256-YTVM6tFnicbliqP4yRuWHKemb0Ui298RnRnoMTRfQb4='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=5a524d4268">
+<link rel="preload" as="script" href="app.js?v=ddbd523370">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi", "tr", "id", "ja"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=222d1da48f", "fr": "i18n/fr.js?v=206af2fede", "es": "i18n/es.js?v=2881242fd7", "de": "i18n/de.js?v=891f6e1b38", "it": "i18n/it.js?v=c0a3003911", "pt": "i18n/pt.js?v=051e4576be", "ru": "i18n/ru.js?v=2441cdcef4", "zh": "i18n/zh.js?v=250c875183", "ar": "i18n/ar.js?v=65c213707c", "hi": "i18n/hi.js?v=abc1448f7b", "tr": "i18n/tr.js?v=1ab9cf1dd4", "id": "i18n/id.js?v=1ed5cd894b", "ja": "i18n/ja.js?v=984dd6eeef"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=638bfa4285", "fr": "i18n/fr.js?v=6ec6647eac", "es": "i18n/es.js?v=fc5d83b3ff", "de": "i18n/de.js?v=7b49f6f545", "it": "i18n/it.js?v=8c6aee0c57", "pt": "i18n/pt.js?v=b886051030", "ru": "i18n/ru.js?v=eac601289e", "zh": "i18n/zh.js?v=831da0a18d", "ar": "i18n/ar.js?v=c92c3c2444", "hi": "i18n/hi.js?v=45c5c5469e", "tr": "i18n/tr.js?v=1f78727ff3", "id": "i18n/id.js?v=c0c7d488de", "ja": "i18n/ja.js?v=af7f3ac1b8"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -965,7 +965,6 @@ body.rest-each #restBar{display:none}
 .warn-t{color:var(--warn)}
 .log-search{display:flex;flex-direction:column;gap:8px}
 .log-search input{font:inherit;font-size:1rem;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:9px 10px}
-.log-search .seg{align-self:flex-start}
 .cal-add{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
 .cal-add label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:600;color:var(--muted)}
 .cal-add input,.cal-add select{font:inherit;font-size:1rem;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px}
@@ -1808,6 +1807,8 @@ body.kb-open .sheet{padding-bottom:calc(12px + var(--kb-h,0px))}
   background:var(--ink);color:var(--paper);padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;
   transition:opacity .2s,transform .2s;text-align:center}
 .toast.show{opacity:1;transform:none}
+/* above an open sheet (31), but behind the tour (30) */
+body:has(.sheet:not([hidden])) .toast{z-index:35}
 .toast.has-undo{pointer-events:auto;display:flex;align-items:center;gap:14px;text-align:left}
 .toast-undo{font:inherit;font-weight:700;color:var(--ember-soft);background:none;border:1.5px solid currentColor;border-radius:9px;padding:6px 10px;cursor:pointer;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.toast{transition:none}}
@@ -2531,7 +2532,7 @@ h1,h2,h3{overflow-wrap:anywhere}
           <div class="counts" id="dayCounts"></div>
           <div class="log-search">
             <input id="logSearch" type="search" autocomplete="off" placeholder="Zoek oefening, dag of cardio" aria-label="Zoek in je trainingen">
-            <div class="seg" id="logFilter"><button type="button" data-v="all" aria-pressed="true">Alles</button><button type="button" data-v="lift" aria-pressed="false">Kracht</button><button type="button" data-v="cardio" aria-pressed="false">Cardio</button></div>
+            <div class="chips pick-cats" id="logFilter" role="group" aria-label="Categorie"></div>
           </div>
           <p class="note" id="logHits"></p>
           <p class="note">Al je uitgevoerde trainingen, per maand. Tik op een training om te zien wat je toen deed; met Aanpassen wijzig je gewicht, herhalingen of cardio, of verwijder je iets.</p>
@@ -2932,6 +2933,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=5a524d4268"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=ddbd523370"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

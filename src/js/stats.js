@@ -166,6 +166,15 @@ $("chartNext").onclick = () => slideChart(chartPos.back - 1);
 $("chartNow").onclick = () => slideChart(0);
 $("chartRange").oninput = e => slideChart(e.target.max - e.target.value);
 
+// Logboek: what a logged day holds of one group of routines (PICK_CATS), or null when nothing. The whole training stays together;
+// only Cardio next to another training shows just the cardio. A routine that no longer exists counts as Schema.
+const logCats = () => new Map(allSchemes().flatMap(s => [s.was, s.name].filter(Boolean).map(n => [n, catOf(s)])));
+function logGroup(day, cat, cats){
+  const cardio = day.cardio || [], own = new Set((day.days || []).map(l => { const n = splitLabel(l)[0]; return cats.has(n) ? cats.get(n) : n === "Cardio" ? "crd" : ""; }));
+  if (own.has(cat)) return { ex: cat === "crd" && own.size > 1 ? {} : day.ex, cardio };
+  const sport = cat !== "crd" ? [] : own.size ? cardio.filter(c => CARDIO_SPORTS.has(c.type)) : cardio;
+  return sport.length ? { ex: {}, cardio: sport } : null;
+}
 function renderStats(){
   const dates = Object.keys(log).sort().reverse();
   $("statsEmpty").hidden = dates.length > 0;
@@ -277,7 +286,8 @@ function renderStats(){
 
   // History: which day when, with the sets inside (filtered by the search box)
   const box = $("logList"); box.innerHTML = "";
-  const q = ($("logSearch").value || "").trim().toLowerCase(), f = logFilter;
+  const q = ($("logSearch").value || "").trim().toLowerCase(), f = logFilter, cats = f === "all" ? null : logCats();
+  $("logFilter").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === f));
   const match = txt => !q || txt.toLowerCase().includes(q) || ((NL[txt] || [""])[0]).toLowerCase().includes(q);
   let hits = 0, monthBody = null, monthKey = "", monthN = 0;
   // Grouped per month: the newest month is open, older months fold (what you open stays open). A folded month is only drawn once you
@@ -285,13 +295,14 @@ function renderStats(){
   let later = [];
   const closeMonth = () => { if (monthBody) monthBody.parentElement.querySelector(".lm-n").textContent = `${monthN} ${monthN === 1 ? "training" : "trainingen"}`; };
   dates.forEach((date, di) => {
-    const s0 = log[date];
+    const s0 = log[date], part = cats ? logGroup(s0, f, cats) : s0;
+    if (!part) return;
     const dayHit = q && s0.days.some(l => l.toLowerCase().includes(q));
     const s = Object.assign({}, s0, {
-      ex: f === "cardio" ? {} : Object.fromEntries(Object.entries(s0.ex).filter(([, e]) => dayHit || match(e.name))),
-      cardio: f === "lift" ? [] : (s0.cardio || []).filter(c => dayHit || match(c.type))
+      ex: Object.fromEntries(Object.entries(part.ex).filter(([, e]) => dayHit || match(e.name))),
+      cardio: (part.cardio || []).filter(c => dayHit || match(c.type))
     });
-    if ((q || f !== "all") && !Object.keys(s.ex).length && !s.cardio.length) return;
+    if (q && !Object.keys(s.ex).length && !s.cardio.length) return;
     hits++;
     if (date.slice(0, 7) !== monthKey){
       closeMonth();

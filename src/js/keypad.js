@@ -111,8 +111,8 @@ $("shareSheet").addEventListener("click", e => { if (e.target.id === "shareSheet
 $("repPrev").onclick = () => shiftReport(-1);
 $("repNext").onclick = () => shiftReport(1);
 $("volGroup").addEventListener("change", renderVolume);
-let logFilter = "all", logSearchTimer;
+let logFilter = "all", logSearchTimer;   // "all" or a group of routines (a key of PICK_CATS)
 const logOpen = new Set(), logMonths = new Map();   // Logboek: trainings and months you opened or closed
 $("logSearch").addEventListener("input", () => { clearTimeout(logSearchTimer); logSearchTimer = setTimeout(renderStats, 150); });
-$("logFilter").onclick = e => { const b = e.target.closest("button"); if (!b) return; logFilter = b.dataset.v;
-  $("logFilter").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); renderStats(); };
+$("logFilter").innerHTML = [["all", "Alles"]].concat(PICK_CATS).map(([k, label]) => `<button type="button" class="chip" data-v="${k}">${esc(label)}</button>`).join("");
+$("logFilter").onclick = e => { const b = e.target.closest("button"); if (!b) return; logFilter = b.dataset.v; renderStats(); };
