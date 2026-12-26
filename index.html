@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6rbJRIdP2mVltgNyveaH9rfsbE2I86g3iCZP5TZXldI=' 'sha256-eMW3NGmSii3EEbQFAoM7TumfXehyXDXuJPj6fK0a0+U=' 'sha256-C8ajXUDQLMx8q7cAD4bXrsEXHr3tq47Y8i/PFW9P2xA='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6rbJRIdP2mVltgNyveaH9rfsbE2I86g3iCZP5TZXldI=' 'sha256-HZZmc83qNH7OSWzkX+VRlEBqSCf3EjaIk90XC30qa/0=' 'sha256-ZfSI3MJcsNxIosPQC8tgTW/bI/9VbW/0znFRUG70iqE='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -16,12 +16,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=93a228d989">
+<link rel="preload" as="script" href="app.js?v=5a524d4268">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi", "tr", "id", "ja"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=0e04b7e7de", "fr": "i18n/fr.js?v=8add2d2433", "es": "i18n/es.js?v=6c5884892b", "de": "i18n/de.js?v=6bbb95c43a", "it": "i18n/it.js?v=b1ee091f31", "pt": "i18n/pt.js?v=84568e5afa", "ru": "i18n/ru.js?v=8d895f41a3", "zh": "i18n/zh.js?v=5781da4759", "ar": "i18n/ar.js?v=224bac7c6a", "hi": "i18n/hi.js?v=319f42e8ca", "tr": "i18n/tr.js?v=c1c7bd37f6", "id": "i18n/id.js?v=628531786b", "ja": "i18n/ja.js?v=cd96f71f22"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=222d1da48f", "fr": "i18n/fr.js?v=206af2fede", "es": "i18n/es.js?v=2881242fd7", "de": "i18n/de.js?v=891f6e1b38", "it": "i18n/it.js?v=c0a3003911", "pt": "i18n/pt.js?v=051e4576be", "ru": "i18n/ru.js?v=2441cdcef4", "zh": "i18n/zh.js?v=250c875183", "ar": "i18n/ar.js?v=65c213707c", "hi": "i18n/hi.js?v=abc1448f7b", "tr": "i18n/tr.js?v=1ab9cf1dd4", "id": "i18n/id.js?v=1ed5cd894b", "ja": "i18n/ja.js?v=984dd6eeef"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -1617,9 +1617,9 @@ body.rest-each #restBar{display:none}
 .trainer-goal{margin:12px 0 0;font-size:.88rem;color:var(--muted)}
 .trainer-goal b{color:var(--ink)}
 .trainer-week{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin-top:10px;color:var(--muted)}
-.trainer-dots{display:flex;gap:5px}
-.trainer-dots i{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--muted)}
-.trainer-dots i.on{background:#15803d;border-color:#15803d}
+.trainer-dots{display:flex;flex-wrap:wrap;gap:5px}
+.trainer-dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--c1)}
+.trainer-dots i.on{background:var(--c1)}
 .trainer-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .trainer-btns .ghost{min-height:44px}
 .trainer-arm{transform-origin:77px 82px}
@@ -1633,6 +1633,29 @@ body.rest-each #restBar{display:none}
 .mascots small{font-size:.72rem;color:var(--muted);overflow-wrap:anywhere;text-align:center}
 @media (prefers-reduced-motion:no-preference){.trainer-fig.hi .trainer-arm{animation:trainer-wave .5s ease-in-out 4 alternate}}
 @keyframes trainer-wave{to{transform:rotate(9deg)}}
+/* "Stel een vraag": the button beside the title, the sheet with question and answer, and his own proposals (js/trainer-ask.js) */
+.trainer-ask{flex:none;max-width:55%;min-height:40px;padding:8px 14px;border:0;border-radius:999px;background:var(--ember);color:var(--on-accent);font:inherit;font-size:.88rem;font-weight:700;line-height:1.15;cursor:pointer}
+.trainer-ask:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+.trainer-fact{margin:12px 0 0;font-size:.9rem}
+.trainer-fact b{color:var(--muted);font-weight:600}
+.ask-idea{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--ember-soft);color:var(--ink)}
+.ask-idea small{display:block;margin-bottom:3px;color:var(--ember);font-weight:700}
+.ask-idea p{margin:0 0 10px;font-size:.93rem;line-height:1.4}
+.ask-idea .trainer-btns{margin-top:0;align-items:center;gap:8px 14px}
+.ask-idea .trainer-btns .reset{min-height:44px;align-self:center}
+.ask-idea .ghost{background:var(--card)}
+.ask-form{display:flex;gap:8px}
+.ask-form input{flex:1;min-width:0;min-height:46px;padding:8px 12px;border:1.5px solid var(--ember);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:1rem}
+.ask-form input:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+.ask-form .save{flex:none;min-height:46px}
+#askOut{margin:4px 0}
+#askOut .trainer-row{align-items:flex-start}
+#askOut .trainer-fig{width:72px;height:76px}
+#askOut .trainer-say::before{top:38px}
+#askOut .trainer-say p+p{margin-top:7px}
+#askOut .trainer-btns>*,.ask-idea>button{min-height:44px;font-size:.92rem}
+.ask-you{width:fit-content;max-width:85%;margin:0 0 10px;margin-inline-start:auto;padding:8px 13px;border-radius:14px;background:var(--ember);color:var(--on-accent);font-size:.93rem;overflow-wrap:anywhere}
+.ask-qs .label{margin:6px 0}
 /* Animated example */
 /* A small gym: a wall lit from above and a floor that runs on under the caption */
 .demo-stage{--dm-wall:color-mix(in srgb,var(--teal-soft) 50%,var(--card));--dm-wall2:color-mix(in srgb,var(--ink) 6%,var(--paper));
@@ -2534,6 +2557,7 @@ h1,h2,h3{overflow-wrap:anywhere}
       <section class="panel mod" data-mod="trainer">
         <div class="mod-head">
           <button class="mod-toggle" type="button" aria-expanded="true"><h2>Je trainer</h2><span class="chev" aria-hidden="true">▾</span></button>
+          <button class="trainer-ask" type="button" id="trainerAskBtn">Stel een vraag</button>
           <span class="mod-order"><button class="mod-order-btn mod-order-toggle" type="button" aria-label="Volgorde aanpassen" title="Volgorde aanpassen"><span aria-hidden="true">⌃</span><span aria-hidden="true">⌄</span></button><button class="mod-order-btn mod-up" type="button" aria-label="Omhoog" title="Omhoog" hidden>▲</button><button class="mod-order-btn mod-down" type="button" aria-label="Omlaag" title="Omlaag" hidden>▼</button></span>
         </div>
         <div class="mod-body" id="trainerBody"></div>
@@ -2797,7 +2821,7 @@ h1,h2,h3{overflow-wrap:anywhere}
           <li><b>Vandaag</b><small>Je volgende training, je week en een tip van de dag.</small></li>
           <li><b>Training</b><small>Hier train je: kies je dag en log je sets.</small></li>
           <li><b>Data</b><small>Grafieken, rapporten, je lichaam en je logboek.</small></li>
-          <li><b>Planning</b><small>Je week, de kalender en je doelen.</small></li>
+          <li><b>Planning</b><small>Je week, de kalender, je doelen en je trainer, aan wie je vragen kan stellen.</small></li>
         </ul>
       </section>
       <section class="wl-slide wl-ex" data-wl="vbpush">
@@ -2832,7 +2856,7 @@ h1,h2,h3{overflow-wrap:anywhere}
         <p class="note wl-private">Je antwoord blijft op dit toestel.</p>
       </section>
       <section class="wl-slide wl-done" data-wl="klaar">
-        <div class="trainer-row"><span data-trainer="yay"></span><div class="trainer-say"><h2>Je week staat klaar</h2><p>Je vindt me terug in Planning. Daar volg ik je week en stuur ik bij als het nodig is.</p></div></div>
+        <div class="trainer-row"><span data-trainer="yay"></span><div class="trainer-say"><h2>Je week staat klaar</h2><p>Je vindt me bovenaan in Planning. Tik daar op Stel een vraag: ik bekijk je cijfers, geef feedback en pas je planning aan als je dat wil.</p></div></div>
         <div class="wd-pick" id="wlDoneWeek" aria-hidden="true"></div>
         <ul class="wl-donelist" id="wlDoneList"></ul>
         <p class="note" id="wlDoneNote"></p>
@@ -2908,6 +2932,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=93a228d989"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=5a524d4268"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

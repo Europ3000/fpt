@@ -276,8 +276,14 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
 - The figure (`trainerSvg(mood)`) asks "Wat brengt je hier?" in the tour (`[data-trainer]` in the slides `kies` and `klaar`) and has the first block of Planning
   (`data-mod="trainer"`). `trainerSay` picks one remark with fixed rules, first match wins: no plan, lighter week, deload (`deloadReason`), two weeks with at most
   60% of the plan done, week complete, missed training, on track. Weeks before the plan or the last answer never count (`trainerSince`).
-- "Mijn doel is veranderd" (`trainerAsk`) = `showWelcome(false, true)`: only `kies` and `klaar`, without the film; only the last button changes the planning (`wlAsk`).
-- `prefs.trainer = {on, at, snooze}`: topics of the answer (never the typed text), its day, "Laat zo" until. `trainerOk()` is the one place for a later paid
+- "Stel een vraag" (`#trainerAskBtn`, the coloured button beside the title; `src/js/trainer-ask.js`, word lists in `trainer-ask-data.js`): a sheet with an input
+  and example questions (`ASK_QS`). `askRead(text)` finds the subject in 14 languages (first match in `ASK_WORDS` wins), `ASK[subject]` answers from your own data and
+  gives buttons that do it in the app (`planDo`, `putGoal`, `deloadSet`, `addTo`), each with Ongedaan maken. Fixed rules on the device: no AI, no server.
+  A new question: a row in `ASK_WORDS`, an answer in `ASK`, a chip in `ASK_QS`. "Mijn doel is veranderd" is now one of the questions (`trainerAsk` =
+  `showWelcome(false, true)`: only `kies` and `klaar`, without the film; only the last button changes the planning, `wlAsk`).
+- The block also shows "Wat ik zie" (`trainerFact`) and "Mijn voorstel" (`trainerIdeas()[0]`; "Niet nu" = three weeks quiet, `prefs.trainer.no[idea]`). The dots
+  (`trainerDots`) are one per training in the colour of its kind: filled = done, open = planned. Tests: `tests/trainer-ask.test.js`.
+- `prefs.trainer = {on, at, snooze, no}`: topics of the answer (never the typed text), its day, "Laat zo" until. `trainerOk()` is the one place for a later paid
   version; whether someone paid must then come from the server, never from `prefs`. Tests: `tests/trainer.test.js`.
 
 ## Hypes: jaaroverzicht en challenge (`src/js/hype.js`)

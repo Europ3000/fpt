@@ -78,6 +78,7 @@ const SUMMARY = [
   ["✅", "Log je sets in een paar seconden", "FPT stelt je volgende gewicht en herhalingen voor. Tik op ✓ en de rusttimer start vanzelf; je kan je sets ook op je horloge afvinken. In Opties zet je opwarmsets, dropsets, supersets, RPE en RIR aan.", "Naar Training", "train"],
   ["🧭", "De juiste oefening, goed uitgevoerd", "Elke oefening heeft een animatie, uitleg en de spiergroepen die je traint. Is het toestel bezet? Dan kies je een gelijkwaardig alternatief.", "Naar de oefeningen", "ex"],
   ["🗓️", "Plan je week", "Kies je trainingsdagen of een vast schema per weekdag, ook in een cyclus van meerdere weken. In de kalender zie je wat je deed en wat komt, met een jaaroverzicht en export naar je agenda.", "Naar Planning", "week"],
+  ["💬", "Vraag het je trainer", "Hij bekijkt je cijfers, zegt wat goed gaat en wat beter kan, en past je planning aan als je dat wil. Tik bovenaan in Planning op Stel een vraag.", "Naar je trainer", "trainer"],
   ["🎯", "Train naar een doel", "Kies je trainingsdoel, een streefgewicht, een prestatie of een loopwedstrijd met een loopschema dat meegroeit. Je ziet hoe ver je staat.", "Doelen bekijken", "goals"],
   ["📈", "Zie wat je bereikt", "Data toont je grafiek per oefening, je krachtniveau, week-, maand- en jaarrapporten, je lichaam en je logboek. Met Meer blokken tonen ook spieren, herstel, balans, voeding en mijlpalen.", "Naar Data", "stats"],
   ["🔄", "Je gegevens blijven van jou", "Zonder account staat alles op je toestel; met een gratis account op al je toestellen. Importeer uit Hevy, Strong, FitNotes of JEFIT, maak een back-up, koppel andere sport-apps en deel met vrienden.", "Naar Instellingen", "settings"]
@@ -85,7 +86,7 @@ const SUMMARY = [
 function openSummary(){
   const sh = $("shareSheet");
   sh.setAttribute("aria-label", "Samenvatting");
-  sh.querySelector(".ss-body").innerHTML = `<h2>Wat doet FPT voor jou?</h2><p class="note">Fitness Progress Tracker in acht punten.</p>
+  sh.querySelector(".ss-body").innerHTML = `<h2>Wat doet FPT voor jou?</h2><p class="note">Fitness Progress Tracker in negen punten.</p>
     <button type="button" class="ghost wide sum-tour" data-tour><span aria-hidden="true">▶ </span>Uitleg opnieuw tonen</button>
     <ol class="sum-list">${SUMMARY.map(([icon, title, text, btn, go], i) => `<li><span class="sum-n" aria-hidden="true">${icon}</span><div><b><span>${i + 1}.</span> ${esc(title)}</b><p>${esc(text)}</p>
       <button type="button" class="ghost-sm sum-go" data-go="${go}">${esc(btn)}</button></div></li>`).join("")}</ol>`;
@@ -95,7 +96,7 @@ function openSummary(){
     sh.hidden = true; $("settingsClose").click();
     const go = b.dataset.go;
     if (go === "settings"){ $("settingsBtn").click(); return; }
-    if (go === "goals" || go === "week"){ showPage("plan"); openTrainMod(go); }
+    if (["goals", "week", "trainer"].includes(go)){ showPage("plan"); openTrainMod(go); }
     else if (go === "plan"){ showPage("train"); openTrainMod("plan"); }
     else if (go === "ex"){ showPage("train"); scrollToExercise(); }
     else { showPage(go); window.scrollTo(0, 0); }

@@ -52,7 +52,7 @@ const WL_MORE = {
   food: { h: "Voeding", p: "Hoeveel calorieën en eiwit passen bij je doel, berekend uit je profiel. Met tips eronder.", shot: "food" },
   milestones: { h: "Mijlpalen", p: "Medailles voor je trainingen en voor je weken op rij. Je verdient ze vanzelf.", shot: "milestones" },
   // Planning
-  trainer: { h: "Je trainer", p: "Je trainer volgt je week en zegt wat er komt. Heb je een ander doel? Tik op Mijn doel is veranderd en je krijgt een nieuwe week.", shot: "trainer", note: "Tijd voor een lichtere week? Dan stelt FPT dat zelf voor in Training." },
+  trainer: { h: "Je trainer", p: "Je trainer volgt je week, zegt wat opvalt en doet een voorstel. Tik op Stel een vraag: hij bekijkt je cijfers, verzet trainingen, zet een doel of maakt een nieuwe week.", shot: "trainer", note: "Tijd voor een lichtere week? Dan stelt FPT dat zelf voor in Training." },
   week: { h: "Weekplanning", shot: "week", li: ["Blader naar een andere week.", "Tik op een dag om te zien wat je deed of wat gepland staat. Eronder kan je de training openen."] },
   vast: { h: "Vast schema per dag", p: "Dit staat onderaan in Weekplanning. Zie je het niet? Tik op Vast schema instellen.", shot: "vast", li: ["Elke week hetzelfde, of een cyclus van 2 tot 4 weken.", "Kies per dag een routine, of rust.", "Zet er een tweede training bij, bv. core na kracht."] },
   agenda: { h: "In de agenda van je telefoon", shot: "agenda", li: ["Tik onderaan in Weekplanning op Exporteer naar je agenda.", "Kies een periode en open het bestand. Je trainingen staan dan in je agenda."] },

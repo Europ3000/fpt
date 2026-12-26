@@ -40,6 +40,13 @@ test("wie halverwege de week begint, miste nog niets", async () => {
   a.ev(`delete prefs.trainer; prefs.weekMap.start = "2026-10-12";`);
   assert.equal(k(a), "go");
 });
+test("een bol per training: gedaan vol, gepland en niet gedaan leeg", async () => {
+  const a = await setup([]);
+  a.ev(`prefs.weekMap.s = { "0.0": "ppl:n", "0.2": "ppl:n" }; wmSync();
+    log = { "2026-10-12": { days: ["ppl:0"], ex: {}, cardio: [] }, "2026-10-13": { days: [], ex: {}, cardio: [{ type: "run", min: 30 }] } };`);
+  a.ev(`log["2026-10-12"].days = [findScheme("ppl").name + " · " + findScheme("ppl").days[0].name]`);
+  assert.deepEqual(JSON.parse(a.ev(`JSON.stringify(trainerDots("2026-10-12"))`)), { done: ["strength", "cardio"], open: ["strength"] });
+});
 test("zonder planning vraagt de trainer wat je wil", async () => {
   const a = await setup([]);
   a.ev("prefs.weekMap = undefined; prefs.planDays = [];");

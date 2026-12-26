@@ -16,8 +16,8 @@ body.kb-open{padding-bottom:calc(48px + var(--kb-h,0px))}
 body.kb-open .rest{bottom:var(--kb-h,0px)}
 body.kb-open .toast{bottom:calc(var(--kb-h,0px) + 20px)}
 body.kb-open .sheet{padding-bottom:calc(12px + var(--kb-h,0px))}
-/* between left and right, not from 50%: that would leave only half the screen for the text */
-.toast{position:fixed;left:16px;right:16px;margin-inline:auto;width:fit-content;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateY(20px);
+/* between left and right, not from 50%: that would leave only half the screen for the text; above an open sheet (31) */
+.toast{position:fixed;z-index:35;left:16px;right:16px;margin-inline:auto;width:fit-content;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateY(20px);
   background:var(--ink);color:var(--paper);padding:12px 18px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;
   transition:opacity .2s,transform .2s;text-align:center}
 .toast.show{opacity:1;transform:none}

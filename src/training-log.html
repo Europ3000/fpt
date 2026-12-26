@@ -371,6 +371,7 @@
       <section class="panel mod" data-mod="trainer">
         <div class="mod-head">
           <button class="mod-toggle" type="button" aria-expanded="true"><h2>Je trainer</h2><span class="chev" aria-hidden="true">▾</span></button>
+          <button class="trainer-ask" type="button" id="trainerAskBtn">Stel een vraag</button>
           <span class="mod-order"><button class="mod-order-btn mod-order-toggle" type="button" aria-label="Volgorde aanpassen" title="Volgorde aanpassen"><span aria-hidden="true">⌃</span><span aria-hidden="true">⌄</span></button><button class="mod-order-btn mod-up" type="button" aria-label="Omhoog" title="Omhoog" hidden>▲</button><button class="mod-order-btn mod-down" type="button" aria-label="Omlaag" title="Omlaag" hidden>▼</button></span>
         </div>
         <div class="mod-body" id="trainerBody"></div>
@@ -634,7 +635,7 @@
           <li><b>Vandaag</b><small>Je volgende training, je week en een tip van de dag.</small></li>
           <li><b>Training</b><small>Hier train je: kies je dag en log je sets.</small></li>
           <li><b>Data</b><small>Grafieken, rapporten, je lichaam en je logboek.</small></li>
-          <li><b>Planning</b><small>Je week, de kalender en je doelen.</small></li>
+          <li><b>Planning</b><small>Je week, de kalender, je doelen en je trainer, aan wie je vragen kan stellen.</small></li>
         </ul>
       </section>
       <section class="wl-slide wl-ex" data-wl="vbpush">
@@ -669,7 +670,7 @@
         <p class="note wl-private">Je antwoord blijft op dit toestel.</p>
       </section>
       <section class="wl-slide wl-done" data-wl="klaar">
-        <div class="trainer-row"><span data-trainer="yay"></span><div class="trainer-say"><h2>Je week staat klaar</h2><p>Je vindt me terug in Planning. Daar volg ik je week en stuur ik bij als het nodig is.</p></div></div>
+        <div class="trainer-row"><span data-trainer="yay"></span><div class="trainer-say"><h2>Je week staat klaar</h2><p>Je vindt me bovenaan in Planning. Tik daar op Stel een vraag: ik bekijk je cijfers, geef feedback en pas je planning aan als je dat wil.</p></div></div>
         <div class="wd-pick" id="wlDoneWeek" aria-hidden="true"></div>
         <ul class="wl-donelist" id="wlDoneList"></ul>
         <p class="note" id="wlDoneNote"></p>
@@ -788,6 +789,8 @@
 <script src="js/goal-picker.js"></script>
 <script src="js/cardio.js"></script>
 <script src="js/day-tools.js"></script>
+<script src="js/trainer-ask-data.js"></script>
+<script src="js/trainer-ask.js"></script>
 <script src="js/schemes-more.js"></script>
 <script src="js/kine-data.js"></script>
 <script src="js/kine-phases.js"></script>
