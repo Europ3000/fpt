@@ -387,7 +387,7 @@ working there, e.g. with Claude Code in the cloud.
 
 ## Tests
 
-- Eén commando (Node 20+, geen afhankelijkheden): `npm test` (of `node --test tests/`). Duurt ongeveer 7 seconden.
+- Eén commando (Node 20+, geen afhankelijkheden): `npm test` (of `node --test tests/*.test.js`; Node 22 aanvaardt geen mapnaam). Duurt ongeveer 7 seconden.
 - `tests/harness.js` laadt het hoofdscript (de `src/js/`-bestanden die `src/training-log.html` noemt, na elkaar, zoals `build.py`) in een
   Node-`vm` met een nep-DOM en een geheugen-`localStorage`. `loadApp({ storage, standalone, fetch, hash, confirm })` geeft
   `ev("code")` terug, dat in de scope van het script draait (dus ook bij `let`/`const` zoals `log` en `records`).
