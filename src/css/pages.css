@@ -245,7 +245,6 @@ body.rest-each #restBar{display:none}
 .warn-t{color:var(--warn)}
 .log-search{display:flex;flex-direction:column;gap:8px}
 .log-search input{font:inherit;font-size:1rem;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:9px 10px}
-.log-search .seg{align-self:flex-start}
 .cal-add{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
 .cal-add label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;font-weight:600;color:var(--muted)}
 .cal-add input,.cal-add select{font:inherit;font-size:1rem;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:8px 10px}

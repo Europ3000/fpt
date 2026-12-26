@@ -44,19 +44,19 @@ function sampleData(sets){
 // Draw with the sample, run `fn`, put your own state back and draw that again.
 function withSample(sets, fn){
   const was = { log, prefs, records, layouts, view, endedAt, skips, editing, page, pickOpen, pickCat, moreOpen, orderEditing, wmPickFor, focusOn, focusKey, statsEx, statsAll, recsOpen, ns, nsAt, newKind,
-    selDate, selFrom, wkMonday, calMonth, wmTab, calOpen, pickMode, pickLog, pickRoutine, sessionOn, watchName, watchAt, noteForce, repPeriod, repWeek };
+    selDate, selFrom, wkMonday, calMonth, wmTab, calOpen, pickMode, pickLog, pickRoutine, sessionOn, watchName, watchAt, noteForce, repPeriod, repWeek, logFilter };
   const hide = ["settings", "friends", "newScheme", "dayMore", "dayExtras", "dayRest", "finishPanel", "addPanel", "linksSec"].map(id => [$(id), $(id).hidden]);
   const wrap = document.querySelector(".wrap"), css = wrap.style.cssText, y = window.scrollY, foc = document.activeElement, shut = [...document.querySelectorAll(".wrap .mod.closed")], folds = Object.keys(FOLDS).map(id => [$(id), $(id).open]);
   const undo = [], keep = ["ppl.noteState", LS_VIEW].map(k => [k, localStorage.getItem(k)]);
   try {
     const d = sampleData(sets); log = d.log; records = d.records; prefs = d.prefs; layouts = {}; skips = {}; endedAt = "";
     view = { scheme: "pp2", day: 0 }; editing = pickOpen = moreOpen = orderEditing = statsAll = recsOpen = calOpen = sessionOn = false; pickCat = wmPickFor = ""; focusOn = true; focusKey = null; statsEx = "bench-press"; ns = null;
-    selDate = today(); selFrom = "wk"; wkMonday = weekOf(today()); calMonth = today().slice(0, 7); wmTab = null; pickMode = "routine"; pickLog = pickRoutine = ""; noteForce = null; repPeriod = "w"; repWeek = weekOf(today());
+    selDate = today(); selFrom = "wk"; wkMonday = weekOf(today()); calMonth = today().slice(0, 7); wmTab = null; pickMode = "routine"; pickLog = pickRoutine = ""; noteForce = null; logFilter = "all"; repPeriod = "w"; repWeek = weekOf(today());
     wrap.style.cssText = `width:${shotW()}px;max-width:none`; shut.forEach(m => m.classList.remove("closed"));
     return fn(undo);
   } finally {
     ({ log, prefs, records, layouts, view, endedAt, skips, editing, page, pickOpen, pickCat, moreOpen, orderEditing, wmPickFor, focusOn, focusKey, statsEx, statsAll, recsOpen, ns, nsAt, newKind,
-      selDate, selFrom, wkMonday, calMonth, wmTab, calOpen, pickMode, pickLog, pickRoutine, sessionOn, watchName, watchAt, noteForce, repPeriod, repWeek } = was);
+      selDate, selFrom, wkMonday, calMonth, wmTab, calOpen, pickMode, pickLog, pickRoutine, sessionOn, watchName, watchAt, noteForce, repPeriod, repWeek, logFilter } = was);
     undo.forEach(f => f()); wrap.style.cssText = css; shut.forEach(m => m.classList.add("closed")); lsSet(LS_PREFS, prefs);
     keep.forEach(([k, v]) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} });
     shotDirty = true;
@@ -100,7 +100,7 @@ const SHOTS = {
   advice: Object.assign(shotMod("advice"), { h: 470 }),
   overview: Object.assign(shotMod("overview"), { h: 520, pins: ["#volGroup", "^#repBox .cal-nav", "#report"] }),
   body: Object.assign(shotMod("body"), { h: 560, pins: ["#bcMetric", "#bcPeriod", "#bwChart"] }),
-  history: Object.assign(shotMod("history"), { h: 480, pins: ["#logSearch", ".session"] }),
+  history: Object.assign(shotMod("history"), { h: 570, pins: ["#logSearch", ".session"] }),
   balance: Object.assign(shotMod("balance"), { h: 440 }),
   recovery: Object.assign(shotMod("recovery"), { h: 440 }),
   food: Object.assign(shotMod("food"), { h: 440 }),

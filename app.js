@@ -835,6 +835,15 @@ $("chartNext").onclick = () => slideChart(chartPos.back - 1);
 $("chartNow").onclick = () => slideChart(0);
 $("chartRange").oninput = e => slideChart(e.target.max - e.target.value);
 
+// Logboek: what a logged day holds of one group of routines (PICK_CATS), or null when nothing. The whole training stays together;
+// only Cardio next to another training shows just the cardio. A routine that no longer exists counts as Schema.
+const logCats = () => new Map(allSchemes().flatMap(s => [s.was, s.name].filter(Boolean).map(n => [n, catOf(s)])));
+function logGroup(day, cat, cats){
+  const cardio = day.cardio || [], own = new Set((day.days || []).map(l => { const n = splitLabel(l)[0]; return cats.has(n) ? cats.get(n) : n === "Cardio" ? "crd" : ""; }));
+  if (own.has(cat)) return { ex: cat === "crd" && own.size > 1 ? {} : day.ex, cardio };
+  const sport = cat !== "crd" ? [] : own.size ? cardio.filter(c => CARDIO_SPORTS.has(c.type)) : cardio;
+  return sport.length ? { ex: {}, cardio: sport } : null;
+}
 function renderStats(){
   const dates = Object.keys(log).sort().reverse();
   $("statsEmpty").hidden = dates.length > 0;
@@ -946,7 +955,8 @@ function renderStats(){
 
   // History: which day when, with the sets inside (filtered by the search box)
   const box = $("logList"); box.innerHTML = "";
-  const q = ($("logSearch").value || "").trim().toLowerCase(), f = logFilter;
+  const q = ($("logSearch").value || "").trim().toLowerCase(), f = logFilter, cats = f === "all" ? null : logCats();
+  $("logFilter").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === f));
   const match = txt => !q || txt.toLowerCase().includes(q) || ((NL[txt] || [""])[0]).toLowerCase().includes(q);
   let hits = 0, monthBody = null, monthKey = "", monthN = 0;
   // Grouped per month: the newest month is open, older months fold (what you open stays open). A folded month is only drawn once you
@@ -954,13 +964,14 @@ function renderStats(){
   let later = [];
   const closeMonth = () => { if (monthBody) monthBody.parentElement.querySelector(".lm-n").textContent = `${monthN} ${monthN === 1 ? "training" : "trainingen"}`; };
   dates.forEach((date, di) => {
-    const s0 = log[date];
+    const s0 = log[date], part = cats ? logGroup(s0, f, cats) : s0;
+    if (!part) return;
     const dayHit = q && s0.days.some(l => l.toLowerCase().includes(q));
     const s = Object.assign({}, s0, {
-      ex: f === "cardio" ? {} : Object.fromEntries(Object.entries(s0.ex).filter(([, e]) => dayHit || match(e.name))),
-      cardio: f === "lift" ? [] : (s0.cardio || []).filter(c => dayHit || match(c.type))
+      ex: Object.fromEntries(Object.entries(part.ex).filter(([, e]) => dayHit || match(e.name))),
+      cardio: (part.cardio || []).filter(c => dayHit || match(c.type))
     });
-    if ((q || f !== "all") && !Object.keys(s.ex).length && !s.cardio.length) return;
+    if (q && !Object.keys(s.ex).length && !s.cardio.length) return;
     hits++;
     if (date.slice(0, 7) !== monthKey){
       closeMonth();
@@ -4093,19 +4104,19 @@ function sampleData(sets){
 // Draw with the sample, run `fn`, put your own state back and draw that again.
 function withSample(sets, fn){
   const was = { log, prefs, records, layouts, view, endedAt, skips, editing, page, pickOpen, pickCat, moreOpen, orderEditing, wmPickFor, focusOn, focusKey, statsEx, statsAll, recsOpen, ns, nsAt, newKind,
-    selDate, selFrom, wkMonday, calMonth, wmTab, calOpen, pickMode, pickLog, pickRoutine, sessionOn, watchName, watchAt, noteForce, repPeriod, repWeek };
+    selDate, selFrom, wkMonday, calMonth, wmTab, calOpen, pickMode, pickLog, pickRoutine, sessionOn, watchName, watchAt, noteForce, repPeriod, repWeek, logFilter };
   const hide = ["settings", "friends", "newScheme", "dayMore", "dayExtras", "dayRest", "finishPanel", "addPanel", "linksSec"].map(id => [$(id), $(id).hidden]);
   const wrap = document.querySelector(".wrap"), css = wrap.style.cssText, y = window.scrollY, foc = document.activeElement, shut = [...document.querySelectorAll(".wrap .mod.closed")], folds = Object.keys(FOLDS).map(id => [$(id), $(id).open]);
   const undo = [], keep = ["ppl.noteState", LS_VIEW].map(k => [k, localStorage.getItem(k)]);
   try {
     const d = sampleData(sets); log = d.log; records = d.records; prefs = d.prefs; layouts = {}; skips = {}; endedAt = "";
     view = { scheme: "pp2", day: 0 }; editing = pickOpen = moreOpen = orderEditing = statsAll = recsOpen = calOpen = sessionOn = false; pickCat = wmPickFor = ""; focusOn = true; focusKey = null; statsEx = "bench-press"; ns = null;
-    selDate = today(); selFrom = "wk"; wkMonday = weekOf(today()); calMonth = today().slice(0, 7); wmTab = null; pickMode = "routine"; pickLog = pickRoutine = ""; noteForce = null; repPeriod = "w"; repWeek = weekOf(today());
+    selDate = today(); selFrom = "wk"; wkMonday = weekOf(today()); calMonth = today().slice(0, 7); wmTab = null; pickMode = "routine"; pickLog = pickRoutine = ""; noteForce = null; logFilter = "all"; repPeriod = "w"; repWeek = weekOf(today());
     wrap.style.cssText = `width:${shotW()}px;max-width:none`; shut.forEach(m => m.classList.remove("closed"));
     return fn(undo);
   } finally {
     ({ log, prefs, records, layouts, view, endedAt, skips, editing, page, pickOpen, pickCat, moreOpen, orderEditing, wmPickFor, focusOn, focusKey, statsEx, statsAll, recsOpen, ns, nsAt, newKind,
-      selDate, selFrom, wkMonday, calMonth, wmTab, calOpen, pickMode, pickLog, pickRoutine, sessionOn, watchName, watchAt, noteForce, repPeriod, repWeek } = was);
+      selDate, selFrom, wkMonday, calMonth, wmTab, calOpen, pickMode, pickLog, pickRoutine, sessionOn, watchName, watchAt, noteForce, repPeriod, repWeek, logFilter } = was);
     undo.forEach(f => f()); wrap.style.cssText = css; shut.forEach(m => m.classList.add("closed")); lsSet(LS_PREFS, prefs);
     keep.forEach(([k, v]) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} });
     shotDirty = true;
@@ -4149,7 +4160,7 @@ const SHOTS = {
   advice: Object.assign(shotMod("advice"), { h: 470 }),
   overview: Object.assign(shotMod("overview"), { h: 520, pins: ["#volGroup", "^#repBox .cal-nav", "#report"] }),
   body: Object.assign(shotMod("body"), { h: 560, pins: ["#bcMetric", "#bcPeriod", "#bwChart"] }),
-  history: Object.assign(shotMod("history"), { h: 480, pins: ["#logSearch", ".session"] }),
+  history: Object.assign(shotMod("history"), { h: 570, pins: ["#logSearch", ".session"] }),
   balance: Object.assign(shotMod("balance"), { h: 440 }),
   recovery: Object.assign(shotMod("recovery"), { h: 440 }),
   food: Object.assign(shotMod("food"), { h: 440 }),
@@ -13475,11 +13486,11 @@ $("shareSheet").addEventListener("click", e => { if (e.target.id === "shareSheet
 $("repPrev").onclick = () => shiftReport(-1);
 $("repNext").onclick = () => shiftReport(1);
 $("volGroup").addEventListener("change", renderVolume);
-let logFilter = "all", logSearchTimer;
+let logFilter = "all", logSearchTimer;   // "all" or a group of routines (a key of PICK_CATS)
 const logOpen = new Set(), logMonths = new Map();   // Logboek: trainings and months you opened or closed
 $("logSearch").addEventListener("input", () => { clearTimeout(logSearchTimer); logSearchTimer = setTimeout(renderStats, 150); });
-$("logFilter").onclick = e => { const b = e.target.closest("button"); if (!b) return; logFilter = b.dataset.v;
-  $("logFilter").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); renderStats(); };
+$("logFilter").innerHTML = [["all", "Alles"]].concat(PICK_CATS).map(([k, label]) => `<button type="button" class="chip" data-v="${k}">${esc(label)}</button>`).join("");
+$("logFilter").onclick = e => { const b = e.target.closest("button"); if (!b) return; logFilter = b.dataset.v; renderStats(); };
 // ---------- Stand-alone: backup file and offline app ----------
 async function exportBackup(){
   const data = backupData();
