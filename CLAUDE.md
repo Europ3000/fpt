@@ -213,10 +213,12 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
 
 ## Kinetherapie (blessures in fases)
 
-- Not in the Android app (`KINE_ON` in `core.js`, since 1.0.12): Google Play counts rehab programs as a medical app, which needs an organisation account.
-  The programs are not loaded there, lists and texts leave them out, a day with such a program from the sync counts as rest (`wmGet`), and pain gives
-  advice to see a doctor. Nothing is removed from `prefs`. New text or a new place that names rehab: put it behind `KINE_ON`. How to switch it back on:
-  `src/store/listing.md`. Tests: `tests/kine-android.test.js`.
+- Not offered to anyone new since 2026-12-27 (`KINE_ON = false` in `core.js`): programs per injury come close to a medical device (EU rules), no
+  physiotherapist checked them, and Google Play counts them as a medical app (organisation account). Lists, exercises to pick, texts, tour and examples leave
+  them out; pain gives advice to see a doctor. New text or a new place that names rehab: put it behind `KINE_ON`.
+- Who already follows a program on the website or iPhone keeps it (`KINE_KEEP`): `kineMine` shows it under Schema when it is active, started (`prefs.kine`), in the week plan
+  or in the log. The Android app never loads the programs: a day with one from the sync counts as rest (`wmGet`). Nothing is removed from `prefs`.
+- How to switch it back on: `src/store/listing.md`. Tests: `tests/kine-off.test.js`; `loadApp({ kine: true })` runs the app with `KINE_ON` on.
 - `src/js/kine-data.js`: the exercises (`KINE_EX`), the programs per injury (`kineScheme(id, region, name, note, options, phases)`),
   the goals (`KINE_GOALS`, stored by key: never rename a key) and the "see a doctor" signs (`KINE_FLAGS`). A phase is a scheme day with
   `from`/`to` in weeks since the injury. `op` = surgery, fracture or tear: healing time counts too.
@@ -230,7 +232,8 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
 
 ## Stabiliteit in niveaus (`src/js/levels.js`)
 
-- On every platform (Android since 1.0.13); the Android app has it in place of Kinetherapie, elsewhere both exist as separate categories that never point to each other. Nine general routines (`stab-…`, `lv: true`) with 2–4 levels, own fitness tests
+- On every platform (Android since 1.0.13). It never points to Kinetherapie or the other way round. Nine general routines (`stab-…`, `lv: true`), in the picker under
+  a heading per part of the body (`LV_REGIONS`), with 2–4 levels, own fitness tests
   (`LV_TESTS`, stored by key: never rename one) and "Te licht / Goed / Te zwaar". `exDesc(name)` gives an exercise's how-to: neutral outside a rehab program.
 - They must stay fitness, not rehab (Google Play, EU rules for medical devices): no injuries, complaints, pain score, healing time or "voorkomt blessures", no
   typical rehab exercises, and nothing that leads from pain to such a routine. `tests/levels.test.js` checks the words and that link. This lowers the risk; Google decides.

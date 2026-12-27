@@ -53,7 +53,7 @@ function appScript(){
   return scriptCache = html.slice(a + 8, b);
 }
 
-// opts: { storage: {k:v}, standalone: bool, capacitor: nagebootste brug (native app), hash: "#move=…", search: "?code=…", now: Date.parse(...) }
+// opts: { kine: true (Kinetherapie weer aangeboden, KINE_ON), storage: {k:v}, standalone: bool, capacitor: nagebootste brug (native app), hash: "#move=…", search: "?code=…", now: Date.parse(...) }
 async function loadApp(opts = {}){
   const storage = memStorage(Object.assign({ "ppl.welcomed": "true" }, opts.storage)), toasts = [], fetchLog = [];
   const document = stubObj(), doc = stub();
@@ -78,7 +78,9 @@ async function loadApp(opts = {}){
   if (opts.capacitor) ctx.Capacitor = opts.capacitor;
   vm.createContext(ctx);
   // De app roept connectStore() aan het eind aan; die geven we pas op eigen verzoek vrij (zie opts.autoConnect).
-  const code = appScript() + "\n;globalThis.__ev = c => eval(c);\n";
+  const off = "const KINE_ON = false;", src = appScript();
+  if (opts.kine && !src.includes(off)) throw new Error("KINE_ON niet gevonden");
+  const code = (opts.kine ? src.replace(off, "const KINE_ON = true;") : src) + "\n;globalThis.__ev = c => eval(c);\n";
   vm.runInContext(code, ctx, { filename: "app.js" });
   const ev = c => ctx.__ev(c);
   await new Promise(r => setTimeout(r, 20));   // laat de start-up-promises (connectStore, #move) uitlopen

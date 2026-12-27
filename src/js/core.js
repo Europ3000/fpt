@@ -45,11 +45,13 @@ function errNote(msg, where){
 }
 window.addEventListener("error", e => { if (e && e.message) errNote(e.message, e.filename && e.filename + ":" + e.lineno); });
 window.addEventListener("unhandledrejection", e => { const r = e && e.reason; errNote("promise: " + (r && (r.stack || r.message) || r)); });
-// Google Play counts rehab programs as a medical app, and those need an organisation account. Until there is one the Android app
-// goes without Kinetherapie: the programs are not loaded (kine-data.js) and nothing points to them. The website keeps it.
-// What you did with a program stays in prefs, so nothing is lost in the sync. Back on: KINE_ON = true, and tick
-// "Fysiotherapie en revalidatie" in the Play Console (src/store/listing.md).
-const KINE_ON = NATIVE_OS !== "android", kineHid = v => !KINE_ON && /^kine-/.test(v || "");
+// Kinetherapie is not offered to anyone new, on any platform: programs per injury come close to a medical device (EU rules) and Google Play
+// counts them as a medical app. No category, example, slide or advice leads to one; pain gives the advice to see a doctor.
+// Who already follows a program on the website or the iPhone keeps it (KINE_KEEP, kineMine in schemes-ui.js). The Android app does not load
+// the programs at all; what you did with one stays in prefs. Back on: KINE_ON = true, and see src/store/listing.md first.
+const KINE_ON = false;
+const KINE_KEEP = KINE_ON || NATIVE_OS !== "android", kineHid = v => !KINE_KEEP && /^kine-/.test(v || "");
+const kineOffer = s => KINE_ON || !/^kine-/.test(s.id);   // your own routines always count
 const HEALTH_NAME = NATIVE_OS === "ios" ? "Apple Health" : "Health Connect", healthState = () => lsGet("ppl.health", null);
 const keyOf = name => name.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"") || "x" + [...name].map(c => c.codePointAt(0).toString(36)).join("");
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));

@@ -279,11 +279,13 @@ function errNote(msg, where){
 }
 window.addEventListener("error", e => { if (e && e.message) errNote(e.message, e.filename && e.filename + ":" + e.lineno); });
 window.addEventListener("unhandledrejection", e => { const r = e && e.reason; errNote("promise: " + (r && (r.stack || r.message) || r)); });
-// Google Play counts rehab programs as a medical app, and those need an organisation account. Until there is one the Android app
-// goes without Kinetherapie: the programs are not loaded (kine-data.js) and nothing points to them. The website keeps it.
-// What you did with a program stays in prefs, so nothing is lost in the sync. Back on: KINE_ON = true, and tick
-// "Fysiotherapie en revalidatie" in the Play Console (src/store/listing.md).
-const KINE_ON = NATIVE_OS !== "android", kineHid = v => !KINE_ON && /^kine-/.test(v || "");
+// Kinetherapie is not offered to anyone new, on any platform: programs per injury come close to a medical device (EU rules) and Google Play
+// counts them as a medical app. No category, example, slide or advice leads to one; pain gives the advice to see a doctor.
+// Who already follows a program on the website or the iPhone keeps it (KINE_KEEP, kineMine in schemes-ui.js). The Android app does not load
+// the programs at all; what you did with one stays in prefs. Back on: KINE_ON = true, and see src/store/listing.md first.
+const KINE_ON = false;
+const KINE_KEEP = KINE_ON || NATIVE_OS !== "android", kineHid = v => !KINE_KEEP && /^kine-/.test(v || "");
+const kineOffer = s => KINE_ON || !/^kine-/.test(s.id);   // your own routines always count
 const HEALTH_NAME = NATIVE_OS === "ios" ? "Apple Health" : "Health Connect", healthState = () => lsGet("ppl.health", null);
 const keyOf = name => name.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"") || "x" + [...name].map(c => c.codePointAt(0).toString(36)).join("");
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1252,7 +1254,7 @@ const ADD_GROUPS = [["push", "Duwen: borst, schouders, triceps"], ["pull", "Trek
 function exerciseCatalog(){
   const cat = new Map();
   const put = (n, g) => { if (n && !cat.has(n)) cat.set(n, g); };
-  SCHEMES.forEach(sc => sc.days.forEach(d => d.ex.forEach(e => {
+  SCHEMES.filter(kineOffer).forEach(sc => sc.days.forEach(d => d.ex.forEach(e => {
     const g = sc.kine ? "kine" : sc.mind ? "mind" : e[5] === "cardio" ? (sc.cls ? "class" : "cardio") : e[4] === "kine" ? "kine" : e[4] === "mind" ? "mind" : e[4];
     put(e[0], g);
   })));
@@ -1414,14 +1416,18 @@ let pickOpen = false, pickCat = "", moreOpen = false, orderEditing = false, orde
 const SCHEMES_BEFORE_CLASSES = ["pp2", "ppl", "ul", "ppab2", "core", "prog-beginner", "prog-phul", "prog-531", "cardio", "mobility", "yoga"];
 // Yoga moved to the group classes: once also for people who already arranged their schemes.
 if (prefs.schemeMore && !prefs.schemeMore.includes("yoga") && !prefs.yogaClass){ prefs.schemeMore = prefs.schemeMore.concat(["yoga"]); prefs.yogaClass = true; }
+// A rehab program you still follow is never behind it.
 const schemeMore = () => {
-  const def = allSchemes().filter(s => s.program || s.more).map(s => s.id);
+  const mine = id => !KINE_ON && /^kine-/.test(id), def = allSchemes().filter(s => (s.program || s.more) && !mine(s.id)).map(s => s.id);
   if (!prefs.schemeMore) return def;
   const known = prefs.schemeKnown || SCHEMES_BEFORE_CLASSES;
-  return prefs.schemeMore.concat(def.filter(id => !known.includes(id) && !prefs.schemeMore.includes(id)));
+  return prefs.schemeMore.filter(id => !mine(id)).concat(def.filter(id => !known.includes(id) && !prefs.schemeMore.includes(id)));
 };
+// A rehab program only shows for who already follows it: active, started, in the week plan or in the log.
+const kineMine = s => kineOffer(s) || view.scheme === s.id || !!(prefs.kine || {})[s.id] || Object.values((prefs.weekMap || {}).s || {}).some(v => v === s.id || slotId(v) === s.id)
+  || Object.values(log).some(d => (d.days || []).some(l => [s.name, s.was].includes(splitLabel(l)[0])));
 function orderedSchemes(){
-  const all = allSchemes(), order = prefs.schemeOrder || [];
+  const all = allSchemes().filter(kineMine), order = prefs.schemeOrder || [];
   const known = order.map(id => all.find(s => s.id === id)).filter(Boolean);
   return known.concat(all.filter(s => !order.includes(s.id)));
 }
@@ -1478,15 +1484,16 @@ function renderPicker(){
     const more = schemeMore(), shown = list.filter(s => !more.includes(s.id) || s.id === cur.id);
     rest = list.length - shown.length; list = shown;
   }
-  // Kinetherapie: grouped by body region, your own programs first
-  const byRegion = !q && pickCat === "kine", regOf = s => KINE_REGIONS.findIndex(r => r[0] === s.reg);
+  // Stabiliteit and Kinetherapie: grouped by body region, your own programs first. A routine alone under its heading fills the row.
+  const regs = pickCat === "lv" ? LV_REGIONS : KINE_REGIONS, byRegion = !q && (pickCat === "kine" || pickCat === "lv"), regOf = s => regs.findIndex(r => r[0] === s.reg);
   if (byRegion) list = list.slice().sort((a, b) => regOf(a) - regOf(b));
   list.forEach((s, at) => {
     if (byRegion && regOf(s) >= 0 && (!at || regOf(list[at - 1]) !== regOf(s))){
-      const h = document.createElement("p"); h.className = "label pick-region"; h.textContent = KINE_REGIONS[regOf(s)][1]; box.appendChild(h);
+      const h = document.createElement("p"); h.className = "label pick-region"; h.textContent = regs[regOf(s)][1]; box.appendChild(h);
     }
     const b = document.createElement("button");
     b.className = "pick-card"; b.type = "button"; b.dataset.id = s.id;
+    if (byRegion && list.filter(o => o.reg === s.reg).length === 1) b.classList.add("solo");
     b.setAttribute("aria-pressed", s.id === cur.id);
     const name = document.createElement("b"), days = document.createElement("small");
     name.textContent = schemeTitle(s); days.textContent = s.lv ? (lvState(s) ? `Niveau ${lvLevel(s) + 1} van ${s.days.length}` : `${s.days.length} niveaus`) : kineHas(s) ? (kineState(s) ? `Fase ${kinePhase(s) + 1} van ${s.days.length}` : `${s.days.length} fases`) : s.days.length === 1 ? "1 dag" : `${s.days.length} dagen`;
@@ -1503,7 +1510,7 @@ function renderPicker(){
   }
   if (!list.length && !rest){ const p = document.createElement("p"); p.className = "note"; p.textContent = "Niets gevonden."; box.appendChild(p); }
 }
-// The main categories: schemes, group classes, sport, cardio, stability, physio (not in the Android app) and meditation
+// The main categories: schemes, group classes, sport, cardio, stability, physio (only when KINE_ON; otherwise a program you still follow is under Schema) and meditation
 const catShown = c => c[0] !== "kine" || KINE_ON;
 const CATS = [["", "Schema"], ["cls", "Groepslessen en wedstrijd"], ["spt", "Sport"], ["crd", "Cardio"], ["lv", "Mobiliteit en stabiliteit"], ["kine", "Kinetherapie en blessures"], ["mind", "Meditatie en ademhaling"]].filter(catShown);
 const PICK_CATS = [["", "Schema"], ["cls", "Groepslessen"], ["spt", "Sport"], ["crd", "Cardio"], ["lv", "Stabiliteit"], ["kine", "Kinetherapie"], ["mind", "Meditatie"]].filter(catShown);
@@ -1526,7 +1533,7 @@ function renderSchemeOrder(){
       <span class="ord-name">${esc(s.name.replace(/^Programma: /, ""))}${s.program ? ' <small>programma</small>' : ""}</span>
       <button type="button" data-o="up" data-i="${i}" ${i === 0 ? "disabled" : ""} aria-label="${esc(s.name)} omhoog">↑</button>
       <button type="button" data-o="down" data-i="${i}" ${i === list.length - 1 ? "disabled" : ""} aria-label="${esc(s.name)} omlaag">↓</button>
-      ${main ? `<button type="button" class="ord-more" data-o="more" data-i="${i}" aria-pressed="${more.includes(s.id)}">${more.includes(s.id) ? "Achter ⋯" : "Zichtbaar"}</button>` : ""}
+      ${main && kineOffer(s) ? `<button type="button" class="ord-more" data-o="more" data-i="${i}" aria-pressed="${more.includes(s.id)}">${more.includes(s.id) ? "Achter ⋯" : "Zichtbaar"}</button>` : ""}
     </div>`).join("") + `<button class="save" type="button" id="orderDone">Klaar</button>`;
   panel.querySelectorAll("[data-o]").forEach(b => b.onclick = () => {
     const i = +b.dataset.i, o = b.dataset.o;
@@ -2809,11 +2816,11 @@ let calMonth = today().slice(0, 7);   // "2026-10"
 // ---------- Calendar colours: one colour per kind of training, done (filled) and planned (outlined) ----------
 const TRAIN_KINDS = {
   strength: ["Kracht", "#f97316"], cardio: ["Cardio", "#2563eb"], core: ["Core", "#16a34a"], flex: ["Mobiliteit en yoga", "#eab308"],
-  class: ["Groepslessen", "#ec4899"], ...(KINE_ON ? { kine: ["Kinetherapie", "#dc2626"] } : {}), mind: ["Meditatie", "#8b5cf6"]
+  class: ["Groepslessen", "#ec4899"], ...(KINE_KEEP ? { kine: ["Kinetherapie", "#dc2626"] } : {}), mind: ["Meditatie", "#8b5cf6"]
 };
 function kindOf(sc){
   if (!sc) return "strength";
-  if (sc.kine && KINE_ON) return "kine";
+  if (sc.kine && KINE_KEEP) return "kine";
   if (sc.mind) return "mind";
   if (sc.crd) return "cardio";
   if (sc.id === "core") return "core";
@@ -2844,7 +2851,7 @@ function wmWeek(iso){
 // A rehab program the Android app does not have counts as rest there (never as the next strength training); what comes after it stays.
 function wmGet(w, wd){
   const s = prefs.weekMap.s || {}, k = w + "." + wd, v = s[k] || "";
-  if (KINE_ON) return v;
+  if (KINE_KEEP) return v;
   const second = k.endsWith("+"), main = second ? s[k.slice(0, -1)] : v, x = second ? v : s[k + "+"];
   if (!kineHid(main)) return kineHid(v) ? "" : v;
   const other = !second && x && !kineHid(x) && findScheme(x);
@@ -5259,7 +5266,7 @@ const knownExercise = n => {
   const l = LIB.find(x => x[0] === n);
   return l ? { type: l[1], mode: l[2] || "" } : null;
 };
-const allExerciseNames = () => [...new Set(SCHEMES.flatMap(s => s.days.flatMap(d => d.ex.map(x => x[0]))).concat(LIB.map(l => l[0])))].sort();
+const allExerciseNames = () => [...new Set(SCHEMES.filter(kineOffer).flatMap(s => s.days.flatMap(d => d.ex.map(x => x[0]))).concat(LIB.map(l => l[0])))].sort();
 
 // ---------- Settings: theme, kg/lb ----------
 const LS_THEME = "ppl.theme", LS_STYLE = "ppl.style";
@@ -8768,7 +8775,7 @@ function goalChoices(){
   const list = [{ n: "__body", c: "gen", s: "", sub: "Streefgewicht" }, { n: "__freq", c: "gen", s: "", sub: "Gemiddeld over de laatste 4 weken." }]
     .concat(Object.keys(RACES).map(n => ({ n, c: "gen", s: "Wedstrijd", sub: "Loopschema" })), CARDIO_TYPES.map(t => ({ n: t[0], c: "cardio", s: cardioSub(t[0]), sub: t[1] })));
   const cat = exerciseCatalog();
-  allSchemes().forEach(sc => sc.days.forEach(d => d.ex.forEach(x => { if (!cat.has(x[0])) cat.set(x[0], x[4]); })));
+  allSchemes().filter(kineOffer).forEach(sc => sc.days.forEach(d => d.ex.forEach(x => { if (!cat.has(x[0])) cat.set(x[0], x[4]); })));
   logged.forEach(n => { if (!cat.has(n)) cat.set(n, "core"); });
   cat.forEach((g, n) => {
     if (cardioType(n) || isStretch(n)) return;
@@ -10089,7 +10096,7 @@ const kineItem = t => {
 const KINE_WAS = [["Oefeningen", "Fase 1 (bewegen)", "Fase 1 (vasthouden)", "Fase 1 (vroeg)", "Fase 1 (bruggetjes)"], ["Fase 2 (kracht en sprong)", "Fase 2 (opbouw)", "Fase 2 (kracht en balans)", "Fase 2 (excentrisch)"]];
 // o: { was: old name, op: true = healing time counts (surgery, fracture, rupture), flags }
 // phase: [name, from week, to week, how often, aim, goals, exercises, watch out]
-const kineScheme = (id, reg, name, note, o, phases) => KINE_ON && SCHEMES.push(Object.assign({ id, name, note, more: true, kine: true, stay: true, reg, op: !!o.op, flags: o.flags.split(" "),
+const kineScheme = (id, reg, name, note, o, phases) => KINE_KEEP && SCHEMES.push(Object.assign({ id, name, note, more: true, kine: true, stay: true, reg, op: !!o.op, flags: o.flags.split(" "),
   days: phases.map(([pn, from, to, freq, focus, goals, ex, care], i) => ({ name: `Fase ${i + 1}: ${pn}`, was: KINE_WAS[i] || [], focus: KF[focus], from, to, freq: KQ[freq], goals: goals.split(" "), care, ex: ex.map(kineItem) })) }, o.was ? { was: o.was } : {}));
 
 // ----- foot and ankle -----
@@ -10203,7 +10210,7 @@ kineScheme("kine-neck", "back", "Nekpijn", "Nekpijn en spanning, ook na een whip
   ["bewegen", 0, 2, "day3", "calm", "neck night", ["Neck Rotation|2|10|10", "Chin Tuck|3|10|15", "Upper Trapezius Stretch|2|30s|10", "Scapular Squeeze|3|10|15", "Thoracic Rotation|2|8|15"], "Draag geen halskraag tenzij je arts het vraagt, en wissel vaak van houding."],
   ["kracht", 2, 8, "week3", "load", "screen settle", ["Isometric Neck|3|10|20", "Chin Tuck|3|12|15", "Band Row|3|12|45", "Prone Y-T-W|3|8|30", "Wall Slide|2|10|20"]],
   ["volhouden", 8, null, "week2", "keep", "daily train", ["Dumbbell Shrug|3|12kg|60", "Band Row|3|15|45", "Prone Y-T-W|3|10|30", "Isometric Neck|3|10|20", "Thoracic Extension|2|10|15"]]]);
-if (KINE_ON) SCHEMES.push({ id: "kine-posture", name: "Houding", reg: "back", more: true, kine: true, stay: true, note: "Veel zitten: borst open, bovenrug sterk en heupen los, tegen stijfheid in nek en rug.",
+if (KINE_KEEP) SCHEMES.push({ id: "kine-posture", name: "Houding", reg: "back", more: true, kine: true, stay: true, note: "Veel zitten: borst open, bovenrug sterk en heupen los, tegen stijfheid in nek en rug.",
   days: [{ name: "Oefeningen", focus: "Dagelijks of om de dag", ex: ["Doorway Pec Stretch|2|30–45s|10", "Thoracic Extension|2|8–10|15", "Prone Y-T-W|2|6–8|30", "Band Row|3|12|45", "Chin Tuck|2|10|15", "Couch Stretch|2|30–45s|10"].map(kineItem) }] });
 
 // ----- shoulder -----
@@ -10335,7 +10342,7 @@ function renderKine(){
   box.querySelectorAll("[data-kp]").forEach(b => b.onclick = acts[b.dataset.kp]);
 }
 // ---------- Mobiliteit en stabiliteit: general fitness routines per part of the body, in levels with a test ----------
-// On every platform; in the Android app, which has no Kinetherapie (KINE_ON in core.js), it is the only one of the two. These routines are for healthy people who want to be stronger, steadier and
+// On every platform. Kinetherapie is no longer offered (KINE_ON in core.js). These routines are for healthy people who want to be stronger, steadier and
 // more supple, and they have to stay that way: no injury or complaint in a name or text, no weeks since an injury, no pain score, no
 // "prevents injuries", nothing that leads from pain to a routine, and no typical rehab exercises (nerve and tendon glides, pendulum,
 // heel slides, a stick that lifts your arm). tests/levels.test.js checks the words. Why: src/store/listing.md.
@@ -10372,43 +10379,45 @@ const lvItem = t => {
   return reps.endsWith("kg") ? [n, sets, reps.slice(0, -2), rest + " s", type] : st(n, sets, reps.replace(/s$/, ""), rest + " s", reps.endsWith("s") ? "time" : "bw", type);
 };
 // level: [name, aim, tests, exercises]
-const lvScheme = (id, name, note, freq, levels) => SCHEMES.push({ id: "stab-" + id, name, note, more: true, lv: true, stay: true,
+// Headings in the picker, in this order
+const LV_REGIONS = [["foot", "Voet en enkel"], ["knee", "Knie"], ["hip", "Heup en bovenbeen"], ["back", "Romp en rug"], ["shoulder", "Schouder"], ["arm", "Pols en onderarm"], ["life", "Voor je dag en je sport"]];
+const lvScheme = (id, reg, name, note, freq, levels) => SCHEMES.push({ id: "stab-" + id, name, note, more: true, lv: true, stay: true, reg,
   days: levels.map(([ln, aim, tests, ex], i) => ({ name: `Niveau ${i + 1}: ${ln}`, focus: LF[aim], freq, tests: tests.split(" "), ex: ex.map(lvItem) })) });
 const LV_WEEK = "2–3× per week", LV_DAY = "Elke dag";
 
-lvScheme("ankle", "Sterke en stabiele enkels", "Sterke voeten, kuiten en enkels voor wie stevig wil staan bij wandelen, lopen en springen. Begin bij niveau 1 en ga verder als de tests lukken.", LV_WEEK, [
+lvScheme("ankle", "foot", "Sterke en stabiele enkels", "Sterke voeten, kuiten en enkels voor wie stevig wil staan bij wandelen, lopen en springen. Begin bij niveau 1 en ga verder als de tests lukken.", LV_WEEK, [
   ["Basis", "base", "calf20 bal30", ["Calf Raise|3|12–15|30|legs", "Tibialis Raise|3|15|30|legs", "Short Foot|2|10|15|legs", "Knee-to-Wall|2|10|15|mobility", "Single-Leg Balance|2|30s|15|legs"]],
   ["Kracht", "strong", "calf10 wall10", ["Single-Leg Calf Raise|3|8–12|45|legs", "Band Ankle Eversion|3|15|30|legs", "Seated Calf Raise|3|12–15kg|60|legs", "Tibialis Raise|3|20|30|legs", "Knee-to-Wall|3|10|15|mobility"]],
   ["Balans", "control", "balEyes step10", ["Single-Leg Balance|3|45s|15|legs", "Step-down|3|10|45|legs", "Single-Leg RDL|3|8|45|legs", "Towel Heel Raise|3|8–12|60|legs", "Short Foot|3|10|15|legs"]],
   ["Sprong", "jump", "pogo30 hop10", ["Pogo Hop|3|20|45|legs", "Drop Landing|3|6|60|legs", "Lateral Hop|3|10|60|legs", "Single-Leg Hop|3|6|60|legs", "Single-Leg Calf Raise|3|15|45|legs"]]]);
-lvScheme("knee", "Sterke benen en stabiele knieën", "Sterke dijen en billen en controle over je knie: voor traplopen, squatten, springen en draaien. Begin bij niveau 1 en ga verder als de tests lukken.", LV_WEEK, [
+lvScheme("knee", "knee", "Sterke benen en stabiele knieën", "Sterke dijen en billen en controle over je knie: voor traplopen, squatten, springen en draaien. Begin bij niveau 1 en ga verder als de tests lukken.", LV_WEEK, [
   ["Basis", "base", "chair10 bridge20", ["Bodyweight Squat|3|10–12|45|legs", "Glute Bridge|3|12–15|30|legs", "Wall Sit|3|20–40s|45|legs", "Side-Lying Leg Lift|2|12–15|30|legs", "Calf Raise|3|15|30|legs"]],
   ["Kracht", "strong", "squat15 wallsit", ["Goblet Squat|3|10–12kg|90|legs", "Step-up|3|10|45|legs", "Band Lateral Walk|3|12|45|legs", "Single-Leg Bridge|3|8–10|30|legs", "Hamstring Walkout|3|6–8|45|legs"]],
   ["Balans", "control", "step10 bridge10", ["Step-down|3|10|45|legs", "Bulgarian Split Squat|3|8–10kg|90|legs", "Single-Leg RDL|3|8|45|legs", "Hamstring Slider|3|6–8|60|legs", "Single-Leg Balance|3|45s|15|legs"]],
   ["Sprong", "jump", "land8 hop10", ["Drop Landing|3|6|60|legs", "Squat Jump|3|8|60|legs", "Lateral Hop|3|10|60|legs", "Cutting Drill|4|4|60|legs", "Bulgarian Split Squat|3|6–8kg|90|legs"]]]);
-lvScheme("hip", "Soepele en sterke heupen", "Beweeglijke heupen en sterke billen: dieper squatten, vlotter stappen en steviger op één been staan.", LV_WEEK, [
+lvScheme("hip", "hip", "Soepele en sterke heupen", "Beweeglijke heupen en sterke billen: dieper squatten, vlotter stappen en steviger op één been staan.", LV_WEEK, [
   ["Basis", "supple", "bridge20 bal30", ["90/90 Hip Switch|2|8–10|15|mobility", "Glute Bridge|3|12–15|30|legs", "Clamshell|3|15|30|legs", "Couch Stretch|2|30–45s|10|mobility", "Butterfly Stretch|2|30–45s|10|mobility"]],
   ["Kracht", "strong", "bridge10 deep30", ["Single-Leg Bridge|3|10|30|legs", "Side Lunge|3|10|45|legs", "Side-Lying Leg Lift|3|15|30|legs", "Hip Hinge|3|10|30|legs", "Deep Squat Hold|2|30–45s|15|mobility"]],
   ["Balans", "control", "step10 side30", ["Hip Hitch|3|12|30|legs", "Single-Leg RDL|3|8|45|legs", "Copenhagen Plank|3|15–20s|45|core", "Band Lateral Walk|3|12|45|legs", "World's Greatest Stretch|2|5|15|mobility"]]]);
-lvScheme("back", "Sterke romp en soepele rug", "Sterke buik-, rug- en bilspieren en een soepele bovenrug, voor tillen, dragen en elke sport.", LV_WEEK, [
+lvScheme("back", "back", "Sterke romp en soepele rug", "Sterke buik-, rug- en bilspieren en een soepele bovenrug, voor tillen, dragen en elke sport.", LV_WEEK, [
   ["Basis", "trunk", "bird10 plank30", ["Cat-Cow|2|10|10|mobility", "Bird Dog|3|8|20|core", "Dead Bug|3|8–10|30|core", "Glute Bridge|3|12–15|30|legs", "Thoracic Rotation|2|8|15|mobility"]],
   ["Kracht", "strong", "side30 hinge10", ["McGill Curl-up|3|6|20|core", "Side Plank (left)|2|20–30s|15|core", "Side Plank (right)|2|20–30s|15|core", "Hip Hinge|3|10|30|legs", "Plank|3|30–45s|30|core", "Band Row|3|12|45|pull"]],
   ["Tillen", "lift", "carry40 plank60", ["Goblet Squat|3|10kg|90|legs", "Romanian Deadlift|3|8–10kg|90|legs", "Farmer's Walk|3|30–40s|60|core", "Bird Dog|3|10|20|core", "Side Plank (left)|2|30s|15|core", "Side Plank (right)|2|30s|15|core"]]]);
-lvScheme("shoulder", "Soepele en sterke schouders", "Schouders die ver bewegen en veel aankunnen: goed naast bankdrukken, zwemmen, tennis en klimmen.", LV_WEEK, [
+lvScheme("shoulder", "shoulder", "Soepele en sterke schouders", "Schouders die ver bewegen en veel aankunnen: goed naast bankdrukken, zwemmen, tennis en klimmen.", LV_WEEK, [
   ["Basis", "blades", "thumbs wallpush", ["Wall Slide|2|10|20|mobility", "Scapular Squeeze|2|10|15|pull", "Thoracic Extension|2|8–10|15|mobility", "Wall Push-up|3|12–15|45|push", "Doorway Pec Stretch|2|30–45s|10|mobility"]],
   ["Kracht", "strong", "band15 ytw8", ["Band External Rotation|3|12–15|30|pull", "Band Internal Rotation|3|12–15|30|push", "Band Row|3|12|45|pull", "Scaption Raise|3|10–12kg|45|push", "Prone Y-T-W|3|6–8|30|pull"]],
   ["Boven je hoofd", "over", "push10 taps20", ["Band Overhead Press|3|10|60|push", "Push-up|3|8–12|60|push", "Plank Shoulder Tap|3|12–16|45|core", "Ball Wall Throw|3|15|45|push", "Dead Hang|2|20–40s|30|pull"]]]);
-lvScheme("wrist", "Sterke polsen en grip", "Een stevige greep en sterke polsen, voor halters, een racket, klimmen of een volle boodschappentas.", LV_WEEK, [
+lvScheme("wrist", "arm", "Sterke polsen en grip", "Een stevige greep en sterke polsen, voor halters, een racket, klimmen of een volle boodschappentas.", LV_WEEK, [
   ["Basis", "grip", "hands30 grip20", ["Wrist Mobility|2|15|10|mobility", "Forearm Rotation|2|10–12|20|pull", "Grip Squeeze|3|10|20|pull", "Finger Extension|2|15|20|pull", "Wrist Flexor Stretch|2|20–30s|10|mobility"]],
   ["Kracht", "strong", "hang30 carry40", ["Wrist Curl|3|12–15kg|45|pull", "Reverse Curl|3|10–12kg|60|pull", "Forearm Rotation|3|12|30|pull", "Farmer's Walk|3|30–40s|60|core", "Dead Hang|3|20–40s|45|pull"]]]);
-lvScheme("desk", "Voor wie veel zit", "Tien minuten tussendoor voor wie veel aan een bureau zit of achter het stuur: borst open, bovenrug sterk en heupen los.", LV_DAY, [
+lvScheme("desk", "life", "Voor wie veel zit", "Tien minuten tussendoor voor wie veel aan een bureau zit of achter het stuur: borst open, bovenrug sterk en heupen los.", LV_DAY, [
   ["Basis", "upright", "thumbs chair10", ["Doorway Pec Stretch|2|30–45s|10|mobility", "Thoracic Extension|2|8–10|15|mobility", "Couch Stretch|2|30–45s|10|mobility", "Chin Tuck|2|10|15|mobility", "Cat-Cow|1|10|0|mobility"]],
   ["Kracht", "strong", "ytw8 plank30", ["Prone Y-T-W|2|6–8|30|pull", "Band Row|3|12|45|pull", "Band Pull-Apart|2|15|30|pull", "Glute Bridge|3|12–15|30|legs", "Plank|2|30–45s|30|core", "Couch Stretch|2|30–45s|10|mobility"]]]);
-lvScheme("run", "Stabiel voor lopers", "Twee keer per week een kwartier naast je looptraining: sterke kuiten, stevige heupen en een vaste landing.", LV_WEEK, [
+lvScheme("run", "life", "Stabiel voor lopers", "Twee keer per week een kwartier naast je looptraining: sterke kuiten, stevige heupen en een vaste landing.", LV_WEEK, [
   ["Basis", "base", "calf20 bal30", ["Calf Raise|3|15|30|legs", "Tibialis Raise|3|15|30|legs", "Glute Bridge|3|12–15|30|legs", "Side-Lying Leg Lift|2|15|30|legs", "Single-Leg Balance|2|30s|15|legs"]],
   ["Kracht", "stride", "calf20one step10", ["Single-Leg Calf Raise|3|10–15|45|legs", "Step-down|3|10|45|legs", "Hip Hitch|3|12|30|legs", "Single-Leg RDL|3|8|45|legs", "Side Plank (left)|2|30s|15|core", "Side Plank (right)|2|30s|15|core"]],
   ["Sprong", "spring", "pogo30 hop10", ["Pogo Hop|3|20|45|legs", "Drop Landing|3|6|60|legs", "Single-Leg Hop|3|6|60|legs", "Sprint Build-up|4|1|90|legs", "Copenhagen Plank|2|15–20s|45|core"]]]);
-lvScheme("swim", "Soepel voor zwemmers", "Naast je zwemtraining: schouders die ver reiken, een sterke bovenrug en een romp die gestrekt blijft in het water.", LV_WEEK, [
+lvScheme("swim", "life", "Soepel voor zwemmers", "Naast je zwemtraining: schouders die ver reiken, een sterke bovenrug en een romp die gestrekt blijft in het water.", LV_WEEK, [
   ["Basis", "blades", "thumbs behind", ["Wall Slide|2|10|20|mobility", "Thoracic Rotation|2|8|15|mobility", "Kneeling Lat Stretch|2|30–45s|15|mobility", "Cross-Body Shoulder Stretch|2|30s|15|mobility", "Dead Bug|3|8–10|30|core"]],
   ["Kracht", "strong", "band15 plank60", ["Band External Rotation|3|15|30|pull", "Band Internal Rotation|3|15|30|push", "Prone Y-T-W|3|8|30|pull", "Band Pull-Apart|3|15|30|pull", "Flutter Kicks|3|30s|30|core", "Plank|3|45s|30|core"]]]);
 
@@ -10418,7 +10427,7 @@ const LV_TEXT = {
   "Sprint Build-up": "Loop 40–60 meter en versnel geleidelijk. Begin op 60% van je topsnelheid en ga elke keer een beetje sneller."
 };
 // The how-to of an exercise, as it is shown in the routine you are in.
-const exDesc = n => LV_TEXT[n] && !(KINE_ON && scheme().kine) ? LV_TEXT[n] : (NL[n] || ["", ""])[1];
+const exDesc = n => LV_TEXT[n] && !(KINE_KEEP && scheme().kine) ? LV_TEXT[n] : (NL[n] || ["", ""])[1];
 
 // ---------- The level card in Training ----------
 // prefs.lvl[<scheme id>] = { level, at: start of this level, g: {"0.bal30": date}, feel: {date: -1 too light, 0 good, 1 too heavy} }

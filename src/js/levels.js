@@ -1,5 +1,5 @@
 // ---------- Mobiliteit en stabiliteit: general fitness routines per part of the body, in levels with a test ----------
-// On every platform; in the Android app, which has no Kinetherapie (KINE_ON in core.js), it is the only one of the two. These routines are for healthy people who want to be stronger, steadier and
+// On every platform. Kinetherapie is no longer offered (KINE_ON in core.js). These routines are for healthy people who want to be stronger, steadier and
 // more supple, and they have to stay that way: no injury or complaint in a name or text, no weeks since an injury, no pain score, no
 // "prevents injuries", nothing that leads from pain to a routine, and no typical rehab exercises (nerve and tendon glides, pendulum,
 // heel slides, a stick that lifts your arm). tests/levels.test.js checks the words. Why: src/store/listing.md.
@@ -36,43 +36,45 @@ const lvItem = t => {
   return reps.endsWith("kg") ? [n, sets, reps.slice(0, -2), rest + " s", type] : st(n, sets, reps.replace(/s$/, ""), rest + " s", reps.endsWith("s") ? "time" : "bw", type);
 };
 // level: [name, aim, tests, exercises]
-const lvScheme = (id, name, note, freq, levels) => SCHEMES.push({ id: "stab-" + id, name, note, more: true, lv: true, stay: true,
+// Headings in the picker, in this order
+const LV_REGIONS = [["foot", "Voet en enkel"], ["knee", "Knie"], ["hip", "Heup en bovenbeen"], ["back", "Romp en rug"], ["shoulder", "Schouder"], ["arm", "Pols en onderarm"], ["life", "Voor je dag en je sport"]];
+const lvScheme = (id, reg, name, note, freq, levels) => SCHEMES.push({ id: "stab-" + id, name, note, more: true, lv: true, stay: true, reg,
   days: levels.map(([ln, aim, tests, ex], i) => ({ name: `Niveau ${i + 1}: ${ln}`, focus: LF[aim], freq, tests: tests.split(" "), ex: ex.map(lvItem) })) });
 const LV_WEEK = "2–3× per week", LV_DAY = "Elke dag";
 
-lvScheme("ankle", "Sterke en stabiele enkels", "Sterke voeten, kuiten en enkels voor wie stevig wil staan bij wandelen, lopen en springen. Begin bij niveau 1 en ga verder als de tests lukken.", LV_WEEK, [
+lvScheme("ankle", "foot", "Sterke en stabiele enkels", "Sterke voeten, kuiten en enkels voor wie stevig wil staan bij wandelen, lopen en springen. Begin bij niveau 1 en ga verder als de tests lukken.", LV_WEEK, [
   ["Basis", "base", "calf20 bal30", ["Calf Raise|3|12–15|30|legs", "Tibialis Raise|3|15|30|legs", "Short Foot|2|10|15|legs", "Knee-to-Wall|2|10|15|mobility", "Single-Leg Balance|2|30s|15|legs"]],
   ["Kracht", "strong", "calf10 wall10", ["Single-Leg Calf Raise|3|8–12|45|legs", "Band Ankle Eversion|3|15|30|legs", "Seated Calf Raise|3|12–15kg|60|legs", "Tibialis Raise|3|20|30|legs", "Knee-to-Wall|3|10|15|mobility"]],
   ["Balans", "control", "balEyes step10", ["Single-Leg Balance|3|45s|15|legs", "Step-down|3|10|45|legs", "Single-Leg RDL|3|8|45|legs", "Towel Heel Raise|3|8–12|60|legs", "Short Foot|3|10|15|legs"]],
   ["Sprong", "jump", "pogo30 hop10", ["Pogo Hop|3|20|45|legs", "Drop Landing|3|6|60|legs", "Lateral Hop|3|10|60|legs", "Single-Leg Hop|3|6|60|legs", "Single-Leg Calf Raise|3|15|45|legs"]]]);
-lvScheme("knee", "Sterke benen en stabiele knieën", "Sterke dijen en billen en controle over je knie: voor traplopen, squatten, springen en draaien. Begin bij niveau 1 en ga verder als de tests lukken.", LV_WEEK, [
+lvScheme("knee", "knee", "Sterke benen en stabiele knieën", "Sterke dijen en billen en controle over je knie: voor traplopen, squatten, springen en draaien. Begin bij niveau 1 en ga verder als de tests lukken.", LV_WEEK, [
   ["Basis", "base", "chair10 bridge20", ["Bodyweight Squat|3|10–12|45|legs", "Glute Bridge|3|12–15|30|legs", "Wall Sit|3|20–40s|45|legs", "Side-Lying Leg Lift|2|12–15|30|legs", "Calf Raise|3|15|30|legs"]],
   ["Kracht", "strong", "squat15 wallsit", ["Goblet Squat|3|10–12kg|90|legs", "Step-up|3|10|45|legs", "Band Lateral Walk|3|12|45|legs", "Single-Leg Bridge|3|8–10|30|legs", "Hamstring Walkout|3|6–8|45|legs"]],
   ["Balans", "control", "step10 bridge10", ["Step-down|3|10|45|legs", "Bulgarian Split Squat|3|8–10kg|90|legs", "Single-Leg RDL|3|8|45|legs", "Hamstring Slider|3|6–8|60|legs", "Single-Leg Balance|3|45s|15|legs"]],
   ["Sprong", "jump", "land8 hop10", ["Drop Landing|3|6|60|legs", "Squat Jump|3|8|60|legs", "Lateral Hop|3|10|60|legs", "Cutting Drill|4|4|60|legs", "Bulgarian Split Squat|3|6–8kg|90|legs"]]]);
-lvScheme("hip", "Soepele en sterke heupen", "Beweeglijke heupen en sterke billen: dieper squatten, vlotter stappen en steviger op één been staan.", LV_WEEK, [
+lvScheme("hip", "hip", "Soepele en sterke heupen", "Beweeglijke heupen en sterke billen: dieper squatten, vlotter stappen en steviger op één been staan.", LV_WEEK, [
   ["Basis", "supple", "bridge20 bal30", ["90/90 Hip Switch|2|8–10|15|mobility", "Glute Bridge|3|12–15|30|legs", "Clamshell|3|15|30|legs", "Couch Stretch|2|30–45s|10|mobility", "Butterfly Stretch|2|30–45s|10|mobility"]],
   ["Kracht", "strong", "bridge10 deep30", ["Single-Leg Bridge|3|10|30|legs", "Side Lunge|3|10|45|legs", "Side-Lying Leg Lift|3|15|30|legs", "Hip Hinge|3|10|30|legs", "Deep Squat Hold|2|30–45s|15|mobility"]],
   ["Balans", "control", "step10 side30", ["Hip Hitch|3|12|30|legs", "Single-Leg RDL|3|8|45|legs", "Copenhagen Plank|3|15–20s|45|core", "Band Lateral Walk|3|12|45|legs", "World's Greatest Stretch|2|5|15|mobility"]]]);
-lvScheme("back", "Sterke romp en soepele rug", "Sterke buik-, rug- en bilspieren en een soepele bovenrug, voor tillen, dragen en elke sport.", LV_WEEK, [
+lvScheme("back", "back", "Sterke romp en soepele rug", "Sterke buik-, rug- en bilspieren en een soepele bovenrug, voor tillen, dragen en elke sport.", LV_WEEK, [
   ["Basis", "trunk", "bird10 plank30", ["Cat-Cow|2|10|10|mobility", "Bird Dog|3|8|20|core", "Dead Bug|3|8–10|30|core", "Glute Bridge|3|12–15|30|legs", "Thoracic Rotation|2|8|15|mobility"]],
   ["Kracht", "strong", "side30 hinge10", ["McGill Curl-up|3|6|20|core", "Side Plank (left)|2|20–30s|15|core", "Side Plank (right)|2|20–30s|15|core", "Hip Hinge|3|10|30|legs", "Plank|3|30–45s|30|core", "Band Row|3|12|45|pull"]],
   ["Tillen", "lift", "carry40 plank60", ["Goblet Squat|3|10kg|90|legs", "Romanian Deadlift|3|8–10kg|90|legs", "Farmer's Walk|3|30–40s|60|core", "Bird Dog|3|10|20|core", "Side Plank (left)|2|30s|15|core", "Side Plank (right)|2|30s|15|core"]]]);
-lvScheme("shoulder", "Soepele en sterke schouders", "Schouders die ver bewegen en veel aankunnen: goed naast bankdrukken, zwemmen, tennis en klimmen.", LV_WEEK, [
+lvScheme("shoulder", "shoulder", "Soepele en sterke schouders", "Schouders die ver bewegen en veel aankunnen: goed naast bankdrukken, zwemmen, tennis en klimmen.", LV_WEEK, [
   ["Basis", "blades", "thumbs wallpush", ["Wall Slide|2|10|20|mobility", "Scapular Squeeze|2|10|15|pull", "Thoracic Extension|2|8–10|15|mobility", "Wall Push-up|3|12–15|45|push", "Doorway Pec Stretch|2|30–45s|10|mobility"]],
   ["Kracht", "strong", "band15 ytw8", ["Band External Rotation|3|12–15|30|pull", "Band Internal Rotation|3|12–15|30|push", "Band Row|3|12|45|pull", "Scaption Raise|3|10–12kg|45|push", "Prone Y-T-W|3|6–8|30|pull"]],
   ["Boven je hoofd", "over", "push10 taps20", ["Band Overhead Press|3|10|60|push", "Push-up|3|8–12|60|push", "Plank Shoulder Tap|3|12–16|45|core", "Ball Wall Throw|3|15|45|push", "Dead Hang|2|20–40s|30|pull"]]]);
-lvScheme("wrist", "Sterke polsen en grip", "Een stevige greep en sterke polsen, voor halters, een racket, klimmen of een volle boodschappentas.", LV_WEEK, [
+lvScheme("wrist", "arm", "Sterke polsen en grip", "Een stevige greep en sterke polsen, voor halters, een racket, klimmen of een volle boodschappentas.", LV_WEEK, [
   ["Basis", "grip", "hands30 grip20", ["Wrist Mobility|2|15|10|mobility", "Forearm Rotation|2|10–12|20|pull", "Grip Squeeze|3|10|20|pull", "Finger Extension|2|15|20|pull", "Wrist Flexor Stretch|2|20–30s|10|mobility"]],
   ["Kracht", "strong", "hang30 carry40", ["Wrist Curl|3|12–15kg|45|pull", "Reverse Curl|3|10–12kg|60|pull", "Forearm Rotation|3|12|30|pull", "Farmer's Walk|3|30–40s|60|core", "Dead Hang|3|20–40s|45|pull"]]]);
-lvScheme("desk", "Voor wie veel zit", "Tien minuten tussendoor voor wie veel aan een bureau zit of achter het stuur: borst open, bovenrug sterk en heupen los.", LV_DAY, [
+lvScheme("desk", "life", "Voor wie veel zit", "Tien minuten tussendoor voor wie veel aan een bureau zit of achter het stuur: borst open, bovenrug sterk en heupen los.", LV_DAY, [
   ["Basis", "upright", "thumbs chair10", ["Doorway Pec Stretch|2|30–45s|10|mobility", "Thoracic Extension|2|8–10|15|mobility", "Couch Stretch|2|30–45s|10|mobility", "Chin Tuck|2|10|15|mobility", "Cat-Cow|1|10|0|mobility"]],
   ["Kracht", "strong", "ytw8 plank30", ["Prone Y-T-W|2|6–8|30|pull", "Band Row|3|12|45|pull", "Band Pull-Apart|2|15|30|pull", "Glute Bridge|3|12–15|30|legs", "Plank|2|30–45s|30|core", "Couch Stretch|2|30–45s|10|mobility"]]]);
-lvScheme("run", "Stabiel voor lopers", "Twee keer per week een kwartier naast je looptraining: sterke kuiten, stevige heupen en een vaste landing.", LV_WEEK, [
+lvScheme("run", "life", "Stabiel voor lopers", "Twee keer per week een kwartier naast je looptraining: sterke kuiten, stevige heupen en een vaste landing.", LV_WEEK, [
   ["Basis", "base", "calf20 bal30", ["Calf Raise|3|15|30|legs", "Tibialis Raise|3|15|30|legs", "Glute Bridge|3|12–15|30|legs", "Side-Lying Leg Lift|2|15|30|legs", "Single-Leg Balance|2|30s|15|legs"]],
   ["Kracht", "stride", "calf20one step10", ["Single-Leg Calf Raise|3|10–15|45|legs", "Step-down|3|10|45|legs", "Hip Hitch|3|12|30|legs", "Single-Leg RDL|3|8|45|legs", "Side Plank (left)|2|30s|15|core", "Side Plank (right)|2|30s|15|core"]],
   ["Sprong", "spring", "pogo30 hop10", ["Pogo Hop|3|20|45|legs", "Drop Landing|3|6|60|legs", "Single-Leg Hop|3|6|60|legs", "Sprint Build-up|4|1|90|legs", "Copenhagen Plank|2|15–20s|45|core"]]]);
-lvScheme("swim", "Soepel voor zwemmers", "Naast je zwemtraining: schouders die ver reiken, een sterke bovenrug en een romp die gestrekt blijft in het water.", LV_WEEK, [
+lvScheme("swim", "life", "Soepel voor zwemmers", "Naast je zwemtraining: schouders die ver reiken, een sterke bovenrug en een romp die gestrekt blijft in het water.", LV_WEEK, [
   ["Basis", "blades", "thumbs behind", ["Wall Slide|2|10|20|mobility", "Thoracic Rotation|2|8|15|mobility", "Kneeling Lat Stretch|2|30–45s|15|mobility", "Cross-Body Shoulder Stretch|2|30s|15|mobility", "Dead Bug|3|8–10|30|core"]],
   ["Kracht", "strong", "band15 plank60", ["Band External Rotation|3|15|30|pull", "Band Internal Rotation|3|15|30|push", "Prone Y-T-W|3|8|30|pull", "Band Pull-Apart|3|15|30|pull", "Flutter Kicks|3|30s|30|core", "Plank|3|45s|30|core"]]]);
 
@@ -82,7 +84,7 @@ const LV_TEXT = {
   "Sprint Build-up": "Loop 40–60 meter en versnel geleidelijk. Begin op 60% van je topsnelheid en ga elke keer een beetje sneller."
 };
 // The how-to of an exercise, as it is shown in the routine you are in.
-const exDesc = n => LV_TEXT[n] && !(KINE_ON && scheme().kine) ? LV_TEXT[n] : (NL[n] || ["", ""])[1];
+const exDesc = n => LV_TEXT[n] && !(KINE_KEEP && scheme().kine) ? LV_TEXT[n] : (NL[n] || ["", ""])[1];
 
 // ---------- The level card in Training ----------
 // prefs.lvl[<scheme id>] = { level, at: start of this level, g: {"0.bal30": date}, feel: {date: -1 too light, 0 good, 1 too heavy} }

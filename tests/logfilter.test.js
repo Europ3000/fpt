@@ -3,7 +3,7 @@ const test = require("node:test"), assert = require("node:assert/strict");
 const { loadApp } = require("./harness");
 
 test("Logboek: een training staat bij haar routinegroep, cardio erbij ook onder Cardio", async () => {
-  const a = await loadApp({});
+  const a = await loadApp({ kine: true });
   const at = (days, types = []) => JSON.parse(a.ev(`JSON.stringify(PICK_CATS.map(([k]) => [k, logGroup({ days: ${JSON.stringify(days)}, ex: { x: 1 },
     cardio: ${JSON.stringify(types.map(type => ({ type })))} }, k, logCats())]).filter(x => x[1]).map(([k, p]) => [k, Object.keys(p.ex).length, p.cardio.length]))`));
   const label = cat => a.ev(`(() => { const s = allSchemes().find(s => catOf(s) === "${cat}"); return s.name + " · " + s.days[0].name; })()`);

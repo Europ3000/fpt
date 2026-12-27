@@ -11,7 +11,7 @@ function goalChoices(){
   const list = [{ n: "__body", c: "gen", s: "", sub: "Streefgewicht" }, { n: "__freq", c: "gen", s: "", sub: "Gemiddeld over de laatste 4 weken." }]
     .concat(Object.keys(RACES).map(n => ({ n, c: "gen", s: "Wedstrijd", sub: "Loopschema" })), CARDIO_TYPES.map(t => ({ n: t[0], c: "cardio", s: cardioSub(t[0]), sub: t[1] })));
   const cat = exerciseCatalog();
-  allSchemes().forEach(sc => sc.days.forEach(d => d.ex.forEach(x => { if (!cat.has(x[0])) cat.set(x[0], x[4]); })));
+  allSchemes().filter(kineOffer).forEach(sc => sc.days.forEach(d => d.ex.forEach(x => { if (!cat.has(x[0])) cat.set(x[0], x[4]); })));
   logged.forEach(n => { if (!cat.has(n)) cat.set(n, "core"); });
   cat.forEach((g, n) => {
     if (cardioType(n) || isStretch(n)) return;

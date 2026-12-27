@@ -181,7 +181,7 @@ const ADD_GROUPS = [["push", "Duwen: borst, schouders, triceps"], ["pull", "Trek
 function exerciseCatalog(){
   const cat = new Map();
   const put = (n, g) => { if (n && !cat.has(n)) cat.set(n, g); };
-  SCHEMES.forEach(sc => sc.days.forEach(d => d.ex.forEach(e => {
+  SCHEMES.filter(kineOffer).forEach(sc => sc.days.forEach(d => d.ex.forEach(e => {
     const g = sc.kine ? "kine" : sc.mind ? "mind" : e[5] === "cardio" ? (sc.cls ? "class" : "cardio") : e[4] === "kine" ? "kine" : e[4] === "mind" ? "mind" : e[4];
     put(e[0], g);
   })));
@@ -343,14 +343,18 @@ let pickOpen = false, pickCat = "", moreOpen = false, orderEditing = false, orde
 const SCHEMES_BEFORE_CLASSES = ["pp2", "ppl", "ul", "ppab2", "core", "prog-beginner", "prog-phul", "prog-531", "cardio", "mobility", "yoga"];
 // Yoga moved to the group classes: once also for people who already arranged their schemes.
 if (prefs.schemeMore && !prefs.schemeMore.includes("yoga") && !prefs.yogaClass){ prefs.schemeMore = prefs.schemeMore.concat(["yoga"]); prefs.yogaClass = true; }
+// A rehab program you still follow is never behind it.
 const schemeMore = () => {
-  const def = allSchemes().filter(s => s.program || s.more).map(s => s.id);
+  const mine = id => !KINE_ON && /^kine-/.test(id), def = allSchemes().filter(s => (s.program || s.more) && !mine(s.id)).map(s => s.id);
   if (!prefs.schemeMore) return def;
   const known = prefs.schemeKnown || SCHEMES_BEFORE_CLASSES;
-  return prefs.schemeMore.concat(def.filter(id => !known.includes(id) && !prefs.schemeMore.includes(id)));
+  return prefs.schemeMore.filter(id => !mine(id)).concat(def.filter(id => !known.includes(id) && !prefs.schemeMore.includes(id)));
 };
+// A rehab program only shows for who already follows it: active, started, in the week plan or in the log.
+const kineMine = s => kineOffer(s) || view.scheme === s.id || !!(prefs.kine || {})[s.id] || Object.values((prefs.weekMap || {}).s || {}).some(v => v === s.id || slotId(v) === s.id)
+  || Object.values(log).some(d => (d.days || []).some(l => [s.name, s.was].includes(splitLabel(l)[0])));
 function orderedSchemes(){
-  const all = allSchemes(), order = prefs.schemeOrder || [];
+  const all = allSchemes().filter(kineMine), order = prefs.schemeOrder || [];
   const known = order.map(id => all.find(s => s.id === id)).filter(Boolean);
   return known.concat(all.filter(s => !order.includes(s.id)));
 }
@@ -407,15 +411,16 @@ function renderPicker(){
     const more = schemeMore(), shown = list.filter(s => !more.includes(s.id) || s.id === cur.id);
     rest = list.length - shown.length; list = shown;
   }
-  // Kinetherapie: grouped by body region, your own programs first
-  const byRegion = !q && pickCat === "kine", regOf = s => KINE_REGIONS.findIndex(r => r[0] === s.reg);
+  // Stabiliteit and Kinetherapie: grouped by body region, your own programs first. A routine alone under its heading fills the row.
+  const regs = pickCat === "lv" ? LV_REGIONS : KINE_REGIONS, byRegion = !q && (pickCat === "kine" || pickCat === "lv"), regOf = s => regs.findIndex(r => r[0] === s.reg);
   if (byRegion) list = list.slice().sort((a, b) => regOf(a) - regOf(b));
   list.forEach((s, at) => {
     if (byRegion && regOf(s) >= 0 && (!at || regOf(list[at - 1]) !== regOf(s))){
-      const h = document.createElement("p"); h.className = "label pick-region"; h.textContent = KINE_REGIONS[regOf(s)][1]; box.appendChild(h);
+      const h = document.createElement("p"); h.className = "label pick-region"; h.textContent = regs[regOf(s)][1]; box.appendChild(h);
     }
     const b = document.createElement("button");
     b.className = "pick-card"; b.type = "button"; b.dataset.id = s.id;
+    if (byRegion && list.filter(o => o.reg === s.reg).length === 1) b.classList.add("solo");
     b.setAttribute("aria-pressed", s.id === cur.id);
     const name = document.createElement("b"), days = document.createElement("small");
     name.textContent = schemeTitle(s); days.textContent = s.lv ? (lvState(s) ? `Niveau ${lvLevel(s) + 1} van ${s.days.length}` : `${s.days.length} niveaus`) : kineHas(s) ? (kineState(s) ? `Fase ${kinePhase(s) + 1} van ${s.days.length}` : `${s.days.length} fases`) : s.days.length === 1 ? "1 dag" : `${s.days.length} dagen`;
@@ -432,7 +437,7 @@ function renderPicker(){
   }
   if (!list.length && !rest){ const p = document.createElement("p"); p.className = "note"; p.textContent = "Niets gevonden."; box.appendChild(p); }
 }
-// The main categories: schemes, group classes, sport, cardio, stability, physio (not in the Android app) and meditation
+// The main categories: schemes, group classes, sport, cardio, stability, physio (only when KINE_ON; otherwise a program you still follow is under Schema) and meditation
 const catShown = c => c[0] !== "kine" || KINE_ON;
 const CATS = [["", "Schema"], ["cls", "Groepslessen en wedstrijd"], ["spt", "Sport"], ["crd", "Cardio"], ["lv", "Mobiliteit en stabiliteit"], ["kine", "Kinetherapie en blessures"], ["mind", "Meditatie en ademhaling"]].filter(catShown);
 const PICK_CATS = [["", "Schema"], ["cls", "Groepslessen"], ["spt", "Sport"], ["crd", "Cardio"], ["lv", "Stabiliteit"], ["kine", "Kinetherapie"], ["mind", "Meditatie"]].filter(catShown);
@@ -455,7 +460,7 @@ function renderSchemeOrder(){
       <span class="ord-name">${esc(s.name.replace(/^Programma: /, ""))}${s.program ? ' <small>programma</small>' : ""}</span>
       <button type="button" data-o="up" data-i="${i}" ${i === 0 ? "disabled" : ""} aria-label="${esc(s.name)} omhoog">↑</button>
       <button type="button" data-o="down" data-i="${i}" ${i === list.length - 1 ? "disabled" : ""} aria-label="${esc(s.name)} omlaag">↓</button>
-      ${main ? `<button type="button" class="ord-more" data-o="more" data-i="${i}" aria-pressed="${more.includes(s.id)}">${more.includes(s.id) ? "Achter ⋯" : "Zichtbaar"}</button>` : ""}
+      ${main && kineOffer(s) ? `<button type="button" class="ord-more" data-o="more" data-i="${i}" aria-pressed="${more.includes(s.id)}">${more.includes(s.id) ? "Achter ⋯" : "Zichtbaar"}</button>` : ""}
     </div>`).join("") + `<button class="save" type="button" id="orderDone">Klaar</button>`;
   panel.querySelectorAll("[data-o]").forEach(b => b.onclick = () => {
     const i = +b.dataset.i, o = b.dataset.o;

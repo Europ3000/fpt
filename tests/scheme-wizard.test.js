@@ -45,7 +45,7 @@ test("wizard: kopie van een bestaand schema neemt dagen en oefeningen over", asy
 });
 
 test("wizard: de kiezer van Oefeningen aanpassen zet oefeningen op de gekozen dag en haalt ze eraf", async () => {
-  const a = await loadApp({});
+  const a = await loadApp({ kine: true });
   const out = JSON.parse(JSON.stringify(a.ev(`(() => {
     const ev = { preventDefault(){} };
     const before = JSON.stringify(dayItems());

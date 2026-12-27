@@ -3,10 +3,10 @@ const test = require("node:test"), assert = require("node:assert/strict"), fs = 
 const { loadApp } = require("./harness.js");
 const page = fs.readFileSync(path.join(__dirname, "../src/training-log.html"), "utf8");
 const slides = [...page.matchAll(/data-wl="(\w+)"/g)].map(m => m[1]);
-const load = async () => { const a = await loadApp({}); return c => JSON.parse(a.ev(`JSON.stringify(${c})`)); };
+const load = async (opts = {}) => { const a = await loadApp(opts); return c => JSON.parse(a.ev(`JSON.stringify(${c})`)); };
 
 test("elke dia van de volledige uitleg staat precies één keer in een hoofdstuk", async () => {
-  const json = await load(), book = json("[...WL_INTRO, ...WL_BOOK.flatMap(c => c[2])]");
+  const json = await load({ kine: true }), book = json("[...WL_INTRO, ...WL_BOOK.flatMap(c => c[2])]");
   assert.equal(new Set(book).size, book.length);
   assert.deepEqual([...book].sort(), [...slides, ...json("Object.keys(WL_MORE)")].sort());
 });

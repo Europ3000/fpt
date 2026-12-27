@@ -7,7 +7,7 @@ const read = (a, text, lang = "nl") => { a.ev(`lang = "${lang}"`); return JSON.p
 const plan = (a, text) => { a.ev(`lang = "nl"`); return JSON.parse(a.ev(`(() => { const r = readWish(${JSON.stringify(text)}); return JSON.stringify(wishPlan(r.on, r, wishDays(r.on, r))); })()`)); };
 
 test("het voorbeeld: lopen met kracht, core en stretchen", async () => {
-  const a = await loadApp({});
+  const a = await loadApp({ kine: true });
   const p = plan(a, "ik wil mijn loopconditie verbeteren en combineren met enkele kracht, core en stretch oefeningen");
   assert.deepEqual(p.list.map(x => [x.id, x.days.length, x.extra]), [["run", 2, false], ["runfit", 2, false], ["core", 2, true], ["mobility", 2, true]]);
   const by = Object.fromEntries(p.list.map(x => [x.id, x.days]));
@@ -18,7 +18,7 @@ test("het voorbeeld: lopen met kracht, core en stretchen", async () => {
 });
 
 test("aantal keren, weekdagen, ontkenning en lege antwoorden", async () => {
-  const a = await loadApp({});
+  const a = await loadApp({ kine: true });
   assert.equal(read(a, "ik wil drie keer per week trainen voor meer kracht").n, 3);
   assert.deepEqual(read(a, "3 keer lopen en 1 keer kracht").want, { run: 3, str: 1 });
   assert.deepEqual(plan(a, "3 keer lopen en 1 keer kracht").list.map(x => [x.k, x.days.length]), [["run", 3], ["str", 1]]);
@@ -33,7 +33,7 @@ test("aantal keren, weekdagen, ontkenning en lege antwoorden", async () => {
 });
 
 test("de dagen van een routine komen om de beurt: overslaan schuift ze door", async () => {
-  const a = await loadApp({});
+  const a = await loadApp({ kine: true });
   const slots = (days) => JSON.parse(a.ev(`(() => { const p = wishPlan(["str"], wishNone(), ${JSON.stringify(days)});
     return JSON.stringify(wlOrder(${JSON.stringify(days)}).map(d => p.s["0." + d])); })()`));
   const four = slots([0, 1, 3, 4]), id = four[0].split(":")[0];
@@ -43,7 +43,7 @@ test("de dagen van een routine komen om de beurt: overslaan schuift ze door", as
 });
 
 test("alleen spieren of kracht: Push / Pull, 2 dagen, tenzij je iets anders vraagt", async () => {
-  const a = await loadApp({});
+  const a = await loadApp({ kine: true });
   const got = t => plan(a, t).list.map(x => [x.id, x.days.length]);
   assert.deepEqual(got("Ik wil trainen om spieren op te bouwen."), [["pp2", 2]]);
   assert.deepEqual(got("meer kracht"), [["pp2", 2]]);
@@ -52,7 +52,7 @@ test("alleen spieren of kracht: Push / Pull, 2 dagen, tenzij je iets anders vraa
 });
 
 test("pijn geeft een kineprogramma, een operatie niet", async () => {
-  const a = await loadApp({});
+  const a = await loadApp({ kine: true });
   assert.deepEqual(plan(a, "ik heb last van mijn knie en wil sterker worden").list.map(x => x.id), ["kine-pfps", "home"]);   // geen zware halters ernaast
   const op = read(a, "mijn knie is geopereerd");
   assert.equal(op.op, true);
@@ -62,7 +62,7 @@ test("pijn geeft een kineprogramma, een operatie niet", async () => {
 });
 
 test("de voorbeelden geven in elke taal dezelfde routines", async () => {
-  const a = await loadApp({}), rows = {};
+  const a = await loadApp({ kine: true }), rows = {};
   const dir = path.join(__dirname, "..", "src", "i18n");
   fs.readdirSync(dir).filter(f => f.endsWith(".tsv")).forEach(f => fs.readFileSync(path.join(dir, f), "utf8").split(/\r?\n/).forEach(l => { const c = l.split("\t"); if (c.length === 14) rows[c[0]] = c; }));
   const langs = JSON.parse(a.ev("JSON.stringify(LANGS.map(l => l[0]))"));
@@ -74,13 +74,13 @@ test("de voorbeelden geven in elke taal dezelfde routines", async () => {
 });
 
 test("elke rij heeft 14 talen en elk onderwerp een routine", async () => {
-  const a = await loadApp({});
+  const a = await loadApp({ kine: true });
   assert.deepEqual(JSON.parse(a.ev(`JSON.stringify([...Object.entries(WISH_WORDS), ...Object.entries(WISH_PARTS), ["pain", WISH_PAIN], ["op", WISH_OP], ["num", WISH_NUM], ["unit", WISH_UNIT], ["race", WISH_RACE]].filter(([, r]) => ![1, LANGS.length].includes(r.split(";").length)).map(x => x[0]))`)), []);
   assert.deepEqual(JSON.parse(a.ev(`JSON.stringify(Object.keys(WISH_WORDS).filter(k => !WISH_FLAGS.includes(k) && k !== "str" && !findScheme(WISH_ID[k] || k)))`)), []);
 });
 
 test("elke combinatie past in de week: alle dagen gevuld, geen twee keer dezelfde soort op één dag", async () => {
-  const a = await loadApp({});
+  const a = await loadApp({ kine: true });
   const bad = JSON.parse(a.ev(`(() => {
     const keys = Object.keys(WISH_WORDS).filter(k => !WISH_FLAGS.includes(k)).concat("kine-lowback"), bad = [], r0 = Object.assign(wishNone(), {});
     for (const x of keys) for (const y of keys) for (const z of ["", "core", "mob", "calm"]) for (const n of [1, 2, 3, 4, 5, 6, 7]){
@@ -95,7 +95,7 @@ test("elke combinatie past in de week: alle dagen gevuld, geen twee keer dezelfd
 });
 
 test("sluiten van de rondleiding zet de week klaar; zonder antwoord verandert er niets", async () => {
-  const a = await loadApp({});
+  const a = await loadApp({ kine: true });
   a.ev("render = () => {}");   // de nep-DOM kan de planning niet tekenen
   a.ev(`prefs.weekMap = undefined; wlApply();`);
   assert.equal(a.ev("prefs.weekMap"), undefined);
@@ -115,12 +115,12 @@ test("sluiten van de rondleiding zet de week klaar; zonder antwoord verandert er
 });
 
 test("mobiliteit als tweede training past bij de eerste", async () => {
-  const a = await loadApp({});
+  const a = await loadApp({ kine: true });
   assert.deepEqual(JSON.parse(a.ev(`JSON.stringify([["run", 0], ["pp2", 0], ["pp2", 1], ["ppl", 2]].map(([s, d]) => addonDay(findScheme("mobility"), findScheme(s), d)))`)), [2, 0, 1, 2]);
 });
 
 test("conditie telt altijd mee, en elk doel staat bij zijn routine", async () => {
-  const a = await loadApp({});
+  const a = await loadApp({ kine: true });
   const goals = (t, lang = "nl") => { const r = read(a, t, lang); return JSON.parse(a.ev(`JSON.stringify(wishGoals(${JSON.stringify(r.on)}, ${JSON.stringify(r)}))`)); };
   assert.deepEqual(goals("lage rugpijn, minder stress, conditie verbeteren"), [["Minder pijn", ["kine-lowback"]], ["Betere conditie", ["walk"]], ["Minder stress", ["calm"]]]);
   assert.deepEqual(goals("low back pain, less stress, better stamina", "en").map(g => g[1]), [["kine-lowback"], ["walk"], ["calm"]]);
@@ -156,13 +156,13 @@ const SAID = [
 ];
 
 test("zinnen van nieuwe bezoekers geven de juiste onderwerpen", async () => {
-  const a = await loadApp({});
+  const a = await loadApp({ kine: true });
   for (const [lang, text, on] of SAID) assert.deepEqual(read(a, text, lang).on.sort(), on.split(",").sort(), text);
   assert.equal(read(a, "twice a week swimming", "en").n, 2);
 });
 
 test("een operatie, breuk of scheur geeft nooit zelf een kineprogramma", async () => {
-  const a = await loadApp({});
+  const a = await loadApp({ kine: true });
   for (const [lang, text] of [["nl", "vorig jaar kruisband geopereerd, mijn knie doet nog pijn"], ["nl", "meniscus gescheurd"], ["nl", "nieuwe heup sinds maart"],
     ["en", "had acl surgery in june and it still hurts"], ["en", "i broke my ankle last month"], ["en", "tore my rotator cuff"],
     ["es", "me rompí el tobillo"], ["es", "me operaron la rodilla"], ["de", "kreuzbandriss letztes jahr"], ["de", "muskelriss im rücken"], ["ar", "أجريت عملية في الركبة"]]){
@@ -174,7 +174,7 @@ test("een operatie, breuk of scheur geeft nooit zelf een kineprogramma", async (
 });
 
 test("weekdagen: afkortingen in een rij, Chinees, Japans, Russisch en Turks", async () => {
-  const a = await loadApp({});
+  const a = await loadApp({ kine: true });
   for (const [lang, text, wd] of [["nl", "elke ma wo en vr naar de fitness", [0, 2, 4]], ["nl", "dinsdag en donderdagavond krachttraining", [1, 3]],
     ["nl", "ik kan alleen 's zaterdags", [5]], ["en", "mon, wed, fri lifting", [0, 2, 4]], ["en", "tue/thu runs", [1, 3]], ["en", "gym on mondays and fridays", [0, 4]],
     ["ru", "в среду и пятницу качаться", [2, 4]], ["zh", "周一和周四练力量", [0, 3]], ["zh", "周一、三、五跑步", [0, 2, 4]], ["zh", "星期天游泳", [6]],
@@ -185,7 +185,7 @@ test("weekdagen: afkortingen in een rij, Chinees, Japans, Russisch en Turks", as
 });
 
 test("elke dag, twee keer in één woord en ontkenning achter het woord", async () => {
-  const a = await loadApp({});
+  const a = await loadApp({ kine: true });
   for (const [lang, text] of [["nl", "elke dag wandelen"], ["nl", "dagelijks 10000 stappen zetten"], ["en", "every day, a short walk"], ["de", "jeden tag spazieren gehen"],
     ["es", "caminar todos los días"], ["ru", "гулять каждый день"], ["zh", "每天走路"], ["ja", "毎日歩く"], ["tr", "her gün yürüyüş"]])
     assert.equal(read(a, text, lang).n, 7, text);
@@ -198,7 +198,7 @@ test("elke dag, twee keer in één woord en ontkenning achter het woord", async 
 });
 
 test("Japans: een pols of enkel is geen nek; een breuk zonder bekend lichaamsdeel waarschuwt ook", async () => {
-  const a = await loadApp({});
+  const a = await loadApp({ kine: true });
   assert.deepEqual(read(a, "足首が痛い", "ja").on, ["kine-ankle"]);
   assert.deepEqual(read(a, "手首が痛い", "ja").on, []);
   assert.deepEqual(read(a, "首が痛い", "ja").on, ["kine-neck"]);

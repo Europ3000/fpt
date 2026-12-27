@@ -17,7 +17,7 @@ const knownExercise = n => {
   const l = LIB.find(x => x[0] === n);
   return l ? { type: l[1], mode: l[2] || "" } : null;
 };
-const allExerciseNames = () => [...new Set(SCHEMES.flatMap(s => s.days.flatMap(d => d.ex.map(x => x[0]))).concat(LIB.map(l => l[0])))].sort();
+const allExerciseNames = () => [...new Set(SCHEMES.filter(kineOffer).flatMap(s => s.days.flatMap(d => d.ex.map(x => x[0]))).concat(LIB.map(l => l[0])))].sort();
 
 // ---------- Settings: theme, kg/lb ----------
 const LS_THEME = "ppl.theme", LS_STYLE = "ppl.style";

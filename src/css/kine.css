@@ -29,7 +29,8 @@
 .kp-more ul{margin:4px 0 8px;padding-inline-start:18px;font-size:.88rem;display:flex;flex-direction:column;gap:5px}
 .kp-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:.8rem;color:var(--muted);padding-top:4px}
 .kp-foot .undo{align-self:center}
-.pick-region{grid-column:1/-1;margin:8px 0 0}
+.pick-region,.pick-card.solo{grid-column:1/-1}
+.pick-region{margin:8px 0 0}
 /* the level card (levels.js) shares the look of the phase card */
 .lv-feel{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .lv-feel .chip{flex:1;min-height:44px;padding:8px 10px}

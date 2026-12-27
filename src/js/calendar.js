@@ -4,11 +4,11 @@ let calMonth = today().slice(0, 7);   // "2026-10"
 // ---------- Calendar colours: one colour per kind of training, done (filled) and planned (outlined) ----------
 const TRAIN_KINDS = {
   strength: ["Kracht", "#f97316"], cardio: ["Cardio", "#2563eb"], core: ["Core", "#16a34a"], flex: ["Mobiliteit en yoga", "#eab308"],
-  class: ["Groepslessen", "#ec4899"], ...(KINE_ON ? { kine: ["Kinetherapie", "#dc2626"] } : {}), mind: ["Meditatie", "#8b5cf6"]
+  class: ["Groepslessen", "#ec4899"], ...(KINE_KEEP ? { kine: ["Kinetherapie", "#dc2626"] } : {}), mind: ["Meditatie", "#8b5cf6"]
 };
 function kindOf(sc){
   if (!sc) return "strength";
-  if (sc.kine && KINE_ON) return "kine";
+  if (sc.kine && KINE_KEEP) return "kine";
   if (sc.mind) return "mind";
   if (sc.crd) return "cardio";
   if (sc.id === "core") return "core";
@@ -39,7 +39,7 @@ function wmWeek(iso){
 // A rehab program the Android app does not have counts as rest there (never as the next strength training); what comes after it stays.
 function wmGet(w, wd){
   const s = prefs.weekMap.s || {}, k = w + "." + wd, v = s[k] || "";
-  if (KINE_ON) return v;
+  if (KINE_KEEP) return v;
   const second = k.endsWith("+"), main = second ? s[k.slice(0, -1)] : v, x = second ? v : s[k + "+"];
   if (!kineHid(main)) return kineHid(v) ? "" : v;
   const other = !second && x && !kineHid(x) && findScheme(x);

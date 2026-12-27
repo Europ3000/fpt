@@ -155,7 +155,7 @@ const kineItem = t => {
 const KINE_WAS = [["Oefeningen", "Fase 1 (bewegen)", "Fase 1 (vasthouden)", "Fase 1 (vroeg)", "Fase 1 (bruggetjes)"], ["Fase 2 (kracht en sprong)", "Fase 2 (opbouw)", "Fase 2 (kracht en balans)", "Fase 2 (excentrisch)"]];
 // o: { was: old name, op: true = healing time counts (surgery, fracture, rupture), flags }
 // phase: [name, from week, to week, how often, aim, goals, exercises, watch out]
-const kineScheme = (id, reg, name, note, o, phases) => KINE_ON && SCHEMES.push(Object.assign({ id, name, note, more: true, kine: true, stay: true, reg, op: !!o.op, flags: o.flags.split(" "),
+const kineScheme = (id, reg, name, note, o, phases) => KINE_KEEP && SCHEMES.push(Object.assign({ id, name, note, more: true, kine: true, stay: true, reg, op: !!o.op, flags: o.flags.split(" "),
   days: phases.map(([pn, from, to, freq, focus, goals, ex, care], i) => ({ name: `Fase ${i + 1}: ${pn}`, was: KINE_WAS[i] || [], focus: KF[focus], from, to, freq: KQ[freq], goals: goals.split(" "), care, ex: ex.map(kineItem) })) }, o.was ? { was: o.was } : {}));
 
 // ----- foot and ankle -----
@@ -269,7 +269,7 @@ kineScheme("kine-neck", "back", "Nekpijn", "Nekpijn en spanning, ook na een whip
   ["bewegen", 0, 2, "day3", "calm", "neck night", ["Neck Rotation|2|10|10", "Chin Tuck|3|10|15", "Upper Trapezius Stretch|2|30s|10", "Scapular Squeeze|3|10|15", "Thoracic Rotation|2|8|15"], "Draag geen halskraag tenzij je arts het vraagt, en wissel vaak van houding."],
   ["kracht", 2, 8, "week3", "load", "screen settle", ["Isometric Neck|3|10|20", "Chin Tuck|3|12|15", "Band Row|3|12|45", "Prone Y-T-W|3|8|30", "Wall Slide|2|10|20"]],
   ["volhouden", 8, null, "week2", "keep", "daily train", ["Dumbbell Shrug|3|12kg|60", "Band Row|3|15|45", "Prone Y-T-W|3|10|30", "Isometric Neck|3|10|20", "Thoracic Extension|2|10|15"]]]);
-if (KINE_ON) SCHEMES.push({ id: "kine-posture", name: "Houding", reg: "back", more: true, kine: true, stay: true, note: "Veel zitten: borst open, bovenrug sterk en heupen los, tegen stijfheid in nek en rug.",
+if (KINE_KEEP) SCHEMES.push({ id: "kine-posture", name: "Houding", reg: "back", more: true, kine: true, stay: true, note: "Veel zitten: borst open, bovenrug sterk en heupen los, tegen stijfheid in nek en rug.",
   days: [{ name: "Oefeningen", focus: "Dagelijks of om de dag", ex: ["Doorway Pec Stretch|2|30–45s|10", "Thoracic Extension|2|8–10|15", "Prone Y-T-W|2|6–8|30", "Band Row|3|12|45", "Chin Tuck|2|10|15", "Couch Stretch|2|30–45s|10"].map(kineItem) }] });
 
 // ----- shoulder -----

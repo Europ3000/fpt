@@ -13,6 +13,7 @@ test("elke oefening, test en animatie bestaat", async () => {
   ]))`), []);
   assert.deepEqual(j("Object.keys(LV_TESTS).filter(k => !SCHEMES.some(s => s.lv && s.days.some(d => d.tests.includes(k))))"), []);
   assert.ok(j("SCHEMES.filter(s => s.lv).every(s => s.days.length > 1 && !kineHid(s.id))"));
+  assert.deepEqual(j("[...new Set(SCHEMES.filter(s => s.lv).map(s => s.reg))]"), j("LV_REGIONS.map(r => r[0])"));   // a heading for each, none empty
 });
 for (const os of ["android", ""]) test((os || "website") + ": nergens een medisch woord, ook niet bij de oefeningen", async () => {
   const j = await app(os, { "ppl.view": JSON.stringify({ scheme: "stab-ankle", day: 0 }) });
@@ -23,12 +24,12 @@ for (const os of ["android", ""]) test((os || "website") + ": nergens een medisc
 });
 test("elk platform biedt ze aan, in een eigen categorie los van Kinetherapie", async () => {
   for (const os of ["android", "ios", ""]){
-    const j = await app(os), kine = os !== "android";
+    const j = await app(os);
     assert.equal(j("catSchemes('lv').length"), 9);
-    assert.deepEqual(j("PICK_CATS.concat(CATS).map(c => c[0]).filter(k => k === 'lv' || k === 'kine')"), kine ? ["lv", "kine", "lv", "kine"] : ["lv", "lv"]);
+    assert.deepEqual(j("PICK_CATS.concat(CATS).map(c => c[0]).filter(k => k === 'lv' || k === 'kine')"), ["lv", "lv"]);
     assert.equal(j("catSchemes('').concat(PICK_CATS.some(c => c[0] === 'kine') ? catSchemes('kine') : []).filter(s => s.lv).length"), 0);
     assert.equal(j("kindOf(findScheme('stab-ankle'))"), "flex");
-    if (kine) assert.match(j("(view.scheme = 'kine-ankle', exDesc('Lateral Hop'))"), /pijnvrij/);   // the rehab programs keep their own text
+    if (os !== "android") assert.match(j("(view.scheme = 'kine-ankle', exDesc('Lateral Hop'))"), /pijnvrij/);   // the rehab programs keep their own text
   }
 });
 for (const os of ["android", ""]) test((os || "website") + ": pijn leidt nooit naar deze routines", async () => {
@@ -70,7 +71,7 @@ test("een eigen routine vanuit Stabiliteit komt bij Schema", async () => {
 for (const os of ["android", ""]) test((os || "website") + ": alles is vertaald", async () => {
   const j = await app(os), src = fs.readFileSync(path.join(__dirname, "../src/js/levels.js"), "utf8");
   const have = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, "../src/i18n/i18n-data.js"), "utf8").replace(/^window\.FPT_I18N = |;\s*$/g, "")).src);
-  const texts = j(`SCHEMES.filter(s => s.lv).flatMap(s => [s.name, s.note].concat(s.days.flatMap(d => [d.name, d.focus, d.freq, ...d.ex.map(e => NL[e[0]][1])]))).concat(Object.values(LV_TESTS), Object.values(LF), Object.values(LV_TEXT), LV_FEEL.map(f => f[1]), [LV_NOTE], PICK_CATS.concat(CATS).map(c => c[1]), WL_MORE.meer.rows.flat(), SUMMARY.map(s => s[2]))`);
+  const texts = j(`SCHEMES.filter(s => s.lv).flatMap(s => [s.name, s.note].concat(s.days.flatMap(d => [d.name, d.focus, d.freq, ...d.ex.map(e => NL[e[0]][1])]))).concat(Object.values(LV_TESTS), Object.values(LF), Object.values(LV_TEXT), LV_FEEL.map(f => f[1]), [LV_NOTE], LV_REGIONS.map(r => r[1]), PICK_CATS.concat(CATS).map(c => c[1]), WL_MORE.meer.rows.flat(), SUMMARY.map(s => s[2]))`);
   const card = src.slice(src.indexOf("function lvGo")), fixed = [...card.matchAll(/"([A-Z][^"]{5,})"/g)].map(m => m[1]), tpl = [...card.matchAll(/(?:esc|btn\("\w+", |toast)\(?`((?:Niveau|Je zit|Naar|Terug|Nog)[^`]*)`/g)].map(m => { let n = 0; return m[1].replace(/\$\{[^}]*\}/g, () => `{${n++}}`); });
   assert.ok(fixed.length > 6 && tpl.length > 3);
   assert.deepEqual([...new Set(texts.concat(fixed, tpl))].filter(t => !have.has(t)), []);
