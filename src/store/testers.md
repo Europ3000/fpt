@@ -28,7 +28,7 @@ uitgerold is en de tester in de groep zit.
 ```text
 Hoi! Ik heb een app gemaakt die je training van begin tot eind begeleidt: FPT 💪
 
-Je kiest een schema of stelt je eigen week samen, ziet bij elke oefening hoe je ze uitvoert, vinkt je sets af en ziet jezelf week na week sterker worden. Voor de gym, thuis, lopen, Hyrox, yoga en stretchen.
+Je kiest een schema of stelt je eigen week samen, ziet bij elke oefening hoe je ze uitvoert, vinkt je sets af en ziet jezelf week na week sterker worden. Voor de gym, thuis, lopen, Hyrox, yoga en kine-oefeningen.
 
 𝙃𝙚𝙡𝙥 𝙟𝙚 𝙢𝙞𝙟 𝙤𝙢 𝙝𝙚𝙢 𝙞𝙣 𝙙𝙚 𝙋𝙡𝙖𝙮 𝙎𝙩𝙤𝙧𝙚 𝙩𝙚 𝙠𝙧𝙞𝙟𝙜𝙚𝙣?
 Google laat dat pas toe als minstens 12 mensen met een Android-telefoon de app 14 dagen na elkaar testen. Daar heb ik jou voor nodig!
@@ -50,7 +50,7 @@ Engels:
 ```text
 Hi! I made an app that guides your training from start to finish: FPT 💪
 
-You pick a program or put together your own week, see how to do every exercise, tick off your sets and watch yourself get stronger week after week. For the gym, at home, running, Hyrox, yoga and stretching.
+You pick a program or put together your own week, see how to do every exercise, tick off your sets and watch yourself get stronger week after week. For the gym, at home, running, Hyrox, yoga and physio exercises.
 
 𝙒𝙞𝙡𝙡 𝙮𝙤𝙪 𝙝𝙚𝙡𝙥 𝙢𝙚 𝙜𝙚𝙩 𝙞𝙩 𝙞𝙣𝙩𝙤 𝙩𝙝𝙚 𝙋𝙡𝙖𝙮 𝙎𝙩𝙤𝙧𝙚?
 Google only allows that once at least 12 people with an Android phone have tested the app for 14 days in a row. That is where I need you!
