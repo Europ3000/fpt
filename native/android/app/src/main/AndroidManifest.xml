@@ -71,15 +71,14 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 
-    <!-- Health Connect. FPT only reads weight and workouts (with their distance and calories): READ_WEIGHT, READ_EXERCISE,
-         READ_DISTANCE and READ_ACTIVE_CALORIES_BURNED come from the manifest of the health plugin. Everything else that
-         manifest declares is taken out here, so the Play Console only asks to justify what the app uses. To write
-         trainings to Health Connect later: delete the matching line below (and add WRITE_EXERCISE). -->
+    <!-- Health Connect. FPT only reads weight and workouts (with their distance, calories and heart rate): READ_WEIGHT,
+         READ_EXERCISE, READ_DISTANCE, READ_ACTIVE_CALORIES_BURNED and READ_HEART_RATE come from the manifest of the health plugin. Everything else that
+         manifest declares is taken out here, so the Play Console only asks to justify what the app uses. FPT writes
+         nothing: the health plugin cannot save a workout (only single samples). -->
     <uses-permission android:name="android.permission.health.READ_STEPS" tools:node="remove" />
     <uses-permission android:name="android.permission.health.WRITE_STEPS" tools:node="remove" />
     <uses-permission android:name="android.permission.health.WRITE_DISTANCE" tools:node="remove" />
     <uses-permission android:name="android.permission.health.WRITE_ACTIVE_CALORIES_BURNED" tools:node="remove" />
-    <uses-permission android:name="android.permission.health.READ_HEART_RATE" tools:node="remove" />
     <uses-permission android:name="android.permission.health.WRITE_HEART_RATE" tools:node="remove" />
     <uses-permission android:name="android.permission.health.WRITE_WEIGHT" tools:node="remove" />
     <uses-permission android:name="android.permission.health.READ_SLEEP" tools:node="remove" />

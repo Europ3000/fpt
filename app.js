@@ -16160,24 +16160,46 @@ function healthActivity(w){
   if (w.totalEnergyBurned > 0) a.calories = w.totalEnergyBurned;
   return a;
 }
+const HEALTH_READ = ["weight", "workouts", "distance", "calories", "heartRate"];
+// Heart rate is not part of a workout there: it is a series of its own, read over the time of the workout. The plugin
+// gives one bucket per day (a workout over midnight gives two on iPhone), weighed by the time they cover. No access or no
+// watch: the workout comes in without it.
+async function healthHeart(a, w){
+  const from = Date.parse(w.startDate), to = Date.parse(w.endDate);
+  if (!(to > from)) return;
+  const r = await capCall("Health", "queryAggregated", { dataType: "heartRate", startDate: w.startDate, endDate: w.endDate, bucket: "day", aggregation: ["average", "max"] }).catch(() => ({}));
+  let sum = 0, time = 0, max = 0;
+  (r.samples || []).forEach(s => {
+    const v = s.values || {}, t = Math.min(to, Date.parse(s.endDate)) - Math.max(from, Date.parse(s.startDate));
+    if (v.average > 0 && t > 0){ sum += v.average * t; time += t; }
+    if (v.max > max) max = v.max;
+  });
+  if (time) a.average_heartrate = sum / time;
+  if (max) a.max_heartrate = max;
+}
 async function healthLink(){
   try {
     const av = await capCall("Health", "isAvailable");
     if (!av.available){ toast(NATIVE_OS === "android" ? "Health Connect staat niet op dit toestel. Installeer Health Connect uit de Play Store en probeer opnieuw." : "Apple Health is op dit toestel niet beschikbaar."); return; }
-    const st = await capCall("Health", "requestAuthorization", { read: ["weight", "workouts", "distance", "calories"], write: [] });
+    const st = await capCall("Health", "requestAuthorization", { read: HEALTH_READ, write: [] });
     const ok = st.readAuthorized || [];
     if (!ok.includes("weight") && !ok.includes("workouts")){ toast(`FPT kreeg geen toegang. Sta bij ${HEALTH_NAME} het lezen van gewicht en trainingen toe.`, NATIVE_OS === "android" ? () => capCall("Health", "openHealthConnectSettings").catch(() => {}) : null, "Openen"); return; }
-    lsSet("ppl.health", { on: true, from: Date.now() - 7 * 864e5, got: [], wAt: 0 });   // a week back, like the other links
+    lsSet("ppl.health", { on: true, from: Date.now() - 7 * 864e5, got: [], wAt: 0, hr: 1 });   // a week back, like the other links
     renderLinks(); toast(`${HEALTH_NAME} gekoppeld.`);
     healthAt = 0; await healthPull(true);
   } catch { toast(`Koppelen met ${HEALTH_NAME} lukte niet. Probeer het later opnieuw.`); }
 }
 let healthAt = 0, healthBusy = false;
 async function healthPull(manual){
-  const H = NATIVE && healthState();
+  let H = NATIVE && healthState();
   if (!H || healthBusy || (sbSession && !logCol) || (!manual && Date.now() - healthAt < 5 * 60000)) return;
   healthBusy = true; healthAt = Date.now();
   try {
+    // Linked before FPT read heart rate: ask for it once, when you tap "Nu ophalen" yourself.
+    if (manual && !H.hr){
+      await capCall("Health", "requestAuthorization", { read: HEALTH_READ, write: [] }).catch(() => {});
+      if (healthState()) lsSet("ppl.health", H = Object.assign({}, H, { hr: 1 }));
+    }
     const now = new Date().toISOString();
     // Weight: without extra permission Health Connect goes 30 days back. Only measurements newer than the last one taken
     // over count, so a weight you corrected by hand is not put back.
@@ -16193,12 +16215,13 @@ async function healthPull(manual){
     const from = Math.max(H.from || 0, Date.now() - 14 * 864e5);
     const list = (await capCall("Health", "queryWorkouts", { startDate: new Date(from).toISOString(), endDate: now, limit: 100, ascending: true })).workouts || [];
     const seen = new Set(H.got || []), got = [], added = [];
-    list.forEach(w => {
+    for (const w of list){
       const a = w.sourceId === NATIVE_ID ? null : healthActivity(w);   // not what FPT wrote there itself
-      if (!a || seen.has(a.id)) return;
+      if (!a || seen.has(a.id)) continue;
       got.push(a.id);
+      await healthHeart(a, w);
       const e = importActivity(a, "health"); if (e) added.push(e);
-    });
+    }
     if (healthState()) lsSet("ppl.health", Object.assign({}, H, { wAt: last, got: (H.got || []).concat(got).slice(-120) }));   // not when you unlinked meanwhile
     imported(added);
     if (manual && !added.length) toast(nw ? "Gewicht bijgewerkt. Geen nieuwe activiteiten." : `Geen nieuwe activiteiten in ${HEALTH_NAME}.`);

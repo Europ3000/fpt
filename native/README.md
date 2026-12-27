@@ -13,8 +13,8 @@ Wat de native app meer kan dan de website:
   horloge-app. Op Android werkt dat ook als de app bevroren is (`RestNote.java`). Een iPhone stuurt meldingen alleen naar het
   horloge als hij vergrendeld is.
 - **Health Connect (Android) en Apple Health (iPhone), eerste stap: lezen.** Gewicht en activiteiten (lopen, fietsen,
-  zwemmen …) komen in het logboek via dezelfde `importActivity` als Strava en intervals.icu. Schrijven (je krachttraining
-  naar Health Connect) is nog niet gebouwd.
+  zwemmen …) komen, met gemiddelde en hoogste hartslag, in het logboek via dezelfde `importActivity` als Strava en
+  intervals.icu. Schrijven (je krachttraining naar Health Connect) kan niet met de gebruikte plugin, zie onderaan.
 - **Login komt terug in de app** via `app.fptfit://login` (mail-link, Google) en via app links op `https://fptfit.app/`.
 
 ## Stand
@@ -22,7 +22,7 @@ Wat de native app meer kan dan de website:
 | Onderdeel | Stand |
 | --- | --- |
 | Web-laag (`src/training-log.html`, achter `NATIVE`) | Getest in de browser met een nagebootste Capacitor-bridge: inplannen/annuleren van de melding, Health-import, login-terugkeer. De gewone website gedraagt zich ongewijzigd. |
-| Android-project (`android/`) | Bouwt: `npm run apk` geeft een debug-APK van ongeveer 10 MB (JDK 21, Android SDK 36). In de APK nagekeken: alleen de vier lees-permissies van Health Connect, het schema `app.fptfit` en de app link naar fptfit.app, geen `sw.js`. Draait op een Galaxy S26 Ultra (Android 17, 2026-12-26). |
+| Android-project (`android/`) | Bouwt: `npm run apk` geeft een debug-APK van ongeveer 10 MB (JDK 21, Android SDK 36). In de APK nagekeken: alleen de lees-permissies van Health Connect, het schema `app.fptfit` en de app link naar fptfit.app, geen `sw.js`. Draait op een Galaxy S26 Ultra (Android 17, 2026-12-26). |
 | iOS-project (`ios/`) | Aangemaakt op Windows en ingesteld (`Info.plist`). **Bouwen kan alleen op een Mac met Xcode.** HealthKit en Associated Domains moet je daar in Xcode nog aanzetten (zie onder). |
 | Op een echt toestel | Galaxy S26 Ultra, 2026-12-26, met een jaar voorbeelddata. In orde: sets loggen, eigen cijfertoetsenbord, terugknop, scherm aan tijdens de training, trillen (vanaf 1.0.9: daarvoor ontbrak het recht `VIBRATE`), rustmelding met het scherm uit, de trainingsmelding met +30 s en Set gedaan. **Niet getest**: Health Connect-toestemming, de login-redirect, een echt horloge, het deelmenu bij een bestand, Andere reps. |
 
@@ -100,7 +100,7 @@ De teksten die iOS toont bij de vraag om Gezondheid staan in `ios/App/App/Info.p
 - **Edge Functions** `account` en `strava`: laten nu ook de origins `https://localhost` en `capacitor://localhost`
   toe. **Opnieuw deployen** is nodig, anders werkt *Account verwijderen* niet in de app.
 - **Health Connect-permissies**: de plugin vraagt in zijn manifest om bijna alles; `AndroidManifest.xml` haalt alles
-  weg behalve lezen van gewicht, trainingen, afstand en actieve calorieën.
+  weg behalve lezen van gewicht, trainingen, afstand, actieve calorieën en hartslag.
 - `native/www/privacypolicy.html` is een kopie van `privacy.html`: Health Connect toont die als je in zijn
   toestemmingsscherm op het privacybeleid tikt.
 
@@ -177,4 +177,7 @@ Instellingen → Back-up en gegevens → Probleem melden opent de mailapp met to
 - Strava koppelen vanuit de app is verborgen (alleen zichtbaar als Strava al via de website gekoppeld is).
 
 - Strava: de terugkeer-URL na het koppelen is die van de webview, en de secrets op de server zijn nog niet gezet.
-- Schrijven naar Health Connect / Apple Health (krachttraining als workout).
+- Schrijven naar Health Connect / Apple Health (krachttraining als workout). `@capgo/capacitor-health` kan dit niet:
+  `saveSample` schrijft alleen losse metingen en er is geen methode voor een workout (nagekeken in 8.13.0 en 9.0.1). Het
+  vraagt een andere of aangepaste plugin, of een eigen stukje native code (`insertRecords(ExerciseSessionRecord)`, op
+  iOS `HKWorkoutBuilder`), plus `WRITE_EXERCISE`.

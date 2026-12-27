@@ -154,9 +154,11 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
   notification with actions; only reaches the watch with the iPhone locked, so `keepAwake` is off there. Website: service worker
   notification with actions, needs the page alive. Tried on an Android phone, not on a watch yet. Tests: `tests/watch.test.js`.
 - Health Connect (Android) and Apple Health (iOS) through `@capgo/capacitor-health`, reading only: `healthLink` asks
-  access, `healthPull` puts weight in `prefs.body` and workouts through `healthActivity` into `importActivity(a, "health")`.
+  access, `healthPull` puts weight in `prefs.body` and workouts through `healthActivity` into `importActivity(a, "health")`, with average
+  and highest heart rate from `healthHeart` (`queryAggregated` over the workout; `ppl.health.hr` = already asked). The plugin
+  cannot write a workout (no method for it, only single samples), so nothing is written back.
   The link is per device (`ppl.health = {on, from, got, wAt}`). `AndroidManifest.xml` removes every health permission
-  of the plugin except reading weight, exercise, distance and active calories; add one there before using it.
+  of the plugin except reading weight, exercise, distance, active calories and heart rate; add one there before using it.
 - Login back into the app: `sbBack` and the Google button ask Supabase for `redirect_to=app.fptfit://login`
   (must be in the dashboard's Redirect URLs); Google opens in the phone's browser (`@capacitor/browser`). `nativeUrl`
   hands that link (`?code=…`, worthless to another app on that scheme) to `sbFromLink`, and also takes `https://fptfit.app/#token_hash=…`/`#share=…`/`#move=…` (Android app links, verified by
