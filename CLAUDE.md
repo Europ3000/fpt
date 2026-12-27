@@ -352,11 +352,12 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
   two-bone IK) and draws the body with depth and light; `demo-gear.js` holds the room, floor shadows and all equipment (`DG`); `demo-poses.js`
   the patterns (`DEMOS`) and which exercise uses which (`DEMO_OF`); `demo-kine.js` the rehab ones and close-ups; `demo-gym.js` the same movements with their own gear
   (one arm, bands, cables, machines) and, at its end, which exercise uses them; `demo-runtime.js` timing and playback.
-  New body (`demo-body.js`, `dbFigure`, since 2026-12-27): only for patterns with `nb: 1` (list at the end of `demo-gym.js`; five to judge first: butterfly, latRaise, curl,
-  squat, pullupBack). Trunk, neck and arms share one silhouette (`db-sil` under the skin), the chest runs under the deltoid to the upper arm, every muscle is soft relief and
-  the working ones get the colour. Same poses, hands and shoes (`dmEnds`); its head and face are its own
-  (`dbHead`, outlines in `DB_FACE`), and the neck is part of the outline of the trunk, up to behind the ear. Orange is only for working muscles (so not for a hair tie). `rot: 1` in a pose = thighs turned out, soles together. Not done yet for the new body:
-  arms with depth (`hz`, `h3`: flyes, rotations), `lie` and `plan`. Shapes are drawn by hand after looking at an anatomical model, so no licence line is needed.
+  Body (`demo-body.js`, `dbFigure`, every pattern since 2026-12-27): trunk, neck and arms share one silhouette (`db-sil` under the skin), the chest runs under the
+  deltoid to the upper arm, every muscle is soft relief and the working ones get the colour. `demo-figure.js` only gives it the pose, hands and shoes (`dmEnds`).
+  Muscle shapes: `DB_TRUNK` and `DB_LIMB` (flat), `DB_MUS3` (arms with depth, in degrees round the bone, `mkArm3`), `DB_HIP` (hip abductors and flexors, over the
+  shorts). A muscle that works under clothes is drawn over them. Head and face: `dbHead`, outlines in `DB_FACE`; the neck is part of the outline of the trunk, up to
+  behind the ear. Orange is only for working muscles (so not for a hair tie). `rot: 1` in a pose = thighs turned out, soles together. Shapes are drawn by hand after
+  looking at an anatomical model, so no licence line is needed.
   In a folded `<details>` an animation is only drawn once it opens (`mountDemo`): that made `render()` about 15 times faster.
 - Depth is oblique: `dmZ(p, z)` shifts a point `z` units back (z < 0 = towards you). `az: 1/-1` on a pattern = seen a bit from the front/from behind.
   Walking and running are gait tables with IK (`dmGait`), a foot that steps is `dmStep`, a hop `dmHop`. Pose keys: top of `demo-figure.js`.

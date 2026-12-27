@@ -237,7 +237,7 @@ Object.assign(DEMOS, {
   // shoulder
   scapSqueeze: dmPair({ x: 80, y: 59, t: -90, foot: [84, 105], ua: 74, fa: 84, sq: 0 }, { x: 80, y: 59, t: -90, foot: [84, 105], ua: 80, fa: 78, el: -1.5, sq: 1 },
     { front: true, view: "b", vb: "36 -2 88 70", hl: ["t"], ph: ["Schouderbladen naar achter en naar beneden", "Ontspannen"], tm: [1.2, 1.8],
-      top: J => [1, -1].map(s => { const m = 80 + s * (5.2 - J.P.sq * 3), y = J.S[1] + 4 + J.P.sq * 1.6; return `<path d="M${dmF(m)} ${dmF(y)}L${dmF(m + s * 7)} ${dmF(y + 1.5)}L${dmF(m + s * .8)} ${dmF(y + 11.5)}Z" class="dm-blade"/>` + dmArr([80 + s * 38, 42], s > 0 ? 180 : 0, 10); }).join("") }),
+      top: J => [1, -1].map(s => { const m = 80 + s * (5.2 - J.P.sq * 3), y = J.S[1] + 4 + J.P.sq * 1.6; const q = (a, b) => dmF(m + s * a) + " " + dmF(y + b); return `<path d="M${q(.6, -.4)}Q${q(-.5, 4)} ${q(.5, 8)}Q${q(1.3, 11.6)} ${q(2.4, 10.4)}Q${q(4, 5.6)} ${q(7, 2.6)}Q${q(7.4, .6)} ${q(5.6, .6)}Q${q(3, -1.6)} ${q(.6, -.4)}Z" class="dm-blade"/><path d="M${q(.2, 2.4)}Q${q(4, 1.8)} ${q(8.4, -.2)}" class="dm-blade dm-spine"/>` + dmArr([80 + s * 38, 42], s > 0 ? 180 : 0, 10); }).join("") }),
   intRot: dmPair({ x: 80, y: 59, t: -90, foot: [84, 105], ua: 88, fa: 0, hz: 12, ub: 96, fb: 92 }, { x: 80, y: 59, t: -90, foot: [84, 105], ua: 88, fa: 0, hz: 124, ub: 96, fb: 92 },
     { front: true, view: "f", back: () => DG.tower(146), top: J => dmBand(J.W1, [146, J.W1[1]]), grip: true, ax: () => [[0, -1, .01], null], hl: ["ua"], ph: ["Onderarm naar je buik draaien", "Langzaam naar buiten terug"], tm: [1.2, 2] }),
   stickExtRot: dmPair({ x: 80, y: 59, t: -90, foot: [84, 105], ua: 88, fa: 0, hz: 84, ub: 92, fb: 0, hz2: 62 }, { x: 80, y: 59, t: -90, foot: [84, 105], ua: 88, fa: 0, hz: 16, ub: 92, fb: 0, hz2: 118 },

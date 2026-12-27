@@ -222,12 +222,6 @@ function dmDeep(J, pat){
 // ([u 0–1, front, back]; "front" is the anatomical front: biceps, quadriceps, shin, chest). Muscles are shapes in the
 // same coordinates (u along the bone, x across: +1 the front edge, -1 the back edge), so they follow every pose.
 // The working muscles of the exercise are orange (primary) or light orange (secondary).
-const DM_PROF = {
-  ua: [[0, 4.4, 4.6], [.16, 4.3, 4.7], [.34, 3.5, 4.2], [.54, 3.8, 3.9], [.72, 3.4, 3.3], [.9, 2.6, 2.8], [1, 2.5, 2.7]],
-  fa: [[0, 2.6, 2.7], [.14, 3.2, 3], [.32, 3.2, 2.8], [.55, 2.5, 2.3], [.8, 1.8, 1.8], [1, 1.65, 1.6]],
-  th: [[0, 5.5, 5.8], [.2, 5.8, 5.4], [.45, 5.3, 4.9], [.7, 4.5, 4.2], [.9, 3.8, 3.5], [1, 3.4, 3.2]],
-  sh: [[0, 3.2, 3.3], [.16, 2.9, 4.2], [.34, 2.7, 4.3], [.58, 2.3, 2.8], [.82, 1.9, 1.9], [1, 1.8, 1.9]],
-};
 // Torso, side view: [level along the spine, front, back] for a man and a woman.
 const DM_TORSO_M = [[-.08, 4.4, 5.4], [.04, 5, 6.6], [.18, 5.2, 6.3], [.34, 5.1, 4.9], [.5, 5.3, 5], [.64, 6, 5.6], [.77, 6.8, 6.1], [.9, 5.9, 5.9], [1, 4.5, 4.7], [1.07, 3, 3.4]];
 const DM_TORSO_F = [[-.08, 4.8, 6], [.06, 5.3, 7.4], [.2, 5.5, 7], [.4, 4.4, 4.5], [.55, 4.7, 4.6], [.68, 6.4, 5], [.79, 6.1, 5], [.92, 4.9, 4.9], [1.04, 3.2, 3.6]];
@@ -246,23 +240,6 @@ function dmOpen(pts, cls){
     s += `C${dmPt([p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6])} ${dmPt([p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6])} ${dmPt(p2)}`;
   }
   return `<path d="${s}" class="${cls}"/>`;
-}
-// The frame of a limb: at(u, x) is a point on it. In the front view the normal points away from the midline (lateral).
-// hd: which side of the bone that is (1 or -1), to give a forearm the same outside as its upper arm: else a bent elbow twists.
-function dmFrame(a, b, seg, J, sc, hd){
-  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || .01, d = [dx / L, dy / L], P = DM_PROF[seg];
-  let n = [d[1], -d[0]];
-  if (hd) n = [-d[1] * hd, d[0] * hd];
-  else if (J.front){
-    n = [-d[1], d[0]];
-    if (seg === "ua" || seg === "fa"){
-      // an arm: the outside is away from the middle of the chest (on top of an arm held out sideways)
-      const c = [(J.S[0] + J.H[0]) / 2, J.S[1] + 6], m = [(a[0] + b[0]) / 2 - c[0], (a[1] + b[1]) / 2 - c[1]];
-      if (n[0] * m[0] + n[1] * m[1] < 0) n = [-n[0], -n[1]];
-    }
-  }
-  const r = (u, x) => sc * (J.front ? (dmInterp(P, u, 1) + dmInterp(P, u, 2)) / 2 : dmInterp(P, u, x >= 0 ? 1 : 2));
-  return { a, b, d, n, L, r, at: (u, x) => dmAdd(dmAdd(a, d, L * u), n, x * r(u, x)) };
 }
 // The frame of the torso, from the hips (s 0) to the shoulders (s 1), bending with the spine.
 function dmTorsoFrame(J){
@@ -326,51 +303,8 @@ function dmPart(F, u0, u1, k = 1, cap0 = true, cap1 = true){
   if (cap0) pts.push(...cap(u0, -1)); else pts.push(F.at(u0, 0));
   return pts;
 }
-// A muscle: a spindle between u0 and u1 and across from x0 to x1, or an explicit outline of [u, x] points.
-function dmSpin(F, m, cls){
-  if (typeof m[0] !== "number") return dmSmooth(m.map(([u, x]) => F.at(u, x)), cls);
-  const [u0, u1, x0, x1, pw = .55] = m, n = 8, mid = (x0 + x1) / 2, h = (x1 - x0) / 2, pts = [];
-  for (let i = 0; i <= n; i++){ const e = Math.pow(Math.sin(Math.PI * i / n), pw); pts.push(F.at(u0 + (u1 - u0) * i / n, mid + h * e)); }
-  for (let i = n - 1; i >= 1; i--){ const e = Math.pow(Math.sin(Math.PI * i / n), pw); pts.push(F.at(u0 + (u1 - u0) * i / n, mid - h * e)); }
-  return dmSmooth(pts, cls);
-}
 const dmPoly = (pts, cls) => `<path d="M${pts.map(dmPt).join("L")}Z" class="${cls}"/>`;
-const dmMirror = m => typeof m[0] === "number" ? [m[0], m[1], -m[3], -m[2], m[4]] : m.map(([u, x]) => [u, -x]);
 
-// Muscles per body part and view: side (s), front (f) and back (b). In front and back view torso shapes are drawn on
-// both sides of the midline; limb shapes use x +1 = lateral.
-const DM_MUS = {
-  ua: {
-    s: { fdelt: [-.12, .42, .04, .96], sdelt: [-.14, .44, -.55, .55], rdelt: [-.12, .4, -.96, -.04], bi: [.3, .93, .02, .95], tri: [.08, .9, -.96, -.04] },
-    f: { fdelt: [-.1, .42, -.7, .6], sdelt: [-.1, .42, .2, .96], bi: [.3, .92, -.6, .55] },
-    b: { rdelt: [-.1, .42, -.6, .7], sdelt: [-.1, .42, .2, .96], tri: [.08, .9, -.7, .7] } },
-  fa: { s: { fore: [.02, .75, -.92, .92] }, f: { fore: [.02, .75, -.9, .9] }, b: { fore: [.02, .75, -.9, .9] } },
-  th: {
-    s: { quads: [.05, .94, .04, .96], hams: [.1, .9, -.96, -.08] },
-    f: { quads: [.06, .93, -.55, .9], adds: [.02, .55, -.98, -.3] },
-    b: { hams: [.1, .9, -.75, .8], adds: [.04, .5, -.98, -.45] } },
-  sh: {
-    s: { calves: [.04, .62, -.96, -.04], tib: [.08, .72, .1, .85] },
-    f: { tib: [.08, .72, -.1, .75], calves: [.08, .5, -.98, -.45] },
-    b: { calves: [.04, .6, -.88, .88] } },
-  t: {
-    s: { chest: [.58, .97, .08, .98], abs: [.1, .6, .36, .97], obl: [.14, .58, -.25, .45], lats: [.4, .9, -.92, .1], upback: [.68, .98, -.97, -.42],
-      traps: [.82, 1.12, -.95, -.12], lowback: [.04, .5, -.97, -.48], glutes: [-.17, .24, -1.02, -.15], abd: [-.1, .2, -.35, .35], hipflex: [-.14, .12, .3, .96] },
-    f: { chest: [[.6, .05], [.66, .7], [.8, .95], [.95, .7], [.93, .1], [.8, .04]], abs: { multi: [[.46, .6, .05, .44, .3], [.31, .44, .05, .45, .3], [.15, .29, .05, .43, .3], [.01, .14, .06, .34, .3]] },
-      obl: [.1, .56, .48, .98], lats: [.5, .8, .8, 1.02], traps: [.92, 1.12, .18, .78], hipflex: [-.12, .1, .3, .8], abd: [-.12, .14, .82, 1.04] },
-    b: { traps: [[1.12, 0], [1.08, .3], [.98, .86], [.9, .5], [.72, .14], [.5, 0]], upback: [.62, .9, .1, .55], lats: [[.86, .96], [.68, 1], [.45, .74], [.28, .3], [.3, .06], [.52, .14], [.74, .5]],
-      lowback: [.06, .46, .05, .32], glutes: [-.2, .16, .03, .98], abd: [-.04, .2, .7, 1.02] } },
-};
-// Lines that show the shape of the body (muscle borders, knee, spine), drawn on every figure.
-const DM_DEF = {
-  ua: { s: [[[.06, .97], [.26, .62], [.44, .08], [.26, -.52], [.06, -.97]]], f: [[[.44, -.3], [.34, .2], [.2, .7]]], b: [[[.44, -.3], [.34, .2], [.2, .7]]] },
-  fa: { s: [[[.02, .55], [.2, .2], [.42, .1], [.62, .3]]], f: [[[.03, .1], [.25, -.12], [.5, .02]]], b: [[[.03, .1], [.25, -.12], [.5, .02]]] },
-  th: { s: [[[.18, .3], [.55, .08], [.88, .2]]], f: [[[.2, .5], [.6, .05], [.86, -.25]]], b: [] },
-  sh: { s: [[[.1, -.3], [.38, -.25], [.6, -.62]]], f: [[[.1, .4], [.4, .3], [.75, .25]]], b: [[[.08, 0], [.36, 0]]] },
-  t: { s: [[[.6, .22], [.58, .7], [.63, .97]]],
-    f: [[[.15, 0], [.62, 0]], [[.6, .05], [.6, .5], [.68, .92]], [[.6, -.05], [.6, -.5], [.68, -.92]], [[.46, -.42], [.46, .42]], [[.31, -.42], [.31, .42]]],
-    b: [[[.12, 0], [.98, 0]], [[.9, .22], [.7, .26], [.62, .55]], [[.9, -.22], [.7, -.26], [.62, -.55]], [[-.2, 0], [.04, 0]]] },
-};
 // Muscle names of the exercise lists → shapes.
 function dmMuscleKeys(m){
   const g = muscleGroup(m), r = [];
@@ -398,43 +332,6 @@ const DM_FRONTSIDE = new Set(["chest", "fdelt", "bi", "abs", "obl", "quads", "ad
 // Front-view patterns that work the back of the body are shown from behind.
 const dmView = (pat, mus) => pat.view || (!pat.front ? "s" : [...mus.p].some(k => DM_BACKSIDE.has(k)) && ![...mus.p].some(k => DM_FRONTSIDE.has(k)) ? "b" : "f");
 
-// The head: skull, face in profile, ear and hair (side view); face or back of the head (front and back view).
-function dmHead(J, view){
-  const h = J.head, up = dmDir(J.t + J.n), fw = dmDir(J.t + J.n + 90), f = dmBody.f, sc = f ? .95 : 1;
-  const L = ([x, y]) => dmAdd(dmAdd(h, fw, x * sc), up, y * sc), poly = (pts, cls) => dmSmooth(pts.map(L), cls);
-  let s = "";
-  const lit = (o, r = 7) => dmFillPath(o, dmBallGrad(L([0, .5]), r));
-  if (view === "s"){
-    const face = [[-6, 1.6], [-5.2, 4.4], [-2.8, 6.4], [.6, 6.9], [3.8, 5.9], [5.6, 3.6], [6, 1.2], [5.7, .3], [6.8, -1.5], [5.8, -2.3], [6, -3.3], [5.5, -4.3], [5.5, -5.3], [4.2, -6.3], [1.4, -5.4], [-1, -3.8], [-4.6, -2.8], [-6.1, -.6]];
-    if (f){
-      const a = L([-5.4, 3.4]), sway = Math.sin(performance.now() / 300) * 1.2, back = dmDir(J.t + J.n - 90), c = dmAdd(a, back, 6.5), e = dmAdd(dmAdd(a, back, 4.5), [sway, 10]);
-      // lying down the ponytail rests on the floor instead of hanging through it
-      const low = Math.max(0, e[1] - 105.5); if (low){ e[1] = 105.5; e[0] += (back[0] < 0 || a[0] < J.S[0] ? -1 : 1) * low * .8; c[1] = Math.min(c[1], 105.5); }
-      s += `<path d="M${dmPt(a)}Q${dmPt(c)} ${dmPt(e)}" stroke-width="4" class="dm-hair"/>`;
-    }
-    const skull = poly(face, "dm-body");
-    s += skull;
-    s += poly([[-1.9, .9], [-.4, 1.1], [.2, -.6], [-.4, -2.3], [-1.6, -2.4], [-2.2, -.7]], "dm-body dm-ear");
-    s += dmCirc(L([4.3, .7]), .55, "dm-eye") + dmOpen([L([3.3, 1.9]), L([4.5, 2.2]), L([5.6, 1.8])], "dm-def");
-    s += f ? poly([[5.2, 4.6], [4, 6.7], [.4, 7.8], [-3.4, 7.3], [-6.1, 5], [-7, 1.4], [-6.7, -2], [-5.6, -.4], [-3.4, 1.8], [-1, 2.4], [1.2, 1.6], [1.8, 4.2], [4, 5]], "dm-hairf")
-      : poly([[5, 4.9], [4.2, 6.6], [.6, 7.6], [-3.2, 7.1], [-5.8, 4.9], [-6.7, 1.6], [-6.4, -.8], [-5.1, .2], [-3.2, 1.6], [-1, 2.2], [.8, 1.4], [1.5, 3.7], [3.9, 4.7]], "dm-hairf");
-    s += dmOpen([[5.4, -4.5], [4.2, -4.6]].map(L), "dm-def") + dmOpen([[2.9, -5.6], [.6, -4.3], [-.9, -2.7]].map(L), "dm-def");
-    return s + lit(poly([[-6.4, 1.2], [-5.4, 4.8], [-2.8, 7], [.6, 7.4], [4.1, 6.3], [5.7, 3.6], [6, 1.2], [5.7, .3], [6.8, -1.5], [5.8, -2.3], [6, -3.3], [5.5, -4.3], [5.5, -5.3], [4.2, -6.3], [1.4, -5.4], [-1, -3.8], [-4.6, -2.8], [-6.3, -.8]], ""), 7.6);
-  }
-  const face = [[0, 6.9], [3.9, 5.6], [5.5, 2.2], [5.3, -1.8], [4.1, -4.6], [2.1, -6.4], [0, -6.9], [-2.1, -6.4], [-4.1, -4.6], [-5.3, -1.8], [-5.5, 2.2], [-3.9, 5.6]];
-  if (f) s += poly([[-6.2, 3], [-6.8, -4], [-5.6, -9.6], [-3.6, -8], [3.6, -8], [5.6, -9.6], [6.8, -4], [6.2, 3]], "dm-hairf");
-  const hy = J.P.hy || 0, turn = pts => pts.map(([x, y]) => [x + hy * 3.4, y]);   // hy: the head turns to a side (-1 to 1), the ear on that side disappears
-  s += [-1, 1].map(e => poly([[5, .8], [6.4, 1.2], [6.6, -1.2], [5.4, -2.8]].map(([x, y]) => [e * (x - 2.2 * Math.max(0, hy * e)), y]), "dm-body dm-ear")).join("");
-  const skull = poly(face, "dm-body");
-  s += skull;
-  if (view === "b") return s + lit(skull) + (o => o + lit(o, 7.8))(poly(f ? [[0, 7.5], [4.4, 6], [6, 2], [5.8, -3], [3.6, -6.4], [0, -6], [-3.6, -6.4], [-5.8, -3], [-6, 2], [-4.4, 6]]
-    : [[0, 7.5], [4.4, 6], [6, 2], [5.6, -2.6], [3.4, -4.8], [0, -5], [-3.4, -4.8], [-5.6, -2.6], [-6, 2], [-4.4, 6]], "dm-hairf"));
-  s += [-2.1, 2.1].map(x => dmOpen([[x - 1.1 + hy * 3, 1.7], [x + hy * 3, 2.1], [x + 1.1 + hy * 3, 1.7]].map(L), "dm-def")).join("");
-  s += dmCirc(L([-2.1 + hy * 3, .3]), .55, "dm-eye") + dmCirc(L([2.1 + hy * 3, .3]), .55, "dm-eye");
-  s += dmOpen(turn([[-.4, -.4], [hy, -2.4], [.6, -2.6]]).map(L), "dm-def") + dmOpen(turn([[-1.5, -4.1], [0, -4.4], [1.5, -4.1]]).map(L), "dm-def");
-  return s + lit(skull) + (o => o + lit(o, 7.8))(poly(f ? [[0, 7.6], [4.6, 6.2], [6.1, 2.4], [5.2, 1.6], [3.4, 4.6], [0, 4.4], [-3.4, 4.6], [-5.2, 1.6], [-6.1, 2.4], [-4.6, 6.2]]
-    : [[0, 7.6], [4.5, 6.1], [5.9, 2.6], [5.1, 2.2], [3.2, 4.8], [0, 5], [-3.2, 4.8], [-5.1, 2.2], [-5.9, 2.6], [-4.5, 6.1]], "dm-hairf"));
-}
 // ---------- the hands ----------
 // A hand is a small model in three dimensions: a palm, four fingers of three bones and a thumb, seen from wherever the
 // forearm turns it. Points are [x, y, z] with z towards you. v: from the wrist to the knuckles, r: to the side of the thumb,
@@ -472,7 +369,6 @@ function dmHand3(W, v, r, right, o){
 }
 // An arm in three dimensions (front and back view): muscles as [from, to along the bone, middle, half width in degrees round it], where 0 is
 // the side the elbow bends to and 90 the outside of the shoulder. dmNear: what is closer (z) is a bit larger.
-const DM_MUS3 = { ua: { bi: [.3, .95, 0, 52], tri: [.08, .92, 180, 62], rdelt: [-.06, .42, 150, 42], sdelt: [-.08, .46, 95, 42], fdelt: [-.06, .44, 38, 46] }, fa: { fore: [.03, .75, 0, 80] } };
 const dmNear = z => 1 + Math.max(-20, z) * .007;
 const dmInHull = (p, h) => h.every((a, i) => { const b = h[(i + 1) % h.length]; return (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) >= -.05; });
 // The hands and feet of a figure (k: build, SC: thickness per limb).
@@ -515,7 +411,7 @@ function dmEnds(J, k, SC, view){
     }
     const hc = !near && J.P.hc2 !== undefined ? J.P.hc2 : J.P.hc;
     if (hc !== undefined && !holds(near)) o.c = hc;
-    const fr = (J.nb ? 1.42 : 1.52) * SC.fa;
+    const fr = 1.42 * SC.fa;
     o.patch = D3 && v[2] * v[2] > .5 ? undefined : w => { const x = Math.min(fr, w - .1) - .12, l = dmLimb(dmAdd(W0, e, -1.5), [W0[0] + v[0] * 1.2 + .01, W0[1] + v[1] * 1.2], fr - .1, x, "", 1); return dmFillPath(l, `class="dm-fill"`) + dmFillPath(l, dmGrad(W0, [-e[1], e[0]], fr, dim)); };
     return dmHand3(W0, v, r, right, o);
   };
@@ -545,201 +441,4 @@ function dmEnds(J, k, SC, view){
       + dmFillPath(o, dmGrad(P([2.5, .6]), up, 3.2 * z, dim)) + sole + L([[-4.3, -3.2], [-1, -3.25], [1.6, -3.05], [4, -3.15], [8.4, -3.2], [10.6, -2.8]], "dm-out") + L([[-4.1, -2.2], [0, -2.35], [4, -2.6]], "dm-foam") + shade(sole);
   };
   return { GRIP, holds, hand, shoe };
-}
-// The figure: body parts back to front, each with worked muscles, contour lines and light. mid: gear between the far arm
-// and the body (or over the body when pat puts it in front of it).
-function dmFigure(J, mus, gearBack, gearFront, mid = "", midOver = false){
-  if (J.nb) return dbFigure(J, mus, gearBack, gearFront, mid, midOver);   // the new body (demo-body.js)
-  const B = dmBody, f = B.f, view = J.front ? (J.view || "f") : "s", k = 1 + (B.w - 1) * .9;
-  const SC = { ua: (f ? .84 : 1) * k, fa: (f ? .86 : 1) * k, th: (f ? 1.02 : 1) * k, sh: (f ? .94 : 1) * k };
-  const DIM = .15;
-  let delts = 1; // 0: leave out the deltoids (drawn later, over the shoulder), 2: only the deltoids
-  // the fibres that run along a muscle from end to end
-  const fibres = (F, m) => { if (typeof m[0] !== "number") return ""; const [u0, u1, x0, x1] = m, c = (x0 + x1) / 2, h = (x1 - x0) / 2;
-    return [-.42, 0, .42].map(q => dmOpen([.1, .3, .5, .7, .9].map(e => F.at(u0 + (u1 - u0) * e, c + h * q * (.45 + .55 * Math.sin(Math.PI * e)))), "dm-fib")).join(""); };
-  const muscles = (F, seg) => {
-    const M = DM_MUS[seg][view]; let s = "";
-    Object.entries(M).forEach(([key, m]) => {
-      const dl = /delt$/.test(key); if ((delts === 0 && dl) || (delts === 2 && !dl)) return;
-      const lvl = mus.p.has(key) ? "dm-m1" : mus.s.has(key) ? "dm-m2" : ""; if (!lvl) return;
-      const one = x => dmSpin(F, x, lvl) + fibres(F, x);
-      (m.multi || [m]).forEach(x => { s += one(x); if (seg === "t" && view !== "s") s += one(dmMirror(x)); });
-    });
-    return s;
-  };
-  const defs = (F, seg) => ((DM_DEF[seg] || {})[view] || []).map(l => dmOpen(l.map(([u, x]) => F.at(u, x)), "dm-def")).join("");
-  // Light on a bent limb: each part has its own gradient, the two meet in the line that halves the joint.
-  const light = (F1, F2, dim, top) => {
-    const n = [F1.n[0] + F2.n[0], F1.n[1] + F2.n[1]], l = Math.hypot(n[0], n[1]);
-    if (l < .5) return dmFillPath(dmSmooth(dmPart(F1, 0, 1), ""), dmGrad(F1.at(.5, 0), F1.n, F1.r(.4, 1), dim)) + dmFillPath(dmSmooth(dmPart(F2, .06, 1, 1, false), ""), dmGrad(F2.at(.5, 0), F2.n, F2.r(.3, 1), dim));
-    const inner = Math.sign(F1.n[0] * F2.d[0] + F1.n[1] * F2.d[1]) || 1, h = [n[0] / l, n[1] / l], kk = Math.min(1.4, 2 / l), jt = x => dmAdd(F1.b, h, x * (F1.r(1, x) + F2.r(0, x)) / 2 * (x === inner ? kk * .96 : 1.02));
-    const us = [0, .15, .3, .45, .6, .72], vs = [.28, .4, .55, .7, .85, 1], N = [jt(1), jt(-1)];
-    const up = us.map(u => F1.at(u, 1)).concat([N[0], N[1]], us.slice().reverse().map(u => F1.at(u, -1)), dmCap(F1, 0, top, -1));
-    const lo = [N[0]].concat(vs.map(u => F2.at(u, 1)), dmCap(F2, 1, 1, 1), vs.slice().reverse().map(u => F2.at(u, -1)), [N[1]]);
-    return dmFillPath(dmPoly(up, ""), dmGrad(F1.at(.4, 0), F1.n, Math.max(F1.r(.4, 1), F1.r(.4, -1)), dim)) + dmFillPath(dmPoly(lo, ""), dmGrad(F2.at(.35, 0), F2.n, Math.max(F2.r(.3, 1), F2.r(.3, -1)), dim));
-  };
-  const cloth = (F, u) => dmSmooth(dmPart(F, -.02, u, 1.07, true, false), "dm-cloth");
-  const hem = (F, u) => dmOpen([F.at(u, -1.07), F.at(u + .012, 0), F.at(u, 1.07)], "dm-hem");
-  // a whole limb: one outline when both parts are seen from the side, else part by part
-  const limb = (F1, s1, F2, s2, far, cl, end) => {
-    const short = F => F.L < (F.r(.5, 1) + F.r(.5, -1)) / 2 * 1.6, foot = s1 === "th", dim = far ? DIM : 0;
-    // folded all the way (seen from the front): two separate parts, one outline would turn inside out
-    const shut = J.front && F1.d[0] * F2.d[0] + F1.d[1] * F2.d[1] < (s1 === "th" ? -.5 : -.86);
-    if (short(F1) || short(F2) || shut) return foot ? part(F2, s2, far) + part(F1, s1, far, cl) + end : part(F2, s2, far) + end + part(F1, s1, far, cl);
-    // seen from the front or back the top of the upper arm is hidden under the shoulder: a flatter round end
-    const top = J.front && s1 === "ua" && !delts ? .72 : 1;
-    const body = dmSmooth(dmLimbOutline(F1, F2, top), "dm-body") + muscles(F2, s2) + defs(F2, s2) + (cl ? cloth(F1, cl) + hem(F1, cl) : "") + muscles(F1, s1) + defs(F1, s1) + light(F1, F2, dim, top);
-    return body + end;
-  };
-  const part = (F, seg, far, cl) => {
-    const rr = (F.r(.5, 1) + F.r(.5, -1)) / 2, dim = far ? DIM : 0;
-    if (F.L < rr * 1.6){
-      // a limb pointing at you: seen end-on, a round shape
-      const c = F.at(.5, 0), R = rr + F.L * .3, lv = DM_MUS[seg][view], hot = Object.keys(lv).find(m => mus.p.has(m)) ? "dm-m1" : Object.keys(lv).find(m => mus.s.has(m)) ? "dm-m2" : "";
-      return dmCirc(c, dmF(R), "dm-body") + (cl ? dmCirc(c, dmF(R * 1.04), "dm-cloth") : "") + (hot ? dmCirc(c, dmF(R * .62), hot) : "") + dmFillPath(dmCirc(c, dmF(R), ""), dmBallGrad(c, R, dim));
-    }
-    const o = dmSmooth(dmPart(F, 0, 1), "dm-body");
-    return o + (cl ? cloth(F, cl) + hem(F, cl) : "") + muscles(F, seg) + defs(F, seg) + dmFillPath(o, dmGrad(F.at(.4, 0), F.n, Math.max(F.r(.4, 1), F.r(.4, -1)), dim));
-  };
-  const shorts = f ? .3 : .42;
-  const { GRIP, holds, hand, shoe } = dmEnds(J, k, SC, view);
-  const arm = (S, E, W, far) => {
-    const U = dmFrame(S, E, "ua", J, SC.ua), w = holds(W === J.W1 && !far) ? dmMix(W, E, GRIP * (f ? .88 : 1) / DM_LEN.fa) : W, Fo = dmFrame(E, w, "fa", J, SC.fa, J.front ? Math.sign(U.d[0] * U.n[1] - U.d[1] * U.n[0]) : 0);
-    return limb(U, "ua", Fo, "fa", far, 0, hand(E, W, far));
-  };
-  // from the front: the outside of a leg stays the outside, also when it crosses the other
-  const leg = (H, K, A, T, far) => { const o = J.front ? -(Math.sign(H[0] - J.H[0]) || 1) : 0; return limb(dmFrame(H, K, "th", J, SC.th, o), "th", dmFrame(K, A, "sh", J, SC.sh, o), "sh", far, shorts, shoe(K, A, T, far)); };
-  const T = dmTorsoFrame(J);
-  // An arm out to the side goes behind the chest; the shoulder is then drawn over the edge of the chest, from the top
-  // of the shoulder round the deltoid into the arm, so arm and body are one shape.
-  const behindArm = (S, E, W, out) => { delts = out ? 0 : 1; const a = arm(S, E, W, false); delts = 1; return a; };
-  // an arm lifted above the shoulder: the slope of the neck runs straight on into the arm
-  const lifted = (U, a, b, c) => {
-    const ud = dmDir(J.t), g = U.n[0] * ud[0] + U.n[1] * ud[1] < 0 ? -1 : 1, e = U.at(.34, g), m = dmAdd(dmMix(a, e, .5), U.n, -g), rim = [a, m, e, U.at(.5, g)], o = dmSmooth(rim.concat([U.at(.5, .1 * g), U.at(.3, -.7 * g), b, c]), "dm-fill");
-    delts = 2; const s = muscles(U, "ua"); delts = 1;
-    return o + dmFillPath(o, dmGrad(U.at(.3, 0), U.n, U.r(.3, 1))) + s + dmOpen(rim, "dm-rim");
-  };
-  const shoulder = (S, E) => {
-    const U = dmFrame(S, E, "ua", J, SC.ua), e1 = T.at(.92, 1), c1 = T.ax(.92);
-    const kk = Math.sign((e1[0] - c1[0]) * (S[0] - J.S[0]) + (e1[1] - c1[1]) * (S[1] - J.S[1])) || 1;
-    // the round of the deltoid: an arc around the shoulder joint, from the slope of the shoulder to the side of the arm
-    if ((E[0] - S[0]) * dmDir(J.t)[0] + (E[1] - S[1]) * dmDir(J.t)[1] > 1.5) return lifted(U, T.at(1.09, kk * .3), T.at(.8, kk * .8), T.at(.98, kk * .4));
-    const t0 = T.at(1.04, kk * .55), C = U.at(.04, 0), R = U.r(.04, 1) * .98;
-    const a1 = Math.atan2(t0[1] - C[1], t0[0] - C[0]), a2 = Math.atan2(U.n[1], U.n[0]);
-    let da = a2 - a1; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
-    const arc = [.3, .55, .8, 1].map(t => dmAdd(C, [Math.cos(a1 + da * t), Math.sin(a1 + da * t)], R));
-    const rim = [t0].concat(arc, [U.at(.25, 1.04), U.at(.45, 1)]);
-    const o = dmSmooth(rim.concat([U.at(.5, .1), U.at(.36, -.7), T.at(.8, kk * .82), T.at(.95, kk * .5)]), "dm-fill");
-    delts = 2; const m = muscles(U, "ua"); delts = 1;
-    // towards the chest the shoulder fades out, so its light runs over into that of the chest
-    const id = "dg" + (++dmGid), a = T.at(.86, kk * .52), b = T.at(.86, kk * .98);
-    dmDefs.push(`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${dmF(a[0])}" y1="${dmF(a[1])}" x2="${dmF(b[0])}" y2="${dmF(b[1])}"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="${id}m" maskUnits="userSpaceOnUse" x="-90" y="-60" width="340" height="220"><rect x="-90" y="-60" width="340" height="220" fill="url(#${id})"/></mask>`);
-    return `<g mask="url(#${id}m)">${o}</g>` + m + `<g mask="url(#${id}m)">${dmFillPath(o, dmGrad(U.at(.3, 0), U.n, U.r(.3, 1)))}</g>` + dmOpen(rim, "dm-rim");
-  };
-  // An arm that comes towards you (J.D: flyes, rotations): upper arm and forearm are swept outlines of round slices, a bit larger
-  // when they are closer, so every in-between of long and end-on is one smooth shape. The muscles lie on the surface in three dimensions.
-  const arm3 = n => {
-    const bk = view === "b" ? -1 : 1, i = +n, S = J["S" + n], E = J["E" + n], W0 = J["W" + n], zS = (J.D["S" + n] || 0) * bk, zE = J.D["E" + n] * bk, zW = J.D["W" + n] * bk, g = holds(i === 1) ? GRIP / DM_LEN.fa : 0, W = dmMix(W0, E, g), zw = zW + (zE - zW) * g;
-    const du = dmUnit3([E[0] - S[0], E[1] - S[1], zE - zS]), df = dmUnit3([W[0] - E[0], W[1] - E[1], zw - zE]);
-    // A: the side the elbow bends to (the biceps), B: from there round over the outside of the shoulder
-    const k = dmDot3(du, df), A = dmUnit3(dmV3(dmV3(df, du, -k), dmV3([0, 0, bk], du, -du[2] * bk), .12)), B = dmCross(du, A).map(x => x * (i === 1 ? 1 : -1) * bk), Af = dmUnit3(dmV3(A, df, -dmDot3(A, df))), Bf = dmCross(df, Af);
-    const seg = (a, b, za, zb, key, A, B) => {
-      const rr = u => (dmInterp(DM_PROF[key], u, 1) + dmInterp(DM_PROF[key], u, 2)) / 2 * SC[key] * dmNear(za + (zb - za) * u), at = u => dmMix(a, b, u), pts = [];
-      for (let j = 0; j <= 8; j++){ const u = j / 8, c = at(u), r = rr(u) * (key === "ua" && !j ? .94 : 1); for (let t = 0; t < 20; t++) pts.push(dmAdd(c, dmDir(t * 18), r)); }
-      const hull = dmHull(pts), d = `M${hull.map(dmPt).join("L")}Z`, L = Math.hypot(b[0] - a[0], b[1] - a[1]), q = Math.max(0, Math.min(1, 1.25 - L / 9)), nn = L > .05 ? [-(b[1] - a[1]) / L, (b[0] - a[0]) / L] : [1, 0], m = at(.42), R = Math.max(rr(.2), rr(.45));
-      let mu = "";
-      Object.entries(DM_MUS3[key]).forEach(([name, [u0, u1, c, h]]) => {
-        const cls = mus.p.has(name) ? "dm-m1" : mus.s.has(name) ? "dm-m2" : ""; if (!cls) return;
-        const see = Math.atan2(B[2], A[2]) * 180 / Math.PI, up = [], lo = [], fb = [[], [], []];
-        for (let j = 0; j <= 10; j++){
-          const t = j / 10, u = u0 + (u1 - u0) * t, w = h * Math.pow(Math.sin(Math.PI * t), .55) + .5, off = ((c - see) % 360 + 540) % 360 - 180, x0 = Math.max(off - w, -86), x1 = Math.min(off + w, 86);
-          if (x1 <= x0) continue;
-          const P = x => { const f = (see + x) * Math.PI / 180, r = rr(Math.max(0, Math.min(1, u))) * .97, o = at(u); return [o[0] + r * (Math.cos(f) * A[0] + Math.sin(f) * B[0]), o[1] + r * (Math.cos(f) * A[1] + Math.sin(f) * B[1])]; };
-          up.push(P(x0)); lo.push(P(x1)); [.29, .5, .71].forEach((e, y) => fb[y].push(P(x0 + (x1 - x0) * e)));
-        }
-        if (up.length > 3) mu += dmSmooth(up.concat(lo.reverse()), cls) + (L > 8 ? fb.map(l => dmOpen(l.slice(1, -1), "dm-fib")).join("") : "");
-      });
-      const fill = `<path d="${d}" class="dm-fill"/>` + mu + `<path d="${d}" ${dmGrad(m, nn, R)} opacity="${dmF((1 - q) * 10) / 10}"/>` + (q ? `<path d="${d}" ${dmBallGrad(dmMix(m, b, q * .5), R * 1.05)} opacity="${dmF(q * 10) / 10}"/>` : "");
-      return { hull, d, fill };
-    };
-    const U = seg(S, E, zS, zE, "ua", A, B), Fo = seg(E, W, zE, zw, "fa", Af, Bf), T = dmTorsoFrame(J), ud = dmDir(J.t), Lt = DM_LEN.t * (J.tl || 1);
-    // where the arm grows out of the chest it has no outline, unless it points at you
-    const inside = p => { const s = ((p[0] - J.H[0]) * ud[0] + (p[1] - J.H[1]) * ud[1]) / Lt, c = T.ax(s); return s < 1.06 && Math.hypot(p[0] - c[0], p[1] - c[1]) < T.r(s, 1) - .1; };
-    let rim = "", seam = ""; U.hull.forEach((p, j) => { const q = U.hull[(j + 1) % U.hull.length], l = `M${dmPt(p)}L${dmPt(q)}`; if (inside(dmMix(p, q, .5))) seam += l; else rim += l; });
-    const near = Math.max(0, Math.min(1, Math.abs(zE) / 15 - .15)), over = Math.max(0, Math.min(1, Math.abs(zw - zE) / 12 - .2));
-    const line = p => `<path d="${p.d}" class="dm-rim"/>`, faint = (d, o) => o > .04 && d ? `<path d="${d}" class="dm-rim" opacity="${dmF(o * 10) / 10}"/>` : "", h = hand(E, W0, false);
-    if (bk > 0) return { after: line(Fo) + U.fill + `<path d="${rim}" class="dm-rim"/>` + faint(seam, near * .8) + Fo.fill + faint(Fo.d, over) + h };
-    // from behind the forearm is on the other side: it goes under the body and the upper arm over it
-    const joint = U.hull.map((p, j) => { const q = U.hull[(j + 1) % U.hull.length], m = dmMix(p, q, .5); return inside(m) ? "" : [`M${dmPt(p)}L${dmPt(q)}`, dmInHull(m, Fo.hull)]; }).filter(Boolean);
-    return { before: h + line(U) + Fo.fill + line(Fo), after: U.fill + `<path d="${joint.filter(x => !x[1]).map(x => x[0]).join("")}" class="dm-rim"/>` + faint(joint.filter(x => x[1]).map(x => x[0]).join(""), over) + faint(seam, near * .6) };
-  };
-  let torsoPath = "";
-  const torso = () => {
-    const ptsAt = (lo, hi, kk) => {
-      const us = []; for (let s = lo; s <= hi + 1e-6; s += (hi - lo) / 12) us.push(s);
-      return us.map(s => T.at(s, kk)).concat([T.ax(hi + .05)]).concat(us.slice().reverse().map(s => T.at(s, -kk))).concat([T.ax(lo - .06)]);
-    };
-    const o = dmSmooth(ptsAt(-.08, 1.07, 1), "dm-body"); torsoPath = o;
-    let s = o + muscles(T, "t") + defs(T, "t");
-    // seen a bit from the front or from behind: the line down the middle of chest and belly, or the spine
-    if (view === "s" && T.turn > .06){
-      const x = T.az > 0 ? .8 : -.78;
-      s += dmOpen((T.az > 0 ? [.12, .3, .46, .6] : [.02, .25, .5, .75, .98]).map(u => T.at(u, x)), "dm-def") + (T.az > 0 ? dmOpen([.62, .76, .92].map(u => T.at(u, .84)), "dm-def") + [.24, .36, .48].map(u => dmOpen([T.at(u, .5), T.at(u + .012, .72), T.at(u, .97)], "dm-def")).join("") : dmOpen([[.9, -.5], [.74, -.38], [.62, -.55]].map(([u, y]) => T.at(u, y)), "dm-def"));
-    }
-    // shorts, and a sports top for a woman
-    const band = (lo, hi, kk) => { const p = ptsAt(lo, hi, kk); return p.slice(0, 13).concat([T.ax(hi)], p.slice(14, 27)); };
-    s += dmPoly(band(-.1, .16, 1.04).concat([T.ax(-.17)]), "dm-cloth") + dmOpen([T.at(.15, -1.04), T.at(.14, 0), T.at(.15, 1.04)], "dm-hem");
-    if (f) s += dmPoly(band(.6, .88, 1.03).concat([T.ax(.6)]), "dm-cloth");
-    return s + dmFillPath(o, dmGrad(T.ax(.6), T.p, Math.max(T.r(.7, 1), T.r(.7, -1))));
-  };
-  const neckW = (f ? 2.5 : 3.2) * k * (J.front ? 1.15 : 1), nd = dmDir(J.t + (J.front ? 0 : J.n * .6));
-  const nk = dmLimb(dmAdd(J.S, nd, -2), dmAdd(J.S, nd, 8.5), neckW * 1.12, neckW * .92, "dm-body", .96), nl = dmFillPath(nk, dmGrad(dmAdd(J.S, nd, 4), [-nd[1], nd[0]], neckW, .1));
-  const neck = nk + (view !== "f" && (mus.p.has("traps") || mus.s.has("traps")) ? dmLimb(dmAdd(J.S, nd, 0), dmAdd(J.S, nd, 6), neckW * .7, neckW * .5, mus.p.has("traps") ? "dm-m1" : "dm-m2", 1) : "") + nl;
-  let s = gearBack || "";
-  const d3 = n => J.D && J.D["W" + n] !== undefined;
-  J.fists = () => (J.front && holds(false) ? hand(J.E2, J.W2, false) : "") + (holds(true) ? hand(J.E1, J.W1, false) : "");
-  if (J.front && view === "b"){
-    // seen from behind, what the hands hold and arms reaching forward are behind the body
-    const fwd = (S, E, W) => Math.hypot(E[0] - S[0], E[1] - S[1]) < 7;
-    const o2 = !fwd(J.S2, J.E2, J.W2) && dmArmOut(J, J.S2, J.E2, J.W2), o1 = !fwd(J.S1, J.E1, J.W1) && dmArmOut(J, J.S1, J.E1, J.W1);
-    const a2 = behindArm(J.S2, J.E2, J.W2, o2), a1 = behindArm(J.S1, J.E1, J.W1, o1);
-    // an arm across the chest is in front of the body too
-    const across = (S, E) => (E[0] - S[0]) * (Math.sign(S[0] - J.H[0]) || 1) < -2;
-    const b2 = J.hf || fwd(J.S2, J.E2, J.W2) || o2 || across(J.S2, J.E2), b1 = J.hf || fwd(J.S1, J.E1, J.W1) || o1 || across(J.S1, J.E1);
-    const t2 = d3("2") && arm3("2"), t1 = d3("1") && arm3("1");
-    s += (gearFront || "") + (t2 ? t2.before : b2 ? a2 : "") + (t1 ? t1.before : b1 ? a1 : "");
-    s += leg(J.H2, J.K2, J.A2, J.T2, false) + leg(J.H1, J.K1, J.A1, J.T1, false);
-    s += neck + torso() + (t2 ? t2.after : o2 ? shoulder(J.S2, J.E2) : "") + (t1 ? t1.after : o1 ? shoulder(J.S1, J.E1) : "") + dmHead(J, view);
-    return s + (b2 || t2 ? "" : a2) + (b1 || t1 ? "" : a1) + (J.overTop || "");
-  }
-  if (J.front){
-    // an arm out to the side goes behind the edge of the chest, so the shoulder has no round seam over the chest
-    const o2 = dmArmOut(J, J.S2, J.E2, J.W2), o1 = dmArmOut(J, J.S1, J.E1, J.W1);
-    // an arm stretched overhead (or under the head, lying on your side) is behind the head and the top of the chest
-    const ud = dmDir(J.t), raised = (S, E, o) => !o && (E[0] - S[0]) * ud[0] + (E[1] - S[1]) * ud[1] > 9, u2 = raised(J.S2, J.E2, o2), u1 = raised(J.S1, J.E1, o1);
-    const root = (S, u) => u ? dmAdd(dmMix(S, J.S, .14), ud, 3.2) : S;   // the shoulder blade turns along: the arm starts higher and further in
-    const a2 = behindArm(root(J.S2, u2), J.E2, J.W2, o2), a1 = behindArm(root(J.S1, u1), J.E1, J.W1, o1);
-    const l2 = leg(J.H2, J.K2, J.A2, J.T2, false), l1 = leg(J.H1, J.K1, J.A1, J.T1, false);
-    const lean = Math.abs(J.t + 90) > 45 && !J.P.wf2 || J.P.lf, legs = J.P.lb > .5 ? l1 + l2 : l2 + l1;
-    if (!lean) s += legs;   // lb: which leg is behind the other
-    const t2 = d3("2"), t1 = d3("1");
-    s += ((o2 || u2) && !t2 ? a2 : "") + ((o1 || u1) && !t1 ? a1 : "") + neck + torso() + (lean ? legs : "");   // bent far to the side, or sitting with the knees up (lf), the legs are in front
-    s += (t2 ? "" : o2 ? shoulder(J.S2, J.E2) : u2 ? "" : a2) + (t1 ? "" : o1 ? shoulder(J.S1, J.E1) : u1 ? "" : a1) + dmHead(J, view) + (t2 ? arm3("2").after : "") + (t1 ? arm3("1").after : "");
-  } else {
-    const far = J.grip && mid ? hand(J.E2, J.W2, true) + (J.midTop || "") : "";
-    s += arm(J.S2, J.E2, J.W2, true) + (midOver ? "" : mid + far) + leg(J.H2, J.K2, J.A2, J.T2, true);
-    s += neck + dmHead(J, view) + torso();
-    s += leg(J.H1, J.K1, J.A1, J.T1, false);
-    // the glutes stay visible over the near thigh
-    if (mus.p.has("glutes") || mus.s.has("glutes")) { const g = DM_MUS.t.s.glutes, o = dmSpin(T, g, mus.p.has("glutes") ? "dm-m1" : "dm-m2"); s += o + fibres(T, g) + dmFillPath(o, dmGrad(T.at(.03, -.35), T.p, T.r(.03, -1))); }
-    s += midOver ? mid : "";
-    // the near arm throws a soft shadow on the body
-    const U = dmFrame(J.S1, J.E1, "ua", J, SC.ua), Fo = dmFrame(J.E1, J.W1, "fa", J, SC.fa);
-    if (U.L > 6 && Fo.L > 6){ const id = "dg" + (++dmGid); dmDefs.push(`<clipPath id="${id}">${torsoPath.replace(/ class="[^"]*"/, "")}</clipPath>`);
-      s += `<g clip-path="url(#${id})"><g transform="translate(1.6 1.4)">${dmSmooth(dmLimbOutline(U, Fo), "dm-cast")}</g></g>`; }
-    s += arm(J.S1, J.E1, J.W1, false);
-  }
-  // the fingers close around what is held, so a closed hand is drawn over it (a barbell plate stays in front)
-  const fist = !J.grip || !gearFront || J.eq === "bb" && !J.front ? "" : J.fists();
-  return s + (gearFront || "") + fist + (J.overTop || "");
 }

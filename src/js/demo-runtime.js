@@ -96,7 +96,7 @@ function dmHoldAxis(J, i, pat){
 function demoDraw(pat, P, path, over, mus){
   if (pat.lie) dmLamp = [.68, -.42, .6];   // the figure is turned a quarter, the lamp is not
   const J = dmDeep(dmSolve(P, !!pat.front), pat), eq = pat.eq;
-  J.view = dmView(pat, mus); J.nb = pat.nb; dmTilt(J, J.view);
+  J.view = dmView(pat, mus); dmTilt(J, J.view);
   J.hold = pat.sup ? "sup" : pat.side ? "side" : "over"; J.eq = eq; J.flat = pat.flat; J.one = pat.one; J.hf = pat.hf;
   if (pat.ax) J.ax = pat.ax(J);   // what each hand holds, when it does not follow from the gear
   if (pat.hang){ P = Object.assign({}, P, { hc: .6 }); J.P = P; J.hang = true; }
@@ -141,7 +141,7 @@ function demoDraw(pat, P, path, over, mus){
   }
   front += over;
   // what is drawn on top of the figure (pat.top) can lie in the hands: then the fingers close over it
-  const k = dmBody.k, fig = dmFigure(J, mus, back, front, mid, over_), top = pat.top ? pat.top(J) + (J.grip ? J.fists() : "") : "";
+  const k = dmBody.k, fig = dbFigure(J, mus, back, front, mid, over_), top = pat.top ? pat.top(J) + (J.grip ? J.fists() : "") : "";
   if (pat.lie) return dmRoom(true) + DG.mat(8, 142) + (pat.under ? pat.under() : "") + dmSoft(80, 108, 66, 5, .9) + `<g transform="matrix(0 -1 1 0 20 173)">${fig}${top}</g>`;
   if (pat.plan) return `<rect x="-90" y="-50" width="340" height="200" class="dm-floor"/>${dmSoft(83, 62, 44, 82, pat.plan === "bench" ? .4 : .8)}${pat.plan === "bench" ? dmSoft(80, 40, 26, 50, .9) + (b => b + dmFillPath(b, dmGrad([80, 40], [1, 0], 14)))('<rect x="67" y="-6" width="26" height="74" rx="3" class="dm-pad"/>') : '<rect x="50" y="-8" width="60" height="140" rx="3" class="dm-mat"/>'}${dmSoft(83, 60, 30, 62, pat.plan === "bench" ? .3 : .8)}${fig}${top}`;
   return dmRoom(J.front) + `<g transform="translate(80 108.5) scale(${dmF(k * 100) / 100}) translate(-80 -108.5)">${dmShadows(J)}${fig}${top}</g>`;

@@ -41,8 +41,6 @@
 .db-tie{fill:#2f7f78}
 .db-waist{fill:color-mix(in srgb,var(--dm-cloth) 78%,#fff)}
 .db-cord{fill:none;stroke:#fff;stroke-width:.4;stroke-linecap:round;opacity:.8}
-.db-fold{fill:none;stroke:#000;stroke-width:.4;stroke-linecap:round;opacity:.3}
-.db-strap{fill:none;stroke:var(--dm-cloth);stroke-width:2.2;stroke-linecap:round}
 .dm-eye{fill:var(--dm-hairc)}
 .dm-cloth{fill:var(--dm-cloth)}
 .dm-hem{fill:none;stroke:color-mix(in srgb,var(--dm-cloth) 60%,#fff);stroke-width:.5;opacity:.55}
@@ -60,7 +58,6 @@
 .dm-fib{fill:none;stroke:color-mix(in srgb,var(--dm-hot) 55%,#4a1200);stroke-width:.28;opacity:.5;stroke-linecap:round}
 .dm-arrow{fill:var(--ember)}
 .dm-arrowl{stroke:var(--ember);stroke-width:1.8;stroke-linecap:round;fill:none}
-.dm-hair{stroke:var(--dm-hairc);stroke-linecap:round;stroke-linejoin:round;fill:none}
 .dm-hairf{fill:var(--dm-hairc);stroke:var(--dm-hairc);stroke-width:.3;stroke-linejoin:round}
 /* the room */
 .dm-floor{fill:var(--dm-floor)}
@@ -95,7 +92,8 @@
 .dm-bold{stroke-width:1.1}
 .dm-towel{fill:none;stroke:color-mix(in srgb,var(--teal) 45%,var(--paper));stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
 .dm-stick{fill:none;stroke:#a9794a;stroke-width:2.6;stroke-linecap:round}
-.dm-blade{fill:color-mix(in srgb,var(--paper) 45%,transparent);stroke:var(--dm-out);stroke-width:.7;stroke-linejoin:round}
+.dm-blade{fill:color-mix(in srgb,var(--paper) 26%,transparent);stroke:var(--dm-out);stroke-width:.55;stroke-linejoin:round;stroke-linecap:round}
+.dm-spine{fill:none}
 .dm-handle{fill:var(--dm-iron)}
 .dm-pulley{fill:var(--dm-steel);stroke:var(--dm-steel-d);stroke-width:.4}
 .dm-cable{stroke:var(--dm-steel-d);stroke-width:.8;fill:none}
