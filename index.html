@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6rbJRIdP2mVltgNyveaH9rfsbE2I86g3iCZP5TZXldI=' 'sha256-5uh24RWJrgBBsgNHR6EC35g8lCCZGZKXtAsv2mNDsRs=' 'sha256-RjORH+jLpnKss3cnqRLGW7RY9HJQZQkUeQ1ebGPUM0E='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6rbJRIdP2mVltgNyveaH9rfsbE2I86g3iCZP5TZXldI=' 'sha256-XRy/rJO4+DShsd4jAiOK01xD2a07IGhxV91xsR22EP8=' 'sha256-L3dAqGT5EDaH4tPQHhXTuyngA6M9l0e/1P9GfqWXH0E='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -28,12 +28,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=ff8fd6dd04">
+<link rel="preload" as="script" href="app.js?v=e52d360847">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi", "tr", "id", "ja"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=4a1c1fa313", "fr": "i18n/fr.js?v=5fb53ed2d7", "es": "i18n/es.js?v=047098fe59", "de": "i18n/de.js?v=46eba2fd3b", "it": "i18n/it.js?v=084cc4de6c", "pt": "i18n/pt.js?v=5e3de47ca7", "ru": "i18n/ru.js?v=c2315403e8", "zh": "i18n/zh.js?v=1f96f08396", "ar": "i18n/ar.js?v=72f6db4dbe", "hi": "i18n/hi.js?v=ee62148756", "tr": "i18n/tr.js?v=e50eb824dd", "id": "i18n/id.js?v=6ce248b6a9", "ja": "i18n/ja.js?v=ee651c1893"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=f9a80ccadf", "fr": "i18n/fr.js?v=4bdffad8c3", "es": "i18n/es.js?v=283adc4d69", "de": "i18n/de.js?v=a8a5167718", "it": "i18n/it.js?v=a02017d4dc", "pt": "i18n/pt.js?v=9107042dfb", "ru": "i18n/ru.js?v=011d020824", "zh": "i18n/zh.js?v=f47d8068de", "ar": "i18n/ar.js?v=494eafea7d", "hi": "i18n/hi.js?v=22a7cc281f", "tr": "i18n/tr.js?v=5f7d945b69", "id": "i18n/id.js?v=c92014bae5", "ja": "i18n/ja.js?v=f272851d68"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -203,6 +203,9 @@ button.mb.open span{font-weight:700;text-decoration:none}
 .edit-toggle[aria-pressed="true"]{background:var(--ember);color:var(--on-accent)}
 /* + Nieuwe routine maken: orange in every style, so it stands out */
 #ownScheme,[data-id="ownScheme"]{background:#c2410c;border-color:#c2410c;color:#fff}
+/* Wissel: the same orange, a sign and a glow while the list is closed; as Sluiten it is the plain button again */
+#pickToggle[aria-expanded="false"],[data-id="pickToggle"][aria-expanded="false"]{background:#c2410c;border-color:#c2410c;color:#fff;padding-inline:18px;font-weight:700;box-shadow:0 6px 16px -6px rgba(194,65,12,.75)}
+.plan-switch[aria-expanded="false"]::before{content:"⇄ ";font-size:1.1em;line-height:0}
 .day-seg{scrollbar-width:none;gap:8px;padding:2px 0;border:0;background:none}
 .day-seg .tab{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0;border:1.5px solid color-mix(in srgb,var(--ink) 22%,transparent);border-radius:999px;padding:8px 16px}
 .day-seg .tab small{font-size:.66rem;font-weight:600;opacity:.85}
@@ -376,6 +379,7 @@ button.ex-head{cursor:pointer}
 .entry .save{flex:1;min-height:54px;font-size:1.05rem}
 .ghost{font:inherit;font-weight:600;padding:0 16px;min-height:54px;border-radius:10px;border:1.5px solid var(--line);background:none;color:var(--muted);cursor:pointer}
 .ghost.wide{flex:1;color:var(--ink)}
+#newScheme>.entry-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}   /* Volgende and Annuleren: the same size */
 .how summary{cursor:pointer;color:var(--muted);font-weight:600;font-size:.88rem;padding:8px 0}
 .hows{display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:16px;border-top:1px solid var(--line);padding-top:4px}
 .hows .how + .how{margin-top:0}
@@ -2704,7 +2708,7 @@ h1,h2,h3{overflow-wrap:anywhere}
   <div id="trainMods">
   <section class="panel plan-card">
     <div class="plan-head">
-      <div class="plan-title"><span class="plan-lbl">Nu actief</span><h2 id="planName"></h2></div>
+      <div class="plan-title"><span class="plan-lbl">Routine actief</span><h2 id="planName"></h2></div>
       <button class="plan-info" id="noteToggle" type="button" aria-expanded="false" aria-label="Uitleg" title="Uitleg">i</button>
       <button class="edit-toggle plan-switch" id="pickToggle" type="button" aria-expanded="false">Wissel</button>
     </div>
@@ -2726,7 +2730,7 @@ h1,h2,h3{overflow-wrap:anywhere}
       <h2>Eigen routine maken</h2>
       <ol class="ns-steps" id="nsSteps" aria-label="Stappen"><li>Naam</li><li>Dagen</li><li>Oefeningen</li></ol>
       <div class="ns-body" id="nsBody"></div>
-      <div class="entry-row"><button class="ghost wide" type="button" id="nsCancel">Annuleren</button><button class="save" type="submit" id="nsNext">Volgende</button></div>
+      <div class="entry-row"><button class="save" type="submit" id="nsNext">Volgende</button><button class="ghost wide" type="button" id="nsCancel">Annuleren</button></div>
     </form>
 
     <div class="wm-pick" id="wmPick" hidden></div>
@@ -2986,6 +2990,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=ff8fd6dd04"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=e52d360847"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

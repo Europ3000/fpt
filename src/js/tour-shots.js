@@ -87,7 +87,7 @@ const SHOTS = {
   ruilen: { go(){ shotPage("train")(); shotCard().querySelector("[data-swap]").click(); }, el: shotCard, from: ".acts", to: ".swap-box .lib-hit:nth-of-type(3)", pins: ["^[data-swap]", ".swap-box .lib-hit"] },
   opties: { go(){ shotPage("train")(); setDayMore(true); }, el: () => document.querySelector(".plan-card"), from: ".day-btns", h: 330, pins: ["^#moreBtn", "#extraToggle", "#restToggle", "#focusToggle"] },
   einde: { sets: "all", go(){ shotPage("train")(); finishWorkout(); }, el: () => $("finishPanel"), h: 420 },
-  wissel: { go(){ shotPage("train")(); setPicker(true); }, el: () => document.querySelector(".plan-card"), to: "#picker", ready: c => { c.querySelector('[data-id="pickToggle"]').textContent = "Wissel"; c.querySelectorAll('[data-id="schemes"] > button:nth-child(n+7)').forEach(x => x.remove()); }, pins: ["^#pickToggle", "#pickSearch", "#pickCats", "#schemes", "#ownScheme"] },
+  wissel: { go(){ shotPage("train")(); setPicker(true); }, el: () => document.querySelector(".plan-card"), to: "#picker", ready: c => { const sw = c.querySelector('[data-id="pickToggle"]'); sw.textContent = "Wissel"; sw.setAttribute("aria-expanded", "false");c.querySelectorAll('[data-id="schemes"] > button:nth-child(n+7)').forEach(x => x.remove()); }, pins: ["^#pickToggle", "#pickSearch", "#pickCats", "#schemes", "#ownScheme"] },
   dagen: { go(){ shotPage("train")(); wmPickFor = "pp2"; render(); }, el: () => document.querySelector(".plan-card"), to: "#days", pins: ["#wmPick .wd-pick", "#days"] },
   nieuw1: { go: shotNew(0), el: () => $("newScheme"), pins: ["#nsName", ".ns-starts", "#nsCopy"] },
   nieuw2: { go: shotNew(1), el: () => $("newScheme"), pins: [".ns-day", "^#nsAddDay"] },

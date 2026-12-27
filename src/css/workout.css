@@ -26,6 +26,7 @@ button.ex-head{cursor:pointer}
 .entry .save{flex:1;min-height:54px;font-size:1.05rem}
 .ghost{font:inherit;font-weight:600;padding:0 16px;min-height:54px;border-radius:10px;border:1.5px solid var(--line);background:none;color:var(--muted);cursor:pointer}
 .ghost.wide{flex:1;color:var(--ink)}
+#newScheme>.entry-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}   /* Volgende and Annuleren: the same size */
 .how summary{cursor:pointer;color:var(--muted);font-weight:600;font-size:.88rem;padding:8px 0}
 .hows{display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:16px;border-top:1px solid var(--line);padding-top:4px}
 .hows .how + .how{margin-top:0}
