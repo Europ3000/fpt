@@ -1,6 +1,7 @@
 // ---------- Deload: a lighter week every 6–8 weeks or when progress stalls ----------
-const weekOf = date => { const d = new Date(date + "T12:00"); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d.toISOString().slice(0, 10); };
-const addDays = (date, n) => { const d = new Date(date + "T12:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+// Noon in UTC: no time zone to look up (these run hundreds of times per screen).
+const weekOf = date => { const d = new Date(date + "T12:00Z"); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d.toISOString().slice(0, 10); };
+const addDays = (date, n) => { const d = new Date(date + "T12:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const deloadActive = () => !!prefs.deloadStart && prefs.deloadStart <= today() && today() < addDays(prefs.deloadStart, 7);
 function deloadReason(){
   if (deloadActive() || (prefs.deloadSnooze && prefs.deloadSnooze > today())) return "";

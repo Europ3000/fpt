@@ -235,6 +235,7 @@ const MUSCLES = {
 // ---------- Core: storage keys, $(), autofill off, stand-alone and native flags, error log ----------
 const LS_RECORDS = "ppl.records", LS_VIEW = "ppl.view", LS_LAYOUTS = "ppl.layouts", LS_LOG = "ppl.log";
 const $ = id => document.getElementById(id);
+let booting = true;   // until the first drawing (end of move.js): nothing may measure the page before that, each time costs a full layout
 // Keep the keyboard's autofill bar (passwords / cards / addresses) off number and search fields.
 // "off" alone is often ignored, so also name the field as nothing the browser knows.
 (function noAutofillBar() {
@@ -308,7 +309,7 @@ function DEC(){ return ["en", "zh", "hi", "ar", "ja"].includes(lang) ? "." : ","
 let trMap = new Map(), trTpl = [];
 function buildLang(){
   trMap = new Map(); trTpl = [];
-  const T = I18N[lang]; if (lang === "nl" || !T) return;
+  const T = I18N[lang]; if (lang === "nl" || !T || !I18N.src) return;
   I18N.src.forEach((src, i) => {
     const t = T[i]; if (!t) return;
     if (!/\{\d\}/.test(src)){ trMap.set(src, t); return; }
@@ -446,7 +447,7 @@ function dateText(d, opt){
 document.addEventListener("visibilitychange", () => dateFmts.clear());   // a formatter keeps the time zone it was made in: you may have travelled
 const fmtDate = iso => { try { return dateText(new Date(iso), { day: "numeric", month: "short" }); } catch { return ""; } };
 
-function lsGet(k, fallback){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v, (key, x) => key === "__proto__" ? undefined : x) : fallback; } catch { return fallback; } }
+function lsGet(k, fallback){ try { const v = localStorage.getItem(k); return v ? /__proto__|\\u/.test(v) ? JSON.parse(v, (key, x) => key === "__proto__" ? undefined : x) : JSON.parse(v) : fallback; } catch { return fallback; } }
 // What did not fit on the device any more (ppl.* only): kept in memory, tried again, and in the back-up you download. The card #fullCard says so.
 const lsFull = new Map();
 function lsSet(k, v){
@@ -470,7 +471,8 @@ let view = Object.assign({scheme:"ppl", day:0}, lsGet(LS_VIEW, {}));
 // Personal extras: notes per exercise, body weight per date, your own schemes, deload state.
 const LS_PREFS = "ppl.prefs";
 let prefs = Object.assign({ notes: {}, body: {}, custom: [], deloadStart: "", deloadSnooze: "" }, lsGet(LS_PREFS, {}));
-try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch {}
+// Ask the browser to keep the data; after the start, because asking holds the page up.
+window.addEventListener("load", () => setTimeout(() => { try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch {} }, 2000));
 let prefsRef = null, prefsBooting = true;
 function savePrefs(){
   if (!prefsBooting) prefs.savedAt = Date.now();   // start-up tidying must not count as a newer edit
@@ -694,7 +696,7 @@ function mergeLog(a, b){
 // ---------- Analytics ----------
 const setText = st => st.u === "s" ? st.r + " sec" : !st.w && st.r ? st.r + " reps" : fw(st.w) + (st.r ? " × " + st.r : "");
 const shortDate = date => dateText(new Date(date + "T12:00"), { day: "numeric", month: "short" });
-const daysAgo = date => Math.round((new Date(today() + "T12:00") - new Date(date + "T12:00")) / 864e5);
+const daysAgo = date => Math.round((new Date(today() + "T12:00Z") - new Date(date + "T12:00Z")) / 864e5);
 function relDate(date){
   const d = daysAgo(date);
   if (d === 0) return "Vandaag";
@@ -1003,7 +1005,7 @@ function renderStats(){
       monthKey = date.slice(0, 7); monthN = 0;
       const m = document.createElement("details"); m.className = "log-month"; m.dataset.m = monthKey;
       m.open = !!q || (logMonths.has(monthKey) ? logMonths.get(monthKey) : !box.children.length);
-      m.innerHTML = `<summary><b>${esc(new Date(monthKey + "-15T12:00").toLocaleDateString(LOC(), { month: "long", year: "numeric" }))}</b><span class="lm-n"></span></summary><div class="lm-body"></div>`;
+      m.innerHTML = `<summary><b>${esc(dateText(new Date(monthKey + "-15T12:00"), { month: "long", year: "numeric" }))}</b><span class="lm-n"></span></summary><div class="lm-body"></div>`;
       const todo = later = [];
       m.addEventListener("toggle", () => { if (!q) logMonths.set(m.dataset.m, m.open); if (m.open) todo.splice(0).forEach(f => f()); });
       box.appendChild(m); monthBody = m.querySelector(".lm-body");
@@ -2259,8 +2261,9 @@ LIB.forEach(([n, , , kg, , , , nl, desc, strong, less]) => {
 
 
 // ---------- Deload: a lighter week every 6–8 weeks or when progress stalls ----------
-const weekOf = date => { const d = new Date(date + "T12:00"); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d.toISOString().slice(0, 10); };
-const addDays = (date, n) => { const d = new Date(date + "T12:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+// Noon in UTC: no time zone to look up (these run hundreds of times per screen).
+const weekOf = date => { const d = new Date(date + "T12:00Z"); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return d.toISOString().slice(0, 10); };
+const addDays = (date, n) => { const d = new Date(date + "T12:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const deloadActive = () => !!prefs.deloadStart && prefs.deloadStart <= today() && today() < addDays(prefs.deloadStart, 7);
 function deloadReason(){
   if (deloadActive() || (prefs.deloadSnooze && prefs.deloadSnooze > today())) return "";
@@ -2912,7 +2915,7 @@ function renderHeat(){
       kinds.forEach(k => used[k] = (used[k] || 0) + 1);
       html += `<i class="l${heatLevel(load)}${kindSplit(kinds)}"${kindVars(kinds)}></i>`;
     }
-    html += mon ? `<b class="hm${tail}" aria-hidden="true">${esc(new Date(mon + "T12:00").toLocaleDateString(LOC(), { month: "short" }).replace(".", ""))}</b>` : "<b></b>";
+    html += mon ? `<b class="hm${tail}" aria-hidden="true">${esc(dateText(new Date(mon + "T12:00"), { month: "short" }).replace(".", ""))}</b>` : "<b></b>";
   }
   $("heatYear").textContent = yr;
   $("heat").innerHTML = html; $("heat").hidden = $("heatCap").hidden = $("heatTitle").hidden = $("heatKinds").hidden = $("heatWrap").hidden = !n;
@@ -2939,7 +2942,7 @@ function renderCalendar(){
   const [y, m] = calMonth.split("-").map(Number);
   const first = new Date(y, m - 1, 1, 12), days = new Date(y, m, 0).getDate();
   const offset = (first.getDay() + 6) % 7;
-  $("calTitle").textContent = first.toLocaleDateString(LOC(), { month: "long", year: "numeric" }).replace(/^./, c => c.toUpperCase());
+  $("calTitle").textContent = dateText(first, { month: "long", year: "numeric" }).replace(/^./, c => c.toUpperCase());
   let html = ["ma","di","wo","do","vr","za","zo"].map(d => `<span class="cal-h">${d}</span>`).join("");
   for (let i = 0; i < offset; i++) html += `<span></span>`;
   let inMonth = 0;
@@ -2963,18 +2966,18 @@ function renderCalendar(){
     + (states.has("planned") ? `<span><i class="dash"></i>Gepland</span>` : "")
     + (states.has("missed") ? `<span><i class="lg-miss"></i>Gemist</span>` : "") + (states.has("goal") ? `<span><b aria-hidden="true">🎯</b>Doel</span>` : "");
   const mGoals = (prefs.goals || []).filter(g => g.date && g.date.slice(0, 7) === calMonth).sort((a, b) => a.date < b.date ? -1 : 1);
-  $("calGoals").innerHTML = mGoals.map(g => { const ev = goalEval(g); return `<div class="pl-row goal-row"><b>${esc(new Date(g.date + "T12:00").toLocaleDateString(LOC(), { weekday: "short", day: "numeric", month: "short" }))}</b><span><span aria-hidden="true">🎯</span> ${esc(goalLabel(g.name))} · ${esc(ev.targetText)}${ev.done ? " ✓" : ""}</span></div>`; }).join("");
+  $("calGoals").innerHTML = mGoals.map(g => { const ev = goalEval(g); return `<div class="pl-row goal-row"><b>${esc(dateText(new Date(g.date + "T12:00"), { weekday: "short", day: "numeric", month: "short" }))}</b><span><span aria-hidden="true">🎯</span> ${esc(goalLabel(g.name))} · ${esc(ev.targetText)}${ev.done ? " ✓" : ""}</span></div>`; }).join("");
   $("cal").querySelectorAll("[data-date]").forEach(b => b.onclick = () => selectDay(b.dataset.date, "cal"));
   $("calDetail").innerHTML = selFrom === "cal" && selDate.slice(0, 7) === calMonth ? dayDetail(selDate) : "";
   wireDayDetail($("calDetail"));
   const next = plannedSessions(addDays(today(), 28), 8);
   // Planned trainings and goal dates, in date order
   const rows = next.map(p => {
-    const k = kindOf(p.scheme), when = new Date(p.date + "T12:00").toLocaleDateString(LOC(), { weekday: "short", day: "numeric", month: "short" });
+    const k = kindOf(p.scheme), when = dateText(new Date(p.date + "T12:00"), { weekday: "short", day: "numeric", month: "short" });
     return { date: p.date, html: `<div class="pl-row" style="--c1:${TRAIN_KINDS[k][1]}"><b>${esc(p.date === today() ? "Vandaag" : when)}</b><span>${esc(p.scheme.days[p.day].name)} · ${esc(p.scheme.name.replace(/^Programma: /, ""))}</span>${p.addon ? `<small>${esc(`Daarna: ${p.addon.name}`)}</small>` : ""}</div>` };
   }).concat(Array.from({ length: 29 }, (_, i) => addDays(today(), i)).map(iso => [iso, runOn(iso)]).filter(x => x[1]).slice(0, 8).map(([iso, r]) => ({ date: iso,
-    html: `<div class="pl-row" style="--c1:${TRAIN_KINDS.cardio[1]}"><b>${esc(iso === today() ? "Vandaag" : new Date(iso + "T12:00").toLocaleDateString(LOC(), { weekday: "short", day: "numeric", month: "short" }))}</b><span><span aria-hidden="true">🏃</span> <span>${esc(r.name)}</span> · ${fmt(r.km)} km</span></div>` }))).concat((prefs.goals || []).filter(g => g.date && g.date >= today() && g.date <= addDays(today(), 60) && !goalEval(g).done).map(g => ({ date: g.date,
-    html: `<div class="pl-row goal-row"><b>${esc(new Date(g.date + "T12:00").toLocaleDateString(LOC(), { weekday: "short", day: "numeric", month: "short" }))}</b><span><span aria-hidden="true">🎯</span> ${esc(goalLabel(g.name))} · ${esc(goalEval(g).targetText)}</span></div>` })))
+    html: `<div class="pl-row" style="--c1:${TRAIN_KINDS.cardio[1]}"><b>${esc(iso === today() ? "Vandaag" : dateText(new Date(iso + "T12:00"), { weekday: "short", day: "numeric", month: "short" }))}</b><span><span aria-hidden="true">🏃</span> <span>${esc(r.name)}</span> · ${fmt(r.km)} km</span></div>` }))).concat((prefs.goals || []).filter(g => g.date && g.date >= today() && g.date <= addDays(today(), 60) && !goalEval(g).done).map(g => ({ date: g.date,
+    html: `<div class="pl-row goal-row"><b>${esc(dateText(new Date(g.date + "T12:00"), { weekday: "short", day: "numeric", month: "short" }))}</b><span><span aria-hidden="true">🎯</span> ${esc(goalLabel(g.name))} · ${esc(goalEval(g).targetText)}</span></div>` })))
     .sort((x, y) => x.date < y.date ? -1 : x.date > y.date ? 1 : 0);
   const planOpen = !!prefs.planListOpen;
   $("planList").hidden = !planOpen; $("planToggle").setAttribute("aria-expanded", planOpen);
@@ -3439,7 +3442,7 @@ function renderBodyChart(){
   $("bcPeriod").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === bc.p));
   const d0 = new Date(a + "T12:00"), sameYear = d0.getFullYear() === new Date().getFullYear();
   $("bcTitle").textContent = bc.p === "y" ? String(d0.getFullYear())
-    : bc.p === "m" && bc.ref ? d0.toLocaleDateString(LOC(), { month: "long", year: "numeric" })
+    : bc.p === "m" && bc.ref ? dateText(d0, { month: "long", year: "numeric" })
     : `${shortDate(a)} – ${shortDate(b)}${sameYear ? "" : " " + new Date(b + "T12:00").getFullYear()}`;
   $("bcPrev").disabled = !all.length || all[0] >= a;
   $("bcNext").disabled = b >= today();
@@ -3472,10 +3475,10 @@ function drawBody(box, pts, o){
   }
   let g = "";
   const xl = [];
-  if (bc.p === "w"){ const wide = days <= (W < 480 ? 8 : 11); for (let i = 0; i < days; i++){ const d = addDays(o.a, i); if (wide || i % 2 === 0) xl.push([d, new Date(d + "T12:00").toLocaleDateString(LOC(), days <= 8 ? { weekday: "short", day: "numeric" } : { day: "numeric", month: "numeric" })]); } }
+  if (bc.p === "w"){ const wide = days <= (W < 480 ? 8 : 11); for (let i = 0; i < days; i++){ const d = addDays(o.a, i); if (wide || i % 2 === 0) xl.push([d, dateText(new Date(d + "T12:00"), days <= 8 ? { weekday: "short", day: "numeric" } : { day: "numeric", month: "numeric" })]); } }
   else if ((bc.p === "m" || bc.p === "q") && days > 31){ let n = 0; for (let i = 0; i < days; i++){ const d = addDays(o.a, i); if (new Date(d + "T12:00").getDay() === 1 && (W >= 480 || n++ % 2 === 0)) xl.push([d, shortDate(d)]); } }
   else if (bc.p === "m") [1, 8, 15, 22, 29].forEach(n => { const d = o.a.slice(0, 8) + String(n).padStart(2, "0"); if (d <= o.b) xl.push([d, shortDate(d)]); });
-  else for (let i = 0; i < 12; i++){ const d = o.a.slice(0, 5) + String(i + 1).padStart(2, "0") + "-15"; xl.push([d, new Date(d + "T12:00").toLocaleDateString(LOC(), { month: W < 480 ? "narrow" : "short" })]); }
+  else for (let i = 0; i < 12; i++){ const d = o.a.slice(0, 5) + String(i + 1).padStart(2, "0") + "-15"; xl.push([d, dateText(new Date(d + "T12:00"), { month: W < 480 ? "narrow" : "short" })]); }
   xl.forEach(([d, t]) => { g += `<text class="c-axis" x="${x({ date: d }).toFixed(1)}" y="${H - 8}" text-anchor="middle">${esc(t)}</text>`; });
   // upright lines: every day in a week or month (Mondays a bit stronger), every month in a year
   const vx = xx => `x1="${xx.toFixed(1)}" x2="${xx.toFixed(1)}" y1="${m.t}" y2="${m.t + ih}"`;
@@ -3589,7 +3592,7 @@ function renderBodyStats(k, a, b, daily){
   }
   if (fc && k === "w") weightPace(fc.f, row);
   const allD = Object.keys(daily).sort();
-  if ((MASS.has(k) || k === "tw") && allD.length > 1) row("Sinds je eerste meting", esc(sign(daily[allD[allD.length - 1]] - daily[allD[0]])), new Date(allD[0] + "T12:00").toLocaleDateString(LOC(), { day: "numeric", month: "short", year: "numeric" }));
+  if ((MASS.has(k) || k === "tw") && allD.length > 1) row("Sinds je eerste meting", esc(sign(daily[allD[allD.length - 1]] - daily[allD[0]])), dateText(new Date(allD[0] + "T12:00"), { day: "numeric", month: "short", year: "numeric" }));
   $("bcStats").innerHTML = rows.join("");
 }
 // Weight only, from the line through the last 30 days: the pace as part of your body weight, and when you reach your target.
@@ -4554,10 +4557,11 @@ const wishSafe = w => normSearch(w).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const wishStem = word => { const [w, not] = word.split("<"), whole = w.endsWith("!"), x = wishSafe(whole ? w.slice(0, -1) : w);
   return (not ? `(?<![${not}])` : "") + (/^[\p{Script=Latin}\p{Script=Cyrillic}\d]/u.test(x) ? "(?<![\\p{L}\\p{M}])" : "") + x + (whole ? "(?![\\p{L}\\p{M}])" : ""); };
 const wishRe = (row, langs) => new RegExp(wishCells(row, langs).flatMap(c => c.split("|")).filter(Boolean).map(wishStem).join("|") || "(?!)", "gu");
-const wishNot = new RegExp("(?:" + WISH_NOT.map(w => (/^[\p{Script=Latin}\p{Script=Cyrillic}]/u.test(w) ? "(?<![\\p{L}\\p{M}])" + wishSafe(w) + "\\s+" : wishSafe(w) + "\\s*")).join("|") + ")$", "u");
-const wishAfter = WISH_NOT_AFTER.map(x => new RegExp(x.normalize("NFD").replace(/[\u0300-\u036f]/g, ""), "u"));
+let wishNots = null;   // made at the first wish, not at every start
+const wishNotRe = () => wishNots = wishNots || [new RegExp("(?:" + WISH_NOT.map(w => (/^[\p{Script=Latin}\p{Script=Cyrillic}]/u.test(w) ? "(?<![\\p{L}\\p{M}])" + wishSafe(w) + "\\s+" : wishSafe(w) + "\\s*")).join("|") + ")$", "u"),
+  WISH_NOT_AFTER.map(x => new RegExp(x.normalize("NFD").replace(/[\u0300-\u036f]/g, ""), "u"))];
 // Is the word from a to b taken out again, by what stands before or after it?
-const wishNo = (t, a, b) => wishNot.test(t.slice(0, a)) || wishAfter.some(re => re.test(t.slice(b)));
+const wishNo = (t, a, b) => wishNotRe()[0].test(t.slice(0, a)) || wishNotRe()[1].some(re => re.test(t.slice(b)));
 // The weekdays in the answer (0 = Monday): full names, short forms in a list, and 周一、三 or 月水金.
 function wishWeekdays(t, langs){
   const days = new Set();
@@ -5244,9 +5248,11 @@ const STYLES = ["retro", "plain", "future"];
 const styleNow = () => { const v = lsGet(LS_STYLE, "plain"); return v === "sport" ? "plain" : STYLES.includes(v) ? v : "plain"; };
 // Tab names that are too long in some language shrink until they fit; all four keep the same size.
 function fitTabs(){
+  if (booting) return;
   const tabs = [...document.querySelectorAll(".view-btn")]; let min = Infinity;
+  tabs.forEach(b => { b.style.fontSize = ""; });
   tabs.forEach(b => {
-    b.style.fontSize = ""; let fs = parseFloat(getComputedStyle(b).fontSize), n = 0;
+    let fs = parseFloat(getComputedStyle(b).fontSize), n = 0;
     while (b.scrollWidth > b.clientWidth && fs > 8 && n++ < 16){ fs -= .5; b.style.fontSize = fs + "px"; }
     min = Math.min(min, fs);
   });
@@ -5270,17 +5276,29 @@ function barColour(){
   const m = document.querySelector('meta[name="theme-color"]'), h = document.documentElement; if (!m) return;
   if (h.classList.contains("first")) { m.content = "#15803d"; return nativeBars("#15803d", "#15803d"); }
   try {
-    const c = document.createElement("canvas"); c.width = c.height = 1; const x = c.getContext("2d");
-    const colour = css => {
-      const p = document.createElement("i"); p.style.cssText = "position:absolute;visibility:hidden;background-color:var(--paper);background-color:" + css; document.body.appendChild(p);
-      x.fillStyle = getComputedStyle(p).backgroundColor; p.remove(); x.fillRect(0, 0, 1, 1);
-      return "#" + [...x.getImageData(0, 0, 1, 1).data].slice(0, 3).map(v => v.toString(16).padStart(2, "0")).join("");
-    };
-    const top = colour("var(--bar,var(--paper))");
+    // The three colours are read in one go (one style calculation).
+    const probes = ["var(--bar,var(--paper))", "var(--paper)", "var(--card)"].map(css => {
+      const p = document.createElement("i"); p.style.cssText = "position:absolute;visibility:hidden;background-color:var(--paper);background-color:" + css; return p;
+    });
+    document.body.append(...probes);
+    const seen = probes.map(p => getComputedStyle(p).backgroundColor); probes.forEach(p => p.remove());
+    const paper = cssHex(seen[1]), top = cssHex(seen[0], paper), card = cssHex(seen[2], paper);
     m.content = top; localStorage.setItem("fpt.bar", top);
-    h.style.colorScheme = darkColour(colour("var(--paper)")) ? "dark" : "light";
-    nativeBars(top, colour("var(--card)"));
+    h.style.colorScheme = darkColour(paper) ? "dark" : "light";
+    nativeBars(top, card);
   } catch {}
+}
+// A computed colour as "#15803d"; a see-through one as it looks on `under`. "rgb(…)", "rgba(…)" and "color(srgb …)" (what color-mix gives) are
+// worked out here. Anything else goes through a canvas: also right, but the first canvas costs a phone 70 to 80 ms at the start.
+function cssHex(css, under = "#ffffff"){
+  const hex = a => "#" + a.map(v => Math.round(v).toString(16).padStart(2, "0")).join(""), m = /^(rgba?|color)\((?:srgb )?([\d.e-]+)[, ]+([\d.e-]+)[, ]+([\d.e-]+)(?:[, /]+([\d.e-]+))?\)$/.exec(css);
+  if (m){
+    const k = m[1] === "color" ? 255 : 1, al = m[5] === undefined ? 1 : +m[5];
+    return hex([2, 3, 4].map((n, i) => Math.min(255, Math.max(0, m[n] * k)) * al + parseInt(under.slice(i * 2 + 1, i * 2 + 3), 16) * (1 - al)));
+  }
+  const c = document.createElement("canvas"); c.width = c.height = 1; const x = c.getContext("2d", { willReadFrequently: true });
+  x.fillStyle = under; x.fillRect(0, 0, 1, 1); x.fillStyle = css; x.fillRect(0, 0, 1, 1);
+  return hex([...x.getImageData(0, 0, 1, 1).data].slice(0, 3));
 }
 const darkColour = hex => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)); return .299 * r + .587 * g + .114 * b < 128; };
 // In the app the icons would follow the phone, not FPT's style. "DARK" = a dark bar, so light icons.
@@ -5320,8 +5338,9 @@ function recoverySpeed(){
 }
 // Hours since the muscle was last trained, against the hours it needs (bigger muscles and more sets need longer).
 function recoveryMap(){
-  const last = {};
-  Object.keys(log).sort().forEach(d => Object.values(log[d].ex).forEach(e => {
+  // The longest recovery is 5 days (60 h, many sets, a very bad night): older training days change nothing.
+  const last = {}, from = addDays(today(), -10);
+  Object.keys(log).filter(d => d >= from).sort().forEach(d => Object.values(log[d].ex).forEach(e => {
     const m = MUSCLES[e.name]; if (!m || !e.sets.length || isStretch(e.name)) return;
     const t = Math.max(...e.sets.map(s => new Date(s.t).getTime())), n = e.sets.length;
     const add = (g, v) => {
@@ -7510,8 +7529,8 @@ function yearData(y){
   o.mins = Math.round(o.mins); o.cardio = Math.round(o.cardio); o.km = Math.round(o.km * 10) / 10;
   return o;
 }
-const wdName = i => new Date(2023, 0, 1 + i, 12).toLocaleDateString(LOC(), { weekday: "long" });   // 1 January 2023 was a Sunday
-const moName = (i, how = "long") => new Date(2023, i, 1, 12).toLocaleDateString(LOC(), { month: how });
+const wdName = i => dateText(new Date(2023, 0, 1 + i, 12), { weekday: "long" });   // 1 January 2023 was a Sunday
+const moName = (i, how = "long") => dateText(new Date(2023, i, 1, 12), { month: how });
 const bigNum = v => v.toLocaleString(LOC(), { maximumFractionDigits: 1, numberingSystem: "latn" });
 const hoursText = m => m < 120 ? tr(`${m} min`) : tr(`${bigNum(Math.round(m / 60))} uur`);
 function yearWeight(kg){
@@ -7706,7 +7725,7 @@ const CHAL_K = {
 const chalKind = id => id.slice(8) || "days", chalId = (m, k) => k === "days" ? m : `${m}:${k}`;
 const chalInfo = id => { const k = CHAL_K[chalKind(id)]; return k.name ? [k.ic, k.name] : CHAL[+id.slice(5, 7) - 1]; };
 const nextMonth = m => { const y = +m.slice(0, 4), i = +m.slice(5); return i === 12 ? `${y + 1}-01` : `${y}-${String(i + 1).padStart(2, "0")}`; };
-const chalMonth = id => new Date(+id.slice(0, 4), +id.slice(5, 7) - 1, 1, 12).toLocaleDateString(LOC(), { month: "long", year: "numeric" });
+const chalMonth = id => dateText(new Date(+id.slice(0, 4), +id.slice(5, 7) - 1, 1, 12), { month: "long", year: "numeric" });
 const daysBetween = (a, b) => Math.round((new Date(b + "T12:00") - new Date(a + "T12:00")) / 864e5);
 // The challenges you take part in; one of a kind this version does not know is left alone.
 const chalMine = () => Object.keys(prefs.chal || {}).filter(id => prefs.chal[id] && /^\d{4}-(0[1-9]|1[0-2])(:[a-z]+)?$/.test(id) && Object.prototype.hasOwnProperty.call(CHAL_K, chalKind(id)));
@@ -7885,8 +7904,9 @@ const todayBlock = (id, title, html) => `<section class="panel mod" data-mod="${
         ${modHead(title)}
         <div class="mod-body">${html}</div>
       </section>`;
+// On Vandaag only the last ten days of the year (22 to 31 December); Delen shows it as long as yearNow does.
 function yearToday(){
-  const y = yearReady();
+  const y = today().slice(5) >= "12-22" ? yearReady() : "";
   return y && prefs.yearSeen !== y ? todayBlock("year", "Terugblik", yearCard(y)) : "";
 }
 // Whether Vandaag invites you for that month (not once you joined one of it).
@@ -8255,7 +8275,7 @@ function renderReport(){
   else if (per === "y") $("repTitle").textContent = repYear;
   else {
     const [y, mm] = repMonth.split("-").map(Number);
-    $("repTitle").textContent = new Date(y, mm - 1, 1).toLocaleDateString(LOC(), { month: "long", year: "numeric" }).replace(/^./, c => c.toUpperCase());
+    $("repTitle").textContent = dateText(new Date(y, mm - 1, 1), { month: "long", year: "numeric" }).replace(/^./, c => c.toUpperCase());
   }
   const same = { w: "= vorige week", m: "= vorige maand", y: "= vorig jaar" }[per];
   const delta = (x, y2, f = v => v) => { const d = x - y2; return d ? `<small class="${d > 0 ? "up" : "down"}">${d > 0 ? "▲ +" : "▼ "}${f(Math.abs(d) * Math.sign(d))}</small>` : `<small>${same}</small>`; };
@@ -8644,7 +8664,7 @@ function reportBars(){
   else for (let i = 4; i >= 0; i--) keys.push(String(repYear - i));
   const keyOfDay = per === "w" ? weekOf : per === "m" ? monthOf : d => d.slice(0, 4);
   Object.keys(log).forEach(d => { const k = keyOfDay(d); count[k] = (count[k] || 0) + 1; });
-  const name = per === "w" ? shortDate : per === "m" ? m => new Date(m + "-15T12:00").toLocaleDateString(LOC(), { month: "short" }) : y => y;
+  const name = per === "w" ? shortDate : per === "m" ? m => dateText(new Date(m + "-15T12:00"), { month: "short" }) : y => y;
   periodBars("volWeeks", keys, count, (v, short) => short ? String(v) : v + (v === 1 ? " training" : " trainingen"), keyOfDay(today()), name,
     per === "w" ? w => "Week van " + shortDate(w) : name);
   $("volNote").textContent = { w: "Aantal trainingen per week, 8 weken.", m: "Aantal trainingen per maand, 8 maanden.", y: "Aantal trainingen per jaar, 5 jaar." }[per];
@@ -13181,9 +13201,11 @@ function dots(total, bw, sex){
 function latestBw(){ const e = Object.entries(prefs.body || {}).sort((a, b) => a[0] < b[0] ? -1 : 1).pop(); return e ? e[1] : null; }
 // Minutes of one training day: first to last set, plus warm-up; cardio counts its own minutes.
 function sessionMinutes(d){
-  const ts = Object.values(log[d].ex).filter(e => !cardioType(e.name)).flatMap(e => e.sets.map(x => new Date(x.t).getTime())).sort((a, b) => a - b);
+  const ts = Object.values(log[d].ex).filter(e => !cardioType(e.name)).flatMap(e => e.sets.map(x => x.t));
   if (!ts.length) return 0;
-  const n = ts.length, span = (ts[n - 1] - ts[0]) / 60000;
+  const n = ts.length, iso = ts.every(t => typeof t === "string" && t.length === 24 && t[23] === "Z");   // toISOString: the text sorts like the time
+  const ms = (iso ? [ts.reduce((a, b) => a < b ? a : b), ts.reduce((a, b) => a > b ? a : b)] : ts).map(t => new Date(t).getTime()).sort((a, b) => a - b);
+  const span = (ms[ms.length - 1] - ms[0]) / 60000;
   return Math.min(150, Math.max(n * 2.5, span + 4));
 }
 function kcalParts(d, kg){
@@ -13244,7 +13266,7 @@ function birthFill(id){
   const [d, m, y] = birthParts(id), keep = [d.value, m.value, y.value];
   const opt = (v, text, attr = "") => `<option value="${v}"${attr}>${text}</option>`, two = n => String(n).padStart(2, "0");
   d.innerHTML = opt("", "Dag") + Array.from({ length: 31 }, (_, i) => opt(two(i + 1), i + 1)).join("");
-  m.innerHTML = opt("", "Maand") + Array.from({ length: 12 }, (_, i) => opt(two(i + 1), esc(new Date(2000, i, 15).toLocaleDateString(LOC(), { month: "long" })), ' translate="no"')).join("");
+  m.innerHTML = opt("", "Maand") + Array.from({ length: 12 }, (_, i) => opt(two(i + 1), esc(dateText(new Date(2000, i, 15), { month: "long" })), ' translate="no"')).join("");
   // The empty "Jaar" sits around age 30: the list opens there, so most people are only a few rows away.
   const now = new Date().getFullYear();
   y.innerHTML = Array.from({ length: 91 }, (_, i) => now - 10 - i).map(n => (n === now - 30 ? opt("", "Jaar") : "") + opt(n, n)).join("");
@@ -13563,9 +13585,9 @@ let langWant = "";
 function loadLang(code){
   const f = (window.FPT_I18N_FILES || {})[code];
   if (!f || I18N[code]) return null;
-  return langLoads[code] || (langLoads[code] = new Promise(ok => {
-    const s = document.createElement("script"); s.src = f; s.onload = s.onerror = () => ok(); document.head.appendChild(s);
-  }));
+  const load = src => new Promise(ok => { const s = document.createElement("script"); s.src = src; s.onload = s.onerror = () => ok(); document.head.appendChild(s); });
+  // the language itself and the Dutch list it belongs to
+  return langLoads[code] || (langLoads[code] = Promise.all([!I18N.src && window.FPT_I18N_SRC ? load(window.FPT_I18N_SRC) : null, load(f)]));
 }
 function setLang(code){
   if (!LOCALES[code] || code === lang) return;
@@ -13814,7 +13836,7 @@ async function exportIcs(from, to, name, msg){
 }
 // ---------- Redraw everything, toast, mini chart, auto-close ----------
 // Redrawing empties and refills the lists, which could drop the page to the top: stay where you were.
-function keepScroll(fn){ const y = window.scrollY; fn(); if (Math.abs(window.scrollY - y) > 1) window.scrollTo({ top: y, behavior: "instant" }); }
+function keepScroll(fn){ if (booting) return void fn(); const y = window.scrollY; fn(); if (Math.abs(window.scrollY - y) > 1) window.scrollTo({ top: y, behavior: "instant" }); }
 function render(){ keepScroll(() => { renderProgram(); renderSchemes(); renderDays(); renderAddScope(); renderDayTools(); renderExercises(); renderRecovery(); renderWeek(); if (page === "today") renderToday(); }); }
 
 let toastTimer;
@@ -14144,7 +14166,7 @@ if (STANDALONE){
   $("backupDl").onclick = $("fullBackup").onclick = exportBackup;
   $("backupFile").addEventListener("change", e => { const f = e.target.files[0]; if (f) importBackup(f); e.target.value = ""; });
   // The native app has its files on the device already: no service worker there (and none left from an older build).
-  if (NATIVE){ try { navigator.serviceWorker.getRegistrations().then(l => l.forEach(r => r.unregister())).catch(() => {}); } catch {} }
+  if (NATIVE) window.addEventListener("load", () => setTimeout(() => { try { navigator.serviceWorker.getRegistrations().then(l => l.forEach(r => r.unregister())).catch(() => {}); } catch {} }, 2000));
   else if ("serviceWorker" in navigator){
     // sw.js serves the app from the cache; when a new version has taken over, offer to switch to it now
     const hadSw = !!navigator.serviceWorker.controller;
@@ -14361,7 +14383,7 @@ const evUpcoming = (at = today()) => EVENTS.filter(e => e.to >= at).sort((a, b) 
 const evMine = (at = today()) => Object.entries(prefs.events || {}).filter(([, j]) => j && j.d >= at).sort((a, b) => a[1].d < b[1].d ? -1 : 1);
 const evDays = d => -daysAgo(d);
 const evCount = d => { const n = evDays(d); return n < 0 ? "Voorbij" : n === 0 ? "Vandaag" : n === 1 ? "Morgen" : `Nog ${n} dagen`; };
-const evDayText = d => new Date(d + "T12:00").toLocaleDateString(LOC(), { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+const evDayText = d => dateText(new Date(d + "T12:00"), { weekday: "short", day: "numeric", month: "short", year: "numeric" });
 const evWhen = e => e.to && e.to !== e.d ? `${shortDate(e.d)} – ${evDayText(e.to)}` : evDayText(e.d);
 const evKm = km => km === 21.1 ? "Halve marathon" : km === 42.2 ? "Marathon" : km === 16.1 ? "10 miles" : km === 8.05 ? "5 miles" : `${fmt(km)} km`;
 // The running plan that fits a distance (20 km trains like a half marathon); none when nothing is within 10%.
@@ -14883,6 +14905,7 @@ if (!obExisting){
 } else openingDone(true);
 render();
 showPage(inWorkout() ? "train" : "today");
+booting = false; fitTabs();
 setStore(false, "Opgeslagen op dit toestel.");
 
 

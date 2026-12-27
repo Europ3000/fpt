@@ -117,7 +117,7 @@ function renderHeat(){
       kinds.forEach(k => used[k] = (used[k] || 0) + 1);
       html += `<i class="l${heatLevel(load)}${kindSplit(kinds)}"${kindVars(kinds)}></i>`;
     }
-    html += mon ? `<b class="hm${tail}" aria-hidden="true">${esc(new Date(mon + "T12:00").toLocaleDateString(LOC(), { month: "short" }).replace(".", ""))}</b>` : "<b></b>";
+    html += mon ? `<b class="hm${tail}" aria-hidden="true">${esc(dateText(new Date(mon + "T12:00"), { month: "short" }).replace(".", ""))}</b>` : "<b></b>";
   }
   $("heatYear").textContent = yr;
   $("heat").innerHTML = html; $("heat").hidden = $("heatCap").hidden = $("heatTitle").hidden = $("heatKinds").hidden = $("heatWrap").hidden = !n;
@@ -144,7 +144,7 @@ function renderCalendar(){
   const [y, m] = calMonth.split("-").map(Number);
   const first = new Date(y, m - 1, 1, 12), days = new Date(y, m, 0).getDate();
   const offset = (first.getDay() + 6) % 7;
-  $("calTitle").textContent = first.toLocaleDateString(LOC(), { month: "long", year: "numeric" }).replace(/^./, c => c.toUpperCase());
+  $("calTitle").textContent = dateText(first, { month: "long", year: "numeric" }).replace(/^./, c => c.toUpperCase());
   let html = ["ma","di","wo","do","vr","za","zo"].map(d => `<span class="cal-h">${d}</span>`).join("");
   for (let i = 0; i < offset; i++) html += `<span></span>`;
   let inMonth = 0;
@@ -168,18 +168,18 @@ function renderCalendar(){
     + (states.has("planned") ? `<span><i class="dash"></i>Gepland</span>` : "")
     + (states.has("missed") ? `<span><i class="lg-miss"></i>Gemist</span>` : "") + (states.has("goal") ? `<span><b aria-hidden="true">🎯</b>Doel</span>` : "");
   const mGoals = (prefs.goals || []).filter(g => g.date && g.date.slice(0, 7) === calMonth).sort((a, b) => a.date < b.date ? -1 : 1);
-  $("calGoals").innerHTML = mGoals.map(g => { const ev = goalEval(g); return `<div class="pl-row goal-row"><b>${esc(new Date(g.date + "T12:00").toLocaleDateString(LOC(), { weekday: "short", day: "numeric", month: "short" }))}</b><span><span aria-hidden="true">🎯</span> ${esc(goalLabel(g.name))} · ${esc(ev.targetText)}${ev.done ? " ✓" : ""}</span></div>`; }).join("");
+  $("calGoals").innerHTML = mGoals.map(g => { const ev = goalEval(g); return `<div class="pl-row goal-row"><b>${esc(dateText(new Date(g.date + "T12:00"), { weekday: "short", day: "numeric", month: "short" }))}</b><span><span aria-hidden="true">🎯</span> ${esc(goalLabel(g.name))} · ${esc(ev.targetText)}${ev.done ? " ✓" : ""}</span></div>`; }).join("");
   $("cal").querySelectorAll("[data-date]").forEach(b => b.onclick = () => selectDay(b.dataset.date, "cal"));
   $("calDetail").innerHTML = selFrom === "cal" && selDate.slice(0, 7) === calMonth ? dayDetail(selDate) : "";
   wireDayDetail($("calDetail"));
   const next = plannedSessions(addDays(today(), 28), 8);
   // Planned trainings and goal dates, in date order
   const rows = next.map(p => {
-    const k = kindOf(p.scheme), when = new Date(p.date + "T12:00").toLocaleDateString(LOC(), { weekday: "short", day: "numeric", month: "short" });
+    const k = kindOf(p.scheme), when = dateText(new Date(p.date + "T12:00"), { weekday: "short", day: "numeric", month: "short" });
     return { date: p.date, html: `<div class="pl-row" style="--c1:${TRAIN_KINDS[k][1]}"><b>${esc(p.date === today() ? "Vandaag" : when)}</b><span>${esc(p.scheme.days[p.day].name)} · ${esc(p.scheme.name.replace(/^Programma: /, ""))}</span>${p.addon ? `<small>${esc(`Daarna: ${p.addon.name}`)}</small>` : ""}</div>` };
   }).concat(Array.from({ length: 29 }, (_, i) => addDays(today(), i)).map(iso => [iso, runOn(iso)]).filter(x => x[1]).slice(0, 8).map(([iso, r]) => ({ date: iso,
-    html: `<div class="pl-row" style="--c1:${TRAIN_KINDS.cardio[1]}"><b>${esc(iso === today() ? "Vandaag" : new Date(iso + "T12:00").toLocaleDateString(LOC(), { weekday: "short", day: "numeric", month: "short" }))}</b><span><span aria-hidden="true">🏃</span> <span>${esc(r.name)}</span> · ${fmt(r.km)} km</span></div>` }))).concat((prefs.goals || []).filter(g => g.date && g.date >= today() && g.date <= addDays(today(), 60) && !goalEval(g).done).map(g => ({ date: g.date,
-    html: `<div class="pl-row goal-row"><b>${esc(new Date(g.date + "T12:00").toLocaleDateString(LOC(), { weekday: "short", day: "numeric", month: "short" }))}</b><span><span aria-hidden="true">🎯</span> ${esc(goalLabel(g.name))} · ${esc(goalEval(g).targetText)}</span></div>` })))
+    html: `<div class="pl-row" style="--c1:${TRAIN_KINDS.cardio[1]}"><b>${esc(iso === today() ? "Vandaag" : dateText(new Date(iso + "T12:00"), { weekday: "short", day: "numeric", month: "short" }))}</b><span><span aria-hidden="true">🏃</span> <span>${esc(r.name)}</span> · ${fmt(r.km)} km</span></div>` }))).concat((prefs.goals || []).filter(g => g.date && g.date >= today() && g.date <= addDays(today(), 60) && !goalEval(g).done).map(g => ({ date: g.date,
+    html: `<div class="pl-row goal-row"><b>${esc(dateText(new Date(g.date + "T12:00"), { weekday: "short", day: "numeric", month: "short" }))}</b><span><span aria-hidden="true">🎯</span> ${esc(goalLabel(g.name))} · ${esc(goalEval(g).targetText)}</span></div>` })))
     .sort((x, y) => x.date < y.date ? -1 : x.date > y.date ? 1 : 0);
   const planOpen = !!prefs.planListOpen;
   $("planList").hidden = !planOpen; $("planToggle").setAttribute("aria-expanded", planOpen);

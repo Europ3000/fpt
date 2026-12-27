@@ -1,7 +1,7 @@
 // ---------- Analytics ----------
 const setText = st => st.u === "s" ? st.r + " sec" : !st.w && st.r ? st.r + " reps" : fw(st.w) + (st.r ? " × " + st.r : "");
 const shortDate = date => dateText(new Date(date + "T12:00"), { day: "numeric", month: "short" });
-const daysAgo = date => Math.round((new Date(today() + "T12:00") - new Date(date + "T12:00")) / 864e5);
+const daysAgo = date => Math.round((new Date(today() + "T12:00Z") - new Date(date + "T12:00Z")) / 864e5);
 function relDate(date){
   const d = daysAgo(date);
   if (d === 0) return "Vandaag";
@@ -310,7 +310,7 @@ function renderStats(){
       monthKey = date.slice(0, 7); monthN = 0;
       const m = document.createElement("details"); m.className = "log-month"; m.dataset.m = monthKey;
       m.open = !!q || (logMonths.has(monthKey) ? logMonths.get(monthKey) : !box.children.length);
-      m.innerHTML = `<summary><b>${esc(new Date(monthKey + "-15T12:00").toLocaleDateString(LOC(), { month: "long", year: "numeric" }))}</b><span class="lm-n"></span></summary><div class="lm-body"></div>`;
+      m.innerHTML = `<summary><b>${esc(dateText(new Date(monthKey + "-15T12:00"), { month: "long", year: "numeric" }))}</b><span class="lm-n"></span></summary><div class="lm-body"></div>`;
       const todo = later = [];
       m.addEventListener("toggle", () => { if (!q) logMonths.set(m.dataset.m, m.open); if (m.open) todo.splice(0).forEach(f => f()); });
       box.appendChild(m); monthBody = m.querySelector(".lm-body");

@@ -40,9 +40,11 @@ function dots(total, bw, sex){
 function latestBw(){ const e = Object.entries(prefs.body || {}).sort((a, b) => a[0] < b[0] ? -1 : 1).pop(); return e ? e[1] : null; }
 // Minutes of one training day: first to last set, plus warm-up; cardio counts its own minutes.
 function sessionMinutes(d){
-  const ts = Object.values(log[d].ex).filter(e => !cardioType(e.name)).flatMap(e => e.sets.map(x => new Date(x.t).getTime())).sort((a, b) => a - b);
+  const ts = Object.values(log[d].ex).filter(e => !cardioType(e.name)).flatMap(e => e.sets.map(x => x.t));
   if (!ts.length) return 0;
-  const n = ts.length, span = (ts[n - 1] - ts[0]) / 60000;
+  const n = ts.length, iso = ts.every(t => typeof t === "string" && t.length === 24 && t[23] === "Z");   // toISOString: the text sorts like the time
+  const ms = (iso ? [ts.reduce((a, b) => a < b ? a : b), ts.reduce((a, b) => a > b ? a : b)] : ts).map(t => new Date(t).getTime()).sort((a, b) => a - b);
+  const span = (ms[ms.length - 1] - ms[0]) / 60000;
   return Math.min(150, Math.max(n * 2.5, span + 4));
 }
 function kcalParts(d, kg){
@@ -103,7 +105,7 @@ function birthFill(id){
   const [d, m, y] = birthParts(id), keep = [d.value, m.value, y.value];
   const opt = (v, text, attr = "") => `<option value="${v}"${attr}>${text}</option>`, two = n => String(n).padStart(2, "0");
   d.innerHTML = opt("", "Dag") + Array.from({ length: 31 }, (_, i) => opt(two(i + 1), i + 1)).join("");
-  m.innerHTML = opt("", "Maand") + Array.from({ length: 12 }, (_, i) => opt(two(i + 1), esc(new Date(2000, i, 15).toLocaleDateString(LOC(), { month: "long" })), ' translate="no"')).join("");
+  m.innerHTML = opt("", "Maand") + Array.from({ length: 12 }, (_, i) => opt(two(i + 1), esc(dateText(new Date(2000, i, 15), { month: "long" })), ' translate="no"')).join("");
   // The empty "Jaar" sits around age 30: the list opens there, so most people are only a few rows away.
   const now = new Date().getFullYear();
   y.innerHTML = Array.from({ length: 91 }, (_, i) => now - 10 - i).map(n => (n === now - 30 ? opt("", "Jaar") : "") + opt(n, n)).join("");

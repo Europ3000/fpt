@@ -13,7 +13,7 @@ function DEC(){ return ["en", "zh", "hi", "ar", "ja"].includes(lang) ? "." : ","
 let trMap = new Map(), trTpl = [];
 function buildLang(){
   trMap = new Map(); trTpl = [];
-  const T = I18N[lang]; if (lang === "nl" || !T) return;
+  const T = I18N[lang]; if (lang === "nl" || !T || !I18N.src) return;
   I18N.src.forEach((src, i) => {
     const t = T[i]; if (!t) return;
     if (!/\{\d\}/.test(src)){ trMap.set(src, t); return; }
@@ -151,7 +151,7 @@ function dateText(d, opt){
 document.addEventListener("visibilitychange", () => dateFmts.clear());   // a formatter keeps the time zone it was made in: you may have travelled
 const fmtDate = iso => { try { return dateText(new Date(iso), { day: "numeric", month: "short" }); } catch { return ""; } };
 
-function lsGet(k, fallback){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v, (key, x) => key === "__proto__" ? undefined : x) : fallback; } catch { return fallback; } }
+function lsGet(k, fallback){ try { const v = localStorage.getItem(k); return v ? /__proto__|\\u/.test(v) ? JSON.parse(v, (key, x) => key === "__proto__" ? undefined : x) : JSON.parse(v) : fallback; } catch { return fallback; } }
 // What did not fit on the device any more (ppl.* only): kept in memory, tried again, and in the back-up you download. The card #fullCard says so.
 const lsFull = new Map();
 function lsSet(k, v){
@@ -175,7 +175,8 @@ let view = Object.assign({scheme:"ppl", day:0}, lsGet(LS_VIEW, {}));
 // Personal extras: notes per exercise, body weight per date, your own schemes, deload state.
 const LS_PREFS = "ppl.prefs";
 let prefs = Object.assign({ notes: {}, body: {}, custom: [], deloadStart: "", deloadSnooze: "" }, lsGet(LS_PREFS, {}));
-try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch {}
+// Ask the browser to keep the data; after the start, because asking holds the page up.
+window.addEventListener("load", () => setTimeout(() => { try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch {} }, 2000));
 let prefsRef = null, prefsBooting = true;
 function savePrefs(){
   if (!prefsBooting) prefs.savedAt = Date.now();   // start-up tidying must not count as a newer edit

@@ -29,10 +29,11 @@ const wishSafe = w => normSearch(w).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const wishStem = word => { const [w, not] = word.split("<"), whole = w.endsWith("!"), x = wishSafe(whole ? w.slice(0, -1) : w);
   return (not ? `(?<![${not}])` : "") + (/^[\p{Script=Latin}\p{Script=Cyrillic}\d]/u.test(x) ? "(?<![\\p{L}\\p{M}])" : "") + x + (whole ? "(?![\\p{L}\\p{M}])" : ""); };
 const wishRe = (row, langs) => new RegExp(wishCells(row, langs).flatMap(c => c.split("|")).filter(Boolean).map(wishStem).join("|") || "(?!)", "gu");
-const wishNot = new RegExp("(?:" + WISH_NOT.map(w => (/^[\p{Script=Latin}\p{Script=Cyrillic}]/u.test(w) ? "(?<![\\p{L}\\p{M}])" + wishSafe(w) + "\\s+" : wishSafe(w) + "\\s*")).join("|") + ")$", "u");
-const wishAfter = WISH_NOT_AFTER.map(x => new RegExp(x.normalize("NFD").replace(/[\u0300-\u036f]/g, ""), "u"));
+let wishNots = null;   // made at the first wish, not at every start
+const wishNotRe = () => wishNots = wishNots || [new RegExp("(?:" + WISH_NOT.map(w => (/^[\p{Script=Latin}\p{Script=Cyrillic}]/u.test(w) ? "(?<![\\p{L}\\p{M}])" + wishSafe(w) + "\\s+" : wishSafe(w) + "\\s*")).join("|") + ")$", "u"),
+  WISH_NOT_AFTER.map(x => new RegExp(x.normalize("NFD").replace(/[\u0300-\u036f]/g, ""), "u"))];
 // Is the word from a to b taken out again, by what stands before or after it?
-const wishNo = (t, a, b) => wishNot.test(t.slice(0, a)) || wishAfter.some(re => re.test(t.slice(b)));
+const wishNo = (t, a, b) => wishNotRe()[0].test(t.slice(0, a)) || wishNotRe()[1].some(re => re.test(t.slice(b)));
 // The weekdays in the answer (0 = Monday): full names, short forms in a list, and 周一、三 or 月水金.
 function wishWeekdays(t, langs){
   const days = new Set();

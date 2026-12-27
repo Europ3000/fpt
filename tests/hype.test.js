@@ -33,6 +33,13 @@ test("jaaroverzicht: alleen eind december en januari", async () => {
   assert.equal(a.ev("yearReady()"), "");
 });
 
+test("terugblik op Vandaag: alleen de laatste tien dagen van het jaar", async () => {
+  const log = {}; for (let i = 1; i <= 9; i++) Object.assign(log, day(`2026-05-0${i}`, 50));
+  const a = await at("2026-12-21", log), shown = d => { clock(a, d); return a.ev(`!!yearToday()`); };
+  assert.deepEqual(["2026-12-15", "2026-12-21", "2026-12-22", "2026-12-31", "2027-01-01", "2027-01-31"].map(shown), [false, false, true, true, false, false]);
+  clock(a, "2027-01-10"); assert.equal(a.ev("yearReady()"), "2026");   // in Delen blijft hij staan
+});
+
 test("challenge: meedoen, tellen, badge en opnieuw stoppen", async () => {
   const a = await at("2026-12-25");
   assert.deepEqual(J(a, "chalShown()"), ["2027-01"]);

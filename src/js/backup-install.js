@@ -49,7 +49,7 @@ if (STANDALONE){
   $("backupDl").onclick = $("fullBackup").onclick = exportBackup;
   $("backupFile").addEventListener("change", e => { const f = e.target.files[0]; if (f) importBackup(f); e.target.value = ""; });
   // The native app has its files on the device already: no service worker there (and none left from an older build).
-  if (NATIVE){ try { navigator.serviceWorker.getRegistrations().then(l => l.forEach(r => r.unregister())).catch(() => {}); } catch {} }
+  if (NATIVE) window.addEventListener("load", () => setTimeout(() => { try { navigator.serviceWorker.getRegistrations().then(l => l.forEach(r => r.unregister())).catch(() => {}); } catch {} }, 2000));
   else if ("serviceWorker" in navigator){
     // sw.js serves the app from the cache; when a new version has taken over, offer to switch to it now
     const hadSw = !!navigator.serviceWorker.controller;

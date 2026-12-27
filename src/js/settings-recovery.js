@@ -25,9 +25,11 @@ const STYLES = ["retro", "plain", "future"];
 const styleNow = () => { const v = lsGet(LS_STYLE, "plain"); return v === "sport" ? "plain" : STYLES.includes(v) ? v : "plain"; };
 // Tab names that are too long in some language shrink until they fit; all four keep the same size.
 function fitTabs(){
+  if (booting) return;
   const tabs = [...document.querySelectorAll(".view-btn")]; let min = Infinity;
+  tabs.forEach(b => { b.style.fontSize = ""; });
   tabs.forEach(b => {
-    b.style.fontSize = ""; let fs = parseFloat(getComputedStyle(b).fontSize), n = 0;
+    let fs = parseFloat(getComputedStyle(b).fontSize), n = 0;
     while (b.scrollWidth > b.clientWidth && fs > 8 && n++ < 16){ fs -= .5; b.style.fontSize = fs + "px"; }
     min = Math.min(min, fs);
   });
@@ -51,17 +53,29 @@ function barColour(){
   const m = document.querySelector('meta[name="theme-color"]'), h = document.documentElement; if (!m) return;
   if (h.classList.contains("first")) { m.content = "#15803d"; return nativeBars("#15803d", "#15803d"); }
   try {
-    const c = document.createElement("canvas"); c.width = c.height = 1; const x = c.getContext("2d");
-    const colour = css => {
-      const p = document.createElement("i"); p.style.cssText = "position:absolute;visibility:hidden;background-color:var(--paper);background-color:" + css; document.body.appendChild(p);
-      x.fillStyle = getComputedStyle(p).backgroundColor; p.remove(); x.fillRect(0, 0, 1, 1);
-      return "#" + [...x.getImageData(0, 0, 1, 1).data].slice(0, 3).map(v => v.toString(16).padStart(2, "0")).join("");
-    };
-    const top = colour("var(--bar,var(--paper))");
+    // The three colours are read in one go (one style calculation).
+    const probes = ["var(--bar,var(--paper))", "var(--paper)", "var(--card)"].map(css => {
+      const p = document.createElement("i"); p.style.cssText = "position:absolute;visibility:hidden;background-color:var(--paper);background-color:" + css; return p;
+    });
+    document.body.append(...probes);
+    const seen = probes.map(p => getComputedStyle(p).backgroundColor); probes.forEach(p => p.remove());
+    const paper = cssHex(seen[1]), top = cssHex(seen[0], paper), card = cssHex(seen[2], paper);
     m.content = top; localStorage.setItem("fpt.bar", top);
-    h.style.colorScheme = darkColour(colour("var(--paper)")) ? "dark" : "light";
-    nativeBars(top, colour("var(--card)"));
+    h.style.colorScheme = darkColour(paper) ? "dark" : "light";
+    nativeBars(top, card);
   } catch {}
+}
+// A computed colour as "#15803d"; a see-through one as it looks on `under`. "rgb(…)", "rgba(…)" and "color(srgb …)" (what color-mix gives) are
+// worked out here. Anything else goes through a canvas: also right, but the first canvas costs a phone 70 to 80 ms at the start.
+function cssHex(css, under = "#ffffff"){
+  const hex = a => "#" + a.map(v => Math.round(v).toString(16).padStart(2, "0")).join(""), m = /^(rgba?|color)\((?:srgb )?([\d.e-]+)[, ]+([\d.e-]+)[, ]+([\d.e-]+)(?:[, /]+([\d.e-]+))?\)$/.exec(css);
+  if (m){
+    const k = m[1] === "color" ? 255 : 1, al = m[5] === undefined ? 1 : +m[5];
+    return hex([2, 3, 4].map((n, i) => Math.min(255, Math.max(0, m[n] * k)) * al + parseInt(under.slice(i * 2 + 1, i * 2 + 3), 16) * (1 - al)));
+  }
+  const c = document.createElement("canvas"); c.width = c.height = 1; const x = c.getContext("2d", { willReadFrequently: true });
+  x.fillStyle = under; x.fillRect(0, 0, 1, 1); x.fillStyle = css; x.fillRect(0, 0, 1, 1);
+  return hex([...x.getImageData(0, 0, 1, 1).data].slice(0, 3));
 }
 const darkColour = hex => { const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)); return .299 * r + .587 * g + .114 * b < 128; };
 // In the app the icons would follow the phone, not FPT's style. "DARK" = a dark bar, so light icons.
@@ -101,8 +115,9 @@ function recoverySpeed(){
 }
 // Hours since the muscle was last trained, against the hours it needs (bigger muscles and more sets need longer).
 function recoveryMap(){
-  const last = {};
-  Object.keys(log).sort().forEach(d => Object.values(log[d].ex).forEach(e => {
+  // The longest recovery is 5 days (60 h, many sets, a very bad night): older training days change nothing.
+  const last = {}, from = addDays(today(), -10);
+  Object.keys(log).filter(d => d >= from).sort().forEach(d => Object.values(log[d].ex).forEach(e => {
     const m = MUSCLES[e.name]; if (!m || !e.sets.length || isStretch(e.name)) return;
     const t = Math.max(...e.sets.map(s => new Date(s.t).getTime())), n = e.sets.length;
     const add = (g, v) => {

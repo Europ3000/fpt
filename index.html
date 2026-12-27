@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6rbJRIdP2mVltgNyveaH9rfsbE2I86g3iCZP5TZXldI=' 'sha256-pt5K4Stu/1lavxt6VWNgOHmiBbqIqnSF2bXjNPAPrGs=' 'sha256-tI+7V+8oRNtHqzWid3fNhtL1CRD9nVd1ASMiGPKFofY='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6rbJRIdP2mVltgNyveaH9rfsbE2I86g3iCZP5TZXldI=' 'sha256-xq8sZgaT6bgQSRcMbZEjg6nsVJplQ6qvjfIs+uUqw18=' 'sha256-vf2sm5SlHHdazCEj4rBJT9OXlL35hn9dtnSrc/7rpPM='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -28,12 +28,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=648b03cc11">
+<link rel="preload" as="script" href="app.js?v=7b85c6d822">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi", "tr", "id", "ja"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=5b817f80dd", "fr": "i18n/fr.js?v=98f5053497", "es": "i18n/es.js?v=41f5a210a7", "de": "i18n/de.js?v=d491b983eb", "it": "i18n/it.js?v=3f252b391d", "pt": "i18n/pt.js?v=473296b345", "ru": "i18n/ru.js?v=39b73f9a03", "zh": "i18n/zh.js?v=28f9d82d58", "ar": "i18n/ar.js?v=c89a936b76", "hi": "i18n/hi.js?v=eb906e1de7", "tr": "i18n/tr.js?v=9514cdb55e", "id": "i18n/id.js?v=47f202f2ec", "ja": "i18n/ja.js?v=89efcba02b"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=55646a2493", "fr": "i18n/fr.js?v=b4e396b7b7", "es": "i18n/es.js?v=603cc2b623", "de": "i18n/de.js?v=46c300c904", "it": "i18n/it.js?v=32faf8c107", "pt": "i18n/pt.js?v=1db049f9c5", "ru": "i18n/ru.js?v=bfea7cc0c0", "zh": "i18n/zh.js?v=e7c83169fc", "ar": "i18n/ar.js?v=89fd9c6d54", "hi": "i18n/hi.js?v=d15dea30f4", "tr": "i18n/tr.js?v=cde4a79649", "id": "i18n/id.js?v=be85af178a", "ja": "i18n/ja.js?v=ea830a9ba4"};
+window.FPT_I18N_SRC = "i18n/src.js?v=24fbf6e237";
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -46,7 +47,7 @@ window.FPT_I18N_FILES = {"en": "i18n/en.js?v=5b817f80dd", "fr": "i18n/fr.js?v=98
   let l = ""; try { l = JSON.parse(localStorage.getItem("ppl.lang")) || ""; } catch {}
   if (!l) l = (navigator.languages || [navigator.language || ""]).map(x => String(x).slice(0, 2).toLowerCase()).find(x => x === "nl" || FPT_I18N_FILES[x]) || "nl";
   window.FPT_LANG_FILE = FPT_I18N_FILES[l] || "";
-  if (FPT_LANG_FILE){ const k = document.createElement("link"); k.rel = "preload"; k.as = "script"; k.href = FPT_LANG_FILE; document.head.appendChild(k); }
+  if (FPT_LANG_FILE) [FPT_I18N_SRC, FPT_LANG_FILE].forEach(href => { const k = document.createElement("link"); k.rel = "preload"; k.as = "script"; k.href = href; document.head.appendChild(k); });
 })();</script>
 <title>FPT – Fitness Progress Tracker</title>
 <!-- Your style and theme before the first paint, so the page does not flash in Retro first (applyTheme does the rest). -->
@@ -3030,6 +3031,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=648b03cc11"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE && window.FPT_I18N_SRC, window.FPT_LANG_FILE, "app.js?v=7b85c6d822"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

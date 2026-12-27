@@ -45,6 +45,7 @@ if (!obExisting){
 } else openingDone(true);
 render();
 showPage(inWorkout() ? "train" : "today");
+booting = false; fitTabs();
 setStore(false, "Opgeslagen op dit toestel.");
 
 

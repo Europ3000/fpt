@@ -326,7 +326,7 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
   (`chalFree`: no kilos or records under 18 or in rehab); "Daag vrienden uit" only shows once you joined.
 - Challenges, the year and your events share with the same three buttons (`shareTrio`: messaging app, Instagram, copy). Challenges show them only after "Ik doe mee".
 - Shown in Delen (the slider on top, `renderSharePick`: Training, Routine, Challenges and, in season, Jouw jaar; `#frHype`, drawn by
-  `renderHype`, is the Challenges pane, and `openChallenges` opens Delen on it) and on Vandaag (blocks `year` on top and `chal` right above the tip of the day).
+  `renderHype`, is the Challenges pane, and `openChallenges` opens Delen on it) and on Vandaag (blocks `year` on top, only from 22 to 31 December, and `chal` right above the tip of the day).
   An invitation shows the first 7 days; "Niet nu" hides it, a tap on the card in Delen brings that kind back (`prefs.chalToday`). Nothing goes to a server. Tests: `tests/hype.test.js`.
 - Own challenge (`src/js/own-chal.js`): you choose name, what counts (training days, cardio km, ticking it off yourself) and the length.
   `prefs.own[id] = {n, t, v, from, to, ticks}`. `#own=<packed>` is a friend's invitation with the same dates (`cleanOwn`, untrusted), waiting
@@ -430,7 +430,11 @@ working there, e.g. with Claude Code in the cloud.
 
 ## Snelheid
 
-- Dates in lists: `dateText(date, options)` (`i18n-storage.js`), never `toLocaleDateString` in a loop: that makes a new formatter per date.
+- Dates in lists: `dateText(date, options)` (`i18n-storage.js`), never `toLocaleDateString` in a loop: that makes a new formatter per date. Dates to count with: `weekOf`, `addDays`, `daysAgo` (noon in UTC, no time zone to look up).
+- Start (measured on an S26 Ultra with a year of data, 2026-12-27: app ready after 137 ms, was 231): nothing measures the page before the first drawing (`booting` in `core.js`, ends in `move.js`),
+  no canvas at the start (the first one costs 70 to 80 ms; colours go through `cssHex`), and what may wait (`storage.persist`, old service workers) runs 2 s after `load`.
+- `i18n/src.js` holds the Dutch strings once; `i18n/<lang>.js` only its own column. The page loads both before `app.js` (`loadLang` when you switch later).
+- To try the real release build (R8 on) on a phone next to the app from Play: `gradlew assembleRelease -PfptTest` gives `app.fptfit.r8`.
 - The Logboek only draws a month once it is open (`renderStats`): every element costs twice in another language (the translation observer).
 
 ## Tests

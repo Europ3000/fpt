@@ -40,8 +40,8 @@ function yearData(y){
   o.mins = Math.round(o.mins); o.cardio = Math.round(o.cardio); o.km = Math.round(o.km * 10) / 10;
   return o;
 }
-const wdName = i => new Date(2023, 0, 1 + i, 12).toLocaleDateString(LOC(), { weekday: "long" });   // 1 January 2023 was a Sunday
-const moName = (i, how = "long") => new Date(2023, i, 1, 12).toLocaleDateString(LOC(), { month: how });
+const wdName = i => dateText(new Date(2023, 0, 1 + i, 12), { weekday: "long" });   // 1 January 2023 was a Sunday
+const moName = (i, how = "long") => dateText(new Date(2023, i, 1, 12), { month: how });
 const bigNum = v => v.toLocaleString(LOC(), { maximumFractionDigits: 1, numberingSystem: "latn" });
 const hoursText = m => m < 120 ? tr(`${m} min`) : tr(`${bigNum(Math.round(m / 60))} uur`);
 function yearWeight(kg){
@@ -236,7 +236,7 @@ const CHAL_K = {
 const chalKind = id => id.slice(8) || "days", chalId = (m, k) => k === "days" ? m : `${m}:${k}`;
 const chalInfo = id => { const k = CHAL_K[chalKind(id)]; return k.name ? [k.ic, k.name] : CHAL[+id.slice(5, 7) - 1]; };
 const nextMonth = m => { const y = +m.slice(0, 4), i = +m.slice(5); return i === 12 ? `${y + 1}-01` : `${y}-${String(i + 1).padStart(2, "0")}`; };
-const chalMonth = id => new Date(+id.slice(0, 4), +id.slice(5, 7) - 1, 1, 12).toLocaleDateString(LOC(), { month: "long", year: "numeric" });
+const chalMonth = id => dateText(new Date(+id.slice(0, 4), +id.slice(5, 7) - 1, 1, 12), { month: "long", year: "numeric" });
 const daysBetween = (a, b) => Math.round((new Date(b + "T12:00") - new Date(a + "T12:00")) / 864e5);
 // The challenges you take part in; one of a kind this version does not know is left alone.
 const chalMine = () => Object.keys(prefs.chal || {}).filter(id => prefs.chal[id] && /^\d{4}-(0[1-9]|1[0-2])(:[a-z]+)?$/.test(id) && Object.prototype.hasOwnProperty.call(CHAL_K, chalKind(id)));
@@ -415,8 +415,9 @@ const todayBlock = (id, title, html) => `<section class="panel mod" data-mod="${
         ${modHead(title)}
         <div class="mod-body">${html}</div>
       </section>`;
+// On Vandaag only the last ten days of the year (22 to 31 December); Delen shows it as long as yearNow does.
 function yearToday(){
-  const y = yearReady();
+  const y = today().slice(5) >= "12-22" ? yearReady() : "";
   return y && prefs.yearSeen !== y ? todayBlock("year", "Terugblik", yearCard(y)) : "";
 }
 // Whether Vandaag invites you for that month (not once you joined one of it).

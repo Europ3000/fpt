@@ -56,7 +56,7 @@ const evUpcoming = (at = today()) => EVENTS.filter(e => e.to >= at).sort((a, b) 
 const evMine = (at = today()) => Object.entries(prefs.events || {}).filter(([, j]) => j && j.d >= at).sort((a, b) => a[1].d < b[1].d ? -1 : 1);
 const evDays = d => -daysAgo(d);
 const evCount = d => { const n = evDays(d); return n < 0 ? "Voorbij" : n === 0 ? "Vandaag" : n === 1 ? "Morgen" : `Nog ${n} dagen`; };
-const evDayText = d => new Date(d + "T12:00").toLocaleDateString(LOC(), { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+const evDayText = d => dateText(new Date(d + "T12:00"), { weekday: "short", day: "numeric", month: "short", year: "numeric" });
 const evWhen = e => e.to && e.to !== e.d ? `${shortDate(e.d)} – ${evDayText(e.to)}` : evDayText(e.d);
 const evKm = km => km === 21.1 ? "Halve marathon" : km === 42.2 ? "Marathon" : km === 16.1 ? "10 miles" : km === 8.05 ? "5 miles" : `${fmt(km)} km`;
 // The running plan that fits a distance (20 km trains like a half marathon); none when nothing is within 10%.

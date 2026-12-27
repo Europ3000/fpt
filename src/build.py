@@ -47,10 +47,14 @@ i18n = json.loads(page[a + len(start):b].strip().rstrip(";"))
 page = page[:a] + page[b + len("</script>"):]
 (OUT / "i18n").mkdir(exist_ok=True)
 lang_files = {}
-for L in i18n["langs"]:
-    js = "Object.assign(window.FPT_I18N, " + json.dumps({"src": i18n["src"], L: i18n[L]}, ensure_ascii=False, separators=(",", ":")) + ");\n"
-    (OUT / "i18n" / f"{L}.js").write_text(js, encoding="utf-8")
-    lang_files[L] = f"i18n/{L}.js?v={short_hash(js)}"
+# The Dutch strings (the keys of every language) are a file of their own: src.js. A language only holds its own column. The two belong together, so a
+# language's address also changes when the Dutch list does.
+def i18n_file(name, data, seed=""):
+    js = "Object.assign(window.FPT_I18N, " + json.dumps({name: data}, ensure_ascii=False, separators=(",", ":")) + ");\n"
+    (OUT / "i18n" / f"{name}.js").write_text(js, encoding="utf-8")
+    return f"i18n/{name}.js?v={short_hash(seed + js)}"
+i18n_src = i18n_file("src", i18n["src"])
+for L in i18n["langs"]: lang_files[L] = i18n_file(L, i18n[L], i18n_src)
 
 # The app's script: the last <script> of the page, as its own file.
 a = page.rindex("<script>"); b = page.rindex("</script>")
@@ -68,6 +72,7 @@ theme_js = head_part[head_part.index("<script>") + len("<script>"):head_part.ind
 boot_js = """window.FPT_STANDALONE = true;%s
 window.FPT_I18N = %s;
 window.FPT_I18N_FILES = %s;
+window.FPT_I18N_SRC = %s;
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -80,11 +85,11 @@ window.FPT_I18N_FILES = %s;
   let l = ""; try { l = JSON.parse(localStorage.getItem("ppl.lang")) || ""; } catch {}
   if (!l) l = (navigator.languages || [navigator.language || ""]).map(x => String(x).slice(0, 2).toLowerCase()).find(x => x === "nl" || FPT_I18N_FILES[x]) || "nl";
   window.FPT_LANG_FILE = FPT_I18N_FILES[l] || "";
-  if (FPT_LANG_FILE){ const k = document.createElement("link"); k.rel = "preload"; k.as = "script"; k.href = FPT_LANG_FILE; document.head.appendChild(k); }
+  if (FPT_LANG_FILE) [FPT_I18N_SRC, FPT_LANG_FILE].forEach(href => { const k = document.createElement("link"); k.rel = "preload"; k.as = "script"; k.href = href; document.head.appendChild(k); });
 })();""" % (("\nwindow.FPT_HOME = %s;" % json.dumps(f"https://{DOMAIN}/") if DOMAIN else "") + ("\nwindow.FPT_MOVE_TO = %s;" % json.dumps(MOVE_TO) if MOVE_TO else ""),
-              json.dumps({"langs": i18n["langs"]}), json.dumps(lang_files))
+              json.dumps({"langs": i18n["langs"]}), json.dumps(lang_files), json.dumps(i18n_src))
 # At the end of the page: the language (if any) and then the app, in that order.
-load_js = """[window.FPT_LANG_FILE, %s].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });""" % json.dumps(app_src)
+load_js = """[window.FPT_LANG_FILE && window.FPT_I18N_SRC, window.FPT_LANG_FILE, %s].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });""" % json.dumps(app_src)
 
 # The native apps (native/, Capacitor) load this same index.html from https://localhost (Android) or capacitor://localhost
 # (iOS): 'self' is that origin there, and the Capacitor bridge is injected by the app shell itself, outside this policy.
@@ -241,7 +246,7 @@ if (ROOT / "store" / "assetlinks.json").exists():
 
 version = time.strftime("%Y%m%d%H%M%S")
 shell = ["./", app_src, "manifest.webmanifest", "favicon-32.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png", "badge-96.png"]
-kept = [f"fonts/{n}" for n in font_files] + list(lang_files.values()) + photo_srcs
+kept = [f"fonts/{n}" for n in font_files] + [i18n_src] + list(lang_files.values()) + photo_srcs
 sw = """// Offline support. The app opens from the cache at once (also without network); a new version is fetched in
 // the background as soon as this file changes, and the app offers to reload into it.
 const CACHE = "fpt-%s", FILES = "fpt-files";

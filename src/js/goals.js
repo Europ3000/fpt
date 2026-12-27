@@ -21,7 +21,7 @@ function renderReport(){
   else if (per === "y") $("repTitle").textContent = repYear;
   else {
     const [y, mm] = repMonth.split("-").map(Number);
-    $("repTitle").textContent = new Date(y, mm - 1, 1).toLocaleDateString(LOC(), { month: "long", year: "numeric" }).replace(/^./, c => c.toUpperCase());
+    $("repTitle").textContent = dateText(new Date(y, mm - 1, 1), { month: "long", year: "numeric" }).replace(/^./, c => c.toUpperCase());
   }
   const same = { w: "= vorige week", m: "= vorige maand", y: "= vorig jaar" }[per];
   const delta = (x, y2, f = v => v) => { const d = x - y2; return d ? `<small class="${d > 0 ? "up" : "down"}">${d > 0 ? "▲ +" : "▼ "}${f(Math.abs(d) * Math.sign(d))}</small>` : `<small>${same}</small>`; };
@@ -410,7 +410,7 @@ function reportBars(){
   else for (let i = 4; i >= 0; i--) keys.push(String(repYear - i));
   const keyOfDay = per === "w" ? weekOf : per === "m" ? monthOf : d => d.slice(0, 4);
   Object.keys(log).forEach(d => { const k = keyOfDay(d); count[k] = (count[k] || 0) + 1; });
-  const name = per === "w" ? shortDate : per === "m" ? m => new Date(m + "-15T12:00").toLocaleDateString(LOC(), { month: "short" }) : y => y;
+  const name = per === "w" ? shortDate : per === "m" ? m => dateText(new Date(m + "-15T12:00"), { month: "short" }) : y => y;
   periodBars("volWeeks", keys, count, (v, short) => short ? String(v) : v + (v === 1 ? " training" : " trainingen"), keyOfDay(today()), name,
     per === "w" ? w => "Week van " + shortDate(w) : name);
   $("volNote").textContent = { w: "Aantal trainingen per week, 8 weken.", m: "Aantal trainingen per maand, 8 maanden.", y: "Aantal trainingen per jaar, 5 jaar." }[per];

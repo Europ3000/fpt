@@ -1,6 +1,7 @@
 // ---------- Core: storage keys, $(), autofill off, stand-alone and native flags, error log ----------
 const LS_RECORDS = "ppl.records", LS_VIEW = "ppl.view", LS_LAYOUTS = "ppl.layouts", LS_LOG = "ppl.log";
 const $ = id => document.getElementById(id);
+let booting = true;   // until the first drawing (end of move.js): nothing may measure the page before that, each time costs a full layout
 // Keep the keyboard's autofill bar (passwords / cards / addresses) off number and search fields.
 // "off" alone is often ignored, so also name the field as nothing the browser knows.
 (function noAutofillBar() {

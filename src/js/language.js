@@ -5,9 +5,9 @@ let langWant = "";
 function loadLang(code){
   const f = (window.FPT_I18N_FILES || {})[code];
   if (!f || I18N[code]) return null;
-  return langLoads[code] || (langLoads[code] = new Promise(ok => {
-    const s = document.createElement("script"); s.src = f; s.onload = s.onerror = () => ok(); document.head.appendChild(s);
-  }));
+  const load = src => new Promise(ok => { const s = document.createElement("script"); s.src = src; s.onload = s.onerror = () => ok(); document.head.appendChild(s); });
+  // the language itself and the Dutch list it belongs to
+  return langLoads[code] || (langLoads[code] = Promise.all([!I18N.src && window.FPT_I18N_SRC ? load(window.FPT_I18N_SRC) : null, load(f)]));
 }
 function setLang(code){
   if (!LOCALES[code] || code === lang) return;

@@ -135,7 +135,7 @@ function renderBodyChart(){
   $("bcPeriod").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === bc.p));
   const d0 = new Date(a + "T12:00"), sameYear = d0.getFullYear() === new Date().getFullYear();
   $("bcTitle").textContent = bc.p === "y" ? String(d0.getFullYear())
-    : bc.p === "m" && bc.ref ? d0.toLocaleDateString(LOC(), { month: "long", year: "numeric" })
+    : bc.p === "m" && bc.ref ? dateText(d0, { month: "long", year: "numeric" })
     : `${shortDate(a)} – ${shortDate(b)}${sameYear ? "" : " " + new Date(b + "T12:00").getFullYear()}`;
   $("bcPrev").disabled = !all.length || all[0] >= a;
   $("bcNext").disabled = b >= today();
@@ -168,10 +168,10 @@ function drawBody(box, pts, o){
   }
   let g = "";
   const xl = [];
-  if (bc.p === "w"){ const wide = days <= (W < 480 ? 8 : 11); for (let i = 0; i < days; i++){ const d = addDays(o.a, i); if (wide || i % 2 === 0) xl.push([d, new Date(d + "T12:00").toLocaleDateString(LOC(), days <= 8 ? { weekday: "short", day: "numeric" } : { day: "numeric", month: "numeric" })]); } }
+  if (bc.p === "w"){ const wide = days <= (W < 480 ? 8 : 11); for (let i = 0; i < days; i++){ const d = addDays(o.a, i); if (wide || i % 2 === 0) xl.push([d, dateText(new Date(d + "T12:00"), days <= 8 ? { weekday: "short", day: "numeric" } : { day: "numeric", month: "numeric" })]); } }
   else if ((bc.p === "m" || bc.p === "q") && days > 31){ let n = 0; for (let i = 0; i < days; i++){ const d = addDays(o.a, i); if (new Date(d + "T12:00").getDay() === 1 && (W >= 480 || n++ % 2 === 0)) xl.push([d, shortDate(d)]); } }
   else if (bc.p === "m") [1, 8, 15, 22, 29].forEach(n => { const d = o.a.slice(0, 8) + String(n).padStart(2, "0"); if (d <= o.b) xl.push([d, shortDate(d)]); });
-  else for (let i = 0; i < 12; i++){ const d = o.a.slice(0, 5) + String(i + 1).padStart(2, "0") + "-15"; xl.push([d, new Date(d + "T12:00").toLocaleDateString(LOC(), { month: W < 480 ? "narrow" : "short" })]); }
+  else for (let i = 0; i < 12; i++){ const d = o.a.slice(0, 5) + String(i + 1).padStart(2, "0") + "-15"; xl.push([d, dateText(new Date(d + "T12:00"), { month: W < 480 ? "narrow" : "short" })]); }
   xl.forEach(([d, t]) => { g += `<text class="c-axis" x="${x({ date: d }).toFixed(1)}" y="${H - 8}" text-anchor="middle">${esc(t)}</text>`; });
   // upright lines: every day in a week or month (Mondays a bit stronger), every month in a year
   const vx = xx => `x1="${xx.toFixed(1)}" x2="${xx.toFixed(1)}" y1="${m.t}" y2="${m.t + ih}"`;
@@ -285,7 +285,7 @@ function renderBodyStats(k, a, b, daily){
   }
   if (fc && k === "w") weightPace(fc.f, row);
   const allD = Object.keys(daily).sort();
-  if ((MASS.has(k) || k === "tw") && allD.length > 1) row("Sinds je eerste meting", esc(sign(daily[allD[allD.length - 1]] - daily[allD[0]])), new Date(allD[0] + "T12:00").toLocaleDateString(LOC(), { day: "numeric", month: "short", year: "numeric" }));
+  if ((MASS.has(k) || k === "tw") && allD.length > 1) row("Sinds je eerste meting", esc(sign(daily[allD[allD.length - 1]] - daily[allD[0]])), dateText(new Date(allD[0] + "T12:00"), { day: "numeric", month: "short", year: "numeric" }));
   $("bcStats").innerHTML = rows.join("");
 }
 // Weight only, from the line through the last 30 days: the pace as part of your body weight, and when you reach your target.

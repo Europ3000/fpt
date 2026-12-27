@@ -1,6 +1,6 @@
 // ---------- Redraw everything, toast, mini chart, auto-close ----------
 // Redrawing empties and refills the lists, which could drop the page to the top: stay where you were.
-function keepScroll(fn){ const y = window.scrollY; fn(); if (Math.abs(window.scrollY - y) > 1) window.scrollTo({ top: y, behavior: "instant" }); }
+function keepScroll(fn){ if (booting) return void fn(); const y = window.scrollY; fn(); if (Math.abs(window.scrollY - y) > 1) window.scrollTo({ top: y, behavior: "instant" }); }
 function render(){ keepScroll(() => { renderProgram(); renderSchemes(); renderDays(); renderAddScope(); renderDayTools(); renderExercises(); renderRecovery(); renderWeek(); if (page === "today") renderToday(); }); }
 
 let toastTimer;
