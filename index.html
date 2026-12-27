@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6rbJRIdP2mVltgNyveaH9rfsbE2I86g3iCZP5TZXldI=' 'sha256-5uh24RWJrgBBsgNHR6EC35g8lCCZGZKXtAsv2mNDsRs=' 'sha256-0bYMS7RlNHwhQVGkUOSjJ2vH1vFy1oHqzuHJsrjXo/w='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6rbJRIdP2mVltgNyveaH9rfsbE2I86g3iCZP5TZXldI=' 'sha256-5uh24RWJrgBBsgNHR6EC35g8lCCZGZKXtAsv2mNDsRs=' 'sha256-ScYEQMhykvwtaWb/y9XQUY+LmVEalNDVJkPWO4W/CmA='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -28,7 +28,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=9201fa11c7">
+<link rel="preload" as="script" href="app.js?v=fdf972d89d">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
@@ -1280,7 +1280,8 @@ body.rest-each #restBar{display:none}
 
 /* "Pro · nu gratis": what will be part of FPT Pro (js/pro.js) */
 .pro-tag{display:inline-block;flex:none;padding:1px 8px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--muted);font-family:Inter,sans-serif;font-size:.66rem;font-weight:700;font-style:normal;letter-spacing:0;line-height:1.6;text-transform:none;white-space:nowrap;vertical-align:middle}
-.mod-toggle .pro-tag{margin-inline-end:auto}
+.mod-toggle .pro-tag,summary .pro-tag{margin-inline-end:auto}
+summary .pro-tag{margin-inline-start:8px}
 .pro-line{margin:0;line-height:1}
 /* ---------- Run details (run-data.js): numbers and graphs of a run, and your running form in Analytics ---------- */
 .session-ex li > .rd,.ex .rd{flex:1 1 100%;min-width:0}
@@ -2787,7 +2788,7 @@ h1,h2,h3{overflow-wrap:anywhere}
       <div class="add-name-list" id="addFound" translate="no" hidden></div>
       <button class="save add-btn" type="submit" id="addOwnBtn" translate="no" hidden></button>
       <details class="add-fold" id="addByMus" open>
-        <summary>Kies per spier <span class="chev" aria-hidden="true">▾</span></summary>
+        <summary>Kies per spier <span class="pro-tag" data-pro="muscle">Pro · nu gratis</span><span class="chev" aria-hidden="true">▾</span></summary>
         <div class="bodymap add-map" id="addMap"></div>
         <p class="bm-info" id="addMusInfo" aria-live="polite"></p>
         <div class="add-name-list" id="addMusList" translate="no"></div>
@@ -2986,6 +2987,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=9201fa11c7"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=fdf972d89d"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

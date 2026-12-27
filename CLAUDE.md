@@ -296,7 +296,7 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
 
 - Nothing is locked yet. The parts that will be paid carry the label "Pro · nu gratis": `proTag(part)` in the scripts, `.pro-tag[data-pro]` in the
   page. Parts: `trainer` (Stel een vraag, Mijn voorstel), `race` (the running schedule beyond this week), `balance` (Spierbalans, Balans en
-  voorstellen), `run` (running form and run coach), `watch` (+ Horloge), `stats` (Statistiek in Lichaam), `year` (Jaaroverzicht above the calendar). Everything else stays free: logging, routines, history, sync, export, rehab,
+  voorstellen), `run` (running form and run coach), `watch` (+ Horloge), `stats` (Statistiek in Lichaam), `year` (Jaaroverzicht above the calendar), `muscle` (Kies per spier in both exercise pickers). Everything else stays free: logging, routines, history, sync, export, rehab,
   warnings, sharing.
 - `proOk(part)` is the one place that decides who may use a part (everyone now); only the trainer asks it so far. Paid must come from the server,
   never from `prefs`.

@@ -538,5 +538,6 @@ body.rest-each #restBar{display:none}
 
 /* "Pro · nu gratis": what will be part of FPT Pro (js/pro.js) */
 .pro-tag{display:inline-block;flex:none;padding:1px 8px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--muted);font-family:Inter,sans-serif;font-size:.66rem;font-weight:700;font-style:normal;letter-spacing:0;line-height:1.6;text-transform:none;white-space:nowrap;vertical-align:middle}
-.mod-toggle .pro-tag{margin-inline-end:auto}
+.mod-toggle .pro-tag,summary .pro-tag{margin-inline-end:auto}
+summary .pro-tag{margin-inline-start:8px}
 .pro-line{margin:0;line-height:1}

@@ -228,7 +228,7 @@ const pickerHtml = pre => `<input class="add-search" id="${pre}Name" type="searc
   <div class="add-name-list" id="${pre}Found" translate="no" hidden></div>
   <button class="save add-btn" type="button" id="${pre}OwnBtn" translate="no" hidden></button>
   <details class="add-fold" id="${pre}ByMus" open>
-    <summary>Kies per spier <span class="chev" aria-hidden="true">▾</span></summary>
+    <summary>Kies per spier ${proTag("muscle")}<span class="chev" aria-hidden="true">▾</span></summary>
     <div class="bodymap add-map" id="${pre}Map"></div>
     <p class="bm-info" id="${pre}MusInfo" aria-live="polite"></p>
     <div class="add-name-list" id="${pre}MusList" translate="no"></div>

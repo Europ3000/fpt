@@ -287,7 +287,8 @@ const fmt = n => (Math.round(n*100)/100).toString().replace(".", DEC());
 // Each of them carries the label "Pro · nu gratis", so nobody is surprised when it becomes paid: proTag(part) here,
 // <span class="pro-tag" data-pro="part"> in the page. Parts: trainer (Stel een vraag, Mijn voorstel), race (the running
 // schedule beyond this week), balance (Spierbalans, Balans en voorstellen), run (running form and run coach),
-// watch (ticking off sets on your watch), stats (Statistiek under the graph in Lichaam), year (Jaaroverzicht in Planning; not the Jouw FPT-jaar card). Everything else stays free.
+// watch (ticking off sets on your watch), stats (Statistiek under the graph in Lichaam), year (Jaaroverzicht in Planning; not the Jouw FPT-jaar card), muscle (Kies per spier in the exercise picker;
+// search and categories stay free). Everything else stays free.
 // proOk(part) is the one place that decides who may use a part (everyone, for now). Someone having paid must come from the
 // server, never from prefs. So far only the trainer asks it; the other parts need their lock when Pro starts.
 const proOk = part => true;
@@ -1290,7 +1291,7 @@ const pickerHtml = pre => `<input class="add-search" id="${pre}Name" type="searc
   <div class="add-name-list" id="${pre}Found" translate="no" hidden></div>
   <button class="save add-btn" type="button" id="${pre}OwnBtn" translate="no" hidden></button>
   <details class="add-fold" id="${pre}ByMus" open>
-    <summary>Kies per spier <span class="chev" aria-hidden="true">▾</span></summary>
+    <summary>Kies per spier ${proTag("muscle")}<span class="chev" aria-hidden="true">▾</span></summary>
     <div class="bodymap add-map" id="${pre}Map"></div>
     <p class="bm-info" id="${pre}MusInfo" aria-live="polite"></p>
     <div class="add-name-list" id="${pre}MusList" translate="no"></div>
