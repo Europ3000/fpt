@@ -129,10 +129,10 @@ button.mb.open span{font-weight:700;text-decoration:none}
 .edit-toggle{font:inherit;font-size:.9rem;font-weight:600;padding:8px 14px;border-radius:999px;border:1.5px solid var(--ember);
   background:none;color:var(--ember);cursor:pointer;white-space:nowrap}
 .edit-toggle[aria-pressed="true"]{background:var(--ember);color:var(--on-accent)}
-/* + Nieuwe routine maken: orange in every style, so it stands out */
-#ownScheme,[data-id="ownScheme"]{background:#c2410c;border-color:#c2410c;color:#fff}
-/* Wissel: the bright orange of the save buttons, a sign and a glow while the list is closed; as Sluiten it is the plain button again */
-#pickToggle[aria-expanded="false"],[data-id="pickToggle"][aria-expanded="false"]{background:linear-gradient(135deg,#e8420e,color-mix(in srgb,#e8420e 70%,#ff2d55)) border-box;border-color:transparent;color:#fff;padding-inline:18px;font-weight:700;box-shadow:0 8px 18px color-mix(in srgb,#e8420e 30%,transparent)}
+/* Wissel (while the list is closed; as Sluiten the plain button) and + Nieuwe routine maken: the bright orange of the
+   save buttons, in every style, so they stand out. :is gives the copies in the tour (data-id) the weight of the id too */
+:is(#ownScheme,[data-id="ownScheme"],#pickToggle[aria-expanded="false"],[data-id="pickToggle"][aria-expanded="false"]){background:linear-gradient(135deg,#e8420e,color-mix(in srgb,#e8420e 70%,#ff2d55)) border-box;border-color:transparent;color:#fff;font-weight:700;box-shadow:0 8px 18px color-mix(in srgb,#e8420e 30%,transparent)}
+:is(#pickToggle,[data-id="pickToggle"])[aria-expanded="false"]{padding-inline:18px}
 .plan-switch[aria-expanded="false"]::before{content:"⇄ ";font-size:1.1em;line-height:0}
 .day-seg{scrollbar-width:none;gap:8px;padding:2px 0;border:0;background:none}
 .day-seg .tab{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0;border:1.5px solid color-mix(in srgb,var(--ink) 22%,transparent);border-radius:999px;padding:8px 16px}
