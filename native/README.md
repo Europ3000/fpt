@@ -14,7 +14,9 @@ Wat de native app meer kan dan de website:
   horloge als hij vergrendeld is.
 - **Health Connect (Android) en Apple Health (iPhone), eerste stap: lezen.** Gewicht en activiteiten (lopen, fietsen,
   zwemmen …) komen, met gemiddelde en hoogste hartslag, in het logboek via dezelfde `importActivity` als Strava en
-  intervals.icu. Schrijven (je krachttraining naar Health Connect) kan niet met de gebruikte plugin, zie onderaan.
+  intervals.icu. Op Android kun je aanzetten dat je krachttraining na Einde training in Health Connect komt (begin, einde
+  en de naam FPT): eigen plugin `FptHealth` (`HealthWritePlugin.kt`), want `@capgo/capacitor-health` kan geen workout
+  opslaan.
 - **Login komt terug in de app** via `app.fptfit://login` (mail-link, Google) en via app links op `https://fptfit.app/`.
 
 ## Stand
@@ -100,7 +102,7 @@ De teksten die iOS toont bij de vraag om Gezondheid staan in `ios/App/App/Info.p
 - **Edge Functions** `account` en `strava`: laten nu ook de origins `https://localhost` en `capacitor://localhost`
   toe. **Opnieuw deployen** is nodig, anders werkt *Account verwijderen* niet in de app.
 - **Health Connect-permissies**: de plugin vraagt in zijn manifest om bijna alles; `AndroidManifest.xml` haalt alles
-  weg behalve lezen van gewicht, trainingen, afstand, actieve calorieën en hartslag.
+  weg behalve lezen van gewicht, trainingen, afstand, actieve calorieën en hartslag; het manifest voegt `WRITE_EXERCISE` toe.
 - `native/www/privacypolicy.html` is een kopie van `privacy.html`: Health Connect toont die als je in zijn
   toestemmingsscherm op het privacybeleid tikt.
 
@@ -177,7 +179,5 @@ Instellingen → Back-up en gegevens → Probleem melden opent de mailapp met to
 - Strava koppelen vanuit de app is verborgen (alleen zichtbaar als Strava al via de website gekoppeld is).
 
 - Strava: de terugkeer-URL na het koppelen is die van de webview, en de secrets op de server zijn nog niet gezet.
-- Schrijven naar Health Connect / Apple Health (krachttraining als workout). `@capgo/capacitor-health` kan dit niet:
-  `saveSample` schrijft alleen losse metingen en er is geen methode voor een workout (nagekeken in 8.13.0 en 9.0.1). Het
-  vraagt een andere of aangepaste plugin, of een eigen stukje native code (`insertRecords(ExerciseSessionRecord)`, op
-  iOS `HKWorkoutBuilder`), plus `WRITE_EXERCISE`.
+- Schrijven naar Apple Health (iPhone): niet gebouwd. Het vraagt eigen Swift-code (`HKWorkoutBuilder`) en een Mac.
+- Health Connect schrijven is nog niet op een toestel geprobeerd.

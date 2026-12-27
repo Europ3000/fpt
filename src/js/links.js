@@ -28,7 +28,7 @@ function renderLinks(){
     (NATIVE ? row("♥", NATIVE_OS === "ios" ? "apple" : "hc", HEALTH_NAME, H ? "<small>Gekoppeld. Je gewicht en je activiteiten (lopen, fietsen, zwemmen …) van je horloge of andere apps komen vanzelf in de app.</small>"
           : "<small>Haalt je gewicht en je activiteiten (lopen, fietsen, zwemmen …) van je horloge of andere apps op. Ze blijven op je toestel en in je eigen account.</small>",
         H ? "Gekoppeld" : "Niet gekoppeld", !!H,
-        H ? `<button class="ghost" type="button" id="lkHealthGet">Nu ophalen</button><button class="ghost" type="button" id="lkHealthOff">Ontkoppelen</button>` : `<button class="save" type="button" id="lkHealthOn">Koppelen</button>`)
+        H ? `${NATIVE_OS === "android" ? `<label class="lk-auto"><input type="checkbox" id="lkHealthWrite"${H.write ? " checked" : ""}>Krachttraining na Einde training in Health Connect zetten</label>` : ""}<button class="ghost" type="button" id="lkHealthGet">Nu ophalen</button><button class="ghost" type="button" id="lkHealthOff">Ontkoppelen</button>` : `<button class="save" type="button" id="lkHealthOn">Koppelen</button>`)
       : row("♥", "apple", "Apple Health", "<small>Komt met de iPhone-app van FPT.</small>", "iPhone-app", false) +
         row("♥", "hc", "Samsung Health · Health Connect", "<small>Werkt in de Android-app van FPT: je gewicht en je activiteiten uit Samsung Health en andere apps komen dan vanzelf in FPT. Een website kan daar niet bij.</small>",
           "Android-app", false)) +
@@ -50,6 +50,7 @@ function renderLinks(){
   const ho = $("lkHealthOn"); if (ho) ho.onclick = async () => { ho.disabled = true; await healthLink(); ho.disabled = false; };
   const hg = $("lkHealthGet"); if (hg) hg.onclick = async () => { hg.disabled = true; await healthPull(true); hg.disabled = false; };
   const hx = $("lkHealthOff"); if (hx) hx.onclick = () => { try { localStorage.removeItem("ppl.health"); } catch {} renderLinks(); toast(`${HEALTH_NAME} ontkoppeld.`); };
+  const hw = $("lkHealthWrite"); if (hw) hw.onchange = () => healthSetWrite(hw.checked);
   const au = $("lkStravaAuto"); if (au) au.onchange = () => { links().strava.auto = au.checked; savePrefs(); };
   const pu = $("lkStravaPull"); if (pu) pu.onchange = () => { links().strava.pull = pu.checked; savePrefs(); if (pu.checked) stravaPull(true); };
   const gt = $("lkStravaGet"); if (gt) gt.onclick = async () => { gt.disabled = true; await stravaPull(true); gt.disabled = false; };

@@ -33,6 +33,28 @@ async function healthHeart(a, w){
   if (time) a.average_heartrate = sum / time;
   if (max) a.max_heartrate = max;
 }
+// Writing (Android only, your own choice: ppl.health.write): after "Einde training" a strength training goes to Health
+// Connect through our own plugin FptHealth (HealthWritePlugin.kt). Only the start and the end go in. Rehab, stretching,
+// breathing, classes and cardio schemes are left out.
+const HEALTH_WRITE = new Set(["", "home", "sport", "hyrox"]);
+// The first set is logged when it is done, so the training started a little before it.
+function healthWorkout(sm){
+  const t = sm.exs.flatMap(e => e.sets).map(x => Date.parse(x.t)).filter(x => x > 0).sort((a, b) => a - b);
+  return t.length ? { id: "fpt-" + t[0], start: new Date(t[0] - 3 * 60000).toISOString(), end: new Date(t[t.length - 1]).toISOString() } : null;
+}
+function healthSend(sm, s){
+  const H = NATIVE_OS === "android" && healthState(), w = H && H.write && HEALTH_WRITE.has(schemeKind(s)) && healthWorkout(sm);
+  if (!w) return;
+  const at = endedAt;   // wait like Strava does: Ongedaan maken first
+  setTimeout(() => { if (endedAt === at) capCall("FptHealth", "write", w).then(() => toast("Training in Health Connect gezet."),
+    () => toast("In Health Connect zetten lukte niet. Controleer de toegang bij Delen → Gekoppelde apps.")); }, 8000);
+}
+async function healthSetWrite(on){
+  if (on && !(await capCall("FptHealth", "access").catch(() => ({}))).granted){
+    toast("FPT mag niet in Health Connect schrijven. Sta bij Health Connect het schrijven van trainingen toe.", () => capCall("Health", "openHealthConnectSettings").catch(() => {}), "Openen");
+  } else if (healthState()) lsSet("ppl.health", Object.assign({}, healthState(), { write: on }));
+  renderLinks();
+}
 async function healthLink(){
   try {
     const av = await capCall("Health", "isAvailable");
@@ -78,7 +100,7 @@ async function healthPull(manual){
       await healthHeart(a, w);
       const e = importActivity(a, "health"); if (e) added.push(e);
     }
-    if (healthState()) lsSet("ppl.health", Object.assign({}, H, { wAt: last, got: (H.got || []).concat(got).slice(-120) }));   // not when you unlinked meanwhile
+    if (healthState()) lsSet("ppl.health", Object.assign({}, healthState(), { wAt: last, got: (H.got || []).concat(got).slice(-120) }));   // not when you unlinked meanwhile
     imported(added);
     if (manual && !added.length) toast(nw ? "Gewicht bijgewerkt. Geen nieuwe activiteiten." : `Geen nieuwe activiteiten in ${HEALTH_NAME}.`);
   } catch { if (manual) toast(`Ophalen uit ${HEALTH_NAME} lukte niet. Probeer het later opnieuw.`); }

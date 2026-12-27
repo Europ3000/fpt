@@ -73,8 +73,9 @@
 
     <!-- Health Connect. FPT only reads weight and workouts (with their distance, calories and heart rate): READ_WEIGHT,
          READ_EXERCISE, READ_DISTANCE, READ_ACTIVE_CALORIES_BURNED and READ_HEART_RATE come from the manifest of the health plugin. Everything else that
-         manifest declares is taken out here, so the Play Console only asks to justify what the app uses. FPT writes
-         nothing: the health plugin cannot save a workout (only single samples). -->
+         manifest declares is taken out here, so the Play Console only asks to justify what the app uses. The one
+         thing FPT writes is your strength training (WRITE_EXERCISE, HealthWritePlugin.kt), only when you turn that on. -->
+    <uses-permission android:name="android.permission.health.WRITE_EXERCISE" />
     <uses-permission android:name="android.permission.health.READ_STEPS" tools:node="remove" />
     <uses-permission android:name="android.permission.health.WRITE_STEPS" tools:node="remove" />
     <uses-permission android:name="android.permission.health.WRITE_DISTANCE" tools:node="remove" />

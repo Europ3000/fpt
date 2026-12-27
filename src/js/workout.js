@@ -180,6 +180,7 @@ function finishWorkout(){
   wireShare(p, shareSum);
   undoToast("Training afgesloten", undoSnap);
   autoSync(shareSum);
+  healthSend(shareSum, s);
   $("finishClose").onclick = () => { p.hidden = true; window.scrollTo(0, 0); };
   $("finishStats").onclick = () => { p.hidden = true; showPage("stats"); window.scrollTo(0, 0); };
   window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });

@@ -156,7 +156,9 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
 - Health Connect (Android) and Apple Health (iOS) through `@capgo/capacitor-health`, reading only: `healthLink` asks
   access, `healthPull` puts weight in `prefs.body` and workouts through `healthActivity` into `importActivity(a, "health")`, with average
   and highest heart rate from `healthHeart` (`queryAggregated` over the workout; `ppl.health.hr` = already asked). The plugin
-  cannot write a workout (no method for it, only single samples), so nothing is written back.
+  cannot write a workout (only single samples), so our own `FptHealth` (`HealthWritePlugin.kt`, Kotlin, Android only) does:
+  `healthSend` after Einde training, start and end only, when `ppl.health.write` is on and the scheme is strength work
+  (`HEALTH_WRITE`). Apple Health is not written. Tests: `tests/health.test.js`.
   The link is per device (`ppl.health = {on, from, got, wAt}`). `AndroidManifest.xml` removes every health permission
   of the plugin except reading weight, exercise, distance, active calories and heart rate; add one there before using it.
 - Login back into the app: `sbBack` and the Google button ask Supabase for `redirect_to=app.fptfit://login`
