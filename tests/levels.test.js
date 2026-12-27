@@ -1,4 +1,4 @@
-// Mobiliteit en stabiliteit (src/js/levels.js): fitnessroutines in niveaus, alleen in de Android-app, zonder medische tekst.
+// Mobiliteit en stabiliteit (src/js/levels.js): fitnessroutines in niveaus, overal, zonder medische tekst.
 const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path");
 const { loadApp } = require("./harness.js");
 const bridge = os => ({ isNativePlatform: () => true, getPlatform: () => os, addListener: () => ({ remove(){} }), nativeCallback: () => "1", nativePromise: async () => ({}) });
@@ -14,28 +14,25 @@ test("elke oefening, test en animatie bestaat", async () => {
   assert.deepEqual(j("Object.keys(LV_TESTS).filter(k => !SCHEMES.some(s => s.lv && s.days.some(d => d.tests.includes(k))))"), []);
   assert.ok(j("SCHEMES.filter(s => s.lv).every(s => s.days.length > 1 && !kineHid(s.id))"));
 });
-test("Android: nergens een medisch woord, ook niet bij de oefeningen", async () => {
-  const j = await app("android");
-  const texts = j(`SCHEMES.filter(s => s.lv).flatMap(s => [s.name, s.note].concat(s.days.flatMap(d => [d.name, d.focus, ...d.tests.map(k => LV_TESTS[k]), ...d.ex.flatMap(e => [...NL[e[0]], ...(TIPS[e[0]] || [])])])))`);
+for (const os of ["android", ""]) test((os || "website") + ": nergens een medisch woord, ook niet bij de oefeningen", async () => {
+  const j = await app(os, { "ppl.view": JSON.stringify({ scheme: "stab-ankle", day: 0 }) });
+  const texts = j(`SCHEMES.filter(s => s.lv).flatMap(s => [s.name, s.note].concat(s.days.flatMap(d => [d.name, d.focus, ...d.tests.map(k => LV_TESTS[k]), ...d.ex.flatMap(e => [NL[e[0]][0], exDesc(e[0]), ...(TIPS[e[0]] || [])])])))`);
   assert.ok(texts.length > 200);
   assert.deepEqual([...new Set(texts)].filter(t => MEDICAL.test(t)), []);
   assert.match(j("LV_NOTE"), /geen medisch hulpmiddel/);
 });
-test("alleen de Android-app biedt ze aan; wat je al gebruikt werkt ook op de website", async () => {
-  const a = await app("android");
-  assert.equal(a("catSchemes('lv').length"), a("SCHEMES.filter(s => s.lv).length")); assert.ok(a("PICK_CATS.map(c => c[0])").includes("lv"));
-  assert.equal(a("catSchemes('').filter(s => s.lv).length"), 0); assert.equal(a("kindOf(findScheme('stab-ankle'))"), "flex");
-  for (const os of ["", "ios"]){
-    const w = await app(os);
-    assert.ok(!w("PICK_CATS.concat(CATS).map(c => c[0])").includes("lv"));
-    assert.equal(w("orderedSchemes().filter(s => s.lv).length"), 0);
-    assert.match(w("NL['Lateral Hop'][1]"), /pijnvrij/);   // the rehab programs keep their own text
-    w(`(prefs.weekMap = { n: 1, start: "2026-12-21", s: { "0.1": "stab-ankle:n", "0.2": "pp2:n", "0.2+": "stab-back" } }, 1)`);
-    assert.deepEqual(w("orderedSchemes().filter(s => s.lv).map(s => s.id).sort()"), ["stab-ankle", "stab-back"]);
+test("elk platform biedt ze aan, in een eigen categorie los van Kinetherapie", async () => {
+  for (const os of ["android", "ios", ""]){
+    const j = await app(os), kine = os !== "android";
+    assert.equal(j("catSchemes('lv').length"), 9);
+    assert.deepEqual(j("PICK_CATS.concat(CATS).map(c => c[0]).filter(k => k === 'lv' || k === 'kine')"), kine ? ["lv", "kine", "lv", "kine"] : ["lv", "lv"]);
+    assert.equal(j("catSchemes('').concat(PICK_CATS.some(c => c[0] === 'kine') ? catSchemes('kine') : []).filter(s => s.lv).length"), 0);
+    assert.equal(j("kindOf(findScheme('stab-ankle'))"), "flex");
+    if (kine) assert.match(j("(view.scheme = 'kine-ankle', exDesc('Lateral Hop'))"), /pijnvrij/);   // the rehab programs keep their own text
   }
 });
-test("Android: pijn leidt nooit naar deze routines", async () => {
-  const j = await app("android");
+for (const os of ["android", ""]) test((os || "website") + ": pijn leidt nooit naar deze routines", async () => {
+  const j = await app(os);
   for (const q of ["ik heb last van lage rugpijn", "mijn enkel is verstuikt", "kniepijn", "ik ben geopereerd aan mijn schouder", "tenniselleboog"]){
     assert.ok(!j(`readWish(${JSON.stringify(q)}).on`).some(k => /^stab-/.test(k)), q);
     assert.ok(!JSON.stringify(j(`ASK.pain(askRead(${JSON.stringify(q)}))`)).includes("stab-"), q);
@@ -70,8 +67,8 @@ test("een eigen routine vanuit Stabiliteit komt bij Schema", async () => {
   const j = await app("android");
   assert.equal(j("(openNewScheme('lv'), newKind)"), "");
 });
-test("alles is vertaald", async () => {
-  const j = await app("android"), src = fs.readFileSync(path.join(__dirname, "../src/js/levels.js"), "utf8");
+for (const os of ["android", ""]) test((os || "website") + ": alles is vertaald", async () => {
+  const j = await app(os), src = fs.readFileSync(path.join(__dirname, "../src/js/levels.js"), "utf8");
   const have = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, "../src/i18n/i18n-data.js"), "utf8").replace(/^window\.FPT_I18N = |;\s*$/g, "")).src);
   const texts = j(`SCHEMES.filter(s => s.lv).flatMap(s => [s.name, s.note].concat(s.days.flatMap(d => [d.name, d.focus, d.freq, ...d.ex.map(e => NL[e[0]][1])]))).concat(Object.values(LV_TESTS), Object.values(LF), Object.values(LV_TEXT), LV_FEEL.map(f => f[1]), [LV_NOTE], PICK_CATS.concat(CATS).map(c => c[1]), WL_MORE.meer.rows.flat(), SUMMARY.map(s => s[2]))`);
   const card = src.slice(src.indexOf("function lvGo")), fixed = [...card.matchAll(/"([A-Z][^"]{5,})"/g)].map(m => m[1]), tpl = [...card.matchAll(/(?:esc|btn\("\w+", |toast)\(?`((?:Niveau|Je zit|Naar|Terug|Nog)[^`]*)`/g)].map(m => { let n = 0; return m[1].replace(/\$\{[^}]*\}/g, () => `{${n++}}`); });

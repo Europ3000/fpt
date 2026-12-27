@@ -230,8 +230,8 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
 
 ## Stabiliteit in niveaus (`src/js/levels.js`)
 
-- Android app only (`LV_ON` in `core.js`), in place of Kinetherapie: nine general routines (`stab-…`, `lv: true`) with 2–4 levels, own fitness tests
-  (`LV_TESTS`, stored by key: never rename one) and "Te licht / Goed / Te zwaar". On the website and iOS they only show when already in use (sync).
+- On every platform (Android since 1.0.13); the Android app has it in place of Kinetherapie, elsewhere both exist as separate categories that never point to each other. Nine general routines (`stab-…`, `lv: true`) with 2–4 levels, own fitness tests
+  (`LV_TESTS`, stored by key: never rename one) and "Te licht / Goed / Te zwaar". `exDesc(name)` gives an exercise's how-to: neutral outside a rehab program.
 - They must stay fitness, not rehab (Google Play, EU rules for medical devices): no injuries, complaints, pain score, healing time or "voorkomt blessures", no
   typical rehab exercises, and nothing that leads from pain to such a routine. `tests/levels.test.js` checks the words and that link. This lowers the risk; Google decides.
 - State in `prefs.lvl[id] = {level, at, g, feel}` (objects, no arrays). `lvStatus` decides what the card (`#levelCard`, `renderLevels`) offers; the user

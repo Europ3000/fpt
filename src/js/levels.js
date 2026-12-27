@@ -1,9 +1,9 @@
-// ---------- Mobiliteit en stabiliteit: general fitness routines per part of the body, in levels with a test (Android app only) ----------
-// The Android app has no Kinetherapie (KINE_ON in core.js). These routines are for healthy people who want to be stronger, steadier and
+// ---------- Mobiliteit en stabiliteit: general fitness routines per part of the body, in levels with a test ----------
+// On every platform; in the Android app, which has no Kinetherapie (KINE_ON in core.js), it is the only one of the two. These routines are for healthy people who want to be stronger, steadier and
 // more supple, and they have to stay that way: no injury or complaint in a name or text, no weeks since an injury, no pain score, no
 // "prevents injuries", nothing that leads from pain to a routine, and no typical rehab exercises (nerve and tendon glides, pendulum,
 // heel slides, a stick that lifts your arm). tests/levels.test.js checks the words. Why: src/store/listing.md.
-// The routines are loaded everywhere, so a week plan made on the phone also works on the website; only the Android app offers them (LV_ON, lvShown).
+// Kinetherapie and these routines stay apart: neither points to the other.
 const LV_NOTE = "Algemene fitnessoefeningen, niet bedoeld voor medisch gebruik: FPT is geen medisch hulpmiddel. Raadpleeg bij klachten een arts of kinesitherapeut.";
 // The tests of a level. The key is stored (prefs.lvl[id].g), so keep the keys as they are.
 const LV_TESTS = {
@@ -76,12 +76,13 @@ lvScheme("swim", "Soepel voor zwemmers", "Naast je zwemtraining: schouders die v
   ["Basis", "blades", "thumbs behind", ["Wall Slide|2|10|20|mobility", "Thoracic Rotation|2|8|15|mobility", "Kneeling Lat Stretch|2|30–45s|15|mobility", "Cross-Body Shoulder Stretch|2|30s|15|mobility", "Dead Bug|3|8–10|30|core"]],
   ["Kracht", "strong", "band15 plank60", ["Band External Rotation|3|15|30|pull", "Band Internal Rotation|3|15|30|push", "Prone Y-T-W|3|8|30|pull", "Band Pull-Apart|3|15|30|pull", "Flutter Kicks|3|30s|30|core", "Plank|3|45s|30|core"]]]);
 
-// Two exercises of the rehab library explain themselves with pain; here they get a neutral text.
+// Two exercises of the rehab library explain themselves with pain; outside a rehab program they get a neutral text (exDesc).
 const LV_TEXT = {
   "Lateral Hop": "Op één been zijwaarts over een lijn springen en stil landen, knie boven je voet. Begin met kleine sprongen.",
   "Sprint Build-up": "Loop 40–60 meter en versnel geleidelijk. Begin op 60% van je topsnelheid en ga elke keer een beetje sneller."
 };
-if (LV_ON) Object.keys(LV_TEXT).forEach(n => { NL[n] = [NL[n][0], LV_TEXT[n]]; });
+// The how-to of an exercise, as it is shown in the routine you are in.
+const exDesc = n => LV_TEXT[n] && !(KINE_ON && scheme().kine) ? LV_TEXT[n] : (NL[n] || ["", ""])[1];
 
 // ---------- The level card in Training ----------
 // prefs.lvl[<scheme id>] = { level, at: start of this level, g: {"0.bal30": date}, feel: {date: -1 too light, 0 good, 1 too heavy} }

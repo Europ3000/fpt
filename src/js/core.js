@@ -50,8 +50,6 @@ window.addEventListener("unhandledrejection", e => { const r = e && e.reason; er
 // What you did with a program stays in prefs, so nothing is lost in the sync. Back on: KINE_ON = true, and tick
 // "Fysiotherapie en revalidatie" in the Play Console (src/store/listing.md).
 const KINE_ON = NATIVE_OS !== "android", kineHid = v => !KINE_ON && /^kine-/.test(v || "");
-// In its place the Android app has general fitness routines per part of the body, in levels (levels.js).
-const LV_ON = NATIVE_OS === "android";
 const HEALTH_NAME = NATIVE_OS === "ios" ? "Apple Health" : "Health Connect", healthState = () => lsGet("ppl.health", null);
 const keyOf = name => name.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"") || "x" + [...name].map(c => c.codePointAt(0).toString(36)).join("");
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));

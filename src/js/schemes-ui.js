@@ -192,7 +192,7 @@ function exerciseCatalog(){
 // (bv. "borst") or a word from the name (bv. "curl") both find it, in whichever language is shown.
 const normSearch = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ı/g, "i");
 function addNameHaystack(n, label){
-  const [, desc] = NL[n] || ["", ""], mus = MUSCLES[n] ? MUSCLES[n][0].concat(MUSCLES[n][1]) : [];
+  const desc = exDesc(n), mus = MUSCLES[n] ? MUSCLES[n][0].concat(MUSCLES[n][1]) : [];
   return normSearch([n, label, tr(desc), ...mus.map(m => tr(m))].join(" "));
 }
 let addCatalogLang = null, addCatalog = [];
@@ -349,10 +349,8 @@ const schemeMore = () => {
   const known = prefs.schemeKnown || SCHEMES_BEFORE_CLASSES;
   return prefs.schemeMore.concat(def.filter(id => !known.includes(id) && !prefs.schemeMore.includes(id)));
 };
-// The routines in levels belong to the Android app; elsewhere you only see one you already use (from the sync).
-const lvShown = s => !s.lv || LV_ON || view.scheme === s.id || Object.values((prefs.weekMap || {}).s || {}).some(v => v === s.id || slotId(v) === s.id);
 function orderedSchemes(){
-  const all = allSchemes().filter(lvShown), order = prefs.schemeOrder || [];
+  const all = allSchemes(), order = prefs.schemeOrder || [];
   const known = order.map(id => all.find(s => s.id === id)).filter(Boolean);
   return known.concat(all.filter(s => !order.includes(s.id)));
 }
@@ -361,7 +359,7 @@ const noteState = Object.assign(Object.fromEntries(lsGet("ppl.noteSeen", []).map
 let noteForce = null;
 const noteIsOpen = id => noteForce === id || noteState[id] === true;
 const schemeTitle = s => s.name.replace(/^Programma: /, "");
-const catOf = s => s.cls ? "cls" : s.spt ? "spt" : s.crd ? "crd" : s.kine && KINE_ON ? "kine" : s.lv && LV_ON ? "lv" : s.mind ? "mind" : "";
+const catOf = s => s.cls ? "cls" : s.spt ? "spt" : s.crd ? "crd" : s.kine && KINE_ON ? "kine" : s.lv ? "lv" : s.mind ? "mind" : "";
 function renderSchemes(){
   const cur = scheme();
   $("planName").textContent = schemeTitle(cur);
@@ -434,11 +432,11 @@ function renderPicker(){
   }
   if (!list.length && !rest){ const p = document.createElement("p"); p.className = "note"; p.textContent = "Niets gevonden."; box.appendChild(p); }
 }
-// The main categories: schemes, group classes, sport, cardio, physio (website and iPhone) or stability (Android), and meditation
-const catShown = c => c[0] === "kine" ? KINE_ON : c[0] === "lv" ? LV_ON : true;
-const CATS = [["", "Schema"], ["cls", "Groepslessen en wedstrijd"], ["spt", "Sport"], ["crd", "Cardio"], ["kine", "Kinetherapie en blessures"], ["lv", "Mobiliteit en stabiliteit"], ["mind", "Meditatie en ademhaling"]].filter(catShown);
-const PICK_CATS = [["", "Schema"], ["cls", "Groepslessen"], ["spt", "Sport"], ["crd", "Cardio"], ["kine", "Kinetherapie"], ["lv", "Stabiliteit"], ["mind", "Meditatie"]].filter(catShown);
-const inCat = (s, cat) => cat ? !!s[cat] : !(s.kine && KINE_ON) && !(s.lv && LV_ON) && !s.mind && !s.cls && !s.crd && !s.spt;
+// The main categories: schemes, group classes, sport, cardio, stability, physio (not in the Android app) and meditation
+const catShown = c => c[0] !== "kine" || KINE_ON;
+const CATS = [["", "Schema"], ["cls", "Groepslessen en wedstrijd"], ["spt", "Sport"], ["crd", "Cardio"], ["lv", "Mobiliteit en stabiliteit"], ["kine", "Kinetherapie en blessures"], ["mind", "Meditatie en ademhaling"]].filter(catShown);
+const PICK_CATS = [["", "Schema"], ["cls", "Groepslessen"], ["spt", "Sport"], ["crd", "Cardio"], ["lv", "Stabiliteit"], ["kine", "Kinetherapie"], ["mind", "Meditatie"]].filter(catShown);
+const inCat = (s, cat) => cat ? !!s[cat] : !(s.kine && KINE_ON) && !s.lv && !s.mind && !s.cls && !s.crd && !s.spt;
 const CLASS_FIRST = ["hyrox", "crossfit", "yoga"];
 function catSchemes(cat){
   const list = orderedSchemes().filter(s => inCat(s, cat));

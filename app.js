@@ -284,8 +284,6 @@ window.addEventListener("unhandledrejection", e => { const r = e && e.reason; er
 // What you did with a program stays in prefs, so nothing is lost in the sync. Back on: KINE_ON = true, and tick
 // "Fysiotherapie en revalidatie" in the Play Console (src/store/listing.md).
 const KINE_ON = NATIVE_OS !== "android", kineHid = v => !KINE_ON && /^kine-/.test(v || "");
-// In its place the Android app has general fitness routines per part of the body, in levels (levels.js).
-const LV_ON = NATIVE_OS === "android";
 const HEALTH_NAME = NATIVE_OS === "ios" ? "Apple Health" : "Health Connect", healthState = () => lsGet("ppl.health", null);
 const keyOf = name => name.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"") || "x" + [...name].map(c => c.codePointAt(0).toString(36)).join("");
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1265,7 +1263,7 @@ function exerciseCatalog(){
 // (bv. "borst") or a word from the name (bv. "curl") both find it, in whichever language is shown.
 const normSearch = s => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ı/g, "i");
 function addNameHaystack(n, label){
-  const [, desc] = NL[n] || ["", ""], mus = MUSCLES[n] ? MUSCLES[n][0].concat(MUSCLES[n][1]) : [];
+  const desc = exDesc(n), mus = MUSCLES[n] ? MUSCLES[n][0].concat(MUSCLES[n][1]) : [];
   return normSearch([n, label, tr(desc), ...mus.map(m => tr(m))].join(" "));
 }
 let addCatalogLang = null, addCatalog = [];
@@ -1422,10 +1420,8 @@ const schemeMore = () => {
   const known = prefs.schemeKnown || SCHEMES_BEFORE_CLASSES;
   return prefs.schemeMore.concat(def.filter(id => !known.includes(id) && !prefs.schemeMore.includes(id)));
 };
-// The routines in levels belong to the Android app; elsewhere you only see one you already use (from the sync).
-const lvShown = s => !s.lv || LV_ON || view.scheme === s.id || Object.values((prefs.weekMap || {}).s || {}).some(v => v === s.id || slotId(v) === s.id);
 function orderedSchemes(){
-  const all = allSchemes().filter(lvShown), order = prefs.schemeOrder || [];
+  const all = allSchemes(), order = prefs.schemeOrder || [];
   const known = order.map(id => all.find(s => s.id === id)).filter(Boolean);
   return known.concat(all.filter(s => !order.includes(s.id)));
 }
@@ -1434,7 +1430,7 @@ const noteState = Object.assign(Object.fromEntries(lsGet("ppl.noteSeen", []).map
 let noteForce = null;
 const noteIsOpen = id => noteForce === id || noteState[id] === true;
 const schemeTitle = s => s.name.replace(/^Programma: /, "");
-const catOf = s => s.cls ? "cls" : s.spt ? "spt" : s.crd ? "crd" : s.kine && KINE_ON ? "kine" : s.lv && LV_ON ? "lv" : s.mind ? "mind" : "";
+const catOf = s => s.cls ? "cls" : s.spt ? "spt" : s.crd ? "crd" : s.kine && KINE_ON ? "kine" : s.lv ? "lv" : s.mind ? "mind" : "";
 function renderSchemes(){
   const cur = scheme();
   $("planName").textContent = schemeTitle(cur);
@@ -1507,11 +1503,11 @@ function renderPicker(){
   }
   if (!list.length && !rest){ const p = document.createElement("p"); p.className = "note"; p.textContent = "Niets gevonden."; box.appendChild(p); }
 }
-// The main categories: schemes, group classes, sport, cardio, physio (website and iPhone) or stability (Android), and meditation
-const catShown = c => c[0] === "kine" ? KINE_ON : c[0] === "lv" ? LV_ON : true;
-const CATS = [["", "Schema"], ["cls", "Groepslessen en wedstrijd"], ["spt", "Sport"], ["crd", "Cardio"], ["kine", "Kinetherapie en blessures"], ["lv", "Mobiliteit en stabiliteit"], ["mind", "Meditatie en ademhaling"]].filter(catShown);
-const PICK_CATS = [["", "Schema"], ["cls", "Groepslessen"], ["spt", "Sport"], ["crd", "Cardio"], ["kine", "Kinetherapie"], ["lv", "Stabiliteit"], ["mind", "Meditatie"]].filter(catShown);
-const inCat = (s, cat) => cat ? !!s[cat] : !(s.kine && KINE_ON) && !(s.lv && LV_ON) && !s.mind && !s.cls && !s.crd && !s.spt;
+// The main categories: schemes, group classes, sport, cardio, stability, physio (not in the Android app) and meditation
+const catShown = c => c[0] !== "kine" || KINE_ON;
+const CATS = [["", "Schema"], ["cls", "Groepslessen en wedstrijd"], ["spt", "Sport"], ["crd", "Cardio"], ["lv", "Mobiliteit en stabiliteit"], ["kine", "Kinetherapie en blessures"], ["mind", "Meditatie en ademhaling"]].filter(catShown);
+const PICK_CATS = [["", "Schema"], ["cls", "Groepslessen"], ["spt", "Sport"], ["crd", "Cardio"], ["lv", "Stabiliteit"], ["kine", "Kinetherapie"], ["mind", "Meditatie"]].filter(catShown);
+const inCat = (s, cat) => cat ? !!s[cat] : !(s.kine && KINE_ON) && !s.lv && !s.mind && !s.cls && !s.crd && !s.spt;
 const CLASS_FIRST = ["hyrox", "crossfit", "yoga"];
 function catSchemes(cat){
   const list = orderedSchemes().filter(s => inCat(s, cat));
@@ -1815,7 +1811,7 @@ function renderExercisesNow(){
         </details>` : ""}</div>
       </div>`;
     li.querySelector(".ex-name").textContent = name;
-    const [nl, desc] = NL[name] || ["", ""];
+    const [nl] = NL[name] || [""], desc = exDesc(name);
     li.querySelector(".ex-nl").textContent = nl;
     li.querySelector(".ex-desc").textContent = desc || "Nog geen uitleg voor deze oefening. Bekijk de video hieronder.";
     const q = encodeURIComponent(name.replace(/\s*\(.*\)/, "") + " exercise proper form");
@@ -4335,7 +4331,7 @@ const WL_MORE = {
   nieuw3: { h: "Zelf een routine maken: oefeningen", shot: "nieuw3", li: ["Kies de dag die je wil vullen.", "Dit staat er al op. Met × haal je een oefening weg.", "Zoek een oefening op naam.", "Of tik op een spier en kies een oefening."], note: "Tik onderaan op Routine maken. Ze staat dan bij je andere routines." },
   aanpas: { h: "Een routine aanpassen", p: "Tik in Training op Oefeningen aanpassen. Dat kan bij elke routine, ook bij die van FPT zelf.", shot: "aanpas", li: ["Wijzig je sets, herhalingen en rust.", "Zet de oefening hoger of lager.", "Haal ze weg van deze dag.", "Tik op Klaar als je tevreden bent."] },
   erbij: { h: "Een oefening toevoegen", p: "Tik in Training op Oefeningen aanpassen. Onder je routine staat Oefening toevoegen.", shot: "erbij", li: ["Zoek op naam of op spier. Staat ze er niet bij? Typ zelf een naam en voeg ze toe.", "Of tik op een spier.", "Tik op een oefening en ze staat meteen op je dag."], note: "Bij Meer opties kies je sets, herhalingen, rust en op welke dagen ze komt." },
-  meer: { h: "Meer dan krachttraining", p: "Tik in Training op Wissel en kies een categorie.", rows: [["Groepslessen", "Bv. HYROX, CrossFit en yoga."], ["Sport", "Krachtschema's die passen bij je sport."], ["Cardio", "Bv. lopen, fietsen en zwemmen."], ...(KINE_ON ? [["Kinetherapie", "Een programma per blessure, in fases met doelen."]] : LV_ON ? [["Stabiliteit", "Sterke enkels, benen, rug of schouders, in niveaus met een test."]] : []), ["Meditatie", "Rustige sessies en ademhalingsoefeningen."]] },
+  meer: { h: "Meer dan krachttraining", p: "Tik in Training op Wissel en kies een categorie.", rows: [["Groepslessen", "Bv. HYROX, CrossFit en yoga."], ["Sport", "Krachtschema's die passen bij je sport."], ["Cardio", "Bv. lopen, fietsen en zwemmen."], ["Stabiliteit", "Sterke enkels, benen, rug of schouders, in niveaus met een test."], ...(KINE_ON ? [["Kinetherapie", "Een programma per blessure, in fases met doelen."]] : []), ["Meditatie", "Rustige sessies en ademhalingsoefeningen."]] },
   // Data
   datakop: { h: "Zo werkt Data", p: "Data bestaat uit blokken onder elkaar.", shot: "datakop", li: ["Klap alle blokken tegelijk open of dicht.", "Spring naar een blok.", "Tik op een titel om een blok te openen of te sluiten.", "Verander de volgorde van de blokken."], note: "Eerst zie je vijf blokken. Tik onderaan op Meer blokken tonen voor de rest." },
   progress: { h: "Vooruitgang", shot: "progress", li: ["Kies een oefening. Met Alle oefeningen zie je ze onder elkaar.", "Elk punt is je zwaarste set van die dag. Stijgt de lijn, dan word je sterker."] },
@@ -7484,7 +7480,7 @@ function showStrava(out, sm, text){
 // Summary: what the app does for you, with a shortcut to each part
 const SUMMARY = [
   ["🏠", "Vandaag: alles voor deze dag", "Je volgende training, je loopje, je week, je doelen en een tip van de dag die past bij je profiel, routine en instellingen.", "Naar Vandaag", "today"],
-  ["🗂️", "Kies een routine of maak er zelf een", KINE_ON ? "Een kant-en-klare routine of programma, groepsles, sportschema, cardio, kinetherapie in fases of meditatie. Zelf een routine maken kan in drie stappen, met ook je eigen oefeningen."
+  ["🗂️", "Kies een routine of maak er zelf een", KINE_ON ? "Een kant-en-klare routine of programma, groepsles, sportschema, cardio, stabiliteit, kinetherapie in fases of meditatie. Zelf een routine maken kan in drie stappen, met ook je eigen oefeningen."
     : "Een kant-en-klare routine of programma, groepsles, sportschema, cardio, stabiliteit of meditatie. Zelf een routine maken kan in drie stappen, met ook je eigen oefeningen.", "Naar de programma's", "plan"],
   ["✅", "Log je sets in een paar seconden", "FPT stelt je volgende gewicht en herhalingen voor. Tik op ✓ en de rusttimer start vanzelf; je kan je sets ook op je horloge afvinken. In Opties zet je opwarmsets, dropsets, supersets, RPE en RIR aan.", "Naar Training", "train"],
   ["🧭", "De juiste oefening, goed uitgevoerd", "Elke oefening heeft een animatie, uitleg en de spiergroepen die je traint. Is het toestel bezet? Dan kies je een gelijkwaardig alternatief.", "Naar de oefeningen", "ex"],
@@ -10338,12 +10334,12 @@ function renderKine(){
   };
   box.querySelectorAll("[data-kp]").forEach(b => b.onclick = acts[b.dataset.kp]);
 }
-// ---------- Mobiliteit en stabiliteit: general fitness routines per part of the body, in levels with a test (Android app only) ----------
-// The Android app has no Kinetherapie (KINE_ON in core.js). These routines are for healthy people who want to be stronger, steadier and
+// ---------- Mobiliteit en stabiliteit: general fitness routines per part of the body, in levels with a test ----------
+// On every platform; in the Android app, which has no Kinetherapie (KINE_ON in core.js), it is the only one of the two. These routines are for healthy people who want to be stronger, steadier and
 // more supple, and they have to stay that way: no injury or complaint in a name or text, no weeks since an injury, no pain score, no
 // "prevents injuries", nothing that leads from pain to a routine, and no typical rehab exercises (nerve and tendon glides, pendulum,
 // heel slides, a stick that lifts your arm). tests/levels.test.js checks the words. Why: src/store/listing.md.
-// The routines are loaded everywhere, so a week plan made on the phone also works on the website; only the Android app offers them (LV_ON, lvShown).
+// Kinetherapie and these routines stay apart: neither points to the other.
 const LV_NOTE = "Algemene fitnessoefeningen, niet bedoeld voor medisch gebruik: FPT is geen medisch hulpmiddel. Raadpleeg bij klachten een arts of kinesitherapeut.";
 // The tests of a level. The key is stored (prefs.lvl[id].g), so keep the keys as they are.
 const LV_TESTS = {
@@ -10416,12 +10412,13 @@ lvScheme("swim", "Soepel voor zwemmers", "Naast je zwemtraining: schouders die v
   ["Basis", "blades", "thumbs behind", ["Wall Slide|2|10|20|mobility", "Thoracic Rotation|2|8|15|mobility", "Kneeling Lat Stretch|2|30–45s|15|mobility", "Cross-Body Shoulder Stretch|2|30s|15|mobility", "Dead Bug|3|8–10|30|core"]],
   ["Kracht", "strong", "band15 plank60", ["Band External Rotation|3|15|30|pull", "Band Internal Rotation|3|15|30|push", "Prone Y-T-W|3|8|30|pull", "Band Pull-Apart|3|15|30|pull", "Flutter Kicks|3|30s|30|core", "Plank|3|45s|30|core"]]]);
 
-// Two exercises of the rehab library explain themselves with pain; here they get a neutral text.
+// Two exercises of the rehab library explain themselves with pain; outside a rehab program they get a neutral text (exDesc).
 const LV_TEXT = {
   "Lateral Hop": "Op één been zijwaarts over een lijn springen en stil landen, knie boven je voet. Begin met kleine sprongen.",
   "Sprint Build-up": "Loop 40–60 meter en versnel geleidelijk. Begin op 60% van je topsnelheid en ga elke keer een beetje sneller."
 };
-if (LV_ON) Object.keys(LV_TEXT).forEach(n => { NL[n] = [NL[n][0], LV_TEXT[n]]; });
+// The how-to of an exercise, as it is shown in the routine you are in.
+const exDesc = n => LV_TEXT[n] && !(KINE_ON && scheme().kine) ? LV_TEXT[n] : (NL[n] || ["", ""])[1];
 
 // ---------- The level card in Training ----------
 // prefs.lvl[<scheme id>] = { level, at: start of this level, g: {"0.bal30": date}, feel: {date: -1 too light, 0 good, 1 too heavy} }

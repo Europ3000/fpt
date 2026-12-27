@@ -187,7 +187,7 @@ function renderExercisesNow(){
         </details>` : ""}</div>
       </div>`;
     li.querySelector(".ex-name").textContent = name;
-    const [nl, desc] = NL[name] || ["", ""];
+    const [nl] = NL[name] || [""], desc = exDesc(name);
     li.querySelector(".ex-nl").textContent = nl;
     li.querySelector(".ex-desc").textContent = desc || "Nog geen uitleg voor deze oefening. Bekijk de video hieronder.";
     const q = encodeURIComponent(name.replace(/\s*\(.*\)/, "") + " exercise proper form");
