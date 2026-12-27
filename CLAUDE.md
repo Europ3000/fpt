@@ -213,6 +213,10 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
 
 ## Kinetherapie (blessures in fases)
 
+- Not in the Android app (`KINE_ON` in `core.js`, since 1.0.12): Google Play counts rehab programs as a medical app, which needs an organisation account.
+  The programs are not loaded there, lists and texts leave them out, a day with such a program from the sync counts as rest (`wmGet`), and pain gives
+  advice to see a doctor. Nothing is removed from `prefs`. New text or a new place that names rehab: put it behind `KINE_ON`. How to switch it back on:
+  `src/store/listing.md`. Tests: `tests/kine-android.test.js`.
 - `src/js/kine-data.js`: the exercises (`KINE_EX`), the programs per injury (`kineScheme(id, region, name, note, options, phases)`),
   the goals (`KINE_GOALS`, stored by key: never rename a key) and the "see a doctor" signs (`KINE_FLAGS`). A phase is a scheme day with
   `from`/`to` in weeks since the injury. `op` = surgery, fracture or tear: healing time counts too.

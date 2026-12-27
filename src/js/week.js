@@ -191,6 +191,7 @@ function wireWm(){
   body.querySelectorAll(".wm-plus").forEach(b => b.onclick = () => { wmPlus = tab + "." + b.dataset.plus; wmTab = tab; renderWeek(); });
   body.querySelectorAll(".wm-row select").forEach(sel => sel.onchange = () => {
     const s = Object.assign({}, m.s), k = tab + "." + sel.dataset.wd;
+    if (kineHid(s[k])) delete s[k + "+"];   // that one was shown as the first
     if (sel.value) s[k] = sel.value; else delete s[k];
     if (!k.endsWith("+") && !sel.value) delete s[k + "+"];
     if (k.endsWith("+")) wmPlus = null;

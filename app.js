@@ -279,6 +279,11 @@ function errNote(msg, where){
 }
 window.addEventListener("error", e => { if (e && e.message) errNote(e.message, e.filename && e.filename + ":" + e.lineno); });
 window.addEventListener("unhandledrejection", e => { const r = e && e.reason; errNote("promise: " + (r && (r.stack || r.message) || r)); });
+// Google Play counts rehab programs as a medical app, and those need an organisation account. Until there is one the Android app
+// goes without Kinetherapie: the programs are not loaded (kine-data.js) and nothing points to them. The website keeps it.
+// What you did with a program stays in prefs, so nothing is lost in the sync. Back on: KINE_ON = true, and tick
+// "Fysiotherapie en revalidatie" in the Play Console (src/store/listing.md).
+const KINE_ON = NATIVE_OS !== "android", kineHid = v => !KINE_ON && /^kine-/.test(v || "");
 const HEALTH_NAME = NATIVE_OS === "ios" ? "Apple Health" : "Health Connect", healthState = () => lsGet("ppl.health", null);
 const keyOf = name => name.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"") || "x" + [...name].map(c => c.codePointAt(0).toString(36)).join("");
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -1243,7 +1248,7 @@ function renderAddProg(){
 
 // The exercise list to add from: every exercise in the app, grouped by category and alphabetical per group.
 const ADD_GROUPS = [["push", "Duwen: borst, schouders, triceps"], ["pull", "Trekken: rug, biceps"], ["legs", "Benen en billen"], ["core", "Core"],
-  ["cardio", "Cardio"], ["class", "Groepslessen en wedstrijd"], ["mobility", "Mobiliteit en stretchen"], ["yoga", "Yoga"], ["kine", "Kinetherapie"], ["mind", "Meditatie en ademhaling"]];
+  ["cardio", "Cardio"], ["class", "Groepslessen en wedstrijd"], ["mobility", "Mobiliteit en stretchen"], ["yoga", "Yoga"], ["kine", "Kinetherapie"], ["mind", "Meditatie en ademhaling"]].filter(g => KINE_ON || g[0] !== "kine");
 function exerciseCatalog(){
   const cat = new Map();
   const put = (n, g) => { if (n && !cat.has(n)) cat.set(n, g); };
@@ -1270,7 +1275,7 @@ function buildAddCatalog(){
 // The exercise picker: a search field (or your own name), the two figures to tap a muscle on, and category chips.
 // Each has its own list you tap to add. The chip starts on the category most of the day's exercises are in.
 // Used twice: Oefeningen aanpassen (`addPicker`, markup in the page) and a new routine (`nsPicker`, markup from `pickerHtml`).
-const ADD_CATS = { push: "Duwen", pull: "Trekken", legs: "Benen", core: "Core", cardio: "Cardio", class: "Les", mobility: "Mobiliteit", yoga: "Yoga", kine: "Kine", mind: "Meditatie" };
+const ADD_CATS = { push: "Duwen", pull: "Trekken", legs: "Benen", core: "Core", cardio: "Cardio", class: "Les", mobility: "Mobiliteit", yoga: "Yoga", ...(KINE_ON ? { kine: "Kine" } : {}), mind: "Meditatie" };
 const ADD_SHOWN = 2, ADD_FOUND = 5;   // rows before "Toon meer": under the figures and the chips, and when you search
 // `pre` = start of the ids; day() = which day it adds to, items() = that day's exercises, first() = category for an empty day.
 const makePicker = (pre, o) => Object.assign({ el: id => $(pre + id), cat: "", at: "", all: false, mus: "", musAll: false, foundAll: "" }, o);
@@ -1425,7 +1430,7 @@ const noteState = Object.assign(Object.fromEntries(lsGet("ppl.noteSeen", []).map
 let noteForce = null;
 const noteIsOpen = id => noteForce === id || noteState[id] === true;
 const schemeTitle = s => s.name.replace(/^Programma: /, "");
-const catOf = s => s.cls ? "cls" : s.spt ? "spt" : s.crd ? "crd" : s.kine ? "kine" : s.mind ? "mind" : "";
+const catOf = s => s.cls ? "cls" : s.spt ? "spt" : s.crd ? "crd" : s.kine && KINE_ON ? "kine" : s.mind ? "mind" : "";
 function renderSchemes(){
   const cur = scheme();
   $("planName").textContent = schemeTitle(cur);
@@ -1499,9 +1504,9 @@ function renderPicker(){
   if (!list.length && !rest){ const p = document.createElement("p"); p.className = "note"; p.textContent = "Niets gevonden."; box.appendChild(p); }
 }
 // The four main categories: schemes, group classes, physio and meditation
-const CATS = [["", "Schema"], ["cls", "Groepslessen en wedstrijd"], ["spt", "Sport"], ["crd", "Cardio"], ["kine", "Kinetherapie en blessures"], ["mind", "Meditatie en ademhaling"]];
-const PICK_CATS = [["", "Schema"], ["cls", "Groepslessen"], ["spt", "Sport"], ["crd", "Cardio"], ["kine", "Kinetherapie"], ["mind", "Meditatie"]];
-const inCat = (s, cat) => cat ? !!s[cat] : !s.kine && !s.mind && !s.cls && !s.crd && !s.spt;
+const CATS = [["", "Schema"], ["cls", "Groepslessen en wedstrijd"], ["spt", "Sport"], ["crd", "Cardio"], ["kine", "Kinetherapie en blessures"], ["mind", "Meditatie en ademhaling"]].filter(c => KINE_ON || c[0] !== "kine");
+const PICK_CATS = [["", "Schema"], ["cls", "Groepslessen"], ["spt", "Sport"], ["crd", "Cardio"], ["kine", "Kinetherapie"], ["mind", "Meditatie"]].filter(c => KINE_ON || c[0] !== "kine");
+const inCat = (s, cat) => cat ? !!s[cat] : !(s.kine && KINE_ON) && !s.mind && !s.cls && !s.crd && !s.spt;
 const CLASS_FIRST = ["hyrox", "crossfit", "yoga"];
 function catSchemes(cat){
   const list = orderedSchemes().filter(s => inCat(s, cat));
@@ -1548,7 +1553,7 @@ const comboHome = () => view.home && view.home !== view.scheme ? findScheme(view
 // With a fixed week schedule a day can hold a second scheme ("w.wd+" in weekMap.s), which comes after the first.
 function wmExtra(iso){
   if (!wmOn() || !wmSlot(iso)) return null;
-  const id = (prefs.weekMap.s || {})[wmWeek(iso) + "." + wdOf(iso) + "+"];
+  const id = wmGet(wmWeek(iso), wdOf(iso) + "+");
   return id ? findScheme(id) : null;
 }
 function afterOf(s, i, iso = today()){
@@ -2802,11 +2807,11 @@ let calMonth = today().slice(0, 7);   // "2026-10"
 // ---------- Calendar colours: one colour per kind of training, done (filled) and planned (outlined) ----------
 const TRAIN_KINDS = {
   strength: ["Kracht", "#f97316"], cardio: ["Cardio", "#2563eb"], core: ["Core", "#16a34a"], flex: ["Mobiliteit en yoga", "#eab308"],
-  class: ["Groepslessen", "#ec4899"], kine: ["Kinetherapie", "#dc2626"], mind: ["Meditatie", "#8b5cf6"]
+  class: ["Groepslessen", "#ec4899"], ...(KINE_ON ? { kine: ["Kinetherapie", "#dc2626"] } : {}), mind: ["Meditatie", "#8b5cf6"]
 };
 function kindOf(sc){
   if (!sc) return "strength";
-  if (sc.kine) return "kine";
+  if (sc.kine && KINE_ON) return "kine";
   if (sc.mind) return "mind";
   if (sc.crd) return "cardio";
   if (sc.id === "core") return "core";
@@ -2834,7 +2839,15 @@ function wmWeek(iso){
   const m = prefs.weekMap, k = Math.round((new Date(weekOf(iso) + "T12:00") - new Date(m.start + "T12:00")) / 6048e5);
   return ((k % m.n) + m.n) % m.n;
 }
-const wmGet = (w, wd) => (prefs.weekMap.s || {})[w + "." + wd] || "";
+// A rehab program the Android app does not have counts as rest there (never as the next strength training); what comes after it stays.
+function wmGet(w, wd){
+  const s = prefs.weekMap.s || {}, k = w + "." + wd, v = s[k] || "";
+  if (KINE_ON) return v;
+  const second = k.endsWith("+"), main = second ? s[k.slice(0, -1)] : v, x = second ? v : s[k + "+"];
+  if (!kineHid(main)) return kineHid(v) ? "" : v;
+  const other = !second && x && !kineHid(x) && findScheme(x);
+  return other ? slotOf(other) : "";
+}
 // What is planned on a date: null without a fixed schedule, else the slot ("" = rest).
 const wmSlot = iso => wmOn() ? wmGet(wmWeek(iso), wdOf(iso)) : null;
 function wmParse(v){
@@ -2848,7 +2861,7 @@ const isPlanDate = iso => { const v = wmSlot(iso); return v === null ? (prefs.pl
 const planCount = () => wmOn() ? WD.filter((_, i) => wmGet(wmWeek(today()), i)).length : (prefs.planDays || []).length;
 // Keep planDays (used for the running plan and the counts) in step with the fixed schedule.
 function wmSync(){
-  const m = prefs.weekMap, days = WD.map((_, i) => i).filter(i => Array.from({ length: m.n }, (_, w) => wmGet(w, i)).some(Boolean));
+  const m = prefs.weekMap, days = WD.map((_, i) => i).filter(i => Array.from({ length: m.n }, (_, w) => (m.s || {})[w + "." + i]).some(Boolean));
   prefs.planDays = days;
   const tot = Object.keys(m.s || {}).filter(k => !k.endsWith("+") && +k.split(".")[0] < m.n && m.s[k]).length;
   if (tot) prefs.daysPerWeek = Math.min(7, Math.max(1, Math.round(tot / m.n)));
@@ -3861,7 +3874,7 @@ function deleteScheme(){
 
 let wlAt = 0;
 function wlExamples(){
-  $("wlPhases").innerHTML = findScheme("kine-lowback").days.map((d, i) => `<span${i ? "" : ' class="on"'}>${esc(d.name)}</span>`).join("");
+  if (KINE_ON) $("wlPhases").innerHTML = findScheme("kine-lowback").days.map((d, i) => `<span${i ? "" : ' class="on"'}>${esc(d.name)}</span>`).join("");
   document.querySelectorAll(".wl-ex").forEach(sl => {
     const box = sl.querySelector(".wl-demo"); if (!box) return;
     sl.querySelector(".wl-how").textContent = (NL[box.dataset.ex] || ["", ""])[1];
@@ -3932,7 +3945,7 @@ function showWelcome(replay, ask){
   $("obGo").hidden = wlReplay;   // the first open ends on the profile: start from there
   $("wlLogo").innerHTML = document.querySelector(".brand .logo").outerHTML;
   $("wlIntro").textContent = wlReplay ? "Dit is de volledige uitleg, met alle functies en planningstools." : "Eén app voor je hele training, in vier tabbladen.";
-  document.querySelectorAll(".wl-slide").forEach(sl => { sl.hidden = wlAsk ? !["kies", "klaar"].includes(sl.dataset.wl) : NATIVE && sl.dataset.wl === "beginscherm"; });
+  document.querySelectorAll(".wl-slide").forEach(sl => { sl.hidden = wlAsk ? !["kies", "klaar"].includes(sl.dataset.wl) : NATIVE && sl.dataset.wl === "beginscherm" || !KINE_ON && sl.dataset.wl === "vbkine"; });
   $("wlFilm").hidden = wlAsk; $("wlSwap").hidden = !wlAsk || !planCount();
   $("wlDots").innerHTML = wlSlides().length > 9 ? "" : wlSlides().map(() => "<i></i>").join("");   // the full tour: no room for dots on a phone, the count on top is enough
   $("welcome").hidden = false;
@@ -4284,7 +4297,7 @@ addEventListener("resize", () => { if (wlReplay && !$("welcome").hidden) fillSho
 const WL_INTRO = ["lang", "hero", "inhoud"];
 const WL_BOOK = [
   ["Een training volgen", "Starten, kg en reps ingeven, uitleg vragen", ["vandaag", "kaart", "sets", "oefenset", "rust", "uitleg", "spiergroep", "ruilen", "zwaar", "opties", "foutje", "einde"]],
-  ["Routines kiezen en maken", "Kant-en-klaar, zelf gemaakt of een oefening erbij", ["vbpush", "wissel", "dagen", "nieuw1", "nieuw2", "nieuw3", "aanpas", "erbij", "meer", "vbkine"]],
+  ["Routines kiezen en maken", "Kant-en-klaar, zelf gemaakt of een oefening erbij", ["vbpush", "wissel", "dagen", "nieuw1", "nieuw2", "nieuw3", "aanpas", "erbij", "meer", ...(KINE_ON ? ["vbkine"] : [])]],
   ["Data", "Alle blokken: grafieken, spieren, lichaam en logboek", ["datakop", "progress", "kracht", "advice", "overview", "body", "history", "spieren", "balance", "recovery", "food", "milestones"]],
   ["Planning", "Je week, de kalender en je doelen", ["kies", "klaar", "trainer", "week", "vast", "agenda", "race", "cal", "traingoal", "doel", "goals"]],
   ["Delen", "Vrienden, sport-apps, challenges en evenementen", ["delen", "apps", "hype", "events"]],
@@ -4316,7 +4329,7 @@ const WL_MORE = {
   nieuw3: { h: "Zelf een routine maken: oefeningen", shot: "nieuw3", li: ["Kies de dag die je wil vullen.", "Dit staat er al op. Met × haal je een oefening weg.", "Zoek een oefening op naam.", "Of tik op een spier en kies een oefening."], note: "Tik onderaan op Routine maken. Ze staat dan bij je andere routines." },
   aanpas: { h: "Een routine aanpassen", p: "Tik in Training op Oefeningen aanpassen. Dat kan bij elke routine, ook bij die van FPT zelf.", shot: "aanpas", li: ["Wijzig je sets, herhalingen en rust.", "Zet de oefening hoger of lager.", "Haal ze weg van deze dag.", "Tik op Klaar als je tevreden bent."] },
   erbij: { h: "Een oefening toevoegen", p: "Tik in Training op Oefeningen aanpassen. Onder je routine staat Oefening toevoegen.", shot: "erbij", li: ["Zoek op naam of op spier. Staat ze er niet bij? Typ zelf een naam en voeg ze toe.", "Of tik op een spier.", "Tik op een oefening en ze staat meteen op je dag."], note: "Bij Meer opties kies je sets, herhalingen, rust en op welke dagen ze komt." },
-  meer: { h: "Meer dan krachttraining", p: "Tik in Training op Wissel en kies een categorie.", rows: [["Groepslessen", "Bv. HYROX, CrossFit en yoga."], ["Sport", "Krachtschema's die passen bij je sport."], ["Cardio", "Bv. lopen, fietsen en zwemmen."], ["Kinetherapie", "Een programma per blessure, in fases met doelen."], ["Meditatie", "Rustige sessies en ademhalingsoefeningen."]] },
+  meer: { h: "Meer dan krachttraining", p: "Tik in Training op Wissel en kies een categorie.", rows: [["Groepslessen", "Bv. HYROX, CrossFit en yoga."], ["Sport", "Krachtschema's die passen bij je sport."], ["Cardio", "Bv. lopen, fietsen en zwemmen."], ...(KINE_ON ? [["Kinetherapie", "Een programma per blessure, in fases met doelen."]] : []), ["Meditatie", "Rustige sessies en ademhalingsoefeningen."]] },
   // Data
   datakop: { h: "Zo werkt Data", p: "Data bestaat uit blokken onder elkaar.", shot: "datakop", li: ["Klap alle blokken tegelijk open of dicht.", "Spring naar een blok.", "Tik op een titel om een blok te openen of te sluiten.", "Verander de volgorde van de blokken."], note: "Eerst zie je vijf blokken. Tik onderaan op Meer blokken tonen voor de rest." },
   progress: { h: "Vooruitgang", shot: "progress", li: ["Kies een oefening. Met Alle oefeningen zie je ze onder elkaar.", "Elk punt is je zwaarste set van die dag. Stijgt de lijn, dan word je sterker."] },
@@ -4525,7 +4538,7 @@ const WISH_EX = [
   ["🏠", "Thuis beginnen", "Ik ben beginner en wil thuis kracht trainen zonder materiaal, met wat core."],
   ["🧘", "Soepel en minder stress", "Ik wil soepeler worden met yoga en minder stress door ademhaling."],
   ["🩹", "Lage rugpijn", "Ik heb last van lage rugpijn en wil weer pijnvrij wandelen."],
-];
+].filter(x => KINE_ON || x[0] !== "🩹");
 // ---------- "Wat brengt je hier?" (tour): from an answer in your own words to routines on weekdays ----------
 // Everything happens on this device: a word list per language (wish-data.js), no server and no AI service.
 // readWish(text) → { on: topics, n: times a week, wd: weekdays you named, want: times per topic, flags } ; wishPlan() → the week.
@@ -4582,7 +4595,7 @@ function wishWeekdays(t, langs){
 function readWish(text){
   const t = normSearch(text).replace(/[’`´]/g, "'").slice(0, 400), near = [...new Set([lang, "en", "nl"])];
   const r = wishRead(t, near);
-  return r.on.length || !t.trim() ? r : wishRead(t, LANGS.map(l => l[0]));
+  return r.on.length || !t.trim() || (!KINE_ON && r.hurt) ? r : wishRead(t, LANGS.map(l => l[0]));
 }
 function wishRead(t, langs){
   const has = row => wishRe(row, langs).test(t), hits = {}, why = {};   // topic (or goal) → where it is first said
@@ -4630,6 +4643,7 @@ function wishRead(t, langs){
     else if (!sore && [...t.matchAll(wishRe(WISH_DAILY, langs))].some(m => !wishNo(t, m.index, m.index + m[0].length))) n = 7;
   }
   const goals = [...Object.keys(why), ...["fat", "mus"].filter(k => f[k]), ...(hurt && !op ? ["pain"] : [])];
+  if (!KINE_ON) on = on.filter(k => !isKine(k));   // it did count for what suits the rest: gentle cardio, no heavy lifts
   return { on, n, wd, want, f, goals, hurt, op, race: on.includes("run") && (has(WISH_RACE) || /\d\s*(?:km|k)(?![\p{L}])/u.test(t)) };
 }
 // The weekdays FPT proposes: the ones you named, else as many as you asked, else what suits the number of topics.
@@ -4646,7 +4660,7 @@ function wishDays(on, r){
 }
 // Which strength routine: at home, outside, beside your sport, or by the number of strength days.
 function wishStrength(on, r, days){
-  if (r.f.home || on.some(k => /^kine-/.test(k))) return "home";
+  if (r.f.home || on.some(isKine) || (!KINE_ON && r.hurt)) return "home";
   if (r.f.out) return "outdoor";
   if (r.f.begin) return "prog-beginner";
   if (!r.f.mus && !r.f.fat && days <= 3) for (const [k, id] of [["run", "runfit"], ["bike", "sp-bike"], ["swim", "sp-swim"]]) if (on.includes(k)) return id;
@@ -4706,12 +4720,15 @@ function wlWishRead(){
   wlPlan = { r, on: r.on.slice(), off: [], days: r.on.length ? wishDays(r.on, r) : [], own: false };
   renderWish();
 }
+const wishOp = () => KINE_ON ? "Na een operatie, breuk of scheur kies je je oefeningen samen met je kinesitherapeut. Je vindt de programma's later in Training → Wissel → Kinetherapie."
+  : "Na een operatie, breuk of scheur kies je je oefeningen samen met je kinesitherapeut.";
 function wlGate(){
   const sl = wlSlides()[wlAt], here = !!sl && sl.dataset.wl === "kies", typed = !!$("wlWish").value.trim(), { r, on, days } = wlPlan;
   $("wlNext").disabled = here && !wlReplay && !wlReady();
   if (here && wlReplay) $("wlNext").textContent = wlReady() ? "Stel mijn week in" : "Volgende";
   const left = here && wlReady() ? wlWeekOf().left : [];
-  const msg = !here ? "" : r.op ? "Na een operatie, breuk of scheur kies je je oefeningen samen met je kinesitherapeut. Je vindt de programma's later in Training → Wissel → Kinetherapie."
+  const msg = !here ? "" : r.op ? wishOp()
+    : !KINE_ON && r.hurt ? "Heb je pijn of een blessure? Vraag eerst raad aan je arts of kinesitherapeut. Kies hierboven alleen wat geen pijn doet."
     : !typed && !on.length ? (wlReplay ? "Typ iets of tik een voorbeeld aan, of ga verder met Volgende." : wlAsk ? "Typ iets of tik een voorbeeld aan." : "Typ iets of tik een voorbeeld aan. Liever niet? Tik bovenaan op Overslaan.")
     : !on.length ? "Dat herkent FPT nog niet. Tik hierboven aan wat je wil doen."
     : !days.length ? "Kies minstens één dag."
@@ -4764,7 +4781,7 @@ function renderDone(){
   $("wlDoneWeek").innerHTML = wlDayCells("span");
   $("wlDoneList").innerHTML = p.list.map(x => { const s = findScheme(x.id);
     return `<li><i style="background:${TRAIN_KINDS[kindOf(s)][1]}" aria-hidden="true"></i><span>${goals.some(g => g[1].includes(x.k)) ? `<em>${goals.filter(g => g[1].includes(x.k)).map(g => `<span>${esc(g[0])}</span>`).join(" · ")}</em>` : ""}<b>${esc(schemeTitle(s))}</b><small>${esc(x.extra ? `${wlDayNames(x.days)}, na je eerste training` : wlDayNames(x.days))}</small></span></li>`; }).join("");
-  const kine = p.list.some(x => findScheme(x.id).kine);
+  const kine = p.list.some(x => findScheme(x.id).kine) || (!KINE_ON && r.hurt);
   $("wlDoneNote").textContent = kine ? "Geen medisch advies. Straalt de pijn uit, verlies je kracht of gaat het niet over? Ga dan eerst naar je arts of kinesitherapeut."
     : r.race ? "Loop je een wedstrijd? Zet ze bij Doelen: dan maakt FPT een loopschema per week." : "Later wijzig je dit in Training en Planning.";
 }
@@ -5575,6 +5592,7 @@ function wireWm(){
   body.querySelectorAll(".wm-plus").forEach(b => b.onclick = () => { wmPlus = tab + "." + b.dataset.plus; wmTab = tab; renderWeek(); });
   body.querySelectorAll(".wm-row select").forEach(sel => sel.onchange = () => {
     const s = Object.assign({}, m.s), k = tab + "." + sel.dataset.wd;
+    if (kineHid(s[k])) delete s[k + "+"];   // that one was shown as the first
     if (sel.value) s[k] = sel.value; else delete s[k];
     if (!k.endsWith("+") && !sel.value) delete s[k + "+"];
     if (k.endsWith("+")) wmPlus = null;
@@ -7460,7 +7478,8 @@ function showStrava(out, sm, text){
 // Summary: what the app does for you, with a shortcut to each part
 const SUMMARY = [
   ["🏠", "Vandaag: alles voor deze dag", "Je volgende training, je loopje, je week, je doelen en een tip van de dag die past bij je profiel, routine en instellingen.", "Naar Vandaag", "today"],
-  ["🗂️", "Kies een routine of maak er zelf een", "Een kant-en-klare routine of programma, groepsles, sportschema, cardio, kinetherapie in fases of meditatie. Zelf een routine maken kan in drie stappen, met ook je eigen oefeningen.", "Naar de programma's", "plan"],
+  ["🗂️", "Kies een routine of maak er zelf een", KINE_ON ? "Een kant-en-klare routine of programma, groepsles, sportschema, cardio, kinetherapie in fases of meditatie. Zelf een routine maken kan in drie stappen, met ook je eigen oefeningen."
+    : "Een kant-en-klare routine of programma, groepsles, sportschema, cardio of meditatie. Zelf een routine maken kan in drie stappen, met ook je eigen oefeningen.", "Naar de programma's", "plan"],
   ["✅", "Log je sets in een paar seconden", "FPT stelt je volgende gewicht en herhalingen voor. Tik op ✓ en de rusttimer start vanzelf; je kan je sets ook op je horloge afvinken. In Opties zet je opwarmsets, dropsets, supersets, RPE en RIR aan.", "Naar Training", "train"],
   ["🧭", "De juiste oefening, goed uitgevoerd", "Elke oefening heeft een animatie, uitleg en de spiergroepen die je traint. Is het toestel bezet? Dan kies je een gelijkwaardig alternatief.", "Naar de oefeningen", "ex"],
   ["🗓️", "Plan je week", "Kies je trainingsdagen of een vast schema per weekdag, ook in een cyclus van meerdere weken. In de kalender zie je wat je deed en wat komt, met een jaaroverzicht en export naar je agenda.", "Naar Planning", "week"],
@@ -8737,7 +8756,7 @@ function renderCardioStats(){
 // ---------- Picking what a goal is about: like the scheme picker, with categories, subgroups and a search field ----------
 // Categories: general, the exercise categories of "Oefening toevoegen" (ADD_CATS), then cardio.
 const GOAL_CATS = [["gen", "Algemeen"], ["push", ADD_CATS.push], ["pull", ADD_CATS.pull], ["legs", ADD_CATS.legs], ["core", ADD_CATS.core], ["cardio", ADD_CATS.cardio],
-  ["class", ADD_CATS.class], ["mobility", ADD_CATS.mobility], ["yoga", ADD_CATS.yoga], ["kine", ADD_CATS.kine], ["mind", ADD_CATS.mind]];
+  ["class", ADD_CATS.class], ["mobility", ADD_CATS.mobility], ["yoga", ADD_CATS.yoga], ["kine", ADD_CATS.kine], ["mind", ADD_CATS.mind]].filter(c => c[1]);
 const GOAL_SHOWN = 4;   // cards per subgroup before "⋯"
 let gPickOpen = null, gCat = "gen", gMore = new Set();   // gPickOpen null: open as long as nothing is chosen
 const cardioSub = n => /wandel/i.test(n) ? "Wandelen" : /lop|loop/i.test(n) && n !== "Traploper" ? "Lopen" : /zwem/i.test(n) ? "Zwemmen" : /fiets|spinning|air bike/i.test(n) ? "Fietsen" : "Toestellen";
@@ -9546,7 +9565,8 @@ const ASK = {
   newgoal(q){ return { mood: "hi", say: ["Vertel me wat je nu wil bereiken, dan maak ik een nieuwe week voor je. Je logboek blijft."], btns: [["Vertel wat je wil", askAsk("")]] }; },
   wish(q){ return { mood: "hi", say: [`Ik lees: ${q.r.on.map(k => tr(wishLabel(k))).join(", ")}.`, "Zal ik er een nieuwe week voor maken? Je kijkt ze eerst zelf na."], btns: [["Toon mijn nieuwe week", askAsk(q.text)]] }; },
   pain(q){
-    if (q.r.op) return { mood: "", say: ["Na een operatie, breuk of scheur kies je je oefeningen samen met je kinesitherapeut. Je vindt de programma's later in Training → Wissel → Kinetherapie."], btns: [] };
+    if (q.r.op) return { mood: "", say: [wishOp()], btns: [] };
+    if (!KINE_ON) return { mood: "", say: ["Doe geen oefeningen die pijn doen. Vraag raad aan je arts of kinesitherapeut voor je verder traint."], btns: [] };
     const k = q.r.on.filter(isKine)[0], doc = "Geen medisch advies. Straalt de pijn uit, verlies je kracht of gaat het niet over? Ga dan eerst naar je arts of kinesitherapeut.";
     if (!k) return { mood: "", say: ["Doe geen oefeningen die pijn doen. Zeg me waar je pijn hebt, bijvoorbeeld je knie, rug of schouder, dan zoek ik een programma.", doc], btns: [] };
     return { mood: "", say: ["Doe geen oefeningen die pijn doen. Ik heb hiervoor een programma in fases, met doelen per fase.", doc], btns: [[`${schemeTitle(findScheme(k))} openen`, askOpen(k)]] };
@@ -10067,7 +10087,7 @@ const kineItem = t => {
 const KINE_WAS = [["Oefeningen", "Fase 1 (bewegen)", "Fase 1 (vasthouden)", "Fase 1 (vroeg)", "Fase 1 (bruggetjes)"], ["Fase 2 (kracht en sprong)", "Fase 2 (opbouw)", "Fase 2 (kracht en balans)", "Fase 2 (excentrisch)"]];
 // o: { was: old name, op: true = healing time counts (surgery, fracture, rupture), flags }
 // phase: [name, from week, to week, how often, aim, goals, exercises, watch out]
-const kineScheme = (id, reg, name, note, o, phases) => SCHEMES.push(Object.assign({ id, name, note, more: true, kine: true, stay: true, reg, op: !!o.op, flags: o.flags.split(" "),
+const kineScheme = (id, reg, name, note, o, phases) => KINE_ON && SCHEMES.push(Object.assign({ id, name, note, more: true, kine: true, stay: true, reg, op: !!o.op, flags: o.flags.split(" "),
   days: phases.map(([pn, from, to, freq, focus, goals, ex, care], i) => ({ name: `Fase ${i + 1}: ${pn}`, was: KINE_WAS[i] || [], focus: KF[focus], from, to, freq: KQ[freq], goals: goals.split(" "), care, ex: ex.map(kineItem) })) }, o.was ? { was: o.was } : {}));
 
 // ----- foot and ankle -----
@@ -10181,7 +10201,7 @@ kineScheme("kine-neck", "back", "Nekpijn", "Nekpijn en spanning, ook na een whip
   ["bewegen", 0, 2, "day3", "calm", "neck night", ["Neck Rotation|2|10|10", "Chin Tuck|3|10|15", "Upper Trapezius Stretch|2|30s|10", "Scapular Squeeze|3|10|15", "Thoracic Rotation|2|8|15"], "Draag geen halskraag tenzij je arts het vraagt, en wissel vaak van houding."],
   ["kracht", 2, 8, "week3", "load", "screen settle", ["Isometric Neck|3|10|20", "Chin Tuck|3|12|15", "Band Row|3|12|45", "Prone Y-T-W|3|8|30", "Wall Slide|2|10|20"]],
   ["volhouden", 8, null, "week2", "keep", "daily train", ["Dumbbell Shrug|3|12kg|60", "Band Row|3|15|45", "Prone Y-T-W|3|10|30", "Isometric Neck|3|10|20", "Thoracic Extension|2|10|15"]]]);
-SCHEMES.push({ id: "kine-posture", name: "Houding", reg: "back", more: true, kine: true, stay: true, note: "Veel zitten: borst open, bovenrug sterk en heupen los, tegen stijfheid in nek en rug.",
+if (KINE_ON) SCHEMES.push({ id: "kine-posture", name: "Houding", reg: "back", more: true, kine: true, stay: true, note: "Veel zitten: borst open, bovenrug sterk en heupen los, tegen stijfheid in nek en rug.",
   days: [{ name: "Oefeningen", focus: "Dagelijks of om de dag", ex: ["Doorway Pec Stretch|2|30–45s|10", "Thoracic Extension|2|8–10|15", "Prone Y-T-W|2|6–8|30", "Band Row|3|12|45", "Chin Tuck|2|10|15", "Couch Stretch|2|30–45s|10"].map(kineItem) }] });
 
 // ----- shoulder -----
@@ -13957,6 +13977,7 @@ $("newScheme").addEventListener("submit", createScheme);
 $("nsCancel").onclick = nsBack;
 $("pickToggle").onclick = () => setPicker(!pickOpen);
 $("pickSearch").addEventListener("input", () => { orderEditing = false; renderPicker(); });
+if (!KINE_ON) $("ownScheme").title = "Nieuw schema, groepsles of meditatie";
 $("ownScheme").onclick = () => { const cat = pickCat; setPicker(false); openNewScheme(cat); };
 delBtns().forEach(b => b.onclick = deleteScheme);
 $("orderScheme").onclick = () => { orderEditing = !orderEditing; orderCat = pickCat; $("pickSearch").value = ""; renderPicker(); };

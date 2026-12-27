@@ -176,7 +176,7 @@ function deleteScheme(){
 
 let wlAt = 0;
 function wlExamples(){
-  $("wlPhases").innerHTML = findScheme("kine-lowback").days.map((d, i) => `<span${i ? "" : ' class="on"'}>${esc(d.name)}</span>`).join("");
+  if (KINE_ON) $("wlPhases").innerHTML = findScheme("kine-lowback").days.map((d, i) => `<span${i ? "" : ' class="on"'}>${esc(d.name)}</span>`).join("");
   document.querySelectorAll(".wl-ex").forEach(sl => {
     const box = sl.querySelector(".wl-demo"); if (!box) return;
     sl.querySelector(".wl-how").textContent = (NL[box.dataset.ex] || ["", ""])[1];
@@ -247,7 +247,7 @@ function showWelcome(replay, ask){
   $("obGo").hidden = wlReplay;   // the first open ends on the profile: start from there
   $("wlLogo").innerHTML = document.querySelector(".brand .logo").outerHTML;
   $("wlIntro").textContent = wlReplay ? "Dit is de volledige uitleg, met alle functies en planningstools." : "Eén app voor je hele training, in vier tabbladen.";
-  document.querySelectorAll(".wl-slide").forEach(sl => { sl.hidden = wlAsk ? !["kies", "klaar"].includes(sl.dataset.wl) : NATIVE && sl.dataset.wl === "beginscherm"; });
+  document.querySelectorAll(".wl-slide").forEach(sl => { sl.hidden = wlAsk ? !["kies", "klaar"].includes(sl.dataset.wl) : NATIVE && sl.dataset.wl === "beginscherm" || !KINE_ON && sl.dataset.wl === "vbkine"; });
   $("wlFilm").hidden = wlAsk; $("wlSwap").hidden = !wlAsk || !planCount();
   $("wlDots").innerHTML = wlSlides().length > 9 ? "" : wlSlides().map(() => "<i></i>").join("");   // the full tour: no room for dots on a phone, the count on top is enough
   $("welcome").hidden = false;

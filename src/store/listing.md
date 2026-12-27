@@ -36,7 +36,6 @@ PLAN, DOE, MEET EN STUUR BIJ
 VOOR WIE
 • Fitness en kracht: Push / Pull / Legs, Upper / Lower, full body en meer. Voorstel voor gewicht en reps, rusttimer met melding, records en geschat 1RM.
 • Hardlopen: loopschema's en een opbouwplan naar je wedstrijd, van 5 km tot marathon.
-• Herstellen van een blessure: kinesitherapie-oefeningen in fasen.
 • Yoga: van Vinyasa en Hatha tot Yin, met uitleg per houding.
 • Je gezondheid volgen: gewicht en tailleomtrek, en via Health Connect of intervals.icu ook je activiteiten en metingen.
 • Verder: groepslessen, Hyrox, sportschema's en ademhaling.
@@ -47,7 +46,7 @@ UITLEG EN PLANNING
 • Data: sets per spiergroep en hoe je evolueert over weken en maanden.
 
 KOPPELINGEN EN SYNC
-• Health Connect: leest op jouw verzoek gewicht en activiteiten (bv. van Samsung Health).
+• Health Connect: leest op jouw verzoek gewicht en activiteiten (bv. van Samsung Health), en zet je krachttraining erin als je dat aanzet.
 • intervals.icu: haal Garmin-activiteiten, slaap, hartslag en gewicht op.
 • Importeer je geschiedenis uit Hevy, Strong, FitNotes of JEFIT (csv).
 • Back-up als bestand: bewaar of deel een back-up van al je gegevens, en zet hem later terug.
@@ -64,7 +63,7 @@ HANDIG
 • In 14 talen: Nederlands, Engels, Frans, Spaans, Duits, Italiaans, Portugees, Russisch, Chinees, Arabisch, Hindi, Turks, Indonesisch en Japans.
 • Licht en donker thema.
 
-FPT is een hulpmiddel om te trainen en bij te houden, geen medisch hulpmiddel en geen vervanging voor advies van een arts of kinesitherapeut. Twijfel je over je gezondheid of een blessure, praat dan eerst met een zorgverlener.
+FPT is geen medisch hulpmiddel en dient niet om een medische aandoening vast te stellen, te behandelen, te genezen of te voorkomen. Raadpleeg een arts of andere zorgverlener voor medisch advies, een diagnose of een behandeling, en voor je begint te trainen met klachten of een blessure.
 
 Vragen of ideeën? privacy@fptfit.app
 ```
@@ -94,7 +93,6 @@ PLAN, DO, MEASURE AND ADJUST
 WHO IT IS FOR
 • Fitness and strength: Push / Pull / Legs, Upper / Lower, full body and more. Weight and rep suggestions, rest timer with notification, records and estimated 1RM.
 • Running: running programs and a build-up plan for your race, from 5 km to the marathon.
-• Recovering from an injury: physio exercises in phases.
 • Yoga: from Vinyasa and Hatha to Yin, with instructions per pose.
 • Following your health: weight and waist, plus your activities and measurements through Health Connect or intervals.icu.
 • Also: group classes, Hyrox, sport programs and breathing.
@@ -105,7 +103,7 @@ INSTRUCTIONS AND PLANNING
 • Progress: sets per muscle group and how you improve over weeks and months.
 
 LINKS AND SYNC
-• Health Connect: reads your weight and activities when you ask (e.g. from Samsung Health).
+• Health Connect: reads your weight and activities when you ask (e.g. from Samsung Health), and adds your strength workout if you turn that on.
 • intervals.icu: fetch Garmin activities, sleep, heart rate and weight.
 • Import your history from Hevy, Strong, FitNotes or JEFIT (csv).
 • Backup as a file: save or share a backup of all your data and restore it later.
@@ -122,7 +120,7 @@ HANDY
 • In 14 languages: Dutch, English, French, Spanish, German, Italian, Portuguese, Russian, Chinese, Arabic, Hindi, Turkish, Indonesian and Japanese.
 • Light and dark theme.
 
-FPT is a tool for training and tracking, not a medical device and no replacement for advice from a doctor or physiotherapist. If you doubt your health or an injury, talk to a healthcare professional first.
+FPT is not a medical device and does not diagnose, treat, cure, or prevent any medical condition. Consult a doctor or other healthcare professional for medical advice, diagnosis or treatment, and before you start training with symptoms or an injury.
 
 Questions or ideas? privacy@fptfit.app
 ```
@@ -176,14 +174,16 @@ Het IP-adres ziet elke server (GitHub Pages, Supabase) technisch; FPT bewaart of
 
 ## Verklaring voor gezondheidsapps (Beleid → App-inhoud → Gezondheidsapps)
 - Heeft de app gezondheidsfuncties? **Ja.**
-- Kies **Activiteit en fitness** (workouts, oefenroutines, cardio, lichaamsgewicht, hartslag).
-- Niet kiezen: Voeding en gewichtsbeheer (er is geen voedingslogboek), Medische gegevens, Menstruatie, Klinisch onderzoek. Slaap en hartslag komen alleen binnen als de gebruiker intervals.icu koppelt; twijfel je, vink dan ook **Slaapbeheer** aan: een te ruime verklaring kost niets, een te smalle kan een afwijzing geven.
+- Kies **Activiteit en conditie** (workouts, oefenroutines, cardio, lichaamsgewicht, hartslag), **Slaapbeheer** en **Stressbeheersing, ontspanning, mentale scherpte** (meditatie en ademhaling).
+- **Fysiotherapie en revalidatie: niet, zolang de Android-app geen Kinetherapie heeft** (`KINE_ON` in `src/js/core.js`). Google rekent revalidatieprogramma's tot de medische apps, en die vragen een organisatieaccount (met D-U-N-S-nummer, dus een onderneming); het account is nu persoonlijk. Komt die onderneming er: account omzetten, `KINE_ON` weer aan, dit vakje aanvinken, de regel over blessures terug in de beschrijving, en laten nakijken of de Europese regels voor medische hulpmiddelen gelden. Bronnen: support.google.com/googleplay/android-developer/answer/14738291 en /10788890.
+- De zin "geen medisch hulpmiddel … vast te stellen, te behandelen, te genezen of te voorkomen" onderaan de beschrijving is verplicht (answer/16679511): laten staan, ook in vertalingen.
+- Niet kiezen: Voeding en gewichtsbeheer (er is geen voedingslogboek), Menstruatie, alles onder Medisch, onderzoek.
 - **Health Connect: ja**, de Play-app is de native app (`app.fptfit`): zie het blok hieronder.
-- De app is geen medisch hulpmiddel: de beschrijving bevat de disclaimer. Vermijd claims als "geneest", "behandelt" of "diagnose"; de kinesitherapie- en ademhalingsoefeningen blijven algemene oefeningen.
+- De app is geen medisch hulpmiddel: de beschrijving bevat de disclaimer. Vermijd claims als "geneest", "behandelt" of "diagnose"; ademhalingsoefeningen blijven algemene oefeningen.
 
 ## Native app (`native/`, `app.fptfit`): Health Connect en machtigingen
 De native Android-app leest, alleen op verzoek van de gebruiker, via Health Connect: gewicht, trainingen (soort, duur), afstand, actieve calorieën en hartslag (gemiddelde en hoogste per training). Ze schrijft alleen een krachttraining (begin, einde, titel FPT) na Einde training, als de gebruiker dat apart aanzet (`WRITE_EXERCISE`, sinds 1.0.11). Zie `native/README.md` en `src/privacy.html`. Pas aan bij een nieuw recht:
-- **Gezondheidsverklaring → Health Connect-vragen:** ingediend op 2026-12-27 met Gewicht, Training/oefening, Afstand, Actieve calorieën en Hartslag (lezen). Voor `WRITE_EXERCISE` is er geen eigen veld: dat staat in de tekst bij Training. Aangevinkt in stap 1: Activiteit en conditie, Slaapbeheer. Een nieuw health-recht zet de verklaring op "te laat" tot ze opnieuw ingediend is. Doel: *Fitness en welzijn* (trainingen en gewicht in het logboek tonen). Geen reclame, geen doorgifte aan derden, geen verkoop. Privacybeleid benoemt dit al (sectie "Wat FPT bewaart").
+- **Gezondheidsverklaring → Health Connect-vragen:** ingediend op 2026-12-27 met Gewicht, Training/oefening, Afstand, Actieve calorieën en Hartslag (lezen). Voor `WRITE_EXERCISE` is er geen eigen veld: dat staat in de tekst bij Training. Aangevinkt in stap 1: zie hierboven. Een nieuw health-recht zet de verklaring op "te laat" tot ze opnieuw ingediend is. Doel: *Fitness en welzijn* (trainingen en gewicht in het logboek tonen). Geen reclame, geen doorgifte aan derden, geen verkoop. Privacybeleid benoemt dit al (sectie "Wat FPT bewaart").
 - **Gegevensveiligheid:** "Fitnessgegevens" en "Gezondheidsgegevens" staan al op Ja. Zorg dat de doelen kloppen (App-functionaliteit) en dat "Gedeeld: Nee" blijft voor Health Connect-gegevens (Play eist: geen delen met derden, behalve de wettelijke uitzonderingen).
 - **Machtigingen:** `POST_NOTIFICATIONS` en `SCHEDULE_EXACT_ALARM` (rustmelding). Play kan een verklaring voor exacte alarmen vragen: "timer voor training die de gebruiker zelf start".
 - De beschrijving noemt Health Connect al. Back-up als bestand staat erin (werkt via Filesystem + Share); passkeys staan er bewust niet in: die werken (nog) niet in de native app.

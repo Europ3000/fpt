@@ -54,7 +54,7 @@ function wishWeekdays(t, langs){
 function readWish(text){
   const t = normSearch(text).replace(/[’`´]/g, "'").slice(0, 400), near = [...new Set([lang, "en", "nl"])];
   const r = wishRead(t, near);
-  return r.on.length || !t.trim() ? r : wishRead(t, LANGS.map(l => l[0]));
+  return r.on.length || !t.trim() || (!KINE_ON && r.hurt) ? r : wishRead(t, LANGS.map(l => l[0]));
 }
 function wishRead(t, langs){
   const has = row => wishRe(row, langs).test(t), hits = {}, why = {};   // topic (or goal) → where it is first said
@@ -102,6 +102,7 @@ function wishRead(t, langs){
     else if (!sore && [...t.matchAll(wishRe(WISH_DAILY, langs))].some(m => !wishNo(t, m.index, m.index + m[0].length))) n = 7;
   }
   const goals = [...Object.keys(why), ...["fat", "mus"].filter(k => f[k]), ...(hurt && !op ? ["pain"] : [])];
+  if (!KINE_ON) on = on.filter(k => !isKine(k));   // it did count for what suits the rest: gentle cardio, no heavy lifts
   return { on, n, wd, want, f, goals, hurt, op, race: on.includes("run") && (has(WISH_RACE) || /\d\s*(?:km|k)(?![\p{L}])/u.test(t)) };
 }
 // The weekdays FPT proposes: the ones you named, else as many as you asked, else what suits the number of topics.
@@ -118,7 +119,7 @@ function wishDays(on, r){
 }
 // Which strength routine: at home, outside, beside your sport, or by the number of strength days.
 function wishStrength(on, r, days){
-  if (r.f.home || on.some(k => /^kine-/.test(k))) return "home";
+  if (r.f.home || on.some(isKine) || (!KINE_ON && r.hurt)) return "home";
   if (r.f.out) return "outdoor";
   if (r.f.begin) return "prog-beginner";
   if (!r.f.mus && !r.f.fat && days <= 3) for (const [k, id] of [["run", "runfit"], ["bike", "sp-bike"], ["swim", "sp-swim"]]) if (on.includes(k)) return id;
@@ -178,12 +179,15 @@ function wlWishRead(){
   wlPlan = { r, on: r.on.slice(), off: [], days: r.on.length ? wishDays(r.on, r) : [], own: false };
   renderWish();
 }
+const wishOp = () => KINE_ON ? "Na een operatie, breuk of scheur kies je je oefeningen samen met je kinesitherapeut. Je vindt de programma's later in Training → Wissel → Kinetherapie."
+  : "Na een operatie, breuk of scheur kies je je oefeningen samen met je kinesitherapeut.";
 function wlGate(){
   const sl = wlSlides()[wlAt], here = !!sl && sl.dataset.wl === "kies", typed = !!$("wlWish").value.trim(), { r, on, days } = wlPlan;
   $("wlNext").disabled = here && !wlReplay && !wlReady();
   if (here && wlReplay) $("wlNext").textContent = wlReady() ? "Stel mijn week in" : "Volgende";
   const left = here && wlReady() ? wlWeekOf().left : [];
-  const msg = !here ? "" : r.op ? "Na een operatie, breuk of scheur kies je je oefeningen samen met je kinesitherapeut. Je vindt de programma's later in Training → Wissel → Kinetherapie."
+  const msg = !here ? "" : r.op ? wishOp()
+    : !KINE_ON && r.hurt ? "Heb je pijn of een blessure? Vraag eerst raad aan je arts of kinesitherapeut. Kies hierboven alleen wat geen pijn doet."
     : !typed && !on.length ? (wlReplay ? "Typ iets of tik een voorbeeld aan, of ga verder met Volgende." : wlAsk ? "Typ iets of tik een voorbeeld aan." : "Typ iets of tik een voorbeeld aan. Liever niet? Tik bovenaan op Overslaan.")
     : !on.length ? "Dat herkent FPT nog niet. Tik hierboven aan wat je wil doen."
     : !days.length ? "Kies minstens één dag."
@@ -236,7 +240,7 @@ function renderDone(){
   $("wlDoneWeek").innerHTML = wlDayCells("span");
   $("wlDoneList").innerHTML = p.list.map(x => { const s = findScheme(x.id);
     return `<li><i style="background:${TRAIN_KINDS[kindOf(s)][1]}" aria-hidden="true"></i><span>${goals.some(g => g[1].includes(x.k)) ? `<em>${goals.filter(g => g[1].includes(x.k)).map(g => `<span>${esc(g[0])}</span>`).join(" · ")}</em>` : ""}<b>${esc(schemeTitle(s))}</b><small>${esc(x.extra ? `${wlDayNames(x.days)}, na je eerste training` : wlDayNames(x.days))}</small></span></li>`; }).join("");
-  const kine = p.list.some(x => findScheme(x.id).kine);
+  const kine = p.list.some(x => findScheme(x.id).kine) || (!KINE_ON && r.hurt);
   $("wlDoneNote").textContent = kine ? "Geen medisch advies. Straalt de pijn uit, verlies je kracht of gaat het niet over? Ga dan eerst naar je arts of kinesitherapeut."
     : r.race ? "Loop je een wedstrijd? Zet ze bij Doelen: dan maakt FPT een loopschema per week." : "Later wijzig je dit in Training en Planning.";
 }

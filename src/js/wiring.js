@@ -23,6 +23,7 @@ $("newScheme").addEventListener("submit", createScheme);
 $("nsCancel").onclick = nsBack;
 $("pickToggle").onclick = () => setPicker(!pickOpen);
 $("pickSearch").addEventListener("input", () => { orderEditing = false; renderPicker(); });
+if (!KINE_ON) $("ownScheme").title = "Nieuw schema, groepsles of meditatie";
 $("ownScheme").onclick = () => { const cat = pickCat; setPicker(false); openNewScheme(cat); };
 delBtns().forEach(b => b.onclick = deleteScheme);
 $("orderScheme").onclick = () => { orderEditing = !orderEditing; orderCat = pickCat; $("pickSearch").value = ""; renderPicker(); };

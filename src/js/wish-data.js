@@ -104,4 +104,4 @@ const WISH_EX = [
   ["🏠", "Thuis beginnen", "Ik ben beginner en wil thuis kracht trainen zonder materiaal, met wat core."],
   ["🧘", "Soepel en minder stress", "Ik wil soepeler worden met yoga en minder stress door ademhaling."],
   ["🩹", "Lage rugpijn", "Ik heb last van lage rugpijn en wil weer pijnvrij wandelen."],
-];
+].filter(x => KINE_ON || x[0] !== "🩹");

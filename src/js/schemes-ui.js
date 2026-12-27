@@ -177,7 +177,7 @@ function renderAddProg(){
 
 // The exercise list to add from: every exercise in the app, grouped by category and alphabetical per group.
 const ADD_GROUPS = [["push", "Duwen: borst, schouders, triceps"], ["pull", "Trekken: rug, biceps"], ["legs", "Benen en billen"], ["core", "Core"],
-  ["cardio", "Cardio"], ["class", "Groepslessen en wedstrijd"], ["mobility", "Mobiliteit en stretchen"], ["yoga", "Yoga"], ["kine", "Kinetherapie"], ["mind", "Meditatie en ademhaling"]];
+  ["cardio", "Cardio"], ["class", "Groepslessen en wedstrijd"], ["mobility", "Mobiliteit en stretchen"], ["yoga", "Yoga"], ["kine", "Kinetherapie"], ["mind", "Meditatie en ademhaling"]].filter(g => KINE_ON || g[0] !== "kine");
 function exerciseCatalog(){
   const cat = new Map();
   const put = (n, g) => { if (n && !cat.has(n)) cat.set(n, g); };
@@ -204,7 +204,7 @@ function buildAddCatalog(){
 // The exercise picker: a search field (or your own name), the two figures to tap a muscle on, and category chips.
 // Each has its own list you tap to add. The chip starts on the category most of the day's exercises are in.
 // Used twice: Oefeningen aanpassen (`addPicker`, markup in the page) and a new routine (`nsPicker`, markup from `pickerHtml`).
-const ADD_CATS = { push: "Duwen", pull: "Trekken", legs: "Benen", core: "Core", cardio: "Cardio", class: "Les", mobility: "Mobiliteit", yoga: "Yoga", kine: "Kine", mind: "Meditatie" };
+const ADD_CATS = { push: "Duwen", pull: "Trekken", legs: "Benen", core: "Core", cardio: "Cardio", class: "Les", mobility: "Mobiliteit", yoga: "Yoga", ...(KINE_ON ? { kine: "Kine" } : {}), mind: "Meditatie" };
 const ADD_SHOWN = 2, ADD_FOUND = 5;   // rows before "Toon meer": under the figures and the chips, and when you search
 // `pre` = start of the ids; day() = which day it adds to, items() = that day's exercises, first() = category for an empty day.
 const makePicker = (pre, o) => Object.assign({ el: id => $(pre + id), cat: "", at: "", all: false, mus: "", musAll: false, foundAll: "" }, o);
@@ -359,7 +359,7 @@ const noteState = Object.assign(Object.fromEntries(lsGet("ppl.noteSeen", []).map
 let noteForce = null;
 const noteIsOpen = id => noteForce === id || noteState[id] === true;
 const schemeTitle = s => s.name.replace(/^Programma: /, "");
-const catOf = s => s.cls ? "cls" : s.spt ? "spt" : s.crd ? "crd" : s.kine ? "kine" : s.mind ? "mind" : "";
+const catOf = s => s.cls ? "cls" : s.spt ? "spt" : s.crd ? "crd" : s.kine && KINE_ON ? "kine" : s.mind ? "mind" : "";
 function renderSchemes(){
   const cur = scheme();
   $("planName").textContent = schemeTitle(cur);
@@ -433,9 +433,9 @@ function renderPicker(){
   if (!list.length && !rest){ const p = document.createElement("p"); p.className = "note"; p.textContent = "Niets gevonden."; box.appendChild(p); }
 }
 // The four main categories: schemes, group classes, physio and meditation
-const CATS = [["", "Schema"], ["cls", "Groepslessen en wedstrijd"], ["spt", "Sport"], ["crd", "Cardio"], ["kine", "Kinetherapie en blessures"], ["mind", "Meditatie en ademhaling"]];
-const PICK_CATS = [["", "Schema"], ["cls", "Groepslessen"], ["spt", "Sport"], ["crd", "Cardio"], ["kine", "Kinetherapie"], ["mind", "Meditatie"]];
-const inCat = (s, cat) => cat ? !!s[cat] : !s.kine && !s.mind && !s.cls && !s.crd && !s.spt;
+const CATS = [["", "Schema"], ["cls", "Groepslessen en wedstrijd"], ["spt", "Sport"], ["crd", "Cardio"], ["kine", "Kinetherapie en blessures"], ["mind", "Meditatie en ademhaling"]].filter(c => KINE_ON || c[0] !== "kine");
+const PICK_CATS = [["", "Schema"], ["cls", "Groepslessen"], ["spt", "Sport"], ["crd", "Cardio"], ["kine", "Kinetherapie"], ["mind", "Meditatie"]].filter(c => KINE_ON || c[0] !== "kine");
+const inCat = (s, cat) => cat ? !!s[cat] : !(s.kine && KINE_ON) && !s.mind && !s.cls && !s.crd && !s.spt;
 const CLASS_FIRST = ["hyrox", "crossfit", "yoga"];
 function catSchemes(cat){
   const list = orderedSchemes().filter(s => inCat(s, cat));
@@ -482,7 +482,7 @@ const comboHome = () => view.home && view.home !== view.scheme ? findScheme(view
 // With a fixed week schedule a day can hold a second scheme ("w.wd+" in weekMap.s), which comes after the first.
 function wmExtra(iso){
   if (!wmOn() || !wmSlot(iso)) return null;
-  const id = (prefs.weekMap.s || {})[wmWeek(iso) + "." + wdOf(iso) + "+"];
+  const id = wmGet(wmWeek(iso), wdOf(iso) + "+");
   return id ? findScheme(id) : null;
 }
 function afterOf(s, i, iso = today()){

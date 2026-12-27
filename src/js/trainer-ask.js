@@ -342,7 +342,8 @@ const ASK = {
   newgoal(q){ return { mood: "hi", say: ["Vertel me wat je nu wil bereiken, dan maak ik een nieuwe week voor je. Je logboek blijft."], btns: [["Vertel wat je wil", askAsk("")]] }; },
   wish(q){ return { mood: "hi", say: [`Ik lees: ${q.r.on.map(k => tr(wishLabel(k))).join(", ")}.`, "Zal ik er een nieuwe week voor maken? Je kijkt ze eerst zelf na."], btns: [["Toon mijn nieuwe week", askAsk(q.text)]] }; },
   pain(q){
-    if (q.r.op) return { mood: "", say: ["Na een operatie, breuk of scheur kies je je oefeningen samen met je kinesitherapeut. Je vindt de programma's later in Training → Wissel → Kinetherapie."], btns: [] };
+    if (q.r.op) return { mood: "", say: [wishOp()], btns: [] };
+    if (!KINE_ON) return { mood: "", say: ["Doe geen oefeningen die pijn doen. Vraag raad aan je arts of kinesitherapeut voor je verder traint."], btns: [] };
     const k = q.r.on.filter(isKine)[0], doc = "Geen medisch advies. Straalt de pijn uit, verlies je kracht of gaat het niet over? Ga dan eerst naar je arts of kinesitherapeut.";
     if (!k) return { mood: "", say: ["Doe geen oefeningen die pijn doen. Zeg me waar je pijn hebt, bijvoorbeeld je knie, rug of schouder, dan zoek ik een programma.", doc], btns: [] };
     return { mood: "", say: ["Doe geen oefeningen die pijn doen. Ik heb hiervoor een programma in fases, met doelen per fase.", doc], btns: [[`${schemeTitle(findScheme(k))} openen`, askOpen(k)]] };

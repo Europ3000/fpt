@@ -1,7 +1,7 @@
 // ---------- Picking what a goal is about: like the scheme picker, with categories, subgroups and a search field ----------
 // Categories: general, the exercise categories of "Oefening toevoegen" (ADD_CATS), then cardio.
 const GOAL_CATS = [["gen", "Algemeen"], ["push", ADD_CATS.push], ["pull", ADD_CATS.pull], ["legs", ADD_CATS.legs], ["core", ADD_CATS.core], ["cardio", ADD_CATS.cardio],
-  ["class", ADD_CATS.class], ["mobility", ADD_CATS.mobility], ["yoga", ADD_CATS.yoga], ["kine", ADD_CATS.kine], ["mind", ADD_CATS.mind]];
+  ["class", ADD_CATS.class], ["mobility", ADD_CATS.mobility], ["yoga", ADD_CATS.yoga], ["kine", ADD_CATS.kine], ["mind", ADD_CATS.mind]].filter(c => c[1]);
 const GOAL_SHOWN = 4;   // cards per subgroup before "⋯"
 let gPickOpen = null, gCat = "gen", gMore = new Set();   // gPickOpen null: open as long as nothing is chosen
 const cardioSub = n => /wandel/i.test(n) ? "Wandelen" : /lop|loop/i.test(n) && n !== "Traploper" ? "Lopen" : /zwem/i.test(n) ? "Zwemmen" : /fiets|spinning|air bike/i.test(n) ? "Fietsen" : "Toestellen";

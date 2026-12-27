@@ -4,11 +4,11 @@ let calMonth = today().slice(0, 7);   // "2026-10"
 // ---------- Calendar colours: one colour per kind of training, done (filled) and planned (outlined) ----------
 const TRAIN_KINDS = {
   strength: ["Kracht", "#f97316"], cardio: ["Cardio", "#2563eb"], core: ["Core", "#16a34a"], flex: ["Mobiliteit en yoga", "#eab308"],
-  class: ["Groepslessen", "#ec4899"], kine: ["Kinetherapie", "#dc2626"], mind: ["Meditatie", "#8b5cf6"]
+  class: ["Groepslessen", "#ec4899"], ...(KINE_ON ? { kine: ["Kinetherapie", "#dc2626"] } : {}), mind: ["Meditatie", "#8b5cf6"]
 };
 function kindOf(sc){
   if (!sc) return "strength";
-  if (sc.kine) return "kine";
+  if (sc.kine && KINE_ON) return "kine";
   if (sc.mind) return "mind";
   if (sc.crd) return "cardio";
   if (sc.id === "core") return "core";
@@ -36,7 +36,15 @@ function wmWeek(iso){
   const m = prefs.weekMap, k = Math.round((new Date(weekOf(iso) + "T12:00") - new Date(m.start + "T12:00")) / 6048e5);
   return ((k % m.n) + m.n) % m.n;
 }
-const wmGet = (w, wd) => (prefs.weekMap.s || {})[w + "." + wd] || "";
+// A rehab program the Android app does not have counts as rest there (never as the next strength training); what comes after it stays.
+function wmGet(w, wd){
+  const s = prefs.weekMap.s || {}, k = w + "." + wd, v = s[k] || "";
+  if (KINE_ON) return v;
+  const second = k.endsWith("+"), main = second ? s[k.slice(0, -1)] : v, x = second ? v : s[k + "+"];
+  if (!kineHid(main)) return kineHid(v) ? "" : v;
+  const other = !second && x && !kineHid(x) && findScheme(x);
+  return other ? slotOf(other) : "";
+}
 // What is planned on a date: null without a fixed schedule, else the slot ("" = rest).
 const wmSlot = iso => wmOn() ? wmGet(wmWeek(iso), wdOf(iso)) : null;
 function wmParse(v){
@@ -50,7 +58,7 @@ const isPlanDate = iso => { const v = wmSlot(iso); return v === null ? (prefs.pl
 const planCount = () => wmOn() ? WD.filter((_, i) => wmGet(wmWeek(today()), i)).length : (prefs.planDays || []).length;
 // Keep planDays (used for the running plan and the counts) in step with the fixed schedule.
 function wmSync(){
-  const m = prefs.weekMap, days = WD.map((_, i) => i).filter(i => Array.from({ length: m.n }, (_, w) => wmGet(w, i)).some(Boolean));
+  const m = prefs.weekMap, days = WD.map((_, i) => i).filter(i => Array.from({ length: m.n }, (_, w) => (m.s || {})[w + "." + i]).some(Boolean));
   prefs.planDays = days;
   const tot = Object.keys(m.s || {}).filter(k => !k.endsWith("+") && +k.split(".")[0] < m.n && m.s[k]).length;
   if (tot) prefs.daysPerWeek = Math.min(7, Math.max(1, Math.round(tot / m.n)));
