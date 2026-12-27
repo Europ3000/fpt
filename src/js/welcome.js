@@ -36,7 +36,7 @@ const nsLabel = n => tr(NL[n] ? NL[n][0] : n);
 // The wizard: step 0 name + starting point, step 1 the days, step 2 the exercises per day.
 let newKind = "", nsAt = 0, ns = null;
 function openNewScheme(kind){
-  newKind = kind || "";
+  newKind = NS_KINDS[kind] ? kind : "";   // no own kind for Stabiliteit: your own routine goes to Schema
   ns = { name: "", start: "", days: [{ name: NS_KINDS[newKind][3], focus: "", ex: [] }], day: 0 };
   nsAt = 0;
   $("newScheme").querySelector("h2").textContent = NS_KINDS[newKind][0];
@@ -189,7 +189,7 @@ function wlOverview(){
   $("wlOvCats").innerHTML = PICK_CATS.map(([k, label]) => `<button type="button" class="chip" data-c="${k}" aria-pressed="${k === wlOvCat}">${esc(label)}</button>`).join("");
   const more = schemeMore(), all = catSchemes(wlOvCat).filter(s => !(prefs.custom || []).some(c => c.id === s.id)), list = all.slice().sort((a, b) => (b.id === "pp2") - (a.id === "pp2") || more.includes(a.id) - more.includes(b.id));
   const shown = wlOvAll || list.length <= 6 ? list : list.slice(0, 5), rest = list.length - shown.length;
-  $("wlOv").innerHTML = shown.map(s => `<button type="button" class="pick-card" data-id="${esc(s.id)}" aria-pressed="${s.id === wlOvId}"><b>${esc(schemeTitle(s))}</b><small>${s.days.length === 1 ? "1 dag" : `${s.days.length} ${s.kine ? "fases" : "dagen"}`}</small></button>`).join("")
+  $("wlOv").innerHTML = shown.map(s => `<button type="button" class="pick-card" data-id="${esc(s.id)}" aria-pressed="${s.id === wlOvId}"><b>${esc(schemeTitle(s))}</b><small>${s.days.length === 1 ? "1 dag" : `${s.days.length} ${s.kine ? "fases" : s.lv ? "niveaus" : "dagen"}`}</small></button>`).join("")
     + (rest ? `<button type="button" class="pick-card pick-more" aria-label="Nog ${rest} routines tonen">⋯ (${rest})</button>` : "");
   const cur = wlOvId && findScheme(wlOvId);
   $("wlPP").classList.toggle("off", !cur);

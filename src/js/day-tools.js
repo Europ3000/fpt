@@ -40,7 +40,7 @@ const LONG_MIN = 90;
 function exerciseTemplates(){
   if (exerciseTemplates.m) return exerciseTemplates.m;
   const m = new Map(), gym = new Set(), home = new Set();
-  SCHEMES.forEach(sc => { if (sc.cls || sc.kine || sc.mind || sc.program) return; sc.days.forEach(d => d.ex.forEach(e => {
+  SCHEMES.forEach(sc => { if (sc.cls || sc.kine || sc.lv || sc.mind || sc.program) return; sc.days.forEach(d => d.ex.forEach(e => {
     if (!m.has(e[0])) m.set(e[0], e.slice(0, 6));
     (sc.id === "home" ? home : gym).add(e[0]);
   })); });
@@ -53,7 +53,7 @@ const homeGear = n => /^Band /.test(n) ? "band" : /Kettlebell/.test(n) ? "kettle
 const baseName = n => n.replace(/\s*\(.*\)/, "").replace(/^(Assisted|Weighted) /, "");
 function longItems(items){
   const s = scheme();
-  if (s.cls || s.crd || s.kine || s.mind || ["mobility", "yoga"].includes(s.id)) return items;
+  if (s.cls || s.crd || s.kine || s.lv || s.mind || ["mobility", "yoga"].includes(s.id)) return items;
   const strength = items.filter(it => it[5] !== "cardio" && !isStretch(it[0]) && MUSCLES[it[0]]);
   if (strength.length < (isCustom(s) ? 1 : 2)) return items;
   const have = new Set(items.map(it => it[0])), bases = new Set(items.map(it => baseName(it[0]))), groups = new Map();

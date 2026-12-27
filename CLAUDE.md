@@ -228,6 +228,15 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
 - The programs are general rehab practice, not reviewed by a physiotherapist. Old day names are in `KINE_WAS` / `was`.
   Tests: `tests/kine.test.js`.
 
+## Stabiliteit in niveaus (`src/js/levels.js`)
+
+- Android app only (`LV_ON` in `core.js`), in place of Kinetherapie: nine general routines (`stab-…`, `lv: true`) with 2–4 levels, own fitness tests
+  (`LV_TESTS`, stored by key: never rename one) and "Te licht / Goed / Te zwaar". On the website and iOS they only show when already in use (sync).
+- They must stay fitness, not rehab (Google Play, EU rules for medical devices): no injuries, complaints, pain score, healing time or "voorkomt blessures", no
+  typical rehab exercises, and nothing that leads from pain to such a routine. `tests/levels.test.js` checks the words and that link. This lowers the risk; Google decides.
+- State in `prefs.lvl[id] = {level, at, g, feel}` (objects, no arrays). `lvStatus` decides what the card (`#levelCard`, `renderLevels`) offers; the user
+  always taps to change level. `nextDayIndex` returns your level. Texts: `src/i18n/161-niveaus.tsv`.
+
 ## Voorbeeld met gesimuleerde gegevens (`src/js/example.js`)
 
 - Who has logged nothing sees Data filled with twelve made-up weeks (push/pull/legs, stretching, runs, core, bike), and Planning

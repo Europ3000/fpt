@@ -349,8 +349,10 @@ const schemeMore = () => {
   const known = prefs.schemeKnown || SCHEMES_BEFORE_CLASSES;
   return prefs.schemeMore.concat(def.filter(id => !known.includes(id) && !prefs.schemeMore.includes(id)));
 };
+// The routines in levels belong to the Android app; elsewhere you only see one you already use (from the sync).
+const lvShown = s => !s.lv || LV_ON || view.scheme === s.id || Object.values((prefs.weekMap || {}).s || {}).some(v => v === s.id || slotId(v) === s.id);
 function orderedSchemes(){
-  const all = allSchemes(), order = prefs.schemeOrder || [];
+  const all = allSchemes().filter(lvShown), order = prefs.schemeOrder || [];
   const known = order.map(id => all.find(s => s.id === id)).filter(Boolean);
   return known.concat(all.filter(s => !order.includes(s.id)));
 }
@@ -359,12 +361,12 @@ const noteState = Object.assign(Object.fromEntries(lsGet("ppl.noteSeen", []).map
 let noteForce = null;
 const noteIsOpen = id => noteForce === id || noteState[id] === true;
 const schemeTitle = s => s.name.replace(/^Programma: /, "");
-const catOf = s => s.cls ? "cls" : s.spt ? "spt" : s.crd ? "crd" : s.kine && KINE_ON ? "kine" : s.mind ? "mind" : "";
+const catOf = s => s.cls ? "cls" : s.spt ? "spt" : s.crd ? "crd" : s.kine && KINE_ON ? "kine" : s.lv && LV_ON ? "lv" : s.mind ? "mind" : "";
 function renderSchemes(){
   const cur = scheme();
   $("planName").textContent = schemeTitle(cur);
   const focusLines = cur.days.filter(d => d.focus).map(d => `<br><b>${esc(d.name)}</b>: <span>${esc(d.focus)}</span>` + (cur.id === "run" && RUN_KIND[d.name] ? runWhy({ name: d.name, min: d.ex[0][2] }) : "")).join("");
-  $("schemeNote").innerHTML = esc(cur.note) + focusLines + (cur.kine ? `<br><small class="warn-t">${esc(KINE_NOTE)}</small>` : cur.mind ? `<br><small class="warn-t">${esc(MIND_NOTE)}</small>` : "");
+  $("schemeNote").innerHTML = esc(cur.note) + focusLines + (cur.kine ? `<br><small class="warn-t">${esc(KINE_NOTE)}</small>` : cur.lv ? `<br><small class="warn-t">${esc(LV_NOTE)}</small>` : cur.mind ? `<br><small class="warn-t">${esc(MIND_NOTE)}</small>` : "");
   const noteOpen = noteIsOpen(cur.id);
   $("schemeNote").hidden = !noteOpen;
   const ntg = $("noteToggle"); ntg.setAttribute("aria-expanded", noteOpen);
@@ -418,7 +420,7 @@ function renderPicker(){
     b.className = "pick-card"; b.type = "button"; b.dataset.id = s.id;
     b.setAttribute("aria-pressed", s.id === cur.id);
     const name = document.createElement("b"), days = document.createElement("small");
-    name.textContent = schemeTitle(s); days.textContent = kineHas(s) ? (kineState(s) ? `Fase ${kinePhase(s) + 1} van ${s.days.length}` : `${s.days.length} fases`) : s.days.length === 1 ? "1 dag" : `${s.days.length} dagen`;
+    name.textContent = schemeTitle(s); days.textContent = s.lv ? (lvState(s) ? `Niveau ${lvLevel(s) + 1} van ${s.days.length}` : `${s.days.length} niveaus`) : kineHas(s) ? (kineState(s) ? `Fase ${kinePhase(s) + 1} van ${s.days.length}` : `${s.days.length} fases`) : s.days.length === 1 ? "1 dag" : `${s.days.length} dagen`;
     b.append(name, days);
     b.onclick = () => pickScheme(s);
     box.appendChild(b);
@@ -432,10 +434,11 @@ function renderPicker(){
   }
   if (!list.length && !rest){ const p = document.createElement("p"); p.className = "note"; p.textContent = "Niets gevonden."; box.appendChild(p); }
 }
-// The four main categories: schemes, group classes, physio and meditation
-const CATS = [["", "Schema"], ["cls", "Groepslessen en wedstrijd"], ["spt", "Sport"], ["crd", "Cardio"], ["kine", "Kinetherapie en blessures"], ["mind", "Meditatie en ademhaling"]].filter(c => KINE_ON || c[0] !== "kine");
-const PICK_CATS = [["", "Schema"], ["cls", "Groepslessen"], ["spt", "Sport"], ["crd", "Cardio"], ["kine", "Kinetherapie"], ["mind", "Meditatie"]].filter(c => KINE_ON || c[0] !== "kine");
-const inCat = (s, cat) => cat ? !!s[cat] : !(s.kine && KINE_ON) && !s.mind && !s.cls && !s.crd && !s.spt;
+// The main categories: schemes, group classes, sport, cardio, physio (website and iPhone) or stability (Android), and meditation
+const catShown = c => c[0] === "kine" ? KINE_ON : c[0] === "lv" ? LV_ON : true;
+const CATS = [["", "Schema"], ["cls", "Groepslessen en wedstrijd"], ["spt", "Sport"], ["crd", "Cardio"], ["kine", "Kinetherapie en blessures"], ["lv", "Mobiliteit en stabiliteit"], ["mind", "Meditatie en ademhaling"]].filter(catShown);
+const PICK_CATS = [["", "Schema"], ["cls", "Groepslessen"], ["spt", "Sport"], ["crd", "Cardio"], ["kine", "Kinetherapie"], ["lv", "Stabiliteit"], ["mind", "Meditatie"]].filter(catShown);
+const inCat = (s, cat) => cat ? !!s[cat] : !(s.kine && KINE_ON) && !(s.lv && LV_ON) && !s.mind && !s.cls && !s.crd && !s.spt;
 const CLASS_FIRST = ["hyrox", "crossfit", "yoga"];
 function catSchemes(cat){
   const list = orderedSchemes().filter(s => inCat(s, cat));
@@ -476,7 +479,7 @@ function renderSchemeOrder(){
 // Combining schemes: after a day of one scheme an add-on can follow (e.g. Core after Push).
 // When the add-on is done you go back to the scheme you came from, at its next day (Pull), unless you choose to stay.
 const ADDON_IDS = ["core", "mobility", "yoga"];
-const isAddon = s => ADDON_IDS.includes(s.id) || !!s.kine || !!s.mind || !!s.crd;
+const isAddon = s => ADDON_IDS.includes(s.id) || !!s.kine || !!s.lv || !!s.mind || !!s.crd;
 const findScheme = id => allSchemes().find(x => x.id === id) || null;
 const comboHome = () => view.home && view.home !== view.scheme ? findScheme(view.home) : null;
 // With a fixed week schedule a day can hold a second scheme ("w.wd+" in weekMap.s), which comes after the first.
@@ -518,7 +521,7 @@ const inScheme = (s, l) => l.startsWith(s.name + " · ") || (!!s.was && l.starts
 const dayLabelIs = (s, day, l) => [s.name, s.was].some(n => n && (l === n + " · " + day.name || (day.was || []).some(w => l === n + " · " + w)));
 // Which day of this scheme comes next: the one after the day you trained last (or today's, if you trained today).
 function nextDayIndex(s){
-  const kp = kinePhase(s);   // a rehab program stays on the phase you are in
+  const kp = s.lv ? lvLevel(s) : kinePhase(s);   // a rehab program stays on the phase you are in, a routine in levels on your level
   if (kp >= 0) return { idx: kp, last: s.days[kp].name, date: Object.keys(log).filter(d => log[d].days.some(l => inScheme(s, l))).sort().pop() || "" };
   for (const d of Object.keys(log).sort().reverse()){
     const labels = log[d].days.filter(l => inScheme(s, l));
@@ -546,6 +549,7 @@ function renderDays(){
   const on = box.children[view.day];   // keep the chosen day in view when there are many
   if (on && box.scrollWidth > box.clientWidth) box.scrollLeft = on.offsetLeft - box.offsetLeft - (box.clientWidth - on.offsetWidth) / 2;
   renderKine();
+  renderLevels();
   renderCombo();
 }
 

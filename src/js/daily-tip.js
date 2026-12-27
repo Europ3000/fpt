@@ -14,7 +14,7 @@ const TIP_SCHEME = { run: "run", runfit: "run", bike: "bike", "sp-bike": "bike",
 let tipState = lsGet(LS_TIP, null) || {};
 
 // The kind of a scheme, for tips about it ("" = a strength scheme).
-const schemeKind = s => s.kine ? "kine" : TIP_SCHEME[s.id] || (s.mind ? "mind" : s.cls ? "class" : s.spt || s.id.startsWith("sp-") ? "sport" : s.crd ? "cardio" : "");
+const schemeKind = s => s.kine ? "kine" : s.lv ? "flex" : TIP_SCHEME[s.id] || (s.mind ? "mind" : s.cls ? "class" : s.spt || s.id.startsWith("sp-") ? "sport" : s.crd ? "cardio" : "");
 // Under 18, by your age or by the youth scheme while your age is unknown: no diet, supplement or heavy-training advice.
 const tipMinor = (s, age) => age > 0 ? age < 18 : !!s.youth;
 // Texts in the general and personal tips that only fit some settings or schemes.

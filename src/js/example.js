@@ -62,7 +62,7 @@ function examplePrefs(){
   for (let i = 78; i >= 0; i -= 3) body[addDays(t, -i)] = Math.round((82 - (78 - i) * .04 + Math.sin(i) * .35) * 10) / 10;
   [[63, 90], [35, 88], [4, 86]].forEach(([i, cm]) => { waist[addDays(t, -i)] = cm; });
   return Object.assign(JSON.parse(JSON.stringify(prefs)), {
-    notes: {}, body, waist, well: {}, dev: {}, custom: [], chal: {}, after: {}, varyBy: {}, kine: {}, events: {}, own: {}, progStart: {}, links: {},
+    notes: {}, body, waist, well: {}, dev: {}, custom: [], chal: {}, after: {}, varyBy: {}, kine: {}, lvl: {}, events: {}, own: {}, progStart: {}, links: {},
     deloadStart: "", deloadSnooze: addDays(t, 30), trainGoal: "muscle", daysPerWeek: 6, planDays: [0, 1, 2, 3, 4, 6],
     weekMap: { n: 1, start: first, s: { "0.0": "ppl:n", "0.1": "run:0", "0.2": "ppl:n", "0.3": "core:n", "0.4": "ppl:n", "0.4+": "mobility", "0.6": "run:2" } },
     profile: { birth: "1990-05-14", height: 178 }, sex: prefs.sex || "man", trainer: { on: "str,run", at: first },

@@ -175,7 +175,7 @@ function renderFood(){
     : ["Eet 1–3 uur voor je training een maaltijd met koolhydraten en eiwit.",
       "Drink genoeg: al 2% vochtverlies kost merkbaar kracht."];
   const tips = buildTips().food.slice(1).concat(extra);
-  const main = scheme(), addon = ADDON_IDS.includes(main.id) || main.cls || main.crd || main.kine || main.mind;
+  const main = scheme(), addon = ADDON_IDS.includes(main.id) || main.cls || main.crd || main.kine || main.lv || main.mind;
   const btns = [];
   if (losing && goal !== "fat") btns.push(`<button class="ghost" type="button" data-fd="goal-fat">Trainingsdoel op Vetverlies</button>`);
   if (gaining && goal !== "muscle") btns.push(`<button class="ghost" type="button" data-fd="goal-muscle">Trainingsdoel op Spieropbouw</button>`);

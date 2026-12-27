@@ -12,7 +12,7 @@ function kindOf(sc){
   if (sc.mind) return "mind";
   if (sc.crd) return "cardio";
   if (sc.id === "core") return "core";
-  if (sc.id === "mobility" || sc.id === "yoga") return "flex";
+  if (sc.id === "mobility" || sc.id === "yoga" || sc.lv) return "flex";
   if (sc.cls) return "class";
   return "strength";
 }
