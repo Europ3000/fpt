@@ -133,7 +133,7 @@ Andere talen: laat Play Console vertalen of plak de Engelse tekst (de app zelf k
 
 # Gegevensveiligheid (Data safety): antwoorden
 
-Afgeleid uit wat de app echt doet (`src/privacy.html`, `supabase/schema.sql`, `supabase/functions/*`, `prefs.links.*`). Zonder account blijft alles op het toestel (dat is in Play-termen niet "verzameld"); met account gaat het naar Supabase (EU). Er zit geen reclame-, statistiek- of crash-SDK in, geen cookies van derden, en lettertypen en bestanden komen van fptfit.app zelf.
+Afgeleid uit wat de app echt doet (`src/privacy.html`, `supabase/schema.sql`, `supabase/functions/*`, `prefs.links.*`). Zonder account blijft alles op het toestel (dat is in Play-termen niet "verzameld"); met account gaat het naar Supabase (EU). Er zit geen reclame-, statistiek- of crash-SDK in (FPT telt zelf anoniem het gebruik, `src/js/usage.js`; uit te zetten), geen cookies van derden, en lettertypen en bestanden komen van fptfit.app zelf.
 
 ## Vragen vooraf
 | Vraag | Antwoord |
@@ -154,6 +154,7 @@ Afgeleid uit wat de app echt doet (`src/privacy.html`, `supabase/schema.sql`, `s
 | Gezondheid en fitness → **Fitnessgegevens** (trainingen, sets, records, cardio, Strava-activiteiten, stappen) | Ja | Zie opmerking | Optioneel | App-functionaliteit |
 | Gezondheid en fitness → **Gezondheidsgegevens** (lichaamsgewicht, tailleomtrek, lengte; via intervals.icu ook slaap, hartslag, hartslagvariatie, ademhaling, bloeddruk) | Ja | Nee | Optioneel | App-functionaliteit |
 | App-activiteit → **Overige door gebruikers gegenereerde content** (notities, eigen schema's, doelen) | Ja | Nee | Optioneel | App-functionaliteit |
+| App-activiteit → **App-interacties** (anonieme tellingen: welke onderdelen gebruikt worden; geen ID, niet aan een account gekoppeld) | Ja | Nee | Optioneel (uit te zetten) | Analyse |
 | Locatie, contacten, foto's/video's, audio, bestanden, agenda, berichten, financiële gegevens, surfgedrag, app-prestaties (crashlogs, diagnose), apparaat- of andere ID's | **Nee** | – | – | – |
 
 Over crashlogs: FPT houdt foutmeldingen alleen op het toestel bij. Ze gaan enkel weg als de gebruiker zelf bij Instellingen → Probleem melden een mail opstelt en verstuurt met zijn eigen mailapp; de app verstuurt zelf niets. Daarom blijft het antwoord **Nee**.

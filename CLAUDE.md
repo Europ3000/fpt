@@ -222,6 +222,15 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
 - The programs are general rehab practice, not reviewed by a physiotherapist. Old day names are in `KINE_WAS` / `was`.
   Tests: `tests/kine.test.js`.
 
+## Voorbeeld met gesimuleerde gegevens (`src/js/example.js`)
+
+- Who has logged nothing sees Data filled with twelve made-up weeks (push/pull/legs, stretching, runs, core, bike), and Planning
+  too when they have no week plan or goal yet. A bar on top and a tag at the bottom say it is simulated; "Toon mijn eigen gegevens" turns
+  it off (`fpt.example`). It ends by itself at the first logged set.
+- Nothing is kept: `withExample` swaps the sample in only while something is drawn (the render functions are wrapped at the end of the
+  file) and restores state and storage at once. Clicks that would change something are held back (`EX_VIEW` lists what stays). A new
+  render function of Data or Planning goes in that wrap list; a new view-only control in `EX_VIEW`. Tests: `tests/example.test.js`.
+
 ## Instellingen
 
 - Three folding blocks (`<details class="fold">`, `FOLDS` in `friends.js`, `prefs.folds`): Taal en profiel, Weergave (with Eenheden:
@@ -386,6 +395,19 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
   (writes the table to `src/i18n/i18n-data.js`, generated: do not edit it by hand), then `python src/build.py`.
 - `python src/tools/extract_strings.py src/training-log.html out.txt` lists every text run in the app (page and js/),
   to find new strings that still need a line in a `.tsv` file.
+
+## Gebruikscijfers (`src/js/usage.js`, `supabase/usage.sql`)
+
+- Own anonymous counter, no third party: a device sends names (`open`, `tab-stats`, `mod-run`, `set`…) to the RPC `fpt_count`; the table
+  `fpt_usage` only holds (day, name, platform, n). No ID, nothing from the log. A name is sent once a day per device, so a count is "devices that
+  did this that day"; `week`/`month`/`new`/`install`/`age-*`/`lang-*` give weekly and monthly users, new ones and whether they stay.
+- Only on fptfit.app and in the native apps (never localhost or `#welkom`). Off per device: Instellingen → Account en gegevens → Gebruik
+  meetellen (`fpt.useOff`). What could not be sent waits in `fpt.use`.
+- A new part to count: a row in `USE_CLICKS` (taps; only trusted ones, not inside the tour) or a `useWrap` line. Names match `[a-z0-9-]{1,32}`.
+  Health matters (rehab, pain) are not counted on purpose.
+- Read them in the Supabase SQL Editor: `stats_dagen`, `stats_functies`, `stats_maanden`, `stats_weken`. Run `usage.sql` once first (and after a
+  change). Store downloads: Play Console → Statistieken. Keep `privacy.html` and the Data safety answers (`store/listing.md`) in line.
+  Tests: `tests/usage.test.js`.
 
 ## Voorbeeld bij een gedeelde link
 

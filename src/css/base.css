@@ -204,6 +204,10 @@ button.mb.open span{font-weight:700;text-decoration:none}
 .log-empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:16px}
 .log-list{display:flex;flex-direction:column;gap:12px}
 .log-list{gap:0}
+.example-bar{background:var(--card);border:2px dashed var(--teal);border-radius:14px;padding:14px 16px}
+.example-bar .ex-on,.example-bar .ex-off{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.example-bar[hidden],.example-bar [hidden],.example-tag[hidden]{display:none}
+.example-tag{position:sticky;bottom:calc(var(--tabbar,0px) + 10px + env(safe-area-inset-bottom,0px));z-index:4;align-self:center;margin:0;padding:6px 14px;border-radius:99px;background:var(--ink);color:var(--paper);font-size:.8rem;font-weight:700;pointer-events:none}
 .session{border-top:1px solid var(--line)}
 .log-month{border-top:1.5px solid var(--line)}
 .log-month:first-child{border-top:0}

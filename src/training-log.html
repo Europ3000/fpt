@@ -136,6 +136,8 @@
         <div class="set-row" id="acctDelRow" hidden><span>Account en gegevens erin</span><button class="ghost danger-btn" type="button" id="acctDel">Account verwijderen</button></div>
         <div class="set-row"><span>Probleem melden</span><button class="ghost" type="button" id="errMail">Mail sturen</button></div>
         <p class="note" id="errNote">Je mailapp opent met je toestel, je app-versie en de laatste foutmeldingen al ingevuld. Je leest alles na voor je verstuurt.</p>
+        <div class="set-row" id="useRow" hidden><span>Gebruik meetellen</span><div class="seg" id="segUse"><button type="button" data-v="off">Uit</button><button type="button" data-v="on">Aan</button></div></div>
+        <p class="note" id="useNote" hidden>FPT telt anoniem hoeveel toestellen de app en haar onderdelen gebruiken, om ze beter te maken. Niets uit je logboek, geen naam, account of toestel-ID.</p>
         <p class="note" id="privacyNote" hidden><a href="privacy.html" target="_blank" rel="noopener">Privacybeleid</a> · wat FPT bewaart, waar, en hoe je alles verwijdert.</p>
         <p class="note" id="termsNote" hidden><a href="terms.html" target="_blank" rel="noopener">Gebruiksvoorwaarden</a> · regels voor gebruik, sport- en blessurerisico, abonnement en opzeggen.</p>
       </div>
@@ -173,6 +175,10 @@
   <section class="today" id="todayView" hidden></section>
 
   <section class="log" id="statsView" hidden>
+    <div class="example-bar" id="exBarStats" hidden>
+      <div class="ex-on"><b>Voorbeeld met gesimuleerde gegevens</b><p class="note">Zo kan het eruitzien na een paar weken kracht, lopen en stretchen. Dit zijn niet jouw gegevens en er wordt niets van bewaard.</p><button class="ghost" type="button">Toon mijn eigen gegevens</button></div>
+      <div class="ex-off"><button class="ghost" type="button">Bekijk een voorbeeld met gesimuleerde gegevens</button></div>
+    </div>
     <p class="log-empty" id="statsEmpty">Nog geen trainingen. Ga naar Training, controleer gewicht en reps en tik op ‘Set opslaan’. Je grafieken en je trainingsoverzicht verschijnen dan hier.</p>
     <div class="log" id="statsBody">
       <section class="panel mod" data-mod="muscles">
@@ -369,9 +375,14 @@
       <button class="ghost wide mod-more" type="button" id="modMore" aria-expanded="false" hidden>Meer blokken tonen</button>
       <p class="note mod-hint">Tik op een titel om een blok in of uit te klappen. Met de pijltjes naast de titel verander je de volgorde.</p>
     </div>
+    <p class="example-tag" id="exTagStats" hidden>Gesimuleerde gegevens</p>
   </section>
 
   <section class="log" id="planView" hidden>
+    <div class="example-bar" id="exBarPlan" hidden>
+      <div class="ex-on"><b>Voorbeeld met gesimuleerde gegevens</b><p class="note">Zo kan het eruitzien na een paar weken kracht, lopen en stretchen. Dit zijn niet jouw gegevens en er wordt niets van bewaard.</p><button class="ghost" type="button">Toon mijn eigen gegevens</button></div>
+      <div class="ex-off"><button class="ghost" type="button">Bekijk een voorbeeld met gesimuleerde gegevens</button></div>
+    </div>
     <div class="log" id="planBody">
       <section class="panel mod" data-mod="trainer">
         <div class="mod-head">
@@ -461,6 +472,7 @@
         </div>
       </section>
     </div>
+    <p class="example-tag" id="exTagPlan" hidden>Gesimuleerde gegevens</p>
   </section>
 
   <div class="train" id="trainView">
@@ -835,4 +847,6 @@
 <script src="js/intervals.js"></script>
 <script src="js/links.js"></script>
 <script src="js/health.js"></script>
+<script src="js/usage.js"></script>
+<script src="js/example.js"></script>
 <script src="js/startup.js"></script>

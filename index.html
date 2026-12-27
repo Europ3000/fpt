@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6rbJRIdP2mVltgNyveaH9rfsbE2I86g3iCZP5TZXldI=' 'sha256-vNmgJqMaA9vN0cB2RycCk4GuIJ3aQyGY63M6Oi6WJtk=' 'sha256-ubgIMoj4YFDP+/Yh/+fIqRkZ1JX4TB9UmLgUg8FQNjo='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6rbJRIdP2mVltgNyveaH9rfsbE2I86g3iCZP5TZXldI=' 'sha256-wFDbZrPesa9YXbrYwPaJbmJGHhWMWLSDJMXAeT0p8b4=' 'sha256-wX7sSgXe1nI0bmjF0VQyP5CjpKsdV/TsfWwkXAXQFqc='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -28,12 +28,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=a579f8f9b9">
+<link rel="preload" as="script" href="app.js?v=5f9366b6ec">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi", "tr", "id", "ja"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=7f56656205", "fr": "i18n/fr.js?v=83b6523c27", "es": "i18n/es.js?v=f63ceb4e14", "de": "i18n/de.js?v=395d42d2f1", "it": "i18n/it.js?v=68d8fa77d8", "pt": "i18n/pt.js?v=23d266a15e", "ru": "i18n/ru.js?v=1f5fa692e8", "zh": "i18n/zh.js?v=c83cde72dd", "ar": "i18n/ar.js?v=4cbe89357b", "hi": "i18n/hi.js?v=778276ba0f", "tr": "i18n/tr.js?v=a8de2ba93d", "id": "i18n/id.js?v=ccee357497", "ja": "i18n/ja.js?v=815b253a26"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=99dfb93796", "fr": "i18n/fr.js?v=cc3ab5e81e", "es": "i18n/es.js?v=7c1d2c2d44", "de": "i18n/de.js?v=0b3653ef02", "it": "i18n/it.js?v=1029a34ddd", "pt": "i18n/pt.js?v=6d62e968b4", "ru": "i18n/ru.js?v=dd911c6f5e", "zh": "i18n/zh.js?v=212d051f87", "ar": "i18n/ar.js?v=844733e451", "hi": "i18n/hi.js?v=5e507fd074", "tr": "i18n/tr.js?v=22032e95d0", "id": "i18n/id.js?v=8ad96509d0", "ja": "i18n/ja.js?v=00dac0f4d0"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -276,6 +276,10 @@ button.mb.open span{font-weight:700;text-decoration:none}
 .log-empty{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:16px}
 .log-list{display:flex;flex-direction:column;gap:12px}
 .log-list{gap:0}
+.example-bar{background:var(--card);border:2px dashed var(--teal);border-radius:14px;padding:14px 16px}
+.example-bar .ex-on,.example-bar .ex-off{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.example-bar[hidden],.example-bar [hidden],.example-tag[hidden]{display:none}
+.example-tag{position:sticky;bottom:calc(var(--tabbar,0px) + 10px + env(safe-area-inset-bottom,0px));z-index:4;align-self:center;margin:0;padding:6px 14px;border-radius:99px;background:var(--ink);color:var(--paper);font-size:.8rem;font-weight:700;pointer-events:none}
 .session{border-top:1px solid var(--line)}
 .log-month{border-top:1.5px solid var(--line)}
 .log-month:first-child{border-top:0}
@@ -2386,6 +2390,8 @@ h1,h2,h3{overflow-wrap:anywhere}
         <div class="set-row" id="acctDelRow" hidden><span>Account en gegevens erin</span><button class="ghost danger-btn" type="button" id="acctDel">Account verwijderen</button></div>
         <div class="set-row"><span>Probleem melden</span><button class="ghost" type="button" id="errMail">Mail sturen</button></div>
         <p class="note" id="errNote">Je mailapp opent met je toestel, je app-versie en de laatste foutmeldingen al ingevuld. Je leest alles na voor je verstuurt.</p>
+        <div class="set-row" id="useRow" hidden><span>Gebruik meetellen</span><div class="seg" id="segUse"><button type="button" data-v="off">Uit</button><button type="button" data-v="on">Aan</button></div></div>
+        <p class="note" id="useNote" hidden>FPT telt anoniem hoeveel toestellen de app en haar onderdelen gebruiken, om ze beter te maken. Niets uit je logboek, geen naam, account of toestel-ID.</p>
         <p class="note" id="privacyNote" hidden><a href="privacy.html" target="_blank" rel="noopener">Privacybeleid</a> · wat FPT bewaart, waar, en hoe je alles verwijdert.</p>
         <p class="note" id="termsNote" hidden><a href="terms.html" target="_blank" rel="noopener">Gebruiksvoorwaarden</a> · regels voor gebruik, sport- en blessurerisico, abonnement en opzeggen.</p>
       </div>
@@ -2423,6 +2429,10 @@ h1,h2,h3{overflow-wrap:anywhere}
   <section class="today" id="todayView" hidden></section>
 
   <section class="log" id="statsView" hidden>
+    <div class="example-bar" id="exBarStats" hidden>
+      <div class="ex-on"><b>Voorbeeld met gesimuleerde gegevens</b><p class="note">Zo kan het eruitzien na een paar weken kracht, lopen en stretchen. Dit zijn niet jouw gegevens en er wordt niets van bewaard.</p><button class="ghost" type="button">Toon mijn eigen gegevens</button></div>
+      <div class="ex-off"><button class="ghost" type="button">Bekijk een voorbeeld met gesimuleerde gegevens</button></div>
+    </div>
     <p class="log-empty" id="statsEmpty">Nog geen trainingen. Ga naar Training, controleer gewicht en reps en tik op ‘Set opslaan’. Je grafieken en je trainingsoverzicht verschijnen dan hier.</p>
     <div class="log" id="statsBody">
       <section class="panel mod" data-mod="muscles">
@@ -2619,9 +2629,14 @@ h1,h2,h3{overflow-wrap:anywhere}
       <button class="ghost wide mod-more" type="button" id="modMore" aria-expanded="false" hidden>Meer blokken tonen</button>
       <p class="note mod-hint">Tik op een titel om een blok in of uit te klappen. Met de pijltjes naast de titel verander je de volgorde.</p>
     </div>
+    <p class="example-tag" id="exTagStats" hidden>Gesimuleerde gegevens</p>
   </section>
 
   <section class="log" id="planView" hidden>
+    <div class="example-bar" id="exBarPlan" hidden>
+      <div class="ex-on"><b>Voorbeeld met gesimuleerde gegevens</b><p class="note">Zo kan het eruitzien na een paar weken kracht, lopen en stretchen. Dit zijn niet jouw gegevens en er wordt niets van bewaard.</p><button class="ghost" type="button">Toon mijn eigen gegevens</button></div>
+      <div class="ex-off"><button class="ghost" type="button">Bekijk een voorbeeld met gesimuleerde gegevens</button></div>
+    </div>
     <div class="log" id="planBody">
       <section class="panel mod" data-mod="trainer">
         <div class="mod-head">
@@ -2711,6 +2726,7 @@ h1,h2,h3{overflow-wrap:anywhere}
         </div>
       </section>
     </div>
+    <p class="example-tag" id="exTagPlan" hidden>Gesimuleerde gegevens</p>
   </section>
 
   <div class="train" id="trainView">
@@ -3002,6 +3018,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=a579f8f9b9"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=5f9366b6ec"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

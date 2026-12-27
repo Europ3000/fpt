@@ -184,6 +184,7 @@ function renderStats(){
   if (!dates.length){
     $("bodyMap").innerHTML = bodyMapSvg({}); wireBodyMap({});
     $("musBars").innerHTML = `<p class="note">Nog geen sets in de laatste 7 dagen. Na je eerste training kleurt de kaart.</p>`;
+    ["foodBody", "kcalWeeks", "kcalNote"].forEach(id => { $(id).innerHTML = ""; });   // no example left behind (example.js)
     renderCalendar(); renderBodyWeight(); renderGoals(); renderProfile(); renderAdvice();
     return;
   }
