@@ -14,14 +14,14 @@ Alles hieronder is bedoeld om in Play Console te plakken. Tekenlimieten (titel 3
 
 ## Nederlands (standaardtaal)
 
-**Titel (27 tekens)**
+**Titel (29 tekens)**
 ```
-FPT: Je trainingsbegeleider
+FPT: Gym- & workoutbegeleider
 ```
 
 **Korte beschrijving (≤ 80 tekens)**
 ```
-Je trainingsbegeleider van begin tot einde: plannen, trainen en bijsturen.
+Je gym-, workout- en trainingsbegeleider van begin tot einde.
 ```
 
 **Volledige beschrijving**
@@ -71,12 +71,12 @@ Vragen of ideeën? privacy@fptfit.app
 
 **Title (28 characters)**
 ```
-FPT: Your Training Companion
+FPT: Gym & Workout Companion
 ```
 
 **Short description (≤ 80 characters)**
 ```
-Your training companion from start to finish: plan, train, track and adjust.
+Your gym, workout and training companion from start to finish.
 ```
 
 **Full description**
