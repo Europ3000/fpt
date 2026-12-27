@@ -909,13 +909,15 @@ async function storyPhoto(style, fmt, d, A, at = STORY_DUR){
   storyFrame(c.getContext("2d"), fmt, style, at, d, A);
   return new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error("png")), "image/png"));
 }
+// In the app "saving" is the phone's share sheet: you already picked where it goes, so no "saved, now open …" after it.
+async function saveShare(file, okMsg){ if (await saveFile(file.name, file) && !NATIVE) toast(okMsg); }
 // Phone share sheet when it can take the file, otherwise save it.
 async function shareOrSave(file, okMsg){
   if (navigator.canShare && navigator.canShare({ files: [file] })){
     try { await navigator.share({ files: [file], text: "#FitnessProgressTracker" }); return; }
     catch (e) { if (e && e.name === "AbortError") return; }
   }
-  if (await saveFile(file.name, file)) toast(okMsg);
+  await saveShare(file, okMsg);
 }
 const FMT_NOTE = { story: "Vult het hele scherm in je Instagram-verhaal of op TikTok.", post: "Past zonder bijsnijden in je Instagram-feed. Ook handig als foto bij je Strava-activiteit." };
 async function shareStory(out, sm){
@@ -982,7 +984,7 @@ async function shareStory(out, sm){
     doneRow.hidden = false;
     const v = video, file = () => new File([v.blob], name(v.ext), { type: v.type });
     doneRow.querySelector('[data-v="share"]').onclick = () => shareOrSave(file(), "Video bewaard. Open Instagram of TikTok om ze te delen.");
-    doneRow.querySelector('[data-v="save"]').onclick = async () => { if (await saveFile(file().name, v.blob)) toast("Video bewaard. Open Instagram of TikTok om ze te delen."); };
+    doneRow.querySelector('[data-v="save"]').onclick = () => saveShare(file(), "Video bewaard. Open Instagram of TikTok om ze te delen.");
   };
   out.querySelector('[data-mk="img"]').onclick = async () => {
     let blob; try { blob = await storyPhoto(style, fmt, d, A); } catch { toast("Afbeelding maken lukte niet."); return; }

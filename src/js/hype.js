@@ -205,7 +205,7 @@ async function openYear(y){
     status.textContent = v.ext === "mp4" ? "Je video is klaar." : "Je video is klaar (.webm). Instagram aanvaardt die niet altijd; lukt het niet, deel dan de foto.";
     done.innerHTML = `<button class="save" type="button" data-v="share">Video delen</button><button class="share-btn" type="button" data-v="save">Video bewaren</button>`; done.hidden = false;
     done.querySelector('[data-v="share"]').onclick = () => shareOrSave(file(v), "Video bewaard. Open Instagram of TikTok om ze te delen.");
-    done.querySelector('[data-v="save"]').onclick = async () => { if (await saveFile(file(v).name, v.blob)) toast("Video bewaard. Open Instagram of TikTok om ze te delen."); };
+    done.querySelector('[data-v="save"]').onclick = () => saveShare(file(v), "Video bewaard. Open Instagram of TikTok om ze te delen.");
   };
   body.querySelector('[data-yr="img"]').onclick = async () => {
     let blob; try { blob = await storyPhoto(film, "story", null, A, film.dur); } catch { toast("Afbeelding maken lukte niet."); return; }
