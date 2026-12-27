@@ -1940,7 +1940,10 @@ let focusOn = lsGet("ppl.focus", true), focusKey = null;
 function applyFocus(){
   const cards = [...document.querySelectorAll("#exercises .ex")], on = focusOn && !editing && cards.length > 0;
   document.body.classList.toggle("focus", on);
-  document.body.classList.toggle("working", on && inWorkout());   // before the first set you still pick scheme and day
+  // From "Start training" or your first set until "Einde training" the header is small (css: body.working).
+  const small = !editing && cards.length > 0 && (sessionOn || inWorkout()), was = document.body.classList.contains("working");
+  document.body.classList.toggle("working", small);
+  if (was && !small) fitTabs();   // the full app name is back: fit it again
   $("focusBar").hidden = !on;
   $("focusLabel").textContent = focusOn ? "Alles tonen" : "Eén oefening per keer";
   $("trainStart").hidden = editing || !cards.length || sessionOn || inWorkout();
@@ -5238,7 +5241,7 @@ function fitTabs(){
   });
   tabs.forEach(b => { b.style.fontSize = min + "px"; });
   // the app name stays on two lines, also on narrow phones
-  const h = document.querySelector(".brand h1"); if (!h) return;
+  const h = document.querySelector(".brand h1"); if (!h || !h.offsetParent) return;   // hidden in the small header: keep its size
   h.style.fontSize = ""; let fs = parseFloat(getComputedStyle(h).fontSize), k = 0;
   const lines = () => h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight);
   while (lines() > 2.2 && fs > 11 && k++ < 24){ fs -= .5; h.style.fontSize = fs + "px"; }
@@ -8202,13 +8205,14 @@ function renderToday(){
   $("toSummary").onclick = openSummary;
   $("toTips").onclick = openTips;
 }
-// Scroll to the first exercise still to do (or the first one), just under the sticky header.
+// Scroll to the first exercise still to do (or the first one), just under the sticky header; one at a time: to the bar above it.
 function scrollToExercise(){
   const ex = document.querySelector("#exercises .ex:not(.finished)") || document.querySelector("#exercises .ex");
   if (!ex){ window.scrollTo(0, 0); return; }
   requestAnimationFrame(() => {
     const top = document.querySelector(".top"), off = top ? top.getBoundingClientRect().height + 10 : 10;
-    window.scrollTo({ top: Math.max(0, ex.getBoundingClientRect().top + window.scrollY - off), behavior: reduceMotion ? "auto" : "smooth" });
+    const at = $("focusBar").hidden ? ex : $("focusBar");
+    window.scrollTo({ top: Math.max(0, at.getBoundingClientRect().top + window.scrollY - off), behavior: reduceMotion ? "auto" : "smooth" });
   });
 }
 function openTrainMod(id){
@@ -14047,8 +14051,8 @@ $("finishBtn").onclick = finishWorkout;
 $("focusToggle").onclick = () => { setDayMore(false); showExercise(!focusOn); };
 $("trainStart").onclick = () => showExercise(true);
 function showExercise(focus){ focusOn = focus; devSet("ppl.focus", focusOn); focusKey = null; stopRest(); sessionOn = focusOn; watchAt = Date.now(); renderExercises();
-  // look at the first exercise, not the top of the page
-  const c = document.querySelector("#exercises .ex.focused") || document.querySelector("#exercises .ex:not(.finished)") || document.querySelector("#exercises .ex");
+  // look at the first exercise, not the top of the page; one at a time: with the bar that says which one
+  const c = !$("focusBar").hidden ? $("focusBar") : document.querySelector("#exercises .ex:not(.finished)") || document.querySelector("#exercises .ex");
   if (c) window.scrollTo({ top: Math.max(0, c.getBoundingClientRect().top + window.scrollY - headerOffset()), behavior: "instant" }); };
 $("fPrev").onclick = () => focusStep(-1);
 $("fNext").onclick = () => focusStep(1);

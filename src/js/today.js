@@ -75,13 +75,14 @@ function renderToday(){
   $("toSummary").onclick = openSummary;
   $("toTips").onclick = openTips;
 }
-// Scroll to the first exercise still to do (or the first one), just under the sticky header.
+// Scroll to the first exercise still to do (or the first one), just under the sticky header; one at a time: to the bar above it.
 function scrollToExercise(){
   const ex = document.querySelector("#exercises .ex:not(.finished)") || document.querySelector("#exercises .ex");
   if (!ex){ window.scrollTo(0, 0); return; }
   requestAnimationFrame(() => {
     const top = document.querySelector(".top"), off = top ? top.getBoundingClientRect().height + 10 : 10;
-    window.scrollTo({ top: Math.max(0, ex.getBoundingClientRect().top + window.scrollY - off), behavior: reduceMotion ? "auto" : "smooth" });
+    const at = $("focusBar").hidden ? ex : $("focusBar");
+    window.scrollTo({ top: Math.max(0, at.getBoundingClientRect().top + window.scrollY - off), behavior: reduceMotion ? "auto" : "smooth" });
   });
 }
 function openTrainMod(id){

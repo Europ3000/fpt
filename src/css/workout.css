@@ -139,6 +139,14 @@ button.sr-ck:active{background:var(--teal);color:var(--on-accent)}
 body.focus #programBar, body.focus #deloadBar, body.focus .foot{display:none}
 body.focus #exercises .ex:not(.focused){display:none}
 body.focus .ex.focused{margin-top:0}
+/* While you train (body.working, workout.js) the header is one small line, "FPT" for the full name, so the exercise gets the room. */
+body.working:has(#trainView:not([hidden])) .top{gap:4px;padding-top:4px;padding-bottom:0}
+:root[data-style] body.working:has(#trainView:not([hidden])) .top .brand{height:36px}
+body.working:has(#trainView:not([hidden])) .top .brand h1{display:none}
+body.working:has(#trainView:not([hidden])) .top .brand::after{content:"FPT";order:-1;font-family:var(--display);font-weight:800;font-size:1.1rem;color:var(--ember)}
+body.working:has(#trainView:not([hidden])) .top .logo{width:32px;height:32px;order:-2}
+body.working:has(#trainView:not([hidden])) .top .hdr-btns{margin:0;margin-inline-start:auto}
+body.working:has(#trainView:not([hidden])) .top .icon-btn{width:36px;height:36px;min-width:36px;min-height:36px}
 .empty-day{list-style:none;background:var(--card);border:1.5px dashed var(--line);border-radius:14px;padding:16px;color:var(--muted)}
 
 /* Own schemes and library */

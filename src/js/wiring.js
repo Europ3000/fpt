@@ -5,8 +5,8 @@ $("finishBtn").onclick = finishWorkout;
 $("focusToggle").onclick = () => { setDayMore(false); showExercise(!focusOn); };
 $("trainStart").onclick = () => showExercise(true);
 function showExercise(focus){ focusOn = focus; devSet("ppl.focus", focusOn); focusKey = null; stopRest(); sessionOn = focusOn; watchAt = Date.now(); renderExercises();
-  // look at the first exercise, not the top of the page
-  const c = document.querySelector("#exercises .ex.focused") || document.querySelector("#exercises .ex:not(.finished)") || document.querySelector("#exercises .ex");
+  // look at the first exercise, not the top of the page; one at a time: with the bar that says which one
+  const c = !$("focusBar").hidden ? $("focusBar") : document.querySelector("#exercises .ex:not(.finished)") || document.querySelector("#exercises .ex");
   if (c) window.scrollTo({ top: Math.max(0, c.getBoundingClientRect().top + window.scrollY - headerOffset()), behavior: "instant" }); };
 $("fPrev").onclick = () => focusStep(-1);
 $("fNext").onclick = () => focusStep(1);

@@ -3,7 +3,10 @@ let focusOn = lsGet("ppl.focus", true), focusKey = null;
 function applyFocus(){
   const cards = [...document.querySelectorAll("#exercises .ex")], on = focusOn && !editing && cards.length > 0;
   document.body.classList.toggle("focus", on);
-  document.body.classList.toggle("working", on && inWorkout());   // before the first set you still pick scheme and day
+  // From "Start training" or your first set until "Einde training" the header is small (css: body.working).
+  const small = !editing && cards.length > 0 && (sessionOn || inWorkout()), was = document.body.classList.contains("working");
+  document.body.classList.toggle("working", small);
+  if (was && !small) fitTabs();   // the full app name is back: fit it again
   $("focusBar").hidden = !on;
   $("focusLabel").textContent = focusOn ? "Alles tonen" : "Eén oefening per keer";
   $("trainStart").hidden = editing || !cards.length || sessionOn || inWorkout();

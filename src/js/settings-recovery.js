@@ -33,7 +33,7 @@ function fitTabs(){
   });
   tabs.forEach(b => { b.style.fontSize = min + "px"; });
   // the app name stays on two lines, also on narrow phones
-  const h = document.querySelector(".brand h1"); if (!h) return;
+  const h = document.querySelector(".brand h1"); if (!h || !h.offsetParent) return;   // hidden in the small header: keep its size
   h.style.fontSize = ""; let fs = parseFloat(getComputedStyle(h).fontSize), k = 0;
   const lines = () => h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight);
   while (lines() > 2.2 && fs > 11 && k++ < 24){ fs -= .5; h.style.fontSize = fs + "px"; }
