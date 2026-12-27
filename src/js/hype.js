@@ -328,7 +328,7 @@ function wireChal(box, redraw){
       if (a === "join"){ joinChal(id, chalPick[id] || CHAL_K[chalKind(id)].n[1]); redraw(); toast("Je doet mee. Daag nu je vrienden uit!"); }
       else if (a === "stop"){ const sn = takeSnapshot(), c = Object.assign({}, prefs.chal); delete c[id]; prefs.chal = c; savePrefs(); redraw(); const after = takeSnapshot(); toast("Challenge verwijderd", () => { restoreSnapshot(sn, after); redraw(); toast("Ongedaan gemaakt"); }); }
       else if (a === "tick") { tickChal(id); redraw(); }
-      else if (a === "all"){ openFriends(); $("hypeFold").open = true; setTimeout(() => $("hypeFold").scrollIntoView({ block: "start" }), 50); }
+      else if (a === "all") openChallenges();
       else if (a === "chat") chatSend(chalInvite(id, n), chalLink(id, n));
       else if (a === "copy") copyLink(chalLink(id, n));
       else { copyInvite(chalInvite(id, n)); openChalStory(id); }
@@ -397,7 +397,7 @@ function renderHype(){
   const box = $("frHype"), won = chalBadges();
   const months = chalShown(), offers = months.filter(chalOpen).map(chalOffer).filter(Boolean);
   // The ones you joined first, then the chooser; "Zelf challenge maken" sits beside the first "Ik doe mee", else with your own ones.
-  box.innerHTML = `<h3>Challenges van de maand</h3>${months.map(m => { const o = offers.find(x => x.slice(0, 7) === m); return chalJoined(m).map(id => chalCard(id)).join("") + (o ? chalCard(o, o === offers[0] ? ownNewBtn() : "") : ""); }).join("")}
+  box.innerHTML = `${months.map(m => { const o = offers.find(x => x.slice(0, 7) === m); return chalJoined(m).map(id => chalCard(id)).join("") + (o ? chalCard(o, o === offers[0] ? ownNewBtn() : "") : ""); }).join("")}
     ${ownBlock(!offers.length)}
     ${won.length ? `<p class="label">Je badges</p><div class="ch-won">${won.map(m => `<button type="button" data-won="${m}"><span aria-hidden="true">${chalInfo(m)[0]}</span><b>${esc(chalInfo(m)[1])}</b><small>${esc(chalMonth(m))}</small></button>`).join("")}</div>` : ""}`;
   const redraw = () => { renderHype(); if (page === "today") renderToday(); };

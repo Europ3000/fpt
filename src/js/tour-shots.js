@@ -116,7 +116,7 @@ const SHOTS = {
   goals: { go: shotPage("plan"), el: () => $("goalList"), h: 420 },
   delen: { go(){ shotPage("today")(); $("friends").hidden = false; renderFriends(); }, el: () => [document.querySelector(".top .brand"), $("frShare")], pins: ["^#friendsBtn", ".sh-slide", "[data-pane=routine] .sh-pick", "[data-pane=routine] .sh-grid"] },
   apps: { go(){ shotFold("linksSec", "friends")(); renderLinks(); }, el: () => $("linksSec"), ready: c => c.querySelectorAll(".lk-act,.lk small").forEach(x => x.remove()) },
-  hype: { go(){ shotFold("hypeFold", "friends")(); renderFriends(); }, el: () => $("hypeFold"), h: 480 },
+  hype: { go(){ shotPage("today")(); $("friends").hidden = false; pickMode = "chal"; renderFriends(); }, el: () => $("frShare"), h: 480 },
   events: { go(){ shotFold("evFold", "friends")(); renderFriends(); }, el: () => $("evFold"), h: 480 },
   instel: { go(){ shotFold("", "settings")(); renderSettings(); }, el: () => [document.querySelector(".top .brand"), $("sfProfile"), $("sfLook"), $("sfData")], pins: ["^#settingsBtn", "#sfProfile", "#sfLook", "#sfData"] },
   weergave: { go(){ shotFold("sfLook", "settings")(); renderSettings(); renderMascots(); }, el: () => $("sfLook"), pins: ["#segStyle", "#segTheme", "#mascotPick", "#segUnit", "#segKb"] },

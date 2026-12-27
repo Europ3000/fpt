@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6rbJRIdP2mVltgNyveaH9rfsbE2I86g3iCZP5TZXldI=' 'sha256-pt5K4Stu/1lavxt6VWNgOHmiBbqIqnSF2bXjNPAPrGs=' 'sha256-Jhtajxyo4qTtWNMCputtESaPg+M1llF3zsfUIoDVjMg='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6rbJRIdP2mVltgNyveaH9rfsbE2I86g3iCZP5TZXldI=' 'sha256-pt5K4Stu/1lavxt6VWNgOHmiBbqIqnSF2bXjNPAPrGs=' 'sha256-tI+7V+8oRNtHqzWid3fNhtL1CRD9nVd1ASMiGPKFofY='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -28,7 +28,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=bf2e80ba92">
+<link rel="preload" as="script" href="app.js?v=648b03cc11">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
@@ -777,20 +777,21 @@ body.working:has(#trainView:not([hidden])) .top .icon-btn{width:36px;height:36px
 .tips-list{margin:0;padding-left:20px;display:grid;gap:8px}
 .tips-list li{line-height:1.45}
 .share-today{margin:12px 0 4px}
-.share-today .label,.share-today .note{margin:0 0 4px}
-.sh-slide{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:12px;background:var(--paper)}
-.sh-slide::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:9px;background:var(--card);box-shadow:0 1px 4px var(--shadow);transition:transform .25s}
+.share-today [data-pane="log"]>.note,.share-today .share-out :is(.label,.note){margin:0 0 4px}
+.sh-slide{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:3px;border-radius:12px;background:var(--paper)}
+.sh-slide::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);border-radius:9px;background:var(--card);box-shadow:0 1px 4px var(--shadow);transition:transform .25s}
 .sh-slide[data-mode="routine"]::before{transform:translateX(100%)}
+.sh-slide[data-mode="chal"]::before{transform:translateX(200%)}
+.sh-slide[data-mode="year"]::before{transform:translateX(300%)}
 [dir="rtl"] .sh-slide::before{left:auto;right:3px}
 [dir="rtl"] .sh-slide[data-mode="routine"]::before{transform:translateX(-100%)}
-.sh-slide.three{grid-template-columns:repeat(3,minmax(0,1fr))}
-.sh-slide.three::before{width:calc((100% - 6px)/3)}
-.sh-slide[data-mode="year"]::before{transform:translateX(200%)}
-[dir="rtl"] .sh-slide[data-mode="year"]::before{transform:translateX(-200%)}
-.sh-slide button{position:relative;min-height:36px;border:0;background:none;font:inherit;font-size:.92rem;font-weight:600;color:var(--muted);cursor:pointer}
+[dir="rtl"] .sh-slide[data-mode="chal"]::before{transform:translateX(-200%)}
+[dir="rtl"] .sh-slide[data-mode="year"]::before{transform:translateX(-300%)}
+.sh-slide.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.sh-slide.four::before{width:calc((100% - 6px)/4)}
+.sh-slide button{position:relative;min-width:0;min-height:36px;padding:0 2px;border:0;background:none;font:inherit;font-size:.9rem;font-weight:600;line-height:1.15;overflow-wrap:anywhere;color:var(--muted);cursor:pointer}
 .sh-slide button[aria-pressed="true"]{color:var(--ink);font-weight:700}
-.sh-slide.three button{padding:0 2px;line-height:1.15;font-size:.9rem}
-@media (max-width:400px){.sh-slide.three button{font-size:.76rem}}
+@media (max-width:400px){.sh-slide button{font-size:.8rem}.sh-slide.four button{font-size:.74rem}}
 .sh-pick{margin-top:12px}
 .sh-pick select{font:inherit;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%;min-width:0}
 .share-today .share-row.sh-grid{margin-top:14px}
@@ -2429,10 +2430,6 @@ h1,h2,h3{overflow-wrap:anywhere}
       <p class="note">Stuur je trainingen na Einde training vanzelf door naar je andere sport-apps.</p>
       <div id="linksBox"></div>
     </details>
-    <details class="fold" id="hypeFold" open>
-      <summary><h3>Challenges</h3></summary>
-      <div id="frHype"></div>
-    </details>
     <details class="fold" id="evFold">
       <summary><h3>Evenementen</h3></summary>
       <div class="ev-sec" id="evSec"></div>
@@ -3033,6 +3030,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=bf2e80ba92"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=648b03cc11"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

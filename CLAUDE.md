@@ -325,14 +325,13 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
   `#chal=2027-01.12` and `#chal=2027-01.km.50` are the invitations: they only pick the kind and number, joining is a tap. In Delen you choose in a grid
   (`chalFree`: no kilos or records under 18 or in rehab); "Daag vrienden uit" only shows once you joined.
 - Challenges, the year and your events share with the same three buttons (`shareTrio`: messaging app, Instagram, copy). Challenges show them only after "Ik doe mee".
-- Shown in Delen (the year card is the third choice, 🎬 Jouw jaar, of the slider under Training of routine delen, `renderSharePick`;
-  the challenge of the month in `renderHype`) and on Vandaag (blocks `year` on top and `chal` right above the tip of the day).
+- Shown in Delen (the slider on top, `renderSharePick`: Training, Routine, Challenges and, in season, Jouw jaar; `#frHype`, drawn by
+  `renderHype`, is the Challenges pane, and `openChallenges` opens Delen on it) and on Vandaag (blocks `year` on top and `chal` right above the tip of the day).
   An invitation shows the first 7 days; "Niet nu" hides it, a tap on the card in Delen brings that kind back (`prefs.chalToday`). Nothing goes to a server. Tests: `tests/hype.test.js`.
 - Own challenge (`src/js/own-chal.js`): you choose name, what counts (training days, cardio km, ticking it off yourself) and the length.
   `prefs.own[id] = {n, t, v, from, to, ticks}`. `#own=<packed>` is a friend's invitation with the same dates (`cleanOwn`, untrusted), waiting
   in `fpt.ownIn`. Invites: WhatsApp (text + link) or Instagram (story picture, link to the clipboard), also for the monthly one.
-- Delen folds (`<details class="fold">`, `setFolds`, `prefs.folds`): Gekoppelde apps (closed, right under Training of routine delen), Challenges
-  (open), Evenementen (closed).
+- Delen folds (`<details class="fold">`, `setFolds`, `prefs.folds`): Gekoppelde apps (closed, right under the slider), Evenementen (closed).
 
 ## Evenementen (Delen)
 

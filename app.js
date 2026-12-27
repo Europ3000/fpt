@@ -4205,7 +4205,7 @@ const SHOTS = {
   goals: { go: shotPage("plan"), el: () => $("goalList"), h: 420 },
   delen: { go(){ shotPage("today")(); $("friends").hidden = false; renderFriends(); }, el: () => [document.querySelector(".top .brand"), $("frShare")], pins: ["^#friendsBtn", ".sh-slide", "[data-pane=routine] .sh-pick", "[data-pane=routine] .sh-grid"] },
   apps: { go(){ shotFold("linksSec", "friends")(); renderLinks(); }, el: () => $("linksSec"), ready: c => c.querySelectorAll(".lk-act,.lk small").forEach(x => x.remove()) },
-  hype: { go(){ shotFold("hypeFold", "friends")(); renderFriends(); }, el: () => $("hypeFold"), h: 480 },
+  hype: { go(){ shotPage("today")(); $("friends").hidden = false; pickMode = "chal"; renderFriends(); }, el: () => $("frShare"), h: 480 },
   events: { go(){ shotFold("evFold", "friends")(); renderFriends(); }, el: () => $("evFold"), h: 480 },
   instel: { go(){ shotFold("", "settings")(); renderSettings(); }, el: () => [document.querySelector(".top .brand"), $("sfProfile"), $("sfLook"), $("sfData")], pins: ["^#settingsBtn", "#sfProfile", "#sfLook", "#sfData"] },
   weergave: { go(){ shotFold("sfLook", "settings")(); renderSettings(); renderMascots(); }, el: () => $("sfLook"), pins: ["#segStyle", "#segTheme", "#mascotPick", "#segUnit", "#segKb"] },
@@ -7798,7 +7798,7 @@ function wireChal(box, redraw){
       if (a === "join"){ joinChal(id, chalPick[id] || CHAL_K[chalKind(id)].n[1]); redraw(); toast("Je doet mee. Daag nu je vrienden uit!"); }
       else if (a === "stop"){ const sn = takeSnapshot(), c = Object.assign({}, prefs.chal); delete c[id]; prefs.chal = c; savePrefs(); redraw(); const after = takeSnapshot(); toast("Challenge verwijderd", () => { restoreSnapshot(sn, after); redraw(); toast("Ongedaan gemaakt"); }); }
       else if (a === "tick") { tickChal(id); redraw(); }
-      else if (a === "all"){ openFriends(); $("hypeFold").open = true; setTimeout(() => $("hypeFold").scrollIntoView({ block: "start" }), 50); }
+      else if (a === "all") openChallenges();
       else if (a === "chat") chatSend(chalInvite(id, n), chalLink(id, n));
       else if (a === "copy") copyLink(chalLink(id, n));
       else { copyInvite(chalInvite(id, n)); openChalStory(id); }
@@ -7867,7 +7867,7 @@ function renderHype(){
   const box = $("frHype"), won = chalBadges();
   const months = chalShown(), offers = months.filter(chalOpen).map(chalOffer).filter(Boolean);
   // The ones you joined first, then the chooser; "Zelf challenge maken" sits beside the first "Ik doe mee", else with your own ones.
-  box.innerHTML = `<h3>Challenges van de maand</h3>${months.map(m => { const o = offers.find(x => x.slice(0, 7) === m); return chalJoined(m).map(id => chalCard(id)).join("") + (o ? chalCard(o, o === offers[0] ? ownNewBtn() : "") : ""); }).join("")}
+  box.innerHTML = `${months.map(m => { const o = offers.find(x => x.slice(0, 7) === m); return chalJoined(m).map(id => chalCard(id)).join("") + (o ? chalCard(o, o === offers[0] ? ownNewBtn() : "") : ""); }).join("")}
     ${ownBlock(!offers.length)}
     ${won.length ? `<p class="label">Je badges</p><div class="ch-won">${won.map(m => `<button type="button" data-won="${m}"><span aria-hidden="true">${chalInfo(m)[0]}</span><b>${esc(chalInfo(m)[1])}</b><small>${esc(chalMonth(m))}</small></button>`).join("")}</div>` : ""}`;
   const redraw = () => { renderHype(); if (page === "today") renderToday(); };
@@ -14696,8 +14696,8 @@ function cleanShare(o){
   return { from: S(o.from, 40).trim() || "Een vriend", d: day(o.d) || today(), s: sch, g: goals, seen: false };
 }
 function renderFriends(){
-  renderHype(); renderChatPick();
   renderSharePick();
+  renderHype(); renderChatPick();   // the challenges are a pane of the slider
   renderEvents();
   const inbox = prefs.fromFriends || [];
   $("frInbox").innerHTML = inbox.length ? `<div class="fr-in"><h3>Gedeeld met jou</h3>${inbox.map((x, i) => `<div class="fr-card" data-ii="${i}">
@@ -14721,7 +14721,7 @@ function addSharedScheme(x, from){
   savePrefs(); render();
   toast(`${x.n} staat nu bij je routines.`);
 }
-// Top of Delen: a slider between a logged workout, one of your routines and (15 Dec – 31 Jan) your year, then where it goes.
+// Top of Delen: a slider between a logged workout, one of your routines, the challenges and (15 Dec – 31 Jan) your year.
 let pickMode = "", pickLog = "", pickRoutine = "";
 function renderSharePick(){
   const dates = Object.keys(log).filter(d => Object.keys(log[d].ex || {}).length || (log[d].cardio || []).length).sort().reverse();
@@ -14735,11 +14735,12 @@ function renderSharePick(){
   const grid = a => `<div class="share-row share-icons sh-grid">${chatBtn(`${a}="chat"`)}<button class="share-btn sb-ig" type="button" ${a}="ig"><span aria-hidden="true">◎</span> Instagram</button><button class="share-btn sb-strava" type="button" ${a}="strava"><span aria-hidden="true">▲</span> Strava</button><button class="share-btn sb-link" type="button" ${a}="copy"><span aria-hidden="true">⧉</span> Kopieer link</button></div>`;
   const box = $("frShare");
   box.innerHTML = `<section class="share-today" aria-label="Training of routine delen">
-    <div class="sh-slide${year ? " three" : ""}" data-mode="${pickMode}"><button type="button" data-mode="log" aria-pressed="${pickMode === "log"}">Training</button><button type="button" data-mode="routine" aria-pressed="${pickMode === "routine"}">Routine</button>${year ? `<button type="button" data-mode="year" aria-pressed="${pickMode === "year"}"><span aria-hidden="true">🎬</span> Jouw jaar</button>` : ""}</div>
+    <div class="sh-slide${year ? " four" : ""}" data-mode="${pickMode}"><button type="button" data-mode="log" aria-pressed="${pickMode === "log"}">Training</button><button type="button" data-mode="routine" aria-pressed="${pickMode === "routine"}">Routine</button><button type="button" data-mode="chal" aria-pressed="${pickMode === "chal"}">Challenges</button>${year ? `<button type="button" data-mode="year" aria-pressed="${pickMode === "year"}">Jouw jaar</button>` : ""}</div>
     <div data-pane="log"${pickMode === "log" ? "" : " hidden"}>${dates.length ? `<div class="sh-pick"><select id="shLog" aria-label="Training">${dates.map(d => opt(d, `${day(d)} · ${tr(daySummary(d).title)}`, pickLog)).join("")}</select></div>${grid("data-tsh")}` : `<p class="note">Nog geen trainingen. Na je eerste training kan je ze hier delen.</p>`}</div>
     <div data-pane="routine"${pickMode === "routine" ? "" : " hidden"}><div class="sh-pick"><select id="shRoutine" aria-label="Routine">${routines.map(r => opt(r.id, tr(r.name), sc.id)).join("")}</select></div>${grid("data-frs")}</div>
     ${year ? `<div data-pane="year"${pickMode === "year" ? "" : " hidden"}>${yearCard(year, shareTrio("data-yrs", "ig", "Kopieer"))}</div>` : ""}
-    <div class="share-out" hidden></div></section>`;
+    <div class="share-out" hidden></div>
+    <div id="frHype" data-pane="chal"${pickMode === "chal" ? "" : " hidden"}></div></section>`;
   const out = box.querySelector(".share-out");
   box.querySelectorAll(".sh-slide button").forEach(b => b.onclick = () => {   // no redraw, so the slider can glide
     pickMode = b.dataset.mode; out.hidden = true; box.querySelector(".sh-slide").dataset.mode = pickMode;
@@ -14791,7 +14792,7 @@ function openRoutineStory(r){
   shareStory($("frShare").querySelector(".share-out"), { date: "routine", story });
 }
 // The folding blocks in Delen and Instellingen: what you opened or closed stays (prefs.folds). An invitation opens its block.
-const FOLDS = { linksSec: false, hypeFold: true, evFold: false, sfProfile: true, sfLook: false, sfData: false };
+const FOLDS = { linksSec: false, evFold: false, sfProfile: true, sfLook: false, sfData: false };
 function setFolds(){
   Object.entries(FOLDS).forEach(([id, open]) => {
     const d = $(id), head = d.querySelector("summary"), set = (prefs.folds || {})[id];
@@ -14799,7 +14800,7 @@ function setFolds(){
     if (head) head.onclick = () => { prefs.folds = Object.assign({}, prefs.folds, { [id]: !d.open }); savePrefs(); };
   });
   if (evWaiting()) $("evFold").open = true;
-  if (ownWaiting()) $("hypeFold").open = true;
+  if (ownWaiting()) pickMode = "chal";
   if (sbNewPass || sbMail || sbPend) $("sfData").open = true;   // a login you are in the middle of
 }
 function openFriends(){
@@ -14807,6 +14808,7 @@ function openFriends(){
   $("friends").hidden = false; $("friendsBtn").setAttribute("aria-expanded", true);
   setFolds(); renderFriends(); renderLinks(); refreshLinks(); window.scrollTo(0, 0);
 }
+function openChallenges(){ pickMode = "chal"; openFriends(); }
 function closeFriends(){ $("friends").hidden = true; $("friendsBtn").setAttribute("aria-expanded", false); }
 $("friendsBtn").onclick = () => $("friends").hidden ? openFriends() : closeFriends();
 $("friendsClose").onclick = closeFriends;
@@ -14817,7 +14819,7 @@ $("friendsClose").onclick = closeFriends;
     await null;   // the files after this one must have run before Delen can open
     if (!c || c === "old") return void toast("Deze challenge is niet meer open.");
     if ($("welcome").hidden){
-      openFriends(); $("hypeFold").open = true;
+      openChallenges();
       // after the browser has put back an earlier scroll position
       setTimeout(() => { const card = document.querySelector(`#frHype [data-chal="${c}"]`); if (card) card.scrollIntoView({ block: "center" }); }, 300);
     }
