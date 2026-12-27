@@ -27,6 +27,7 @@ Je trainingsbegeleider van begin tot einde: plannen, trainen en bijsturen.
 **Volledige beschrijving**
 ```
 FPT is je trainingsbegeleider van begin tot einde: van je eerste weekplanning tot je volgende record. Schema's, uitleg, planning, logboek en analyse zitten in één app. Geen account nodig, geen advertenties, geen abonnement.
+Ideaal om je gym en workouts naar een hoger niveau te tillen.
 
 1. BEGIN MET EEN PLAN
 • Vertel wat je wilt bereiken en FPT stelt je week voor.
@@ -81,6 +82,7 @@ Your training companion from start to finish: plan, train, track and adjust.
 **Full description**
 ```
 FPT is your training companion from start to finish: from your first weekly plan to your next record. Workout plans, instructions, planning, a log and analysis are all in one app. No account needed, no ads, no subscription.
+Ideal for taking your gym sessions and workouts to the next level.
 
 1. START WITH A PLAN
 • Say what you want to achieve and FPT suggests your week.
