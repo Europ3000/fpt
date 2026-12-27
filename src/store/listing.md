@@ -8,7 +8,7 @@ Alles hieronder is bedoeld om in Play Console te plakken. Tekenlimieten (titel 3
 - URL voor accountverwijdering: https://fptfit.app/delete-account.html
 - Prijs: gratis, geen advertenties, geen aankopen in de app.
 - Afbeeldingen: `src/store/store-icon-512.png` (app-icoon 512×512), `src/store/feature-graphic-1024x500.png` (opnieuw maken: `py src/tools/feature_graphic.py`). Telefoonschermafbeeldingen: `src/screenshots/screenshot-phone*.png` (1080×1920, 3 stuks; Play wil min. 2, max. 8). Tablet-schermafbeeldingen zijn optioneel; de brede `screenshot-wide*.png` (1920×1080) kunnen daarvoor dienen.
-- In Play staat sinds 2026-12-27 een kortere, oudere beschrijving dan hieronder, met dezelfde regels over talen (14) en "geen medisch hulpmiddel"; ook de schermafbeeldingen daar zijn eigen, lichte versies (`fpt-1.0.1-*.png`, en `fpt-1.0.12-training.png` omdat op de vorige nog Kinetherapie stond). Op geen enkel beeld mag Kinetherapie staan zolang `KINE_ON` uit staat.
+- De beschrijving hieronder is dezelfde als die in Play (herschreven op 2026-12-27: FPT als trainingsbegeleider van begin tot einde). De zin "geen medisch hulpmiddel" moet erin blijven. De schermafbeeldingen in Play zijn eigen, lichte versies (`fpt-1.0.1-*.png`, en `fpt-1.0.12-training.png` omdat op de vorige nog Kinetherapie stond). Op geen enkel beeld mag Kinetherapie staan zolang `KINE_ON` uit staat.
 - Beloof alleen wat de Play-app (native, `app.fptfit`) nu kan. Nog niet in de tekst: Strava (de server-secrets staan nog niet aan) en passkeys (werken niet in de native app). Zet ze erbij zodra ze werken.
 - Zet de zoekwoorden in de titel **en** in de eerste zin van de beschrijving: Play weegt beide zwaar. Geen emoji, hoofdletters of woorden als "beste/#1/gratis" in de titel (metadatabeleid).
 
@@ -26,45 +26,42 @@ Je trainingsbegeleider van begin tot einde: plannen, trainen en bijsturen.
 
 **Volledige beschrijving**
 ```
-FPT is je trainingsbegeleider van begin tot einde. Schema's, uitleg, planning, logboek en analyse in één app, voor gym, workouts thuis, krachttraining, hardlopen, yoga en herstel. Geen account nodig, geen advertenties, geen abonnement.
+FPT is je trainingsbegeleider van begin tot einde: van je eerste weekplanning tot je volgende record. Schema's, uitleg, planning, logboek en analyse zitten in één app. Geen account nodig, geen advertenties, geen abonnement.
 
-PLAN, DOE, MEET EN STUUR BIJ
-• Plan: kies een schema of maak er zelf een, en zet je trainingen op vaste dagen.
-• Doe: zie hoe elke oefening gaat en log je sets in een paar tikken.
-• Meet: records, grafieken, je kalender en je lichaamsgegevens.
-• Stuur bij: FPT stelt je volgende gewicht en herhalingen voor op basis van je vorige training.
+1. BEGIN MET EEN PLAN
+• Vertel wat je wilt bereiken en FPT stelt je week voor.
+• Kies uit schema's voor kracht, thuis, hardlopen, fietsen, yoga, mobiliteit, stabiliteit, groepslessen, Hyrox en tal van sporten, of maak je eigen routine.
+• Zet je trainingen op vaste dagen, ook in een cyclus van 2 tot 4 weken.
 
-VOOR WIE
-• Fitness en kracht: Push / Pull / Legs, Upper / Lower, full body en meer. Voorstel voor gewicht en reps, rusttimer met melding, records en geschat 1RM.
-• Hardlopen: loopschema's en een opbouwplan naar je wedstrijd, van 5 km tot marathon.
-• Yoga: van Vinyasa en Hatha tot Yin, met uitleg per houding.
-• Je gezondheid volgen: gewicht en tailleomtrek, en via Health Connect of intervals.icu ook je activiteiten en metingen.
-• Verder: groepslessen, Hyrox, sportschema's en ademhaling.
+2. TRAIN MET BEGELEIDING
+• Bij elke oefening uitleg, een animatie en de spieren die je traint.
+• Een voorstel voor gewicht en herhalingen op basis van je vorige training.
+• Sets loggen in een paar tikken, met een rusttimer die je een melding geeft.
 
-UITLEG EN PLANNING
-• Oefeningen met uitleg en animaties, en de spiergroepen die je traint.
-• Kalender en een heatmap van je trainingsjaar.
-• Data: sets per spiergroep en hoe je evolueert over weken en maanden.
+3. ZIE JE VOORUITGANG
+• Records, geschat 1RM en grafieken per oefening.
+• Sets per spiergroep, week- en maandrapporten en een heatmap van je trainingsjaar.
+• Je gewicht en andere lichaamsmetingen op één plek.
 
-KOPPELINGEN EN SYNC
-• Health Connect: leest op jouw verzoek gewicht en activiteiten (bv. van Samsung Health), en zet je krachttraining erin als je dat aanzet.
-• intervals.icu: haal Garmin-activiteiten, slaap, hartslag en gewicht op.
-• Importeer je geschiedenis uit Hevy, Strong, FitNotes of JEFIT (csv).
-• Back-up als bestand: bewaar of deel een back-up van al je gegevens, en zet hem later terug.
-• Log in en je gegevens staan op al je toestellen, ook op https://fptfit.app.
+4. STUUR BIJ
+• Je trainer in de app volgt je planning, beantwoordt vragen over je training en doet voorstellen.
+• Werk naar een doel toe, zoals een record of een wedstrijd van 5 km tot marathon.
+• Doe mee met een challenge van de maand of daag je vrienden uit.
+
+KOPPELEN EN BEWAREN
+• Health Connect: leest op jouw verzoek je gewicht en activiteiten.
+• intervals.icu: haalt onder meer je Garmin-activiteiten op.
+• Importeer je geschiedenis uit Hevy, Strong, FitNotes of JEFIT.
+• Log in als je je gegevens op al je toestellen wilt, ook op https://fptfit.app.
 
 JOUW GEGEVENS
-• Alles blijft op je toestel zolang je niet inlogt. Inloggen met e-mail en wachtwoord, e-maillink of Google is optioneel.
-• Geen advertenties, geen trackers, geen verkoop van gegevens. Databank in de EU.
+• Alles blijft op je toestel zolang je niet inlogt.
+• Geen advertenties en geen verkoop van gegevens. Databank in de EU.
 • Je account verwijderen kan in de app of via https://fptfit.app/delete-account.html.
 
-HANDIG
-• Snel loggen met een eigen cijfertoetsenbord, makkelijk met één hand.
-• Werkt ook zonder internet.
-• In 14 talen: Nederlands, Engels, Frans, Spaans, Duits, Italiaans, Portugees, Russisch, Chinees, Arabisch, Hindi, Turks, Indonesisch en Japans.
-• Licht en donker thema.
+FPT werkt ook zonder internet, in 14 talen en in een licht en donker thema.
 
-FPT is geen medisch hulpmiddel en dient niet om een medische aandoening vast te stellen, te behandelen, te genezen of te voorkomen. Raadpleeg een arts of andere zorgverlener voor medisch advies, een diagnose of een behandeling, en voor je begint te trainen met klachten of een blessure.
+FPT is een fitnessapp en geen medisch hulpmiddel: de app stelt geen medische aandoening vast en behandelt, geneest of voorkomt er geen. Vraag voor medisch advies een arts.
 
 Vragen of ideeën? privacy@fptfit.app
 ```
@@ -83,45 +80,42 @@ Your training companion from start to finish: plan, train, track and adjust.
 
 **Full description**
 ```
-FPT is your training companion from start to finish. Workout plans, instructions, planning, a log and analysis in one app, for the gym, home workouts, strength training, running, yoga and recovery. No account needed, no ads, no subscription.
+FPT is your training companion from start to finish: from your first weekly plan to your next record. Workout plans, instructions, planning, a log and analysis are all in one app. No account needed, no ads, no subscription.
 
-PLAN, DO, MEASURE AND ADJUST
-• Plan: pick a program or build your own, and put your workouts on fixed days.
-• Do: see how each exercise works and log your sets in a few taps.
-• Measure: records, charts, your calendar and your body data.
-• Adjust: FPT suggests your next weight and reps based on your last workout.
+1. START WITH A PLAN
+• Say what you want to achieve and FPT suggests your week.
+• Pick a plan for strength, home workouts, running, cycling, yoga, mobility, stability, group classes, Hyrox and many sports, or build your own routine.
+• Put your workouts on fixed days, also in a cycle of 2 to 4 weeks.
 
-WHO IT IS FOR
-• Fitness and strength: Push / Pull / Legs, Upper / Lower, full body and more. Weight and rep suggestions, rest timer with notification, records and estimated 1RM.
-• Running: running programs and a build-up plan for your race, from 5 km to the marathon.
-• Yoga: from Vinyasa and Hatha to Yin, with instructions per pose.
-• Following your health: weight and waist, plus your activities and measurements through Health Connect or intervals.icu.
-• Also: group classes, Hyrox, sport programs and breathing.
+2. TRAIN WITH GUIDANCE
+• Every exercise comes with instructions, an animation and the muscles you train.
+• A suggestion for weight and reps based on your last workout.
+• Log your sets in a few taps, with a rest timer that notifies you.
 
-INSTRUCTIONS AND PLANNING
-• Exercises with instructions and animations, and the muscle groups you train.
-• Calendar and a heatmap of your training year.
-• Progress: sets per muscle group and how you improve over weeks and months.
+3. SEE YOUR PROGRESS
+• Records, estimated 1RM and charts per exercise.
+• Sets per muscle group, weekly and monthly reports and a heatmap of your training year.
+• Your weight and other body measurements in one place.
 
-LINKS AND SYNC
-• Health Connect: reads your weight and activities when you ask (e.g. from Samsung Health), and adds your strength workout if you turn that on.
-• intervals.icu: fetch Garmin activities, sleep, heart rate and weight.
-• Import your history from Hevy, Strong, FitNotes or JEFIT (csv).
-• Backup as a file: save or share a backup of all your data and restore it later.
-• Log in and your data is on all your devices, also at https://fptfit.app.
+4. ADJUST
+• Your trainer in the app follows your plan, answers questions about your training and makes suggestions.
+• Work towards a goal, such as a record or a race from 5K to marathon.
+• Join a challenge of the month or challenge your friends.
+
+LINK AND KEEP
+• Health Connect: reads your weight and activities when you ask.
+• intervals.icu: fetches your Garmin activities and more.
+• Import your history from Hevy, Strong, FitNotes or JEFIT.
+• Log in if you want your data on all your devices, also at https://fptfit.app.
 
 YOUR DATA
-• Everything stays on your device as long as you do not log in. Logging in with email and password, email link or Google is optional.
-• No ads, no trackers, no selling of data. Database in the EU.
+• Everything stays on your device as long as you do not log in.
+• No ads and no selling of data. Database in the EU.
 • You can delete your account in the app or at https://fptfit.app/delete-account.html.
 
-HANDY
-• Fast logging with a custom number pad, easy with one hand.
-• Works without internet.
-• In 14 languages: Dutch, English, French, Spanish, German, Italian, Portuguese, Russian, Chinese, Arabic, Hindi, Turkish, Indonesian and Japanese.
-• Light and dark theme.
+FPT also works without internet, in 14 languages and with a light and dark theme.
 
-FPT is not a medical device and does not diagnose, treat, cure, or prevent any medical condition. Consult a doctor or other healthcare professional for medical advice, diagnosis or treatment, and before you start training with symptoms or an injury.
+FPT is a fitness app and not a medical device: it does not diagnose, treat, cure or prevent any medical condition. Ask a doctor for medical advice.
 
 Questions or ideas? privacy@fptfit.app
 ```
