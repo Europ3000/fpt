@@ -26,7 +26,7 @@ uitgerold is en de tester in de groep zit.
 ## Bericht 1: uitnodiging (nu)
 
 ```text
-Hoi! Ik bouwde Fitness Progress Tracker om gemakkelijker te sporten en te plannen 💪
+Hoi! Ik heb FPT gemaakt om je training van begin tot eind te begeleiden 💪
 
 Je kiest een schema of stelt je eigen week samen, ziet bij elke oefening hoe je ze uitvoert, vinkt je sets af en ziet jezelf week na week sterker worden. Voor de gym, thuis, lopen, Hyrox en yoga.
 
@@ -48,7 +48,7 @@ Stuur dit gerust door. Alvast bedankt! 🙏
 Engels:
 
 ```text
-Hi! I built Fitness Progress Tracker to make working out and planning easier 💪
+Hi! I made FPT to guide your training from start to finish 💪
 
 You pick a program or put together your own week, see how to do every exercise, tick off your sets and watch yourself get stronger week after week. For the gym, at home, running, Hyrox and yoga.
 
