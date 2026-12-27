@@ -369,6 +369,8 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
 - Gear follows what it does in the gym: a sled keeps its direction on its rails (same `fd` in every pose = the foot never turns), the arm of a machine turns in
   its pivot (`dmLever`, `dmDeck`, `dmLegArm`), a plate on a bar seen from the side is `DG.disc`. `one` = one arm works, `hi` = how high the gear reaches
   (frame), `avoid` = where the arrow may not come, `vb` = a frame of its own. The figure wears running shoes (`shoe`).
+- Feet: the ankle goes from 18 (toes pointed) to 120 (`dmSolve`), the instep always looks where the body faces (never work out the side of the sole from the shin), and with
+  the heel up the shoe bends at the ball of the foot. Legs lying backwards or on a bench: `fd` 172–180. `tests/demo-feet.test.js` checks this.
 - `tests/demo.test.js` also checks what an exercise is called: its gear, one arm, a pattern of its own (no guess), everything inside the frame.
   It plays every pattern and fails on joints beyond their range, hands or feet that do not reach their target, limbs through the floor
   and jerks. A new pattern must pass it; `OUT_OF_PLANE` is only for limbs that turn out of the plane of the picture.
@@ -416,7 +418,7 @@ working there, e.g. with Claude Code in the cloud.
 - `sync.test.js`: `connectStore`/`sbDoc` tegen een nep-Supabase (twee toestellen, drieweg-merge, verwijderen, offline).
   `import.test.js`: `csvSets`/`importName`/`importCsv` met voorbeelden in Hevy-, Strong-, FitNotes- en JEFIT-formaat.
   `backup.test.js`: `backupData`/`restoreItems`, de `#move=`-verhuizing en records op geschat 1RM (`saveWeight`).
-- `demo.test.js`: de oefenanimaties (gewrichtsgrenzen, houvast, vloer, snelheid, geen NaN).
+- `demo.test.js`: de oefenanimaties (gewrichtsgrenzen, houvast, vloer, snelheid, geen NaN). `demo-feet.test.js`: zool, enkel en schoen.
 - `strength.test.js`: de krachtniveaus in `src/js/strength-levels.js` (`MORE_STANDARDS`; de vijf hoofdlifts staan in `STANDARDS`, `profile.js`).
 - Draai de tests na elke wijziging aan sync-, import-, back-up- of recordcode. Een nieuwe browser-API die de app bij het
   laden aanroept en die het harnas mist, geeft een `ReferenceError` bij `loadApp`: voeg hem toe in `harness.js`.

@@ -61,7 +61,7 @@ Object.assign(DEMOS, {
   // the sandbag lies across the shoulders, the hands hold it on both sides
   lungeBag: dmPair({ x: 77, y: 63, t: -88, foot: [100, 105], foot2: [52, 100], fd2: 30, hr: [4, -7.5] }, { x: 76, y: 80, t: -86, foot: [100, 105], foot2: [52, 100], fd2: 30, hr: [4, -7.5] },
     { grip: true, gz: 15, avoid: [[70, 28, 9], [70, 34, 9], [70, 42, 9], [70, 50, 9]], back: J => dmBag(J, 17, 0), front_: J => dmBag(J, 0, -17), hl: ["th"], ph: ["Achterste knie naar de vloer", "Omhoog duwen"], tm: [2, 1] }),
-  seatedCat: dmPair({ x: 68, y: 98, t: -98, cv: -6, n: 34, th: 5, ts: .8, sh: 160, sl: .5, fd: 150, hand: [79, 97] }, { x: 68, y: 98, t: -84, cv: 5, n: -18, th: 5, ts: .8, sh: 160, sl: .5, fd: 150, hand: [79, 97] },
+  seatedCat: dmPair({ x: 68, y: 98, t: -98, cv: -6, n: 34, th: 5, ts: .8, sh: 161, sl: .5, fd: 143, hand: [79, 97] }, { x: 68, y: 98, t: -84, cv: 5, n: -18, th: 5, ts: .8, sh: 161, sl: .5, fd: 143, hand: [79, 97] },
     { mat: [30, 120], az: 1, hl: ["t"], ph: ["Rug bol, kin naar je borst", "Rug hol, blik vooruit"], tm: [1, 1] }),
   // the same push or pull with the hands closer together or wider
   benchClose: dmOver("bench", { gz: 5.5 }), pushClose: dmOver("pushup", { gz: 5 }), pushDiamond: dmOver("pushup", { gz: 1.8 }), pushWide: dmOver("pushup", { gz: 19, ez: 21 }),

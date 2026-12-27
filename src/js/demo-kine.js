@@ -190,11 +190,11 @@ Object.assign(DEMOS, {
     { front: true, back: () => DG.box(46, 93, 34, 15.5), top: J => `<line x1="54" y1="${dmF(J.H[1] - 2 - J.P.pt * -2)}" x2="102" y2="${dmF(J.H[1] - 2 - J.P.pt * 2)}" class="dm-path"/>`, hl: ["th"], ph: ["Bekken omhoog trekken", "Bekken rustig laten zakken"], tm: [1.2, 2] }),
 
   // lying on the back
-  quadSet: dmPair({ x: 50, y: 100, t: -106, foot: [95.5, 104], fd: -70, hand: [28, 104], tb: 0, sb: 0, foot2: [76, 105] }, { x: 50, y: 100, t: -106, foot: [97, 102.5], fd: -100, hand: [28, 104], foot2: [76, 105] },
+  quadSet: dmPair({ x: 50, y: 100, t: -106, foot: [95.5, 104], fd: -70, hand: [28, 104], tb: 0, sb: 0, foot2: [76, 105], fd2: 0 }, { x: 50, y: 100, t: -106, foot: [97, 102.5], fd: -100, hand: [28, 104], foot2: [76, 105], fd2: 0 },
     { mat: [14, 130], front_: () => dmRoll(74, 105, 3.6), hl: ["th"], ph: ["Duw je knie in de handdoek", "Ontspannen"], tm: [1, 1.5], top: J => dmArr([74, 80], 90, 11) }),
-  heelProp: dmPair({ x: 50, y: 100, t: -106, foot: [94, 95], fd: -80, hand: [28, 104], foot2: [76, 105] }, { x: 50, y: 100, t: -106, foot: [96.7, 95], fd: -80, hand: [28, 104], foot2: [76, 105] },
+  heelProp: dmPair({ x: 50, y: 100, t: -106, foot: [94, 95], fd: -80, hand: [28, 104], foot2: [76, 105], fd2: 0 }, { x: 50, y: 100, t: -106, foot: [96.7, 95], fd: -80, hand: [28, 104], foot2: [76, 105], fd2: 0 },
     { mat: [14, 130], front_: () => dmRoll(95, 102.6, 4.6), hl: ["th"], ph: ["Knie ontspannen laten zakken", "Rustig doorademen"], tm: [3, 3], top: () => dmArr([73, 74], 90, 12) }),
-  shortArc: dmPair({ x: 72, y: 101, t: 180, th: -26, sh: 34, fd: -40, foot2: [94, 105], ua: 4, fa: 2 }, { x: 72, y: 101, t: 180, th: -26, sh: -25, fd: -110, foot2: [94, 105], ua: 4, fa: 2 },
+  shortArc: dmPair({ x: 72, y: 101, t: 180, th: -26, sh: 34, fd: -40, foot2: [94, 105], fd2: 0, ua: 4, fa: 2 }, { x: 72, y: 101, t: 180, th: -26, sh: -25, fd: -110, foot2: [94, 105], fd2: 0, ua: 4, fa: 2 },
     { mat: [16, 140], back: () => dmRoll(91, 100, 7), hl: ["th"], ph: ["Onderbeen strekken tot je knie recht is", "Rustig laten zakken"], tm: [1, 2] }),
   heelDig: dmHold({ x: 74, y: 101, t: 180, foot: [114, 104.5], fd: -64, foot2: [98, 105], ua: 4, fa: 2 }, { mat: [16, 136], hl: ["th"], ph: ["Hiel in de grond duwen en vasthouden", "Rustig doorademen"], top: J => dmArr([116, 82], 118, 14) }, { cv: .5 }),
   hamWalk: { k: [[108, 108, 84, 153], [118, 108, 85.5, 156], [118, 128, 90, 164.5], [128, 128, 91.5, 167.5], [118, 128, 90, 164.5], [118, 108, 85.5, 156]].map(([a, b, y, t]) => ({ x: 86 + (y - 84) * .4, y, t, n: 180 - t, foot: [a, 104.5], foot2: [b, 104.5], fd: -40, fd2: -40, ua: 14, fa: 3 })),

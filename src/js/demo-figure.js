@@ -117,11 +117,11 @@ function dmSolve(P, front){
   });
   // Feet: fr is the ankle angle (foot against shin: 90 = right angle, 0 = toes pointed along the shin), fd an absolute
   // direction. Without either the foot stands flat when it is on the floor and hangs relaxed in the air. Whatever
-  // the pose asks, the ankle stays within its range (-10 to 120), so a foot never turns round.
+  // the pose asks, the ankle stays within its range (18: toes pointed as far as they go, to 120), so a foot never turns round.
   const foot = (K, A, fr, fd) => {
     const s = Math.atan2(A[1] - K[1], A[0] - K[0]) * 180 / Math.PI, g = Math.max(0, Math.min(1, (A[1] - 93) / 10));
     let r = fr !== undefined ? fr : fd !== undefined ? s - fd : g * s + (1 - g) * 65;
-    r = 55 + Math.max(-65, Math.min(65, ((r - 55) % 360 + 540) % 360 - 180));
+    r = 69 + Math.max(-51, Math.min(51, ((r - 69) % 360 + 540) % 360 - 180));
     let f = s - r;
     // the toes stop at the floor (as far as the ankle allows)
     if (A[1] + 8 * Math.sin(f * Math.PI / 180) > 107.5 && A[1] < 107.5){
@@ -129,7 +129,7 @@ function dmSolve(P, front){
       const a = Math.asin((107.5 - A[1]) / 8) * 180 / Math.PI, d = x => ((x - f) % 360 + 540) % 360 - 180;
       const to = Math.abs(d(a)) < Math.abs(d(180 - a)) ? a : 180 - a, w = Math.max(0, Math.min(1, (Math.abs(d(90)) - 15) / 30));
       f += d(to) * w;
-      f = s - (55 + Math.max(-65, Math.min(65, ((s - f - 55) % 360 + 540) % 360 - 180)));
+      f = s - (69 + Math.max(-51, Math.min(51, ((s - f - 69) % 360 + 540) % 360 - 180)));
     }
     return dmAdd(A, dmDir(f), 8);
   };
@@ -376,10 +376,10 @@ function dmEnds(J, k, SC, view){
   const f = dmBody.f, DIM = .15;
   // How a hand is turned. A closed hand lies along what it holds (J.hold: "over", "sup" = palms up, "side" = neutral;
   // J.ax: the direction per hand); flat on the floor or a wall the palm looks that way; else it hangs relaxed, turning with the arm.
-  // hw: the hand bends in the wrist (degrees, clockwise), hc (hc2: the far hand): how far the fingers are bent.
+  // hw: the hand bends in the wrist (degrees, clockwise), hc (hc2: the far hand): how far the fingers are bent; hw2: the far hand its own wrist.
   const GRIP = 3.1, holds = near => J.grip && !(J.one && !near) && !(J.ax && !J.ax[near ? 0 : 1]) && (near || !J.front ? J.P.hw : undefined) === undefined;
   const hand = (E, W, far) => {
-    const dim = far ? DIM : 0, near = !J.front || W === J.W1 ? !far : false, hw = near || !J.front ? J.P.hw : undefined, a = dmAng(E, W), z = (f ? .88 : 1) * (1 + (k - 1) * .5), e = dmDir(a);
+    const dim = far ? DIM : 0, near = !J.front || W === J.W1 ? !far : false, hw = !near && J.P.hw2 !== undefined ? J.P.hw2 : near || !J.front ? J.P.hw : undefined, a = dmAng(E, W), z = (f ? .88 : 1) * (1 + (k - 1) * .5), e = dmDir(a);
     const back = view === "b" ? -1 : 1, right = J.front ? near === (view === "b") : near, mid = J.front ? [Math.sign(J.S[0] - (near ? J.S1 : J.S2)[0]) || 1, 0, 0] : [0, 0, near ? -1 : 1];   // mid: towards the middle of the body
     const n = J.front ? null : [e[1], -e[0], 0], side = u => right ? dmCross(u, v) : dmCross(v, u);
     // seen from the front a forearm that is shorter than it should be points towards you (seen from behind: away from you)
@@ -432,8 +432,11 @@ function dmEnds(J, k, SC, view){
         + [-1.7, -.8, .1].map((y, i) => L([[-1.5 - i * .1, y], [.1, y + .35], [1.7 + i * .1, y]], "dm-lace")).join("") + dmFillPath(up, dmGrad(P([.3, 1]), [1, 0], 3.7 * z, dim)) + so + L([[-3.2, 3.5], [.4, 3.8], [4, 3.5]], "dm-out");
     }
     const v = dmDir(dmAng(A, T));
-    let up = [-v[1], v[0]]; if ((K[0] - A[0]) * up[0] + (K[1] - A[1]) * up[1] < 0) up = [-up[0], -up[1]];
-    const P = ([x, y]) => [A[0] + (v[0] * x + up[0] * y) * z, A[1] + (v[1] * x + up[1] * y) * z], S = (pts, c) => dmSmooth(pts.map(P), c), L = (pts, c) => dmOpen(pts.map(P), c);
+    const up = [v[1], -v[0]];   // the body always faces the same way, so the instep does too: with the toes pointed and the shin on the floor the sole looks up
+    // with the heel up the toes stay flat on the floor: the shoe bends at the ball of the foot
+    const dn = dmAng(A, T), cl = q => Math.max(0, Math.min(1, q)), bend = dn > 0 && dn < 110 ? Math.min(dn, 62) * cl((A[1] + 8 * v[1] - 102.5) / 3) * cl((110 - dn) / 30) * Math.PI / 180 : 0;
+    const toe = ([x, y]) => { if (!bend || x < 5) return [x, y]; const b = bend * cl((x - 5) / 2.4), c = Math.cos(b), s = Math.sin(b), X = x - 6.2, Y = y + 2.9; return [6.2 + X * c - Y * s, -2.9 + X * s + Y * c]; };
+    const P = q => { const [x, y] = toe(q); return [A[0] + (v[0] * x + up[0] * y) * z, A[1] + (v[1] * x + up[1] * y) * z]; }, S = (pts, c) => dmSmooth(pts.map(P), c), L = (pts, c) => dmOpen(pts.map(P), c);
     const o = S([[-3.6, 3.6], [-2.9, 3.1], [-1.4, 2.3], [.6, 2.2], [2.1, 3.6], [3, 3.3], [4.2, 1.9], [6, .7], [8.2, -.05], [10, -.5], [11, -1.3], [10.9, -2.1], [4, -2.1], [-4.1, -2], [-4.4, -.8], [-3.9, 1.2]], "dm-shoe");
     const sole = S([[-4.5, -1.1], [-2, -1.25], [2, -1.6], [6, -2], [9, -1.9], [11.1, -1.4], [11.7, -2], [10.6, -3.1], [8.4, -3.5], [4, -3.4], [1.6, -3.3], [-1, -3.5], [-3.9, -3.5], [-4.9, -2.5]], "dm-sole");
     return sock(2.2, .22) + o + S([[-3.7, 3.3], [-2.9, 2.9], [-2.3, .9], [-1.5, -1.3], [-4.1, -1.3], [-4.2, -.4], [-3.8, 1.2]], "dm-shoe2") + S([[7.9, 0], [10, -.6], [10.9, -1.4], [10.7, -1.9], [7.4, -2], [7.2, -1]], "dm-shoe2")
