@@ -36,7 +36,7 @@ function summaryText(sm){
 }
 function shareButtons(){
   return `<div class="share">
-    <div class="share-row">
+    <div class="share-row share-icons">
       <button class="share-btn sb-ig" type="button" data-sh="ig"><span aria-hidden="true">◎</span> Instagram</button>
       <button class="share-btn sb-strava" type="button" data-sh="strava"><span aria-hidden="true">▲</span> Strava</button>
       ${chatBtn('data-sh="chat"')}

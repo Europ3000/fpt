@@ -311,7 +311,7 @@ function chalCard(id, extra = "", inDelen = true){
   </div>`;
 }
 // The same three buttons everywhere in Delen: your messaging app, a picture for Instagram and a copy.
-const shareTrio = (attr, ig = "story", copy = "Kopieer link") => `<div class="share-row share-trio">${chatBtn(`${attr}="chat"`)}<button class="share-btn sb-ig" type="button" ${attr}="${ig}"><span aria-hidden="true">◎</span> Instagram</button><button class="share-btn sb-link" type="button" ${attr}="copy"><span aria-hidden="true">⧉</span> <span>${copy}</span></button></div>`;
+const shareTrio = (attr, ig = "story", copy = "Kopieer link") => `<div class="share-row share-icons">${chatBtn(`${attr}="chat"`)}<button class="share-btn sb-ig" type="button" ${attr}="${ig}"><span aria-hidden="true">◎</span> Instagram</button><button class="share-btn sb-link" type="button" ${attr}="copy"><span aria-hidden="true">⧉</span> <span>${copy}</span></button></div>`;
 const chalButtons = attr => `<p class="label">Daag vrienden uit</p>${shareTrio(attr)}`;
 const chalPick = {};   // the number you tapped, or the one in a friend's link, until you join
 const chalBadges = () => chalMine().filter(id => id.slice(0, 7) < monthOf(today()) && chalState(id).ok).sort().reverse();

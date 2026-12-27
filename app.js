@@ -6325,7 +6325,7 @@ function summaryText(sm){
 }
 function shareButtons(){
   return `<div class="share">
-    <div class="share-row">
+    <div class="share-row share-icons">
       <button class="share-btn sb-ig" type="button" data-sh="ig"><span aria-hidden="true">◎</span> Instagram</button>
       <button class="share-btn sb-strava" type="button" data-sh="strava"><span aria-hidden="true">▲</span> Strava</button>
       ${chatBtn('data-sh="chat"')}
@@ -7780,7 +7780,7 @@ function chalCard(id, extra = "", inDelen = true){
   </div>`;
 }
 // The same three buttons everywhere in Delen: your messaging app, a picture for Instagram and a copy.
-const shareTrio = (attr, ig = "story", copy = "Kopieer link") => `<div class="share-row share-trio">${chatBtn(`${attr}="chat"`)}<button class="share-btn sb-ig" type="button" ${attr}="${ig}"><span aria-hidden="true">◎</span> Instagram</button><button class="share-btn sb-link" type="button" ${attr}="copy"><span aria-hidden="true">⧉</span> <span>${copy}</span></button></div>`;
+const shareTrio = (attr, ig = "story", copy = "Kopieer link") => `<div class="share-row share-icons">${chatBtn(`${attr}="chat"`)}<button class="share-btn sb-ig" type="button" ${attr}="${ig}"><span aria-hidden="true">◎</span> Instagram</button><button class="share-btn sb-link" type="button" ${attr}="copy"><span aria-hidden="true">⧉</span> <span>${copy}</span></button></div>`;
 const chalButtons = attr => `<p class="label">Daag vrienden uit</p>${shareTrio(attr)}`;
 const chalPick = {};   // the number you tapped, or the one in a friend's link, until you join
 const chalBadges = () => chalMine().filter(id => id.slice(0, 7) < monthOf(today()) && chalState(id).ok).sort().reverse();
@@ -14731,9 +14731,9 @@ function renderSharePick(){
   const sc = routines.find(r => r.id === pickRoutine) || routines[0]; pickRoutine = sc.id;
   const opt = (v, label, cur) => `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(label)}</option>`;
   const day = d => d.slice(0, 4) === today().slice(0, 4) ? shortDate(d) : `${shortDate(d)} ${d.slice(0, 4)}`;
-  const grid = a => `<div class="share-row sh-grid">${chatBtn(`${a}="chat"`)}<button class="share-btn sb-ig" type="button" ${a}="ig"><span aria-hidden="true">◎</span> Instagram</button><button class="share-btn sb-strava" type="button" ${a}="strava"><span aria-hidden="true">▲</span> Strava</button><button class="share-btn sb-link" type="button" ${a}="copy"><span aria-hidden="true">⧉</span> Kopieer link</button></div>`;
+  const grid = a => `<div class="share-row share-icons sh-grid">${chatBtn(`${a}="chat"`)}<button class="share-btn sb-ig" type="button" ${a}="ig"><span aria-hidden="true">◎</span> Instagram</button><button class="share-btn sb-strava" type="button" ${a}="strava"><span aria-hidden="true">▲</span> Strava</button><button class="share-btn sb-link" type="button" ${a}="copy"><span aria-hidden="true">⧉</span> Kopieer link</button></div>`;
   const box = $("frShare");
-  box.innerHTML = `<section class="share-today"><p class="label">Training of routine delen</p>
+  box.innerHTML = `<section class="share-today" aria-label="Training of routine delen">
     <div class="sh-slide${year ? " three" : ""}" data-mode="${pickMode}"><button type="button" data-mode="log" aria-pressed="${pickMode === "log"}">Training</button><button type="button" data-mode="routine" aria-pressed="${pickMode === "routine"}">Routine</button>${year ? `<button type="button" data-mode="year" aria-pressed="${pickMode === "year"}"><span aria-hidden="true">🎬</span> Jouw jaar</button>` : ""}</div>
     <div data-pane="log"${pickMode === "log" ? "" : " hidden"}>${dates.length ? `<div class="sh-pick"><select id="shLog" aria-label="Training">${dates.map(d => opt(d, `${day(d)} · ${tr(daySummary(d).title)}`, pickLog)).join("")}</select></div>${grid("data-tsh")}` : `<p class="note">Nog geen trainingen. Na je eerste training kan je ze hier delen.</p>`}</div>
     <div data-pane="routine"${pickMode === "routine" ? "" : " hidden"}><div class="sh-pick"><select id="shRoutine" aria-label="Routine">${routines.map(r => opt(r.id, tr(r.name), sc.id)).join("")}</select></div>${grid("data-frs")}</div>

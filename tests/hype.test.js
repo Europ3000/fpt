@@ -116,9 +116,9 @@ test("negen challenges: elk telt iets anders", async () => {
 test("vrienden uitdagen kan pas als je zelf meedoet", async () => {
   const a = await at("2026-12-25");
   for (const id of J(a, `Object.keys(CHAL_K).map(k => chalId("2027-01", k))`)){
-    assert.doesNotMatch(a.ev(`chalCard("${id}")`), /share-trio/);
+    assert.doesNotMatch(a.ev(`chalCard("${id}")`), /share-icons/);
     a.ev(`joinChal("${id}", CHAL_K[chalKind("${id}")].n[0])`);
-    assert.match(a.ev(`chalCard("${id}")`), /share-trio/);
+    assert.match(a.ev(`chalCard("${id}")`), /share-icons/);
     const link = a.ev(`chalLink("${id}", chalState("${id}").n)`);
     assert.equal(a.ev(`readChalLink(${JSON.stringify(link.slice(link.indexOf("#")))})`), id);
   }

@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6rbJRIdP2mVltgNyveaH9rfsbE2I86g3iCZP5TZXldI=' 'sha256-wFDbZrPesa9YXbrYwPaJbmJGHhWMWLSDJMXAeT0p8b4=' 'sha256-wX7sSgXe1nI0bmjF0VQyP5CjpKsdV/TsfWwkXAXQFqc='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6rbJRIdP2mVltgNyveaH9rfsbE2I86g3iCZP5TZXldI=' 'sha256-wFDbZrPesa9YXbrYwPaJbmJGHhWMWLSDJMXAeT0p8b4=' 'sha256-Bp7BX0zKO7CEiUc42CLGFF2a/NIHOtAGpekPf67AwXw='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -28,7 +28,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=5f9366b6ec">
+<link rel="preload" as="script" href="app.js?v=b83db70fe8">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
@@ -776,24 +776,24 @@ body.working:has(#trainView:not([hidden])) .top .icon-btn{width:36px;height:36px
 .tips-sec h3{margin:18px 0 8px;font-size:1.05rem}
 .tips-list{margin:0;padding-left:20px;display:grid;gap:8px}
 .tips-list li{line-height:1.45}
-.share-today{margin:12px 0 4px;padding:12px;border-radius:14px;background:color-mix(in srgb,var(--teal) 9%,var(--card));border:1.5px solid color-mix(in srgb,var(--teal) 30%,transparent)}
+.share-today{margin:12px 0 4px}
 .share-today .label,.share-today .note{margin:0 0 4px}
-.sh-slide{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:8px;padding:4px;border-radius:999px;background:var(--card);border:1.5px solid var(--line)}
-.sh-slide::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:var(--teal);transition:transform .25s}
+.sh-slide{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:12px;background:var(--paper)}
+.sh-slide::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:9px;background:var(--card);box-shadow:0 1px 4px var(--shadow);transition:transform .25s}
 .sh-slide[data-mode="routine"]::before{transform:translateX(100%)}
-[dir="rtl"] .sh-slide::before{left:auto;right:4px}
+[dir="rtl"] .sh-slide::before{left:auto;right:3px}
 [dir="rtl"] .sh-slide[data-mode="routine"]::before{transform:translateX(-100%)}
 .sh-slide.three{grid-template-columns:repeat(3,minmax(0,1fr))}
-.sh-slide.three::before{width:calc((100% - 8px)/3)}
+.sh-slide.three::before{width:calc((100% - 6px)/3)}
 .sh-slide[data-mode="year"]::before{transform:translateX(200%)}
 [dir="rtl"] .sh-slide[data-mode="year"]::before{transform:translateX(-200%)}
-.sh-slide button{position:relative;min-height:38px;border:0;background:none;font:inherit;font-weight:700;color:var(--muted);cursor:pointer}
-.sh-slide button[aria-pressed="true"]{color:#fff}
+.sh-slide button{position:relative;min-height:36px;border:0;background:none;font:inherit;font-size:.92rem;font-weight:600;color:var(--muted);cursor:pointer}
+.sh-slide button[aria-pressed="true"]{color:var(--ink);font-weight:700}
 .sh-slide.three button{padding:0 2px;line-height:1.15;font-size:.9rem}
 @media (max-width:400px){.sh-slide.three button{font-size:.76rem}}
-.sh-pick{margin-top:10px}
-.sh-pick select{font:inherit;font-weight:600;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:9px 10px;width:100%;min-width:0}
-.share-today .share-row.sh-grid{margin-top:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.sh-pick{margin-top:12px}
+.sh-pick select{font:inherit;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%;min-width:0}
+.share-today .share-row.sh-grid{margin-top:14px}
 .share-today .share-btn{min-height:46px;font-size:.88rem;gap:4px;padding:0 4px}
 /* Events */
 .ev-sec{margin-top:4px;display:grid;gap:10px;scroll-margin-top:100px}
@@ -1269,8 +1269,23 @@ body.rest-each #restBar{display:none}
 .chat-more::before{content:"▾"}
 [dir="rtl"] .chat-more{border-radius:12px 0 0 12px}
 .chat-more .chat-sel{position:absolute;inset:0;width:100%;max-width:none;opacity:0;cursor:pointer}
-.share-trio{grid-template-columns:repeat(2,minmax(0,1fr))}
-.share-trio .sb-link{grid-column:1/-1}
+/* Where to send it: a row of round icons with their name under them, not a block of colour each */
+.share-row.share-icons{display:flex;align-items:flex-start;gap:4px}
+.share-icons>*{flex:1 1 0;min-width:0}
+.share-row.share-icons button.share-btn{width:100%;flex-direction:column;justify-content:flex-start;gap:6px;min-height:0;padding:2px 0;border:0;border-radius:12px;
+  background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--ink);font-size:.76rem;font-weight:600;line-height:1.2;text-align:center}
+.share-icons .share-btn span{font-size:inherit;max-width:100%;overflow-wrap:anywhere}
+.share-icons .share-btn span[aria-hidden]{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;font-size:1.3rem;line-height:1;background:var(--paper);color:var(--ink)}
+.share-icons .sb-ig span[aria-hidden]{background:linear-gradient(135deg,#f58529,#dd2a7b 55%,#8134af);color:#fff}
+.share-icons .sb-strava span[aria-hidden]{background:#fc4c02;color:#fff}
+.share-icons .sb-wa span[aria-hidden]{background:#25d366;color:#08331a}
+.share-icons .sb-tg span[aria-hidden]{background:#2aabee;color:#06283a}
+.share-icons .sb-me span[aria-hidden]{background:linear-gradient(135deg,#0866ff,#a033ff);color:#fff}
+.share-icons .sb-ln span[aria-hidden]{background:#06c755;color:#052e16}
+.share-icons .chat-split{display:block;position:relative}
+/* the ▾ for another messaging app sits on the corner of its icon */
+.share-icons .chat-more{position:absolute;top:30px;left:calc(50% + 9px);width:24px;height:24px;border:1px solid var(--line);border-radius:50%;font-size:.8rem;line-height:1}
+[dir="rtl"] .share-icons .chat-more{left:auto;right:calc(50% + 9px);border-radius:50%}
 .share-today .yr-card{margin-top:10px;padding:0;border:0;background:none}
 .yr-card .share-row{grid-column:1/-1}
 .ev-search{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:end}
@@ -3018,6 +3033,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=5f9366b6ec"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=b83db70fe8"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>
