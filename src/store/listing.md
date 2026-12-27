@@ -8,6 +8,7 @@ Alles hieronder is bedoeld om in Play Console te plakken. Tekenlimieten (titel 3
 - URL voor accountverwijdering: https://fptfit.app/delete-account.html
 - Prijs: gratis, geen advertenties, geen aankopen in de app.
 - Afbeeldingen: `src/store/store-icon-512.png` (app-icoon 512×512), `src/store/feature-graphic-1024x500.png` (opnieuw maken: `py src/tools/feature_graphic.py`). Telefoonschermafbeeldingen: `src/screenshots/screenshot-phone*.png` (1080×1920, 3 stuks; Play wil min. 2, max. 8). Tablet-schermafbeeldingen zijn optioneel; de brede `screenshot-wide*.png` (1920×1080) kunnen daarvoor dienen.
+- In Play staat sinds 2026-12-27 een kortere, oudere beschrijving dan hieronder, met dezelfde regels over talen (14) en "geen medisch hulpmiddel"; ook de schermafbeeldingen daar zijn eigen, lichte versies (`fpt-1.0.1-*.png`, en `fpt-1.0.12-training.png` omdat op de vorige nog Kinetherapie stond). Op geen enkel beeld mag Kinetherapie staan zolang `KINE_ON` uit staat.
 - Beloof alleen wat de Play-app (native, `app.fptfit`) nu kan. Nog niet in de tekst: Strava (de server-secrets staan nog niet aan) en passkeys (werken niet in de native app). Zet ze erbij zodra ze werken.
 - Zet de zoekwoorden in de titel **en** in de eerste zin van de beschrijving: Play weegt beide zwaar. Geen emoji, hoofdletters of woorden als "beste/#1/gratis" in de titel (metadatabeleid).
 
