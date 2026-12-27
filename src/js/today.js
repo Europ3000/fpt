@@ -26,7 +26,7 @@ function renderToday(){
         <div class="mod-body">
           <h2 class="nc-day"><span>${esc(runToday.name)}</span> · ${fmt(runToday.km)} km</h2>
           <p class="note">${esc(runToday.detail)}</p>
-          <div class="rp-coach ${runC.state}"><p class="rp-c-h"><span aria-hidden="true">${{ rest: "😴", behind: "⚠️", more: "🚀", ok: "✅" }[runC.state]}</span> <b>${esc(runC.title)}</b> ${proTag("run")}</p><p>${esc(runC.tip)}</p></div>
+          <div class="rp-coach is-${runC.state}"><p class="rp-c-h"><span aria-hidden="true">${{ rest: "😴", behind: "⚠️", more: "🚀", ok: "✅" }[runC.state]}</span> <b>${esc(runC.title)}</b> ${proTag("run")}</p><p>${esc(runC.tip)}</p></div>
           ${runWhy(runToday, runZones(runP.R))}
         </div>
       </section>` : "";

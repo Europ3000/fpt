@@ -295,7 +295,7 @@ function runCoach(p){
 }
 function runCoachHtml(p){
   const c = runCoach(p), adj = p.cur.adj;
-  return `<div class="rp-coach ${c.state}"><p class="rp-c-h"><span aria-hidden="true">${{ rest: "😴", behind: "⚠️", more: "🚀", ok: "✅" }[c.state]}</span> <b>${esc(c.title)}</b> ${proTag("run")}</p>
+  return `<div class="rp-coach is-${c.state}"><p class="rp-c-h"><span aria-hidden="true">${{ rest: "😴", behind: "⚠️", more: "🚀", ok: "✅" }[c.state]}</span> <b>${esc(c.title)}</b> ${proTag("run")}</p>
     <ul>${c.why.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
     <p><b>Voorstel</b></p><p>${esc(c.tip)}</p>${c.note ? `<p>${esc(c.note)}</p>` : ""}${c.after ? `<p class="note">${esc(c.after)}</p>` : ""}
     ${adj ? `<p class="note">${adj.f < 1 ? "Deze week is lichter gemaakt." : "Deze week is 10% langer gemaakt."}</p><button class="ghost-sm" type="button" data-coach="undo">Terugzetten</button>`
@@ -336,7 +336,7 @@ function runProgress(p){
 }
 function runProgressHtml(p){
   const c = runProgress(p);
-  return `<div class="rp-coach rp-prog ${c.state}"><p class="rp-c-h"><span aria-hidden="true">📈</span> <b>${esc(c.title)}</b></p><ul>${c.lines.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
+  return `<div class="rp-coach rp-prog is-${c.state}"><p class="rp-c-h"><span aria-hidden="true">📈</span> <b>${esc(c.title)}</b></p><ul>${c.lines.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
 }
 const RACE_PHASE = { base: "Basis", build: "Opbouw", easy: "Rustigere week", peak: "Piekweek", taper: "Afbouwen", race: "Wedstrijdweek" };
 let raceSel = "";

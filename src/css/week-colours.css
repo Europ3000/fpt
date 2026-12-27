@@ -77,7 +77,8 @@ button.cal-d{font:inherit;font-size:.85rem;padding:5px 0;background:none;cursor:
 .rp-kv{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:2px 0}
 .rp-kv b{color:var(--muted);font-weight:600}
 .rp-coach{display:grid;gap:4px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--c,var(--teal)) 10%,var(--card));border-inline-start:4px solid var(--c,var(--teal));font-size:.9rem;line-height:1.4}
-.rp-coach.rest,.rp-coach.behind{--c:var(--ember)}
+/* is-…: a bare "rest" is the rest timer's bar, which is fixed at the bottom of the screen */
+.rp-coach.is-rest,.rp-coach.is-behind{--c:var(--ember)}
 .rp-coach .rp-c-h{font-size:1rem}
 .rp-coach ul{margin:0;padding-inline-start:18px;color:var(--muted);font-size:.84rem}
 .rp-coach .ghost-sm{justify-self:start;font:inherit;font-size:.82rem;font-weight:700;border:1.5px solid var(--c,var(--teal));background:var(--card);color:var(--ink);border-radius:9px;padding:7px 12px;margin-top:4px;cursor:pointer}

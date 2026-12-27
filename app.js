@@ -5941,7 +5941,7 @@ function runCoach(p){
 }
 function runCoachHtml(p){
   const c = runCoach(p), adj = p.cur.adj;
-  return `<div class="rp-coach ${c.state}"><p class="rp-c-h"><span aria-hidden="true">${{ rest: "😴", behind: "⚠️", more: "🚀", ok: "✅" }[c.state]}</span> <b>${esc(c.title)}</b> ${proTag("run")}</p>
+  return `<div class="rp-coach is-${c.state}"><p class="rp-c-h"><span aria-hidden="true">${{ rest: "😴", behind: "⚠️", more: "🚀", ok: "✅" }[c.state]}</span> <b>${esc(c.title)}</b> ${proTag("run")}</p>
     <ul>${c.why.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
     <p><b>Voorstel</b></p><p>${esc(c.tip)}</p>${c.note ? `<p>${esc(c.note)}</p>` : ""}${c.after ? `<p class="note">${esc(c.after)}</p>` : ""}
     ${adj ? `<p class="note">${adj.f < 1 ? "Deze week is lichter gemaakt." : "Deze week is 10% langer gemaakt."}</p><button class="ghost-sm" type="button" data-coach="undo">Terugzetten</button>`
@@ -5982,7 +5982,7 @@ function runProgress(p){
 }
 function runProgressHtml(p){
   const c = runProgress(p);
-  return `<div class="rp-coach rp-prog ${c.state}"><p class="rp-c-h"><span aria-hidden="true">📈</span> <b>${esc(c.title)}</b></p><ul>${c.lines.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
+  return `<div class="rp-coach rp-prog is-${c.state}"><p class="rp-c-h"><span aria-hidden="true">📈</span> <b>${esc(c.title)}</b></p><ul>${c.lines.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
 }
 const RACE_PHASE = { base: "Basis", build: "Opbouw", easy: "Rustigere week", peak: "Piekweek", taper: "Afbouwen", race: "Wedstrijdweek" };
 let raceSel = "";
@@ -8165,7 +8165,7 @@ function renderToday(){
         <div class="mod-body">
           <h2 class="nc-day"><span>${esc(runToday.name)}</span> · ${fmt(runToday.km)} km</h2>
           <p class="note">${esc(runToday.detail)}</p>
-          <div class="rp-coach ${runC.state}"><p class="rp-c-h"><span aria-hidden="true">${{ rest: "😴", behind: "⚠️", more: "🚀", ok: "✅" }[runC.state]}</span> <b>${esc(runC.title)}</b> ${proTag("run")}</p><p>${esc(runC.tip)}</p></div>
+          <div class="rp-coach is-${runC.state}"><p class="rp-c-h"><span aria-hidden="true">${{ rest: "😴", behind: "⚠️", more: "🚀", ok: "✅" }[runC.state]}</span> <b>${esc(runC.title)}</b> ${proTag("run")}</p><p>${esc(runC.tip)}</p></div>
           ${runWhy(runToday, runZones(runP.R))}
         </div>
       </section>` : "";
