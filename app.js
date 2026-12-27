@@ -10860,7 +10860,6 @@ function dmHead(J, view){
     s += f ? poly([[5.2, 4.6], [4, 6.7], [.4, 7.8], [-3.4, 7.3], [-6.1, 5], [-7, 1.4], [-6.7, -2], [-5.6, -.4], [-3.4, 1.8], [-1, 2.4], [1.2, 1.6], [1.8, 4.2], [4, 5]], "dm-hairf")
       : poly([[5, 4.9], [4.2, 6.6], [.6, 7.6], [-3.2, 7.1], [-5.8, 4.9], [-6.7, 1.6], [-6.4, -.8], [-5.1, .2], [-3.2, 1.6], [-1, 2.2], [.8, 1.4], [1.5, 3.7], [3.9, 4.7]], "dm-hairf");
     s += dmOpen([[5.4, -4.5], [4.2, -4.6]].map(L), "dm-def") + dmOpen([[2.9, -5.6], [.6, -4.3], [-.9, -2.7]].map(L), "dm-def");
-    if (J.nb) s += dmOpen([[3.1, 2.1], [4.4, 2.6], [5.7, 2]].map(L), "db-brow") + dmOpen([[5.7, -3.6], [4.9, -3.4], [4.4, -3.5]].map(L), "db-lip") + dmOpen([[5.4, .9], [4.5, 1.2], [3.7, .8]].map(L), "dm-def") + dmOpen([[-1.3, .5], [-.7, .3], [-.8, -1.2], [-1.5, -1.7]].map(L), "dm-def");
     return s + lit(poly([[-6.4, 1.2], [-5.4, 4.8], [-2.8, 7], [.6, 7.4], [4.1, 6.3], [5.7, 3.6], [6, 1.2], [5.7, .3], [6.8, -1.5], [5.8, -2.3], [6, -3.3], [5.5, -4.3], [5.5, -5.3], [4.2, -6.3], [1.4, -5.4], [-1, -3.8], [-4.6, -2.8], [-6.3, -.8]], ""), 7.6);
   }
   const face = [[0, 6.9], [3.9, 5.6], [5.5, 2.2], [5.3, -1.8], [4.1, -4.6], [2.1, -6.4], [0, -6.9], [-2.1, -6.4], [-4.1, -4.6], [-5.3, -1.8], [-5.5, 2.2], [-3.9, 5.6]];
@@ -10874,9 +10873,7 @@ function dmHead(J, view){
   s += [-2.1, 2.1].map(x => dmOpen([[x - 1.1 + hy * 3, 1.7], [x + hy * 3, 2.1], [x + 1.1 + hy * 3, 1.7]].map(L), "dm-def")).join("");
   s += dmCirc(L([-2.1 + hy * 3, .3]), .55, "dm-eye") + dmCirc(L([2.1 + hy * 3, .3]), .55, "dm-eye");
   s += dmOpen(turn([[-.4, -.4], [hy, -2.4], [.6, -2.6]]).map(L), "dm-def") + dmOpen(turn([[-1.5, -4.1], [0, -4.4], [1.5, -4.1]]).map(L), "dm-def");
-  const face2 = !J.nb ? "" : [-2.1, 2.1].map(x => { const c = x + hy * 3, o = Math.sign(x); return dmSmooth([[c - 1.15, .3], [c, .95], [c + 1.15, .3], [c, -.2]].map(L), "db-white") + dmCirc(L([c, .38]), .55, "dm-eye") + dmOpen([[c - 1.25, .35], [c, 1.05], [c + 1.25, .35]].map(L), "db-lid") + dmOpen([[c - 1.3 * o, 2.1], [c + .2 * o, 2.45], [c + 1.5 * o, 1.9]].map(L), "db-brow"); }).join("")
-    + dmOpen(turn([[-1.6, -3.9], [-.8, -4.2], [0, -4.3], [.8, -4.2], [1.6, -3.9]]).map(L), "db-lip") + dmOpen(turn([[-.9, -4.95], [0, -5.1], [.9, -4.95]]).map(L), "dm-def") + dmOpen(turn([[-.9, -2.3], [0, -2.65], [.9, -2.3]]).map(L), "dm-def");
-  return s + lit(skull) + face2 + (o => o + lit(o, 7.8))(poly(f ? [[0, 7.6], [4.6, 6.2], [6.1, 2.4], [5.2, 1.6], [3.4, 4.6], [0, 4.4], [-3.4, 4.6], [-5.2, 1.6], [-6.1, 2.4], [-4.6, 6.2]]
+  return s + lit(skull) + (o => o + lit(o, 7.8))(poly(f ? [[0, 7.6], [4.6, 6.2], [6.1, 2.4], [5.2, 1.6], [3.4, 4.6], [0, 4.4], [-3.4, 4.6], [-5.2, 1.6], [-6.1, 2.4], [-4.6, 6.2]]
     : [[0, 7.6], [4.5, 6.1], [5.9, 2.6], [5.1, 2.2], [3.2, 4.8], [0, 5], [-3.2, 4.8], [-5.1, 2.2], [-5.9, 2.6], [-4.5, 6.1]], "dm-hairf"));
 }
 // ---------- the hands ----------
@@ -11234,7 +11231,7 @@ const DB_TRUNK = {
     ["obl", [[.56, .12], [.55, .42], [.4, .5], [.2, .56], [.13, .2], [.2, -.2], [.4, -.24], [.52, -.1]]],
     ["abs", [[.6, .6], [.6, .95], [.5, .98], [.48, .56]]], ["abs", [[.47, .56], [.485, .97], [.38, .98], [.365, .55]]], ["abs", [[.355, .55], [.37, .97], [.26, .97], [.25, .56]]], ["abs", [[.24, .58], [.25, .97], [.1, .96], [.1, .6]]],
     ["chest", [[.985, .4], [.95, .74], [.86, .95], [.74, 1], [.64, .96], [.585, .72], [.6, .42], [.68, .18], [.8, .1], [.92, .16]]]],
-  f: [["traps", [[1.1, 3], [1.055, 5], [1.025, 8], [1.005, 6.4], [1.005, 3.8], [1.05, 2.6]]], ["obl", [[.62, 5], [.6, 7.9], [.5, 7.7], [.38, 7.5], [.24, 7.9], [.13, 7.2], [.16, 4.8], [.3, 4.1], [.46, 4.3]]],
+  f: [["traps", [[1.14, 3.3], [1.075, 4.7], [1.03, 7.2], [1.01, 8.2], [1.006, 5.6], [1.02, 3.6], [1.07, 2.9]]], ["obl", [[.62, 5], [.6, 7.9], [.5, 7.7], [.38, 7.5], [.24, 7.9], [.13, 7.2], [.16, 4.8], [.3, 4.1], [.46, 4.3]]],
     ["abs", [[.6, .3], [.595, 3.2], [.56, 3.9], [.49, 3.9], [.475, 2.4], [.48, .3]]], ["abs", [[.465, .3], [.46, 2.6], [.475, 3.8], [.38, 3.9], [.37, 2.2], [.37, .3]]], ["abs", [[.36, .3], [.36, 2.4], [.37, 3.8], [.25, 3.6], [.24, 2], [.24, .3]]], ["abs", [[.23, .3], [.235, 2.2], [.24, 3.5], [.1, 2.8], [.02, .3]]]],
   b: [["lats", [[.72, 1.8], [.71, 5], [.72, 8.4], "arm", [.63, 9.8], [.46, 8.1], [.33, 6.4], [.22, 3.8], [.1, .8], [.3, .4], [.55, .4]]], ["upback", [[.88, 5], [.8, 3.4], [.71, 4.4], [.7, 7.4], [.77, 9.6], [.87, 8.2]]],
     ["lowback", [[.48, .35], [.44, 1.7], [.28, 2.7], [.12, 3], [.05, 1.6], [.05, .35]]],
@@ -11271,6 +11268,85 @@ function dbSoleFoot(A, sg, z){
   const o = S([[-6.6, -3.1], [-4.6, -3.7], [-2, -3.1], [.4, -2.6], [1.6, -.8], [1, 1.2], [-1.4, 2.2], [-4, 2.6], [-6.4, 2.2], [-7, -.4]], "dm-shoe");
   return S([[-.4, -2.5], [2.2, -2.7], [3.2, -.7], [2, 1.2], [-.2, 1.3]], "dm-sock") + o + S([[-6.6, -2.7], [-5, -3.2], [-3.9, -1.6], [-3.8, .6], [-4.6, 2.2], [-6.4, 1.9]], "dm-shoe2") + [[-3.2, -3], [-2.2, -2.8], [-1.2, -2.6]].map(([x, y]) => L([[x, y], [x + .5, y + 1.5]], "dm-lace")).join("")
     + dmFillPath(o, dmGrad(P([-2.6, -.4]), [0, 1], 3.3 * z)) + S([[-7.5, -2.8], [-6.6, -3.4], [-6, -1.6], [-6, .8], [-6.4, 2.5], [-7.4, 2.2], [-7.7, -.4]], "dm-sole");
+}
+// ---------- head and neck ----------
+// Points are [x, y] from the middle of the head, y up; side view: x towards the face. The head is 13 high and hangs a bit in front of the
+// trunk, on a neck that leans forward; the neck itself is part of the outline of the trunk (dbFigure), so it has no seam.
+const DB_FACE = {
+  // from the hairline down the profile to the chin, along the jaw and round the skull
+  s: [[4.2, 4.3], [5, 2.7], [5.2, 1.6], [4.8, .8], [5.45, -.4], [6.35, -1.45], [5.95, -1.95], [5.15, -2.1], [5.4, -2.75], [5.12, -3.1], [5.28, -3.5], [4.82, -4.05], [5.1, -4.9], [4.5, -5.85], [3, -5.9], [1, -5], [-.8, -3.8], [-2.6, -3], [-4.6, -2.4], [-5.8, -.6], [-6, 1.6], [-5.2, 4.1], [-3, 5.9], [0, 6.5], [2.6, 5.8]],
+  sf: [[4.2, 4.3], [5, 2.8], [5.05, 1.7], [4.6, .8], [5.25, -.4], [6.1, -1.3], [5.7, -1.85], [4.95, -2.05], [5.35, -2.7], [4.98, -3.1], [5.2, -3.55], [4.6, -4.1], [4.75, -4.9], [4.1, -5.7], [2.7, -5.6], [.9, -4.7], [-.7, -3.6], [-2.6, -2.9], [-4.5, -2.2], [-5.7, -.5], [-5.9, 1.6], [-5.1, 4.1], [-3, 5.9], [0, 6.5], [2.6, 5.8]],
+  f: [[0, 6.5], [2.3, 6], [4, 4.7], [4.75, 2.6], [4.8, .6], [4.6, -1.3], [4.15, -3.1], [3.2, -4.7], [1.8, -5.95], [0, -6.4]],
+  ff: [[0, 6.5], [2.3, 6], [3.95, 4.7], [4.65, 2.6], [4.65, .6], [4.4, -1.3], [3.75, -3.1], [2.6, -4.75], [1.35, -5.9], [0, -6.3]],
+};
+const dbBoth = h => h.concat(h.slice(1, -1).reverse().map(([x, y]) => [-x, y]));
+function dbHeadAt(J, view){
+  const up = dmDir(J.t + J.n), fw = dmDir(J.t + J.n + 90), sc = dmBody.f ? .95 : 1;
+  // lying on your back the head rests in line with the trunk
+  const c = view === "s" ? dmAdd(dmAdd(J.head, fw, 1.7 * Math.max(0, Math.min(1, (fw[1] + 1) * 2))), up, dmBody.f ? -1.6 : -1.5) : dmAdd(J.head, up, dmBody.f ? -1.4 : -1);
+  return ([x, y]) => dmAdd(dmAdd(c, fw, x * sc), up, y * sc);
+}
+function dbHead(J, view){
+  const f = dmBody.f, L = dbHeadAt(J, view), sid = "dg" + (++dmGid), pts = p => p.map(L), S = (p, c) => dmSmooth(pts(p), c), O = (p, c) => dmOpen(pts(p), c), id = "dg" + (++dmGid), hid = "dg" + (++dmGid), c = L([0, .3]), hl = dmAdd(c, dmLamp, 4.2);
+  // soft light: a head is not a shiny ball
+  dmDefs.push(`<radialGradient id="${sid}"><stop offset="0" stop-color="#5a2c18"/><stop offset=".45" stop-color="#5a2c18" stop-opacity=".62"/><stop offset="1" stop-color="#5a2c18" stop-opacity="0"/></radialGradient>`, `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${dmF(hl[0])}" cy="${dmF(hl[1])}" r="11.5"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".4" stop-color="#fff" stop-opacity=".04"/><stop offset=".62" stop-color="#5a2c18" stop-opacity=".06"/><stop offset="1" stop-color="#4a2212" stop-opacity=".36"/></radialGradient>`,
+    `<radialGradient id="${hid}" gradientUnits="userSpaceOnUse" cx="${dmF(hl[0])}" cy="${dmF(hl[1])}" r="10"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".5" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></radialGradient>`);
+  const skin = (p, line) => { const o = S(p, line || "dm-fill"); return o + dmFillPath(o, `fill="url(#${id})"`); }, hair = p => { const o = S(p, "dm-hairf"); return o + dmFillPath(o, `fill="url(#${hid})"`); }, strands = list => list.map(l => O(l, "db-strand")).join("");
+  const shade = (p, o) => `<path d="${dbD(pts(p))}" fill="url(#${sid})" opacity="${dmF(o * 1.9)}"/>`;
+  // a ponytail, thick in the middle and running to a point; lying down it rests on the floor
+  const tail = (a, v, len, w) => {
+    const sway = Math.sin(performance.now() / 300) * .9, m = dmAdd(dmAdd(a, v, len * .3), [0, 1], len * .22), e = dmAdd(dmAdd(a, v, len * .3), [sway, len]), low = Math.max(0, e[1] - 105.5);
+    if (low){ e[1] = 105.5; e[0] += (v[0] < 0 || a[0] < J.S[0] ? -1 : 1) * low * .8; m[1] = Math.min(m[1], 105); }
+    const q = u => dmMix(dmMix(a, m, u), dmMix(m, e, u), u), us = [0, .2, .42, .64, .84, 1], wd = [.8, 1.35, 1.6, 1.4, .85, .1], side = sg => us.map((u, i) => { const b = q(Math.min(1, u + .05)), d = q(Math.max(0, u - .05)), l = Math.hypot(b[0] - d[0], b[1] - d[1]) || 1; return dmAdd(q(u), [-(b[1] - d[1]) / l, (b[0] - d[0]) / l], sg * w * wd[i]); });
+    const o = dmSmooth(side(1).concat(side(-1).reverse()), "dm-hairf"); return o + dmFillPath(o, `fill="url(#${hid})"`) + dmOpen(us.map(q), "db-strand") + dmOpen(us.slice(0, 5).map((u, i) => dmAdd(q(u), v, w * wd[i] * .45)), "db-strand") + dmCirc(a, .95, "db-tie");
+  };
+  if (view === "s"){
+    const face = f ? DB_FACE.sf : DB_FACE.s, back = dmDir(J.t + J.n - 90);
+    let s = f ? tail(L([-5.6, 3]), back, 11, 1.25) : "";
+    s += skin(face);
+    // cheek, temple and the hollow of the eye
+    s += shade([[3.1, 1.3], [4.7, 1.1], [4.9, .3], [4, -.4], [2.9, .1]], .1) + shade([[1, -1.4], [3.6, -2.2], [3.4, -4], [1.4, -4.4], [-.2, -3]], f ? .03 : .055);
+    s += O([[5.35, -.5], [5.1, -1.3], [5.05, -1.75], [5.35, -1.95], [5.7, -1.7]], "db-soft") + O([[4.6, -2.1], [4.3, -2.9]], "db-soft");
+    // eye: white, iris, lids
+    s += S([[3.35, .3], [4.1, .78], [4.62, .5], [4.5, .05], [3.9, 0]], "db-white") + `<g>${dmCirc(L([4.28, .38]), f ? .43 : .4, "dm-eye")}</g>` + O([[3.05, .2], [3.7, .74], [4.35, .85], [4.75, .5]], "db-lid") + O([[3.5, .05], [4.1, -.12], [4.6, .02]], "db-soft") + O([[3.2, .95], [3.9, 1.28], [4.6, 1.15]], "db-soft");
+    s += S(f ? [[2.7, 1.55], [3.7, 2.15], [4.9, 1.85], [4.8, 1.65], [3.7, 1.85]] : [[2.6, 1.35], [3.6, 2.05], [5.05, 1.75], [4.95, 1.4], [3.7, 1.6]], "db-browf");
+    // lips
+    s += S([[4.1, -3.05], [4.75, -2.75], [f ? 5.3 : 5.35, -2.7], [5.1, -3.08]], "db-lipf") + S([[4.2, -3.12], [5.08, -3.14], [5.2, -3.5], [4.8, -3.72]], "db-lipf db-lip2") + O([[4, -3.02], [4.55, -3.12], [5.1, -3.09]], "db-mouth");
+    // jaw, softer towards the ear
+    s += O(face.slice(13, 16), "db-jaw") + O([[1, -5], [-.4, -4], [-1.1, -2.8]].map(p => f ? [p[0], p[1] + .3] : p), "db-soft");
+    const cap = f ? [[4.35, 4.2], [3.6, 5.8], [1, 7], [-2.4, 6.7], [-5.1, 4.9], [-6.4, 2.2], [-6.2, -.2], [-5.2, -1.9], [-4.1, -2], [-3, -.7], [-2.2, .8], [-.6, 1.6], [.3, .6], [.5, -.5], [1, .9], [1.7, 2.4], [3, 3.5]]
+      : [[4.5, 4], [4.4, 5.5], [2.8, 6.8], [0, 7.2], [-3, 6.6], [-5.4, 4.7], [-6.4, 2.2], [-6, .3], [-4.4, .9], [-2.4, 1.9], [-.4, 2.3], [.9, 2.4], [1.9, 3], [2.8, 3.8], [3.7, 3.9]];
+    // short sides: the skin shows through
+    if (!f) s += `<g opacity=".62">${S([[-6.1, .9], [-5.75, -.9], [-4.7, -2.3], [-3.5, -2.1], [-2.8, -.4], [-2, .9], [-.7, 1.2], [-.1, .2], [.2, -1.1], [.75, -1], [1, .8], [1.5, 2.2], [2.2, 3.2], [-1, 3.6], [-4, 2.4]], "db-fade")}</g>`;
+    s += hair(cap) + strands(f ? [[[4, 4.4], [1.4, 5.4], [-2.2, 5], [-5.5, 3.2]], [[3, 3.8], [.6, 4.3], [-2.6, 3.9], [-5.6, 2.8]], [[1.6, 2.7], [-.8, 3], [-3.4, 2.7], [-5.6, 2.4]], [[-4.4, -1.4], [-5.2, .6], [-5.7, 2]]]
+      : [[[4.2, 4.6], [3.4, 5.8], [1.8, 6.4]], [[3, 4.2], [1.8, 5.4], [-.2, 6.1]], [[1.6, 3.4], [-.2, 4.6], [-2.4, 5.2]], [[-.6, 2.9], [-2.6, 3.6], [-4.4, 3.7]], [[-3, 2.1], [-4.6, 2.3], [-5.6, 1.9]]]);
+    // the ear, tilted back a little
+    s += skin([[-1.5, 1], [-.5, 1.3], [.1, .7], [0, -.4], [-.35, -1.2], [-.75, -1.9], [-1.25, -1.75], [-1.65, -.8], [-1.95, .1]], "dm-body dm-ear") + O([[-.15, .5], [-.7, .9], [-1.35, .6], [-1.5, -.2], [-1.15, -.9]], "db-soft") + O([[-.35, .1], [-.85, .1], [-.95, -.6], [-.55, -.9]], "db-soft");
+    return { out: pts(face), svg: s };
+  }
+  const half = f ? DB_FACE.ff : DB_FACE.f, face = dbBoth(half), hy = J.P.hy || 0, turn = p => p.map(([x, y]) => [x + hy * 3.2 * (1 - Math.abs(x) / 12), y]);
+  const ears = [-1, 1].map(e => { const p = q => q.map(([x, y]) => [e * (x - 2.2 * Math.max(0, hy * e)), y]); return S(p([[4.4, .9], [5.3, 1.1], [5.65, .3], [5.4, -1], [4.95, -2], [4.3, -1.7]]), "dm-body dm-ear") + O(p([[4.85, .5], [5.25, .5], [5.15, -.5], [4.85, -1.1]]), "db-soft"); }).join("");
+  if (view === "b"){
+    let s = ears + skin(face) + shade([[-3, -3.4], [0, -4], [3, -3.4], [2.4, -5.4], [0, -6], [-2.4, -5.4]], .1);
+    if (f) return { out: pts(face), svg: s + hair(dbBoth([[0, 7], [2.7, 6.4], [4.5, 4.8], [5.05, 2.4], [4.8, 0], [4, -2.4], [2.4, -4], [0, -4.4]])) + strands([-3.6, -2.3, -1, 1, 2.3, 3.6].flatMap(x => [[[x * .9, -3], [x * 1.1, -.6], [x * .5, 1.7]], [[x * .8, 6], [x * .8, 4.4], [x * .35, 2.9]]])) + tail(L([0, 2.2]), [0, 0], 13.5, 1.35) };
+    s += `<g opacity=".62">${S(dbBoth([[0, 3], [3, 3], [4.75, 2.6], [4.85, .4], [4.4, -1.8], [3.4, -3.7], [1.6, -4.5], [0, -4.4]]), "db-fade")}</g>`;
+    return { out: pts(face), svg: s + hair(dbBoth([[0, 7.1], [2.7, 6.5], [4.5, 4.9], [5, 2.7], [4.6, .8], [3.2, -.9], [1.4, -1.7], [0, -1.8]])) + strands([[[.6, 5], [2.2, 4.4], [3.2, 3]], [[.4, 5], [-1.6, 4.6], [-3, 3.2]], [[.6, 4], [1.6, 2.6], [1.8, .8]], [[.2, 4], [-1.4, 2.4], [-1.8, .6]], [[.4, 3.4], [.3, 1.6], [0, -.4]], [[3.4, 2.6], [3.6, 1.2], [3.2, .2]], [[-3.4, 2.6], [-3.6, 1.2], [-3.2, .2]]]) };
+  }
+  let s = ears + skin(face);
+  s += shade(turn([[2.6, -.7], [4.5, -.4], [4.1, -3.1], [3, -4.6], [2.3, -2.8]]), .09) + shade(turn([[-2.9, -1.2], [-4.4, -.6], [-4, -3.1], [-3.1, -4.4], [-2.6, -2.8]]), .05);
+  [-1, 1].forEach(e => { const p = q => turn(q.map(([x, y]) => [x * e, y]));
+    s += shade(p([[.8, 1.2], [2.1, 1.5], [3.3, .9], [3.1, -.1], [2, -.5], [1, 0]]), .1);
+    s += S(p([[1.15, .3], [1.75, .72], [2.45, .7], [3, .38], [2.4, .02], [1.7, .02]]), "db-white") + dmCirc(L(p([[2.08, .4]])[0]), f ? .43 : .4, "dm-eye") + O(p([[1.08, .28], [1.7, .8], [2.45, .8], [f ? 3.3 : 3.1, f ? .52 : .36]]), "db-lid") + O(p([[1.4, .02], [2.1, -.16], [2.8, .12]]), "db-soft");
+    s += S(p(f ? [[.95, 1.45], [2.2, 2.05], [3.35, 1.55], [2.2, 1.8]] : [[.85, 1.3], [.95, 1.7], [2.3, 2.05], [3.45, 1.45], [2.2, 1.62]]), "db-browf"); });
+  // nose: the shaded side of the bridge, the wings and the shadow under the tip
+  s += shade(turn([[.45, .6], [.75, -.8], [1.1, -1.8], [.3, -2], [.25, -.6]]), .13) + O(turn([[-1, -1.55], [-1.05, -1.95], [-.6, -2.1]]), "db-soft") + O(turn([[1, -1.55], [1.05, -1.95], [.6, -2.1]]), "db-soft") + O(turn([[-.5, -2.12], [0, -2.32], [.5, -2.12]]), "db-nose");
+  const w = f ? 1.35 : 1.45;
+  s += S(turn([[-w, -3.5], [-.5, -3.12], [0, -3.22], [.5, -3.12], [w, -3.5], [0, -3.56]]), "db-lipf") + S(turn([[-w + .2, -3.56], [0, -3.62], [w - .2, -3.56], [.6, -4.05], [-.6, -4.05]]), "db-lipf db-lip2") + O(turn([[-w - .1, -3.44], [-.6, -3.55], [0, -3.52], [.6, -3.55], [w + .1, -3.44]]), "db-mouth") + shade(turn([[-.9, -4.4], [0, -4.6], [.9, -4.4], [0, -4.25]]), .16);
+  s += O(face.filter(([, y]) => y < -1).sort((a, b) => a[0] - b[0]), "db-jaw");
+  if (f) return { out: pts(face), svg: s + hair(dbBoth([[0, 7], [2.5, 6.6], [4.2, 5.2], [4.95, 3], [4.95, .9], [4.55, .8], [4.2, 2.5], [2.9, 3.9], [1.1, 4.7], [0, 5]])) + strands([1, -1].flatMap(e => [[[0, 6.4], [1.6 * e, 5.6], [3.4 * e, 4], [4.5 * e, 2]], [[0, 5.7], [1.4 * e, 5], [3 * e, 3.9], [4.3 * e, 2.6]], [[.3 * e, 6.8], [2.4 * e, 6], [4 * e, 4.6], [4.75 * e, 2.6]]]).concat([[[0, 6.9], [0, 5.1]]])) };
+  s += `<g opacity=".62">${[1, -1].map(e => S([[3.4, 4.6], [4.7, 4.2], [5, 2.6], [4.9, .4], [4.6, -.4], [4.45, .8], [4.3, 2.6]].map(([x, y]) => [x * e, y]), "db-fade")).join("")}</g>`;
+  s += hair([[-4.75, 2.9], [-4.7, 4.6], [-3.5, 6.3], [-1.2, 7.2], [1.6, 7.2], [3.8, 6.2], [4.8, 4.5], [4.75, 2.9], [4.35, 3.3], [3.7, 4.2], [2.2, 4.7], [.2, 4.6], [-1.6, 4.9], [-3, 4.5], [-4.1, 3.7]]) + strands([[[-2.6, 4.9], [-1.4, 5.9], [.6, 6.5]], [[-.8, 4.9], [.6, 5.7], [2.4, 6]], [[1, 4.8], [2.2, 5.3], [3.6, 5.1]], [[-3.8, 4.4], [-3, 5.5], [-1.6, 6.4]], [[2.8, 4.6], [3.7, 4.6], [4.4, 3.9]]]);
+  return { out: pts(face), svg: s };
 }
 function dbFigure(J, mus, gearBack, gearFront, mid = "", midOver = false){
   const B = dmBody, f = B.f, view = J.front ? (J.view || "f") : "s", k = 1 + (B.w - 1) * .9, DIM = .15, ud = dmDir(J.t);
@@ -11316,15 +11392,24 @@ function dbFigure(J, mus, gearBack, gearFront, mid = "", midOver = false){
   const T = dmTorsoFrame(J), p = T.p, sw = Math.abs((J.S1[0] - J.S2[0]) * p[0] + (J.S1[1] - J.S2[1]) * p[1]) / 2 || 10.2, qx = J.front ? sw / 10.23 : 1, belly = Math.pow(B.w, 1.8);
   const at = J.front ? (s, X) => dmAdd(T.ax(s), p, X * qx) : (s, x) => T.at(s, x), hw = J.front ? Math.abs(J.H1[0] - J.H2[0]) / 2 / qx || 6 : 0;
   const lift = n => J.front ? dmAdd(J["S" + n], at(.92, n === "1" ? 10.23 : -10.23), -1) : [0, 0];   // shoulders pulled up
+  const Hd = dbHead(J, view), HL = dbHeadAt(J, view), nk = f ? .84 : 1;   // the neck of a woman is slimmer
   const trunk = () => {
-    if (!J.front){ const us = [], lo = -.08, hi = 1.05; for (let s = lo; s <= hi + 1e-6; s += (hi - lo) / 12) us.push(s); return us.map(s => T.at(s, 1)).concat([T.ax(hi + .05)], us.slice().reverse().map(s => T.at(s, -1)), [T.ax(lo - .06)]); }
+    if (!J.front){
+      const us = Array.from({ length: 11 }, (_, i) => -.08 + i * .097), fr = T.at(1.005, .68), bk = T.at(1.045, -.86), thr = HL([1.9 * nk, -4.8]), nape = HL([f ? -3.5 : -4.1, -2.5]), fw = dmDir(J.t + 90);
+      return us.map(s => T.at(s, 1)).concat([T.at(.96, .86), fr, dmAdd(dmMix(fr, thr, .5), fw, -.25), thr, HL([1, -2]), HL([-3.6, -1]), nape, dmAdd(dmMix(nape, bk, .55), fw, f ? .75 : .5), bk, T.at(.97, -.92)], us.slice().reverse().map(s => T.at(s, -1)), [T.ax(-.14)]);
+    }
     const prof = f ? [[-.14, hw + 4.4], [.02, hw + 5.4], [.18, hw + 3.4], [.4, 6.9 * belly], [.56, 7.7], [.7, 8.8], [.82, 9.3], [.93, 9.3]] : [[-.14, hw + 4], [.02, hw + 5], [.18, hw + 3.4], [.38, 7.8 * belly], [.54, 8.5], [.7, 9.6], [.82, 9.9], [.93, 9.7]];
-    const half = sg => prof.map(([s, X]) => at(s, X * sg)).concat((view === "b" ? [[1.015, 8.4], [1.05, 5.4], [1.13, 3.1]] : [[1.015, 8.4], [1.045, 5.6], [1.1, 3.4]]).map(([s, X], i) => dmAdd(at(s, X * sg), lift(sg > 0 ? "1" : "2"), [1, .7, .2][i])));
-    return half(1).concat([at(view === "b" ? 1.2 : 1.12, 0)], half(-1).reverse(), [at(-.2, 0)]);
+    // the slope of the trapezius runs up in one hollow curve to behind the ear
+    const slope = view === "b" ? f ? [[1.012, 8.7], [1.04, 6.6], [1.08, 4.9], [1.13, 3.85]] : [[1.014, 8.9], [1.048, 7], [1.09, 5.4], [1.135, 4.2]] : f ? [[1.01, 8.7], [1.034, 6.7], [1.068, 5], [1.115, 3.85]] : [[1.012, 8.9], [1.042, 7], [1.08, 5.3], [1.12, 4.15]], half = sg => prof.map(([s, X]) => at(s, X * sg)).concat(slope.map(([s, X], i) => dmAdd(at(s, (i > 1 ? X * (nk + (1 - nk) * (3 - i) * .4) : X) * sg), lift(sg > 0 ? "1" : "2"), [1, .75, .4, .1][i])), [HL([3.15 * nk * sg, -4.6]), HL([3.2 * nk * sg, -2])]);
+    return half(1).concat([HL([0, -1])], half(-1).reverse(), [at(-.2, 0)]);
   };
   const tr = trunk(), tGrad = dmGrad(T.ax(.6), p, J.front ? 10 * qx : Math.max(T.r(.7, 1), T.r(.7, -1))), tSkin = pts => { const d = dbD(pts); return `<path d="${d}" class="dm-fill"/><path d="${d}" ${tGrad}/>`; };
-  const nd = dmDir(J.t + (J.front ? 0 : J.n * .6)), nw = (f ? 2.5 : 3.2) * k * (J.front ? 1.12 : 1), nk = dmLimb(dmAdd(J.S, nd, -2), dmAdd(J.S, nd, 8.5), nw * 1.18, nw * .92, "db-sil", .96);
-  const neck = dmFillPath(nk, `class="dm-fill"`) + dmFillPath(nk, dmGrad(dmAdd(J.S, nd, 4), [-nd[1], nd[0]], nw, .12));
+  const jaw = pts => `<path d="${dbD(pts)}" fill="#5a2c18" opacity=".13"/>`;
+  const neck = () => { const N = (list, q = 1) => list.map(p => muscle(p, "", [], q)).join("");
+    if (view === "s") return jaw([HL([4.2, -5.7]), HL([1, -4.8]), HL([-1, -3.4]), HL([-1.7, -4.6]), HL([.4, -6.6]), HL([2.4, -7])]) + N([[HL([-1.5, -2.4]), HL([-.4, -3.6]), dmMix(HL([.6, -4.6]), T.at(1, .6), .5), T.at(1, .62), T.at(1.01, .36), dmMix(HL([-1.8, -4]), T.at(1.01, .2), .5), HL([-2.4, -3])]], .9);
+    if (view === "b") return jaw([HL([-3.1, -4]), HL([0, -4.6]), HL([3.1, -4]), HL([2.8, -6.2]), HL([0, -6.6]), HL([-2.8, -6.2])]);
+    return jaw([HL([-3.4, -3.8]), HL([0, -5.8]), HL([3.4, -3.8]), HL([3.1, -6]), HL([1.6, -8.1]), HL([-1, -8.1]), HL([-3.1, -6])]) + N([1, -1].map(sg => [HL([3 * nk * sg, -4]), dmMix(HL([2.9 * nk * sg, -5]), at(1, 1.7 * sg), .5), at(1.012, 1.6 * sg), at(.995, .75 * sg), dmMix(HL([1.8 * nk * sg, -5]), at(1, .7 * sg), .55), HL([2.1 * nk * sg, -4.6])]), .9) + dmOpen([at(1.03, -.5), at(1.005, 0), at(1.03, .5)], "db-soft");
+  };
   // ---------- arms ----------
   const mkArm = n => {
     const S = J["S" + n], E = J["E" + n], W = J["W" + n], sg = n === "1" ? 1 : -1, far = !J.front && n === "2", w = holds(!far && W === J.W1) ? dmMix(W, E, GRIP * (f ? .88 : 1) / DM_LEN.fa) : W;
@@ -11404,7 +11489,7 @@ function dbFigure(J, mus, gearBack, gearFront, mid = "", midOver = false){
     if (view === "b") return dmOpen([at(1.1, 0), at(.8, 0), at(.4, 0), at(.17, 0)], "dm-def");
     return "";
   };
-  const collar = () => view === "f" ? [A1, A2].map(a => dmOpen([a.X(.985, 1), a.X(1.0, 3.2), a.X(1.0, 5.6), a.X(1.005, 7.6)], "dm-def")).join("") + both([[1.0, .9], [1.1, 1.7], [1.2, 2.9]]) : "";
+  const collar = () => view === "f" ? [A1, A2].map(a => dmOpen([a.X(.985, 1), a.X(1.0, 3.2), a.X(1.0, 5.6), a.X(1.005, 7.6)], "dm-def")).join("") : "";
   const shortsOn = () => { const o = dmPoly(cloth(J.P.rot ? -.2 : -.13, .16, 1.04), "dm-cloth") + (J.front ? "" : ["1", "2"].map(n => { const F = dbFrame(J["H" + n], J["K" + n], "th", view, SC.th); return -F.d[0] * ud[0] - F.d[1] * ud[1] < .6 ? "" : dmPoly(dmHull([T.at(.03, 1), T.at(-.08, 1), T.at(-.08, -1), F.at(.14, 1.06), F.at(.14, -1.06)]), "dm-cloth"); }).join("")) + (J.front ? dmPoly((h => h.concat(h.slice().reverse().map(([s, X]) => [s, -X])))(J.P.rot ? [[.12, hw + 3.9], [.02, hw + 5.2], [-.12, hw + 5], [-.23, hw + 1], [-.25, 2]] : [[.13, hw + 3.9], [.02, hw + (f ? 5.7 : 5.3)], [-.13, hw + 5.7], [-.27, 5], [-.25, .4]]).map(q => at(...q)), "dm-cloth") : ""), w = dmPoly(cloth(.13, .165, 1.05), "db-waist"); return o + dmFillPath(dmPoly(cloth(-.13, .16, 1.04), ""), tGrad) + w + (view === "f" ? dmOpen([at(.13, .35), at(.07, .9)], "db-cord") + dmOpen([at(.13, -.35), at(.075, -.6)], "db-cord") : ""); };
   const top = () => {
     if (!f) return "";
@@ -11428,20 +11513,20 @@ function dbFigure(J, mus, gearBack, gearFront, mid = "", midOver = false){
     // from behind the hands and what they hold are on the other side of the body
     if (bk) s += (gearFront || "") + hands;
     if (!lean) s += legsB;
-    s += nk + arms.map(a => a.outline()).join("") + sil(tr) + neck;
-    s += tSkin(tr) + arms.map(a => a.raise > .05 ? tSkin(a.web) : "").join("") + within(tr, trunkMus() + trunkLines(), arms.filter(a => a.raise > .05).map(a => a.web)) + (bk ? top() : "") + shortsOn() + glutes();
+    s += arms.map(a => a.outline()).join("") + sil(tr) + sil(Hd.out);
+    s += tSkin(tr) + arms.map(a => a.raise > .05 ? tSkin(a.web) : "").join("") + within(tr, trunkMus() + trunkLines() + neck(), arms.filter(a => a.raise > .05).map(a => a.web)) + (bk ? top() : "") + shortsOn() + glutes();
     if (lean) s += legsB;
     const id = clip(); s += arms.map(a => a.cast(id)).join("");
     s += legsF;
     if (!bk) s += arms.map(a => a.body()).join("") + (f ? "" : arms.map(pec).join("")) + (f ? arms.map(a => tSkin([a.X(.98, 5), a.X(1, 8), a.U.at(.1, .2), a.U.at(.22, -.5), a.X(.86, 6.6)])).join("") + top() : "") + collar() + arms.map(a => a.deltoid()).join("");
     else s += arms.map(a => a.body()).join("") + arms.map(a => a.deltoid()).join("");
     if (!bk) s += hands;
-    s += dmHead(J, view);
+    s += Hd.svg;
     return s + (bk ? "" : (gearFront || "") + fist()) + (J.overTop || "");
   }
   const far = J.grip && mid ? A2.hand() + (J.midTop || "") : "", g2 = leg("2"), g1 = leg("1");
   s += A2.outline() + A2.body() + A2.deltoid() + A2.hand() + (midOver ? "" : mid + far) + g2.back;
-  s += nk + A1.outline().replace(/^/, "") + sil(tr) + neck + dmHead(J, view) + tSkin(tr) + within(tr, trunkMus());
+  s += A1.outline() + sil(tr) + sil(Hd.out) + tSkin(tr) + within(tr, trunkMus() + neck()) + Hd.svg;
   if (T.turn > .06) s += dmOpen((T.az > 0 ? [.12, .3, .46, .6] : [.02, .25, .5, .75, .98]).map(u => T.at(u, T.az > 0 ? .8 : -.78)), "dm-def");
   s += top() + shortsOn() + g1.back + glutes() + (midOver ? mid : "");
   s += A1.cast(clip()) + A1.body() + A1.deltoid() + A1.hand();

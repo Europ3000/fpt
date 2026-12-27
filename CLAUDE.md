@@ -354,7 +354,8 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
   (one arm, bands, cables, machines) and, at its end, which exercise uses them; `demo-runtime.js` timing and playback.
   New body (`demo-body.js`, `dbFigure`, since 2026-12-27): only for patterns with `nb: 1` (list at the end of `demo-gym.js`; five to judge first: butterfly, latRaise, curl,
   squat, pullupBack). Trunk, neck and arms share one silhouette (`db-sil` under the skin), the chest runs under the deltoid to the upper arm, every muscle is soft relief and
-  the working ones get the colour. Same poses, hands, shoes and head (`dmEnds`, `dmHead`). `rot: 1` in a pose = thighs turned out, soles together. Not done yet for the new body:
+  the working ones get the colour. Same poses, hands and shoes (`dmEnds`); its head and face are its own
+  (`dbHead`, outlines in `DB_FACE`), and the neck is part of the outline of the trunk, up to behind the ear. Orange is only for working muscles (so not for a hair tie). `rot: 1` in a pose = thighs turned out, soles together. Not done yet for the new body:
   arms with depth (`hz`, `h3`: flyes, rotations), `lie` and `plan`. Shapes are drawn by hand after looking at an anatomical model, so no licence line is needed.
   In a folded `<details>` an animation is only drawn once it opens (`mountDemo`): that made `render()` about 15 times faster.
 - Depth is oblique: `dmZ(p, z)` shifts a point `z` units back (z < 0 = towards you). `az: 1/-1` on a pattern = seen a bit from the front/from behind.

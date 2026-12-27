@@ -27,10 +27,18 @@
 /* the new body: silhouette, soft relief of muscles at rest, shorts and top */
 .db-sil{fill:var(--dm-out);stroke:var(--dm-out);stroke-width:.8;stroke-linejoin:round}
 .db-rel{stroke:var(--dm-out);stroke-width:.22;stroke-opacity:.5;stroke-linejoin:round}
-.db-brow{fill:none;stroke:var(--dm-hairc);stroke-width:.5;stroke-linecap:round;opacity:.8}
-.db-lid{fill:none;stroke:var(--dm-hairc);stroke-width:.32;stroke-linecap:round;opacity:.8}
-.db-lip{fill:none;stroke:#a3563f;stroke-width:.6;stroke-linecap:round;opacity:.75}
-.db-white{fill:#fbf7f2}
+.db-browf{fill:var(--dm-hairc);opacity:.78}
+.db-lid{fill:none;stroke:#3a231a;stroke-width:.3;stroke-linecap:round;opacity:.85}
+.db-white{fill:#f7f1ea}
+.db-soft{fill:none;stroke:#6b3a26;stroke-width:.3;stroke-linecap:round;opacity:.42}
+.db-nose{fill:none;stroke:#5a2c18;stroke-width:.4;stroke-linecap:round;opacity:.45}
+.db-lipf{fill:#b0644e;opacity:.72}
+.db-lip2{opacity:.5}
+.db-mouth{fill:none;stroke:#6e3527;stroke-width:.28;stroke-linecap:round;opacity:.75}
+.db-jaw{fill:none;stroke:#7a4a36;stroke-width:.45;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+.db-fade{fill:var(--dm-hairc)}
+.db-strand{fill:none;stroke:color-mix(in srgb,var(--dm-hairc) 62%,#e6c9a8);stroke-width:.24;stroke-linecap:round;opacity:.45}
+.db-tie{fill:#2f7f78}
 .db-waist{fill:color-mix(in srgb,var(--dm-cloth) 78%,#fff)}
 .db-cord{fill:none;stroke:#fff;stroke-width:.4;stroke-linecap:round;opacity:.8}
 .db-fold{fill:none;stroke:#000;stroke-width:.4;stroke-linecap:round;opacity:.3}
