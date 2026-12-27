@@ -1097,6 +1097,18 @@ body.rest-each #restBar{display:none}
 .bk-btns{display:flex;gap:8px}
 .bk-btns .ghost{min-height:42px;font-size:.9rem;display:inline-flex;align-items:center;justify-content:center}
 .file-btn{cursor:pointer}
+/* Account en gegevens: the label stays on the left of its button, and the buttons are low and equally wide, so their edges line up.
+   On a phone the two back-up buttons stand under each other, as wide as the rest. */
+:is(#sfData,[data-id="sfData"]) .set-row{flex-wrap:nowrap}
+:is(#sfData,[data-id="sfData"]) .set-row>span{flex:1}
+:is(#sfData,[data-id="sfData"]) .set-row>:is(.ghost,.bk-btns){flex:none;min-width:11.5rem}
+:is(#sfData,[data-id="sfData"]) .set-row .ghost{min-height:40px;padding:0 10px;font-size:.85rem;display:inline-flex;align-items:center;justify-content:center}
+:is(#sfData,[data-id="sfData"]) .bk-btns{flex-direction:column}
+@media (min-width:520px){
+  :is(#sfData,[data-id="sfData"]) .set-row>:is(.ghost,.bk-btns){min-width:13.5rem}
+  :is(#sfData,[data-id="sfData"]) .bk-btns{flex-direction:row}
+  :is(#sfData,[data-id="sfData"]) .bk-btns>.ghost{flex:1 0 auto}
+}
 
 /* Swap, share */
 .ex-swapped{margin:0;font-size:.85rem;color:var(--muted)}
