@@ -273,7 +273,7 @@ Object.assign(DEMOS, {
   couch: dmHold({ x: 70, y: 82, t: -86, foot: [102, 105], foot2: [54, 82], fd2: 180, hr: [4, 34] }, { back: () => DG.wall(44), mat: [40, 120], az: 1, hl: ["th2"] }, { t: -2 }),
   hamStretch: dmHold({ x: 50, y: 100, t: -44, cv: -4, th: 0, sh: 0, fd: -84, hand: [94, 93], as: .82 }, { mat: [20, 120], hl: ["th"] }, { t: 4 }),
   figure4: dmHold({ x: 84, y: 101, t: 190, foot: [101, 82], fd: -20, ts: .72, foot2: [114, 104], hand: [88, 86] }, { mat: [20, 130], hl: ["th2"] }, { t: 0, x: 1 }),
-  butterfly: dmHold({ x: 80, y: 98, t: -90, th: 8, sh: 174, hand: [86, 103], eb: -1 }, { front: true, mat: [30, 130], hl: ["th"] }, { th: 3 }),
+  butterfly: dmHold({ x: 80, y: 95.5, t: -90, tl: .97, th: 3, sh: 157, rot: 1, hand: [83.4, 101.6], eb: -1, hc: .7 }, { front: true, vb: "20 34 120 84", mat: [30, 130], hl: ["th"] }, { th: 3, sh: -2 }),
   calfStretch: dmHold({ x: 84, y: 64.6, t: -72, foot: [102, 105], foot2: [61, 104.6], fd2: 2, hand: [122, 34], hw: -70 }, { az: -1, back: () => DG.wall(125), hl: ["sh2"] }, { x: 1 }),
   deepSquat: dmHold({ x: 70, y: 94, t: -72, foot: [80, 105], hr: [14, 12] }, { mat: [40, 120], gz: 1.5, hl: ["th"] }, { y: 1 }),
   pigeon: dmHold({ x: 64, y: 96.5, t: -44, cv: 2, th: 10, sh: 165, fd: 174, tb: 178, sb: 179, fd2: 180, hand: [102, 105] }, { mat: [6, 140], hl: ["th"] }, { t: 5 }),
@@ -521,6 +521,9 @@ Object.assign(DEMOS, {
   camel: dmHold({ x: 74, y: 80, t: -110, n: -30, cv: 6, th: 90, sh: 180, fd: 180, hand: [68, 74] }, { mat: [20, 130], hl: ["t"] }, { t: -2 }),
 });
 
+// The pull-up seen from behind, with a wide grip: that is where the muscles of the back show.
+DEMOS.pullupBack = dmPair({ x: 80, y: 47, t: -90, tl: 1, el: 3, hand: [101, -16], th: 88, sh: 92, lb: 0 }, { x: 80, y: 24.5, t: -90, tl: .97, el: -.6, hand: [101, -16], th: 87, sh: 93, lb: 0 },
+  { front: true, view: "b", grip: true, hi: -24, back: () => DG.tube(38, 108, 38, -16) + DG.tube(122, 108, 122, -16) + DG.rod([36, -16], [124, -16], 2.8), hl: ["ua", "t"], ph: DEMOS.pullup.ph, tm: [1, 2] });
 // The same movement with another grip.
 DEMOS.chinup = Object.assign({}, DEMOS.pullup, { sup: true });
 DEMOS.curlRev = Object.assign({}, DEMOS.curl);
@@ -611,6 +614,7 @@ Object.assign(DEMO_OF, {
   "Ligfiets": "recBike", "Armergometer": "armErgo", "Battle ropes": "battleRopes", "VersaClimber": "versa", "Zumba": "dance",
   "Belly Breathing": "savasana", "Wrist Flexor Stretch": "flexStretch", "Alternate Nostril Breathing": "butterfly",
 });
+DEMO_OF["Pull-up (added weight)"] = DEMO_OF["Assisted Pull-up"] = "pullupBack";
 const DEMO_WORDS = [[/pull-?up|chin-?up/i, "pullup"], [/pulldown/i, "pulldown"], [/incline.*(press|bench)/i, "incline"], [/bench|chest press/i, "bench"],
   [/push-?up/i, "pushup"], [/fly|flye/i, "fly"], [/\bdips?\b/i, "dips"], [/shoulder press|overhead press|military/i, "ohp"], [/lateral/i, "latRaise"],
   [/pushdown/i, "pushdown"], [/extension.*tri|tri.*extension|skull/i, "ohExt"], [/curl/i, "curl"], [/row/i, "row"], [/squat/i, "squat"],

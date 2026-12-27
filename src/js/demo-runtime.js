@@ -96,7 +96,7 @@ function dmHoldAxis(J, i, pat){
 function demoDraw(pat, P, path, over, mus){
   if (pat.lie) dmLamp = [.68, -.42, .6];   // the figure is turned a quarter, the lamp is not
   const J = dmDeep(dmSolve(P, !!pat.front), pat), eq = pat.eq;
-  J.view = dmView(pat, mus); dmTilt(J, J.view);
+  J.view = dmView(pat, mus); J.nb = pat.nb; dmTilt(J, J.view);
   J.hold = pat.sup ? "sup" : pat.side ? "side" : "over"; J.eq = eq; J.flat = pat.flat; J.one = pat.one; J.hf = pat.hf;
   if (pat.ax) J.ax = pat.ax(J);   // what each hand holds, when it does not follow from the gear
   if (pat.hang){ P = Object.assign({}, P, { hc: .6 }); J.P = P; J.hang = true; }

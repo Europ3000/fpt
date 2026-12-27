@@ -78,3 +78,5 @@ Object.assign(DEMO_OF, {
   "Curtsy Lunge": "curtsy", "Squat Pulse": "squatPulse", "Sandbag Lunge": "lungeBag", "Hyrox sandbag lunges (100 m)": "lungeBag", "Spinal Flex": "seatedCat",
   "Close-Grip Bench Press": "benchClose", "Close-Grip Push-up": "pushClose", "Diamond Push-up": "pushDiamond", "Wide Push-up": "pushWide", "Close-Grip Lat Pulldown": "pulldownClose", "Rope Triceps Pushdown": "pushdownRope",
 });
+// The new body (demo-body.js): five patterns to look at first. Last, so that patterns copied from these keep the old one.
+["butterfly", "latRaise", "curl", "squat", "pullupBack"].forEach(n => { DEMOS[n].nb = 1; });

@@ -24,6 +24,17 @@
 .dm-ear{stroke-width:.32}
 .dm-cast{fill:#24120c;opacity:.2}
 .dm-def{fill:none;stroke:var(--dm-out);stroke-width:.36;stroke-linecap:round;opacity:.5}
+/* the new body: silhouette, soft relief of muscles at rest, shorts and top */
+.db-sil{fill:var(--dm-out);stroke:var(--dm-out);stroke-width:.8;stroke-linejoin:round}
+.db-rel{stroke:var(--dm-out);stroke-width:.22;stroke-opacity:.5;stroke-linejoin:round}
+.db-brow{fill:none;stroke:var(--dm-hairc);stroke-width:.5;stroke-linecap:round;opacity:.8}
+.db-lid{fill:none;stroke:var(--dm-hairc);stroke-width:.32;stroke-linecap:round;opacity:.8}
+.db-lip{fill:none;stroke:#a3563f;stroke-width:.6;stroke-linecap:round;opacity:.75}
+.db-white{fill:#fbf7f2}
+.db-waist{fill:color-mix(in srgb,var(--dm-cloth) 78%,#fff)}
+.db-cord{fill:none;stroke:#fff;stroke-width:.4;stroke-linecap:round;opacity:.8}
+.db-fold{fill:none;stroke:#000;stroke-width:.4;stroke-linecap:round;opacity:.3}
+.db-strap{fill:none;stroke:var(--dm-cloth);stroke-width:2.2;stroke-linecap:round}
 .dm-eye{fill:var(--dm-hairc)}
 .dm-cloth{fill:var(--dm-cloth)}
 .dm-hem{fill:none;stroke:color-mix(in srgb,var(--dm-cloth) 60%,#fff);stroke-width:.5;opacity:.55}

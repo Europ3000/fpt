@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6rbJRIdP2mVltgNyveaH9rfsbE2I86g3iCZP5TZXldI=' 'sha256-4zV9HwMA7SUvZKh08BmZw73gsXQGKXiMfzi3QZZVn1U=' 'sha256-G5NbbeVfctVHR3mbjrdNPwoonJM8EPo+L8B4eCtBpSU='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6rbJRIdP2mVltgNyveaH9rfsbE2I86g3iCZP5TZXldI=' 'sha256-4zV9HwMA7SUvZKh08BmZw73gsXQGKXiMfzi3QZZVn1U=' 'sha256-hF4gPMUqM+fJ15bsaXlwbVgzleuF64TvBPhhvIpMZW0='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -28,7 +28,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=a130238594">
+<link rel="preload" as="script" href="app.js?v=08e8ec95d5">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
@@ -1695,6 +1695,17 @@ body.rest-each #restBar{display:none}
 .dm-ear{stroke-width:.32}
 .dm-cast{fill:#24120c;opacity:.2}
 .dm-def{fill:none;stroke:var(--dm-out);stroke-width:.36;stroke-linecap:round;opacity:.5}
+/* the new body: silhouette, soft relief of muscles at rest, shorts and top */
+.db-sil{fill:var(--dm-out);stroke:var(--dm-out);stroke-width:.8;stroke-linejoin:round}
+.db-rel{stroke:var(--dm-out);stroke-width:.22;stroke-opacity:.5;stroke-linejoin:round}
+.db-brow{fill:none;stroke:var(--dm-hairc);stroke-width:.5;stroke-linecap:round;opacity:.8}
+.db-lid{fill:none;stroke:var(--dm-hairc);stroke-width:.32;stroke-linecap:round;opacity:.8}
+.db-lip{fill:none;stroke:#a3563f;stroke-width:.6;stroke-linecap:round;opacity:.75}
+.db-white{fill:#fbf7f2}
+.db-waist{fill:color-mix(in srgb,var(--dm-cloth) 78%,#fff)}
+.db-cord{fill:none;stroke:#fff;stroke-width:.4;stroke-linecap:round;opacity:.8}
+.db-fold{fill:none;stroke:#000;stroke-width:.4;stroke-linecap:round;opacity:.3}
+.db-strap{fill:none;stroke:var(--dm-cloth);stroke-width:2.2;stroke-linecap:round}
 .dm-eye{fill:var(--dm-hairc)}
 .dm-cloth{fill:var(--dm-cloth)}
 .dm-hem{fill:none;stroke:color-mix(in srgb,var(--dm-cloth) 60%,#fff);stroke-width:.5;opacity:.55}
@@ -2952,6 +2963,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=a130238594"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=08e8ec95d5"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

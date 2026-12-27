@@ -150,3 +150,15 @@ test("tenen optrekken gaat omhoog, touwtjespringen onder de voeten door", async 
   assert.ok(ev(`(() => { const p = DEMOS.tibRaise, y = i => dmSolve(dmTween(p, i, i, 0), false).T1[1]; return y(1) < y(0) - 3; })()`));
   assert.ok(ev(`(() => { const f = DEMOS.rope.fn, top = f(.5), low = f(0); return top.rp === .5 && top.y < low.y - 3; })()`));   // half way round the rope is under you, and then you are off the floor
 });
+
+test("het nieuwe lichaam: elke werkende spier die je kunt zien krijgt kleur, man en vrouw", async () => {
+  const { ev } = await loadApp();
+  const bad = ev(`(() => { const out = [];
+    for (const f of [false, true]){ dmBody = { f, w: 1, k: 1 };
+      for (const n of Object.keys(DEMO_OF)){ const p = DEMOS[DEMO_OF[n]]; if (!p || !p.nb) continue;
+        const mus = dmMuscles(n, p), P = demoPose(p, .4).P, hot = m => (demoSvg(p, P, "", "", m).match(/dm-m1/g) || []).length;
+        if (mus.p.size && !hot(mus)) out.push(n + ": geen spier in kleur");
+        if (hot({ p: new Set(), s: new Set() })) out.push(n + ": kleur zonder werkende spier"); } }
+    return [...new Set(out)].join("\\n"); })()`);
+  assert.equal(bad, "");
+});

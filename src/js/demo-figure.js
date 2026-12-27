@@ -419,6 +419,7 @@ function dmHead(J, view){
     s += f ? poly([[5.2, 4.6], [4, 6.7], [.4, 7.8], [-3.4, 7.3], [-6.1, 5], [-7, 1.4], [-6.7, -2], [-5.6, -.4], [-3.4, 1.8], [-1, 2.4], [1.2, 1.6], [1.8, 4.2], [4, 5]], "dm-hairf")
       : poly([[5, 4.9], [4.2, 6.6], [.6, 7.6], [-3.2, 7.1], [-5.8, 4.9], [-6.7, 1.6], [-6.4, -.8], [-5.1, .2], [-3.2, 1.6], [-1, 2.2], [.8, 1.4], [1.5, 3.7], [3.9, 4.7]], "dm-hairf");
     s += dmOpen([[5.4, -4.5], [4.2, -4.6]].map(L), "dm-def") + dmOpen([[2.9, -5.6], [.6, -4.3], [-.9, -2.7]].map(L), "dm-def");
+    if (J.nb) s += dmOpen([[3.1, 2.1], [4.4, 2.6], [5.7, 2]].map(L), "db-brow") + dmOpen([[5.7, -3.6], [4.9, -3.4], [4.4, -3.5]].map(L), "db-lip") + dmOpen([[5.4, .9], [4.5, 1.2], [3.7, .8]].map(L), "dm-def") + dmOpen([[-1.3, .5], [-.7, .3], [-.8, -1.2], [-1.5, -1.7]].map(L), "dm-def");
     return s + lit(poly([[-6.4, 1.2], [-5.4, 4.8], [-2.8, 7], [.6, 7.4], [4.1, 6.3], [5.7, 3.6], [6, 1.2], [5.7, .3], [6.8, -1.5], [5.8, -2.3], [6, -3.3], [5.5, -4.3], [5.5, -5.3], [4.2, -6.3], [1.4, -5.4], [-1, -3.8], [-4.6, -2.8], [-6.3, -.8]], ""), 7.6);
   }
   const face = [[0, 6.9], [3.9, 5.6], [5.5, 2.2], [5.3, -1.8], [4.1, -4.6], [2.1, -6.4], [0, -6.9], [-2.1, -6.4], [-4.1, -4.6], [-5.3, -1.8], [-5.5, 2.2], [-3.9, 5.6]];
@@ -432,7 +433,9 @@ function dmHead(J, view){
   s += [-2.1, 2.1].map(x => dmOpen([[x - 1.1 + hy * 3, 1.7], [x + hy * 3, 2.1], [x + 1.1 + hy * 3, 1.7]].map(L), "dm-def")).join("");
   s += dmCirc(L([-2.1 + hy * 3, .3]), .55, "dm-eye") + dmCirc(L([2.1 + hy * 3, .3]), .55, "dm-eye");
   s += dmOpen(turn([[-.4, -.4], [hy, -2.4], [.6, -2.6]]).map(L), "dm-def") + dmOpen(turn([[-1.5, -4.1], [0, -4.4], [1.5, -4.1]]).map(L), "dm-def");
-  return s + lit(skull) + (o => o + lit(o, 7.8))(poly(f ? [[0, 7.6], [4.6, 6.2], [6.1, 2.4], [5.2, 1.6], [3.4, 4.6], [0, 4.4], [-3.4, 4.6], [-5.2, 1.6], [-6.1, 2.4], [-4.6, 6.2]]
+  const face2 = !J.nb ? "" : [-2.1, 2.1].map(x => { const c = x + hy * 3, o = Math.sign(x); return dmSmooth([[c - 1.15, .3], [c, .95], [c + 1.15, .3], [c, -.2]].map(L), "db-white") + dmCirc(L([c, .38]), .55, "dm-eye") + dmOpen([[c - 1.25, .35], [c, 1.05], [c + 1.25, .35]].map(L), "db-lid") + dmOpen([[c - 1.3 * o, 2.1], [c + .2 * o, 2.45], [c + 1.5 * o, 1.9]].map(L), "db-brow"); }).join("")
+    + dmOpen(turn([[-1.6, -3.9], [-.8, -4.2], [0, -4.3], [.8, -4.2], [1.6, -3.9]]).map(L), "db-lip") + dmOpen(turn([[-.9, -4.95], [0, -5.1], [.9, -4.95]]).map(L), "dm-def") + dmOpen(turn([[-.9, -2.3], [0, -2.65], [.9, -2.3]]).map(L), "dm-def");
+  return s + lit(skull) + face2 + (o => o + lit(o, 7.8))(poly(f ? [[0, 7.6], [4.6, 6.2], [6.1, 2.4], [5.2, 1.6], [3.4, 4.6], [0, 4.4], [-3.4, 4.6], [-5.2, 1.6], [-6.1, 2.4], [-4.6, 6.2]]
     : [[0, 7.6], [4.5, 6.1], [5.9, 2.6], [5.1, 2.2], [3.2, 4.8], [0, 5], [-3.2, 4.8], [-5.1, 2.2], [-5.9, 2.6], [-4.5, 6.1]], "dm-hairf"));
 }
 // ---------- the hands ----------
@@ -475,9 +478,81 @@ function dmHand3(W, v, r, right, o){
 const DM_MUS3 = { ua: { bi: [.3, .95, 0, 52], tri: [.08, .92, 180, 62], rdelt: [-.06, .42, 150, 42], sdelt: [-.08, .46, 95, 42], fdelt: [-.06, .44, 38, 46] }, fa: { fore: [.03, .75, 0, 80] } };
 const dmNear = z => 1 + Math.max(-20, z) * .007;
 const dmInHull = (p, h) => h.every((a, i) => { const b = h[(i + 1) % h.length]; return (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) >= -.05; });
+// The hands and feet of a figure (k: build, SC: thickness per limb).
+function dmEnds(J, k, SC, view){
+  const f = dmBody.f, DIM = .15;
+  // How a hand is turned. A closed hand lies along what it holds (J.hold: "over", "sup" = palms up, "side" = neutral;
+  // J.ax: the direction per hand); flat on the floor or a wall the palm looks that way; else it hangs relaxed, turning with the arm.
+  // hw: the hand bends in the wrist (degrees, clockwise), hc (hc2: the far hand): how far the fingers are bent.
+  const GRIP = 3.1, holds = near => J.grip && !(J.one && !near) && !(J.ax && !J.ax[near ? 0 : 1]) && (near || !J.front ? J.P.hw : undefined) === undefined;
+  const hand = (E, W, far) => {
+    const dim = far ? DIM : 0, near = !J.front || W === J.W1 ? !far : false, hw = near || !J.front ? J.P.hw : undefined, a = dmAng(E, W), z = (f ? .88 : 1) * (1 + (k - 1) * .5), e = dmDir(a);
+    const back = view === "b" ? -1 : 1, right = J.front ? near === (view === "b") : near, mid = J.front ? [Math.sign(J.S[0] - (near ? J.S1 : J.S2)[0]) || 1, 0, 0] : [0, 0, near ? -1 : 1];   // mid: towards the middle of the body
+    const n = J.front ? null : [e[1], -e[0], 0], side = u => right ? dmCross(u, v) : dmCross(v, u);
+    // seen from the front a forearm that is shorter than it should be points towards you (seen from behind: away from you)
+    const fl = J.front && !J.P.hand ? Math.min(1, Math.hypot(W[0] - E[0], W[1] - E[1]) / DM_LEN.fa) : 1, vz = fl < .97 ? Math.sqrt(1 - fl * fl) * back : 0, q1 = vz ? fl : 1;
+    let v = [e[0] * q1, e[1] * q1, vz], r, o = { z, dim }, W0 = W;
+    const D3 = J.D && J.D[near ? "W1" : "W2"] !== undefined, n3 = near ? "1" : "2";   // an arm with depth: the hand follows it, thumb up
+    if (D3){ v = dmUnit3([W[0] - E[0], W[1] - E[1], (J.D["W" + n3] - J.D["E" + n3]) * back]); o.z = z * dmNear(J.D["W" + n3] * back); }
+    if (holds(near)){
+      const h = J.hold;
+      o.c = 1; o.off = [0, -1.15]; W0 = D3 ? [W[0] - v[0] * GRIP * z, W[1] - v[1] * GRIP * z] : dmAdd(W, e, -GRIP * z * q1);
+      if (J.ax) r = J.ax[near ? 0 : 1];
+      else if (D3) r = [0, -1, .45 * back];
+      else if (h === "side") r = n || [0, 0, back];
+      else r = mid.map(x => h === "sup" ? -x : x);
+      r = dmV3(r, v, .001);
+    }
+    else {
+      if (hw !== undefined) v = dmDir(a + hw).concat(0);
+      if (hw !== undefined && Math.abs(hw) > 15){ r = side([e[0], e[1], 0]); o.c = .06; o.spread = .1; }
+      else if (n) r = [n[0] * .88, n[1] * .88, mid[2] * .48];
+      else if (D3) r = [0, -1, .45 * back];
+      else r = dmThumb(e, mid[0], back);
+    }
+    // flat on the floor (or a bench); the hand turns there while it comes down
+    const g = J.front || hw !== undefined || holds(near) ? 0 : J.flat ? 1 : Math.max(0, Math.min(1, (W[1] - 95) / 7));
+    if (g){
+      const v0 = v, r0 = r, h = dmDir(J.P.hd === undefined ? 2 : J.P.hd).concat(0); v = h; const r1 = side([0, 1, 0]);
+      v = dmUnit3(dmV3(v0.map(x => x * (1 - g)), h, g)); r = dmV3(r0.map(x => x * (1 - g)), r1, g); W0 = dmAdd(W, [0, 1], .6 * g); o.c = (o.c === undefined ? .25 : o.c) * (1 - g) + .04 * g; o.spread = .1;
+    }
+    const hc = !near && J.P.hc2 !== undefined ? J.P.hc2 : J.P.hc;
+    if (hc !== undefined && !holds(near)) o.c = hc;
+    const fr = (J.nb ? 1.42 : 1.52) * SC.fa;
+    o.patch = D3 && v[2] * v[2] > .5 ? undefined : w => { const x = Math.min(fr, w - .1) - .12, l = dmLimb(dmAdd(W0, e, -1.5), [W0[0] + v[0] * 1.2 + .01, W0[1] + v[1] * 1.2], fr - .1, x, "", 1); return dmFillPath(l, `class="dm-fill"`) + dmFillPath(l, dmGrad(W0, [-e[1], e[0]], fr, dim)); };
+    return dmHand3(W0, v, r, right, o);
+  };
+  // A running shoe with a short sock: drawn over the end of the shin, so the ankle disappears into the collar. Points are
+  // [along the foot, up] from the ankle; the sole is 3.5 below it. Seen from the front: tongue and laces, from behind: the heel.
+  const shoe = (K, A, T, far) => {
+    const z = f ? .92 : 1, dim = far ? DIM : 0, shade = o => far ? dmFillPath(o, `fill="#24120c" opacity=".22"`) : "";
+    const sock = (w, up) => { const o = dmLimb(dmMix(A, K, up), dmAdd(A, [0, 0]), w * z, w * z, "dm-sock", 1.02), v = dmDir(dmAng(K, A) + 90); return o + dmFillPath(o, dmGrad(A, v, w * z, dim)); };
+    if (J.front){
+      const lat = Math.sign(A[0] - J.H[0]) || 1, P = ([x, y]) => [A[0] + x * lat * z, A[1] + y * z], S = (pts, c) => dmSmooth(pts.map(P), c), L = (pts, c) => dmOpen(pts.map(P), c);
+      const leg = Math.hypot(A[0] - K[0], A[1] - K[1]) > 7 ? sock(2.25, .2) : "";
+      if (view === "b"){
+        const up = S([[-2.2, -2.5], [0, -2.9], [2.2, -2.5], [2.6, -.4], [2.9, 1.6], [2.8, 2.5], [-2.7, 2.5], [-2.7, 1.6], [-2.5, -.4]], "dm-shoe"), so = S([[-3, 1.7], [0, 1.9], [3.1, 1.7], [3.4, 2.7], [3, 3.6], [0, 3.7], [-2.9, 3.6], [-3.3, 2.7]], "dm-sole");
+        return leg + up + S([[-1.1, -2.6], [1.1, -2.6], [1.3, 1.7], [-1.3, 1.7]], "dm-shoe2") + dmFillPath(up, dmGrad(P([0, 1]), [1, 0], 3 * z, dim)) + so + L([[-2.9, 3.3], [0, 3.5], [2.9, 3.3]], "dm-out");
+      }
+      const up = S([[-2.2, -2.3], [0, -2.7], [2.3, -2.3], [2.7, -.6], [3.6, 1], [3.9, 2.4], [.4, 3], [-3, 2.4], [-3, 1], [-2.5, -.6]], "dm-shoe"), so = S([[-3.2, 1.8], [-1.6, 2.5], [.5, 2.7], [2.6, 2.4], [4.1, 1.8], [4.3, 2.9], [3.2, 3.8], [.4, 4], [-2.4, 3.8], [-3.5, 2.9]], "dm-sole");
+      return leg + up + S([[-1.2, -2.9], [1.3, -2.9], [1.5, .2], [.2, .8], [-1.1, .2]], "dm-sock") + S([[-2.3, 1.5], [.4, .7], [3.2, 1.5], [3.3, 2.5], [.4, 2.9], [-2.5, 2.5]], "dm-shoe2")
+        + [-1.7, -.8, .1].map((y, i) => L([[-1.5 - i * .1, y], [.1, y + .35], [1.7 + i * .1, y]], "dm-lace")).join("") + dmFillPath(up, dmGrad(P([.3, 1]), [1, 0], 3.7 * z, dim)) + so + L([[-3.2, 3.5], [.4, 3.8], [4, 3.5]], "dm-out");
+    }
+    const v = dmDir(dmAng(A, T));
+    let up = [-v[1], v[0]]; if ((K[0] - A[0]) * up[0] + (K[1] - A[1]) * up[1] < 0) up = [-up[0], -up[1]];
+    const P = ([x, y]) => [A[0] + (v[0] * x + up[0] * y) * z, A[1] + (v[1] * x + up[1] * y) * z], S = (pts, c) => dmSmooth(pts.map(P), c), L = (pts, c) => dmOpen(pts.map(P), c);
+    const o = S([[-3.6, 3.6], [-2.9, 3.1], [-1.4, 2.3], [.6, 2.2], [2.1, 3.6], [3, 3.3], [4.2, 1.9], [6, .7], [8.2, -.05], [10, -.5], [11, -1.3], [10.9, -2.1], [4, -2.1], [-4.1, -2], [-4.4, -.8], [-3.9, 1.2]], "dm-shoe");
+    const sole = S([[-4.5, -1.1], [-2, -1.25], [2, -1.6], [6, -2], [9, -1.9], [11.1, -1.4], [11.7, -2], [10.6, -3.1], [8.4, -3.5], [4, -3.4], [1.6, -3.3], [-1, -3.5], [-3.9, -3.5], [-4.9, -2.5]], "dm-sole");
+    return sock(2.2, .22) + o + S([[-3.7, 3.3], [-2.9, 2.9], [-2.3, .9], [-1.5, -1.3], [-4.1, -1.3], [-4.2, -.4], [-3.8, 1.2]], "dm-shoe2") + S([[7.9, 0], [10, -.6], [10.9, -1.4], [10.7, -1.9], [7.4, -2], [7.2, -1]], "dm-shoe2")
+      + L([[1.1, 1.7], [2.6, -1.6]], "dm-stripe") + L([[2.6, 1.6], [4.2, -1.8]], "dm-stripe") + [[2.7, 2.6], [3.8, 1.7], [5, .9], [6.2, .3]].map(([x, y]) => L([[x + .5, y + .35], [x - .5, y - .75]], "dm-lace")).join("")
+      + dmFillPath(o, dmGrad(P([2.5, .6]), up, 3.2 * z, dim)) + sole + L([[-4.3, -3.2], [-1, -3.25], [1.6, -3.05], [4, -3.15], [8.4, -3.2], [10.6, -2.8]], "dm-out") + L([[-4.1, -2.2], [0, -2.35], [4, -2.6]], "dm-foam") + shade(sole);
+  };
+  return { GRIP, holds, hand, shoe };
+}
 // The figure: body parts back to front, each with worked muscles, contour lines and light. mid: gear between the far arm
 // and the body (or over the body when pat puts it in front of it).
 function dmFigure(J, mus, gearBack, gearFront, mid = "", midOver = false){
+  if (J.nb) return dbFigure(J, mus, gearBack, gearFront, mid, midOver);   // the new body (demo-body.js)
   const B = dmBody, f = B.f, view = J.front ? (J.view || "f") : "s", k = 1 + (B.w - 1) * .9;
   const SC = { ua: (f ? .84 : 1) * k, fa: (f ? .86 : 1) * k, th: (f ? 1.02 : 1) * k, sh: (f ? .94 : 1) * k };
   const DIM = .15;
@@ -530,72 +605,7 @@ function dmFigure(J, mus, gearBack, gearFront, mid = "", midOver = false){
     return o + (cl ? cloth(F, cl) + hem(F, cl) : "") + muscles(F, seg) + defs(F, seg) + dmFillPath(o, dmGrad(F.at(.4, 0), F.n, Math.max(F.r(.4, 1), F.r(.4, -1)), dim));
   };
   const shorts = f ? .3 : .42;
-  // How a hand is turned. A closed hand lies along what it holds (J.hold: "over", "sup" = palms up, "side" = neutral;
-  // J.ax: the direction per hand); flat on the floor or a wall the palm looks that way; else it hangs relaxed, turning with the arm.
-  // hw: the hand bends in the wrist (degrees, clockwise), hc (hc2: the far hand): how far the fingers are bent.
-  const GRIP = 3.1, holds = near => J.grip && !(J.one && !near) && !(J.ax && !J.ax[near ? 0 : 1]) && (near || !J.front ? J.P.hw : undefined) === undefined;
-  const hand = (E, W, far) => {
-    const dim = far ? DIM : 0, near = !J.front || W === J.W1 ? !far : false, hw = near || !J.front ? J.P.hw : undefined, a = dmAng(E, W), z = (f ? .88 : 1) * (1 + (k - 1) * .5), e = dmDir(a);
-    const back = view === "b" ? -1 : 1, right = J.front ? near === (view === "b") : near, mid = J.front ? [Math.sign(J.S[0] - (near ? J.S1 : J.S2)[0]) || 1, 0, 0] : [0, 0, near ? -1 : 1];   // mid: towards the middle of the body
-    const n = J.front ? null : [e[1], -e[0], 0], side = u => right ? dmCross(u, v) : dmCross(v, u);
-    // seen from the front a forearm that is shorter than it should be points towards you (seen from behind: away from you)
-    const fl = J.front && !J.P.hand ? Math.min(1, Math.hypot(W[0] - E[0], W[1] - E[1]) / DM_LEN.fa) : 1, vz = fl < .97 ? Math.sqrt(1 - fl * fl) * back : 0, q1 = vz ? fl : 1;
-    let v = [e[0] * q1, e[1] * q1, vz], r, o = { z, dim }, W0 = W;
-    const D3 = J.D && J.D[near ? "W1" : "W2"] !== undefined, n3 = near ? "1" : "2";   // an arm with depth: the hand follows it, thumb up
-    if (D3){ v = dmUnit3([W[0] - E[0], W[1] - E[1], (J.D["W" + n3] - J.D["E" + n3]) * back]); o.z = z * dmNear(J.D["W" + n3] * back); }
-    if (holds(near)){
-      const h = J.hold;
-      o.c = 1; o.off = [0, -1.15]; W0 = D3 ? [W[0] - v[0] * GRIP * z, W[1] - v[1] * GRIP * z] : dmAdd(W, e, -GRIP * z * q1);
-      if (J.ax) r = J.ax[near ? 0 : 1];
-      else if (D3) r = [0, -1, .45 * back];
-      else if (h === "side") r = n || [0, 0, back];
-      else r = mid.map(x => h === "sup" ? -x : x);
-      r = dmV3(r, v, .001);
-    }
-    else {
-      if (hw !== undefined) v = dmDir(a + hw).concat(0);
-      if (hw !== undefined && Math.abs(hw) > 15){ r = side([e[0], e[1], 0]); o.c = .06; o.spread = .1; }
-      else if (n) r = [n[0] * .88, n[1] * .88, mid[2] * .48];
-      else if (D3) r = [0, -1, .45 * back];
-      else r = dmThumb(e, mid[0], back);
-    }
-    // flat on the floor (or a bench); the hand turns there while it comes down
-    const g = J.front || hw !== undefined || holds(near) ? 0 : J.flat ? 1 : Math.max(0, Math.min(1, (W[1] - 95) / 7));
-    if (g){
-      const v0 = v, r0 = r, h = dmDir(J.P.hd === undefined ? 2 : J.P.hd).concat(0); v = h; const r1 = side([0, 1, 0]);
-      v = dmUnit3(dmV3(v0.map(x => x * (1 - g)), h, g)); r = dmV3(r0.map(x => x * (1 - g)), r1, g); W0 = dmAdd(W, [0, 1], .6 * g); o.c = (o.c === undefined ? .25 : o.c) * (1 - g) + .04 * g; o.spread = .1;
-    }
-    const hc = !near && J.P.hc2 !== undefined ? J.P.hc2 : J.P.hc;
-    if (hc !== undefined && !holds(near)) o.c = hc;
-    const fr = 1.52 * SC.fa;
-    o.patch = D3 && v[2] * v[2] > .5 ? undefined : w => { const x = Math.min(fr, w - .1) - .12, l = dmLimb(dmAdd(W0, e, -1.5), [W0[0] + v[0] * 1.2 + .01, W0[1] + v[1] * 1.2], fr - .1, x, "", 1); return dmFillPath(l, `class="dm-fill"`) + dmFillPath(l, dmGrad(W0, [-e[1], e[0]], fr, dim)); };
-    return dmHand3(W0, v, r, right, o);
-  };
-  // A running shoe with a short sock: drawn over the end of the shin, so the ankle disappears into the collar. Points are
-  // [along the foot, up] from the ankle; the sole is 3.5 below it. Seen from the front: tongue and laces, from behind: the heel.
-  const shoe = (K, A, T, far) => {
-    const z = f ? .92 : 1, dim = far ? DIM : 0, shade = o => far ? dmFillPath(o, `fill="#24120c" opacity=".22"`) : "";
-    const sock = (w, up) => { const o = dmLimb(dmMix(A, K, up), dmAdd(A, [0, 0]), w * z, w * z, "dm-sock", 1.02), v = dmDir(dmAng(K, A) + 90); return o + dmFillPath(o, dmGrad(A, v, w * z, dim)); };
-    if (J.front){
-      const lat = Math.sign(A[0] - J.H[0]) || 1, P = ([x, y]) => [A[0] + x * lat * z, A[1] + y * z], S = (pts, c) => dmSmooth(pts.map(P), c), L = (pts, c) => dmOpen(pts.map(P), c);
-      const leg = Math.hypot(A[0] - K[0], A[1] - K[1]) > 7 ? sock(2.25, .2) : "";
-      if (view === "b"){
-        const up = S([[-2.2, -2.5], [0, -2.9], [2.2, -2.5], [2.6, -.4], [2.9, 1.6], [2.8, 2.5], [-2.7, 2.5], [-2.7, 1.6], [-2.5, -.4]], "dm-shoe"), so = S([[-3, 1.7], [0, 1.9], [3.1, 1.7], [3.4, 2.7], [3, 3.6], [0, 3.7], [-2.9, 3.6], [-3.3, 2.7]], "dm-sole");
-        return leg + up + S([[-1.1, -2.6], [1.1, -2.6], [1.3, 1.7], [-1.3, 1.7]], "dm-shoe2") + dmFillPath(up, dmGrad(P([0, 1]), [1, 0], 3 * z, dim)) + so + L([[-2.9, 3.3], [0, 3.5], [2.9, 3.3]], "dm-out");
-      }
-      const up = S([[-2.2, -2.3], [0, -2.7], [2.3, -2.3], [2.7, -.6], [3.6, 1], [3.9, 2.4], [.4, 3], [-3, 2.4], [-3, 1], [-2.5, -.6]], "dm-shoe"), so = S([[-3.2, 1.8], [-1.6, 2.5], [.5, 2.7], [2.6, 2.4], [4.1, 1.8], [4.3, 2.9], [3.2, 3.8], [.4, 4], [-2.4, 3.8], [-3.5, 2.9]], "dm-sole");
-      return leg + up + S([[-1.2, -2.9], [1.3, -2.9], [1.5, .2], [.2, .8], [-1.1, .2]], "dm-sock") + S([[-2.3, 1.5], [.4, .7], [3.2, 1.5], [3.3, 2.5], [.4, 2.9], [-2.5, 2.5]], "dm-shoe2")
-        + [-1.7, -.8, .1].map((y, i) => L([[-1.5 - i * .1, y], [.1, y + .35], [1.7 + i * .1, y]], "dm-lace")).join("") + dmFillPath(up, dmGrad(P([.3, 1]), [1, 0], 3.7 * z, dim)) + so + L([[-3.2, 3.5], [.4, 3.8], [4, 3.5]], "dm-out");
-    }
-    const v = dmDir(dmAng(A, T));
-    let up = [-v[1], v[0]]; if ((K[0] - A[0]) * up[0] + (K[1] - A[1]) * up[1] < 0) up = [-up[0], -up[1]];
-    const P = ([x, y]) => [A[0] + (v[0] * x + up[0] * y) * z, A[1] + (v[1] * x + up[1] * y) * z], S = (pts, c) => dmSmooth(pts.map(P), c), L = (pts, c) => dmOpen(pts.map(P), c);
-    const o = S([[-3.6, 3.6], [-2.9, 3.1], [-1.4, 2.3], [.6, 2.2], [2.1, 3.6], [3, 3.3], [4.2, 1.9], [6, .7], [8.2, -.05], [10, -.5], [11, -1.3], [10.9, -2.1], [4, -2.1], [-4.1, -2], [-4.4, -.8], [-3.9, 1.2]], "dm-shoe");
-    const sole = S([[-4.5, -1.1], [-2, -1.25], [2, -1.6], [6, -2], [9, -1.9], [11.1, -1.4], [11.7, -2], [10.6, -3.1], [8.4, -3.5], [4, -3.4], [1.6, -3.3], [-1, -3.5], [-3.9, -3.5], [-4.9, -2.5]], "dm-sole");
-    return sock(2.2, .22) + o + S([[-3.7, 3.3], [-2.9, 2.9], [-2.3, .9], [-1.5, -1.3], [-4.1, -1.3], [-4.2, -.4], [-3.8, 1.2]], "dm-shoe2") + S([[7.9, 0], [10, -.6], [10.9, -1.4], [10.7, -1.9], [7.4, -2], [7.2, -1]], "dm-shoe2")
-      + L([[1.1, 1.7], [2.6, -1.6]], "dm-stripe") + L([[2.6, 1.6], [4.2, -1.8]], "dm-stripe") + [[2.7, 2.6], [3.8, 1.7], [5, .9], [6.2, .3]].map(([x, y]) => L([[x + .5, y + .35], [x - .5, y - .75]], "dm-lace")).join("")
-      + dmFillPath(o, dmGrad(P([2.5, .6]), up, 3.2 * z, dim)) + sole + L([[-4.3, -3.2], [-1, -3.25], [1.6, -3.05], [4, -3.15], [8.4, -3.2], [10.6, -2.8]], "dm-out") + L([[-4.1, -2.2], [0, -2.35], [4, -2.6]], "dm-foam") + shade(sole);
-  };
+  const { GRIP, holds, hand, shoe } = dmEnds(J, k, SC, view);
   const arm = (S, E, W, far) => {
     const U = dmFrame(S, E, "ua", J, SC.ua), w = holds(W === J.W1 && !far) ? dmMix(W, E, GRIP * (f ? .88 : 1) / DM_LEN.fa) : W, Fo = dmFrame(E, w, "fa", J, SC.fa, J.front ? Math.sign(U.d[0] * U.n[1] - U.d[1] * U.n[0]) : 0);
     return limb(U, "ua", Fo, "fa", far, 0, hand(E, W, far));
