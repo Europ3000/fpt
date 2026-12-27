@@ -16,17 +16,17 @@ Alles hieronder is bedoeld om in Play Console te plakken. Tekenlimieten (titel 3
 
 **Titel (27 tekens)**
 ```
-FPT: Gym- en workoutlogboek
+FPT: Je trainingsbegeleider
 ```
 
 **Korte beschrijving (≤ 80 tekens)**
 ```
-Schema's, uitleg, planning en je data: kracht, lopen, yoga en herstel.
+Je trainingsbegeleider van begin tot einde: plannen, trainen en bijsturen.
 ```
 
 **Volledige beschrijving**
 ```
-Eén app voor je hele training. FPT is je gym-logboek én brengt schema's, uitleg, planning en analyse samen, voor krachttraining, hardlopen, yoga en herstel. Geen account nodig, geen advertenties, geen abonnement.
+FPT is je trainingsbegeleider van begin tot einde. Schema's, uitleg, planning, logboek en analyse in één app, voor gym, workouts thuis, krachttraining, hardlopen, yoga en herstel. Geen account nodig, geen advertenties, geen abonnement.
 
 PLAN, DOE, MEET EN STUUR BIJ
 • Plan: kies een schema of maak er zelf een, en zet je trainingen op vaste dagen.
@@ -71,19 +71,19 @@ Vragen of ideeën? privacy@fptfit.app
 
 ## English
 
-**Title (26 characters)**
+**Title (28 characters)**
 ```
-FPT: Gym & Workout Tracker
+FPT: Your Training Companion
 ```
 
 **Short description (≤ 80 characters)**
 ```
-Plans, how-to, calendar and your data: strength, running, yoga and recovery.
+Your training companion from start to finish: plan, train, track and adjust.
 ```
 
 **Full description**
 ```
-One app for all your training. FPT is your gym log and brings workout plans, instructions, planning and analysis together, for strength training, running, yoga and recovery. No account needed, no ads, no subscription.
+FPT is your training companion from start to finish. Workout plans, instructions, planning, a log and analysis in one app, for the gym, home workouts, strength training, running, yoga and recovery. No account needed, no ads, no subscription.
 
 PLAN, DO, MEASURE AND ADJUST
 • Plan: pick a program or build your own, and put your workouts on fixed days.
