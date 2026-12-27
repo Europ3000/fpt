@@ -142,5 +142,5 @@ function runFormHtml(){
   const span = (a, b) => Object.keys(log).filter(d => daysAgo(d) >= a && daysAgo(d) < b).flatMap(d => runsOf(d)), now = span(0, 28), was = span(28, 56);
   const avg = (l, k) => { const v = l.map(RUN_FORM[k][0]).filter(x => x > 0); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
   const rows = Object.keys(RUN_FORM).map(k => { const a = avg(now, k), b = avg(was, k); return a ? `<div class="why-lv"><span>${esc(RUN_FORM_NAMES[k])}</span><b>${esc(RUN_FORM[k][1](a))}${b ? ` <small>${esc(runDiff(k, a - b))}</small>` : ""}</b></div>` : ""; }).join("");
-  return rows ? `<h4>Je looptechniek</h4>${rows}<p class="note">Gemiddelde van je loopjes in de laatste 4 weken. Het kleine getal is het verschil met de 4 weken ervoor.</p>` : "";
+  return rows ? `<h4>Je looptechniek ${proTag("run")}</h4>${rows}<p class="note">Gemiddelde van je loopjes in de laatste 4 weken. Het kleine getal is het verschil met de 4 weken ervoor.</p>` : "";
 }

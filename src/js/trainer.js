@@ -2,8 +2,7 @@
 // Fixed rules on this device, no server and no AI service. trainerSay() looks at your plan and your log and picks one thing to say.
 // prefs.trainer = { on: the topics of your answer ("run,str"), at: the day you gave it, snooze: no remark on missed weeks until this date }.
 // no: { idea: hidden until this date }. "Stel een vraag" and what he proposes: trainer-ask.js.
-// trainerOk() is the one place that decides who may use the trainer (everyone, for now).
-const trainerOk = () => true;
+// The block is free; "Stel een vraag" and "Mijn voorstel" are part of FPT Pro (pro.js).
 // The trainings you planned and did in the week that starts on this Monday; late = planned, before today and not done.
 // In the week you gave your answer the plan counts from that day on; in the first week of a schedule you made yourself nothing is late.
 function trainerWeek(mon){
@@ -52,17 +51,17 @@ function trainerSay(){
 function trainerAsk(){ showWelcome(false, true); $("wlWish").focus({ preventScroll: true }); }
 function renderTrainer(){
   const mod = document.querySelector('.mod[data-mod="trainer"]'); if (!mod) return;
-  mod.hidden = !trainerOk(); if (mod.hidden) return;
+  $("trainerAskBtn").hidden = !proOk("trainer");
   const s = trainerSay(), { done, open } = trainerDots(weekOf(today())), on = ((prefs.trainer || {}).on || "").split(",").filter(k => k && (WISH_LABEL[k] || findScheme(k)));
   // what he saw in your data and his first proposal, unless he already asks something himself
-  const quiet = s.k === "ask", fact = quiet ? "" : trainerFact(), idea = quiet || s.k === "less" || s.k === "deload" ? null : trainerIdeas()[0];
+  const quiet = s.k === "ask", fact = quiet ? "" : trainerFact(), idea = quiet || s.k === "less" || s.k === "deload" || !proOk("trainer") ? null : trainerIdeas()[0];
   const dot = (k, on) => `<i${on} style="--c1:${TRAIN_KINDS[k][1]}"></i>`;
   $("trainerBody").innerHTML = `<div class="trainer-row">${trainerSvg(s.mood)}<p class="trainer-say">${esc(s.text)}</p></div>`
     + (on.length ? `<p class="trainer-goal"><span>Jouw doel</span>: ${on.map(k => `<b>${esc(wishLabel(k))}</b>`).join(" · ")}</p>` : "")
     + (done.length || open.length ? `<div class="trainer-week"><span class="trainer-dots" aria-hidden="true">${done.map(k => dot(k, " class=\"on\"")).concat(open.map(k => dot(k, ""))).join("")}</span><small>${esc(open.length ? `Deze week: ${done.length} gedaan, nog ${open.length} te doen` : `Deze week: ${done.length} gedaan`)}</small></div>` : "")
     + (s.btns.length ? `<div class="trainer-btns">${s.btns.map(([l], i) => `<button class="ghost" type="button" data-i="${i}">${esc(l)}</button>`).join("")}</div>` : "")
     + (fact ? `<p class="trainer-fact"><b>Wat ik zie</b> <span>${esc(fact)}</span></p>` : "")
-    + (idea ? `<div class="ask-idea"><small>Mijn voorstel</small><p>${esc(idea.text)}</p><div class="trainer-btns"><button class="ghost" type="button" data-idea>${esc(idea.btn[0])}</button><button class="reset" type="button" data-later>Niet nu</button></div></div>` : "");
+    + (idea ? `<div class="ask-idea"><small>Mijn voorstel</small>${proTag("trainer")}<p>${esc(idea.text)}</p><div class="trainer-btns"><button class="ghost" type="button" data-idea>${esc(idea.btn[0])}</button><button class="reset" type="button" data-later>Niet nu</button></div></div>` : "");
   if (idea){ $("trainerBody").querySelector("[data-idea]").onclick = () => idea.btn[1](); $("trainerBody").querySelector("[data-later]").onclick = () => { ideaLater(idea.k); renderTrainer(); }; }
   $("trainerBody").querySelectorAll("[data-i]").forEach(b => b.onclick = () => s.btns[+b.dataset.i][1]());
 }

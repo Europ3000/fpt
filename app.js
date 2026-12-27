@@ -283,6 +283,15 @@ const keyOf = name => name.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt = n => (Math.round(n*100)/100).toString().replace(".", DEC());
 
+// ---------- FPT Pro: the parts that will be paid for later. Nothing is locked yet. ----------
+// Each of them carries the label "Pro · nu gratis", so nobody is surprised when it becomes paid: proTag(part) here,
+// <span class="pro-tag" data-pro="part"> in the page. Parts: trainer (Stel een vraag, Mijn voorstel), race (the running
+// schedule beyond this week), balance (Spierbalans, Balans en voorstellen), run (running form and run coach),
+// watch (ticking off sets on your watch). Everything else stays free.
+// proOk(part) is the one place that decides who may use a part (everyone, for now). Someone having paid must come from the
+// server, never from prefs. So far only the trainer asks it; the other parts need their lock when Pro starts.
+const proOk = part => true;
+const proTag = part => `<span class="pro-tag" data-pro="${part}">Pro · nu gratis</span>`;
 // ---------- Languages: the app is written in Dutch and translated in the page ----------
 // Every text node and label is looked up in a table (exact text, or a pattern like "Set {0} opslaan");
 // a MutationObserver translates whatever the app renders, so the rest of the code stays Dutch.
@@ -5126,8 +5135,7 @@ const mascotHi = () => tr(`Hoi, ik ben ${MASCOTS[mascotKey()].name}, je FPT-trai
 // Fixed rules on this device, no server and no AI service. trainerSay() looks at your plan and your log and picks one thing to say.
 // prefs.trainer = { on: the topics of your answer ("run,str"), at: the day you gave it, snooze: no remark on missed weeks until this date }.
 // no: { idea: hidden until this date }. "Stel een vraag" and what he proposes: trainer-ask.js.
-// trainerOk() is the one place that decides who may use the trainer (everyone, for now).
-const trainerOk = () => true;
+// The block is free; "Stel een vraag" and "Mijn voorstel" are part of FPT Pro (pro.js).
 // The trainings you planned and did in the week that starts on this Monday; late = planned, before today and not done.
 // In the week you gave your answer the plan counts from that day on; in the first week of a schedule you made yourself nothing is late.
 function trainerWeek(mon){
@@ -5176,17 +5184,17 @@ function trainerSay(){
 function trainerAsk(){ showWelcome(false, true); $("wlWish").focus({ preventScroll: true }); }
 function renderTrainer(){
   const mod = document.querySelector('.mod[data-mod="trainer"]'); if (!mod) return;
-  mod.hidden = !trainerOk(); if (mod.hidden) return;
+  $("trainerAskBtn").hidden = !proOk("trainer");
   const s = trainerSay(), { done, open } = trainerDots(weekOf(today())), on = ((prefs.trainer || {}).on || "").split(",").filter(k => k && (WISH_LABEL[k] || findScheme(k)));
   // what he saw in your data and his first proposal, unless he already asks something himself
-  const quiet = s.k === "ask", fact = quiet ? "" : trainerFact(), idea = quiet || s.k === "less" || s.k === "deload" ? null : trainerIdeas()[0];
+  const quiet = s.k === "ask", fact = quiet ? "" : trainerFact(), idea = quiet || s.k === "less" || s.k === "deload" || !proOk("trainer") ? null : trainerIdeas()[0];
   const dot = (k, on) => `<i${on} style="--c1:${TRAIN_KINDS[k][1]}"></i>`;
   $("trainerBody").innerHTML = `<div class="trainer-row">${trainerSvg(s.mood)}<p class="trainer-say">${esc(s.text)}</p></div>`
     + (on.length ? `<p class="trainer-goal"><span>Jouw doel</span>: ${on.map(k => `<b>${esc(wishLabel(k))}</b>`).join(" · ")}</p>` : "")
     + (done.length || open.length ? `<div class="trainer-week"><span class="trainer-dots" aria-hidden="true">${done.map(k => dot(k, " class=\"on\"")).concat(open.map(k => dot(k, ""))).join("")}</span><small>${esc(open.length ? `Deze week: ${done.length} gedaan, nog ${open.length} te doen` : `Deze week: ${done.length} gedaan`)}</small></div>` : "")
     + (s.btns.length ? `<div class="trainer-btns">${s.btns.map(([l], i) => `<button class="ghost" type="button" data-i="${i}">${esc(l)}</button>`).join("")}</div>` : "")
     + (fact ? `<p class="trainer-fact"><b>Wat ik zie</b> <span>${esc(fact)}</span></p>` : "")
-    + (idea ? `<div class="ask-idea"><small>Mijn voorstel</small><p>${esc(idea.text)}</p><div class="trainer-btns"><button class="ghost" type="button" data-idea>${esc(idea.btn[0])}</button><button class="reset" type="button" data-later>Niet nu</button></div></div>` : "");
+    + (idea ? `<div class="ask-idea"><small>Mijn voorstel</small>${proTag("trainer")}<p>${esc(idea.text)}</p><div class="trainer-btns"><button class="ghost" type="button" data-idea>${esc(idea.btn[0])}</button><button class="reset" type="button" data-later>Niet nu</button></div></div>` : "");
   if (idea){ $("trainerBody").querySelector("[data-idea]").onclick = () => idea.btn[1](); $("trainerBody").querySelector("[data-later]").onclick = () => { ideaLater(idea.k); renderTrainer(); }; }
   $("trainerBody").querySelectorAll("[data-i]").forEach(b => b.onclick = () => s.btns[+b.dataset.i][1]());
 }
@@ -5932,7 +5940,7 @@ function runCoach(p){
 }
 function runCoachHtml(p){
   const c = runCoach(p), adj = p.cur.adj;
-  return `<div class="rp-coach ${c.state}"><p class="rp-c-h"><span aria-hidden="true">${{ rest: "😴", behind: "⚠️", more: "🚀", ok: "✅" }[c.state]}</span> <b>${esc(c.title)}</b></p>
+  return `<div class="rp-coach ${c.state}"><p class="rp-c-h"><span aria-hidden="true">${{ rest: "😴", behind: "⚠️", more: "🚀", ok: "✅" }[c.state]}</span> <b>${esc(c.title)}</b> ${proTag("run")}</p>
     <ul>${c.why.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
     <p><b>Voorstel</b></p><p>${esc(c.tip)}</p>${c.note ? `<p>${esc(c.note)}</p>` : ""}${c.after ? `<p class="note">${esc(c.after)}</p>` : ""}
     ${adj ? `<p class="note">${adj.f < 1 ? "Deze week is lichter gemaakt." : "Deze week is 10% langer gemaakt."}</p><button class="ghost-sm" type="button" data-coach="undo">Terugzetten</button>`
@@ -6011,7 +6019,7 @@ function renderRacePlan(){
       : `<p class="note">Nog geen krachtdagen gepland. 1–2 krachttrainingen per week helpen tegen blessures.</p>`}
     ${runZonesHtml(z)}
     <div class="rp-weeks">${weeks.map(w => `<details class="rp-week ${w.phase}" data-w="${w.monday}"${weekOpen(w) ? " open" : ""}><summary><b>Week ${w.i + 1}</b><span>${esc(RACE_PHASE[w.phase])}</span><small>${esc(shortDate(w.monday))} – ${esc(shortDate(addDays(w.monday, 6)))}</small><i>${total(w)}</i></summary>${w.sessions.map(row).join("") || `<p class="note">Je schema start volgende week.</p>`}</details>`).join("")}</div>
-    ${p.list.length < 3 ? "" : `<button class="ghost rp-all" type="button" id="rpAll" aria-expanded="${allW}">${allW ? "Alleen deze week tonen" : `Alle ${p.list.length} weken tonen`}</button>`}
+    ${p.list.length < 3 ? "" : `<button class="ghost rp-all" type="button" id="rpAll" aria-expanded="${allW}">${allW ? "Alleen deze week tonen" : `Alle ${p.list.length} weken tonen`}</button><p class="pro-line">${proTag("race")}</p>`}
     <ul class="tips"><li class="tips-h">Tips</li><li>Praattempo: je kunt nog in zinnen praten. Zo loop je de meeste kilometers.</li><li>Intervallen en tempoloop: 10–15 min inlopen en 5–10 min uitlopen; de km zijn de hele training.</li><li>Pijn die blijft of erger wordt: sla een loopje over. Een week minder kost je niets.</li><li>Je schema volgt je logboek: haal je de lange duurloop, dan gaat hij de week erna omhoog. Haal je hem niet, dan herhaal je hem.</li></ul>`;
   $("raceBody").querySelectorAll("[data-race]").forEach(b => b.onclick = () => { raceSel = b.dataset.race; renderRacePlan(); });
   $("raceBody").querySelectorAll(".rp-week").forEach(d => d.addEventListener("toggle", () => {
@@ -8156,7 +8164,7 @@ function renderToday(){
         <div class="mod-body">
           <h2 class="nc-day"><span>${esc(runToday.name)}</span> · ${fmt(runToday.km)} km</h2>
           <p class="note">${esc(runToday.detail)}</p>
-          <div class="rp-coach ${runC.state}"><p class="rp-c-h"><span aria-hidden="true">${{ rest: "😴", behind: "⚠️", more: "🚀", ok: "✅" }[runC.state]}</span> <b>${esc(runC.title)}</b></p><p>${esc(runC.tip)}</p></div>
+          <div class="rp-coach ${runC.state}"><p class="rp-c-h"><span aria-hidden="true">${{ rest: "😴", behind: "⚠️", more: "🚀", ok: "✅" }[runC.state]}</span> <b>${esc(runC.title)}</b> ${proTag("run")}</p><p>${esc(runC.tip)}</p></div>
           ${runWhy(runToday, runZones(runP.R))}
         </div>
       </section>` : "";
@@ -9542,6 +9550,7 @@ function askNow(q, asked){ askShow(ASK[q.k](q), asked); const card = $("shareShe
 function openAsk(k){
   const sh = $("shareSheet"); sh.setAttribute("aria-label", "Stel een vraag");
   sh.querySelector(".ss-body").innerHTML = `<h2>Stel een vraag</h2>
+    <p class="pro-line">${proTag("trainer")}</p>
     <form class="ask-form" id="askForm"><input id="askIn" type="text" maxlength="200" autocomplete="off" enterkeyhint="send" aria-label="Je vraag aan de trainer" placeholder="Bv. niet op woensdag"><button class="save" type="submit">Vraag</button></form>
     <div id="askOut" aria-live="polite"></div>
     ${ASK_QS.map(([h, l]) => `<div class="ask-qs"><p class="label">${h}</p><div class="wl-exs">${l.map(([k, t]) => `<button type="button" class="chip" data-q="${k}">${esc(t)}</button>`).join("")}</div></div>`).join("")}
@@ -15622,7 +15631,7 @@ function runFormHtml(){
   const span = (a, b) => Object.keys(log).filter(d => daysAgo(d) >= a && daysAgo(d) < b).flatMap(d => runsOf(d)), now = span(0, 28), was = span(28, 56);
   const avg = (l, k) => { const v = l.map(RUN_FORM[k][0]).filter(x => x > 0); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
   const rows = Object.keys(RUN_FORM).map(k => { const a = avg(now, k), b = avg(was, k); return a ? `<div class="why-lv"><span>${esc(RUN_FORM_NAMES[k])}</span><b>${esc(RUN_FORM[k][1](a))}${b ? ` <small>${esc(runDiff(k, a - b))}</small>` : ""}</b></div>` : ""; }).join("");
-  return rows ? `<h4>Je looptechniek</h4>${rows}<p class="note">Gemiddelde van je loopjes in de laatste 4 weken. Het kleine getal is het verschil met de 4 weken ervoor.</p>` : "";
+  return rows ? `<h4>Je looptechniek ${proTag("run")}</h4>${rows}<p class="note">Gemiddelde van je loopjes in de laatste 4 weken. Het kleine getal is het verschil met de 4 weken ervoor.</p>` : "";
 }
 // ---------- Activities from other apps into the log: Garmin Connect → Strava → FPT, or a .fit/.tcx/.gpx file ----------
 // Garmin only opens its own API to approved partners, but Garmin Connect passes every activity on to Strava.

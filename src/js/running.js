@@ -295,7 +295,7 @@ function runCoach(p){
 }
 function runCoachHtml(p){
   const c = runCoach(p), adj = p.cur.adj;
-  return `<div class="rp-coach ${c.state}"><p class="rp-c-h"><span aria-hidden="true">${{ rest: "😴", behind: "⚠️", more: "🚀", ok: "✅" }[c.state]}</span> <b>${esc(c.title)}</b></p>
+  return `<div class="rp-coach ${c.state}"><p class="rp-c-h"><span aria-hidden="true">${{ rest: "😴", behind: "⚠️", more: "🚀", ok: "✅" }[c.state]}</span> <b>${esc(c.title)}</b> ${proTag("run")}</p>
     <ul>${c.why.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
     <p><b>Voorstel</b></p><p>${esc(c.tip)}</p>${c.note ? `<p>${esc(c.note)}</p>` : ""}${c.after ? `<p class="note">${esc(c.after)}</p>` : ""}
     ${adj ? `<p class="note">${adj.f < 1 ? "Deze week is lichter gemaakt." : "Deze week is 10% langer gemaakt."}</p><button class="ghost-sm" type="button" data-coach="undo">Terugzetten</button>`
@@ -374,7 +374,7 @@ function renderRacePlan(){
       : `<p class="note">Nog geen krachtdagen gepland. 1–2 krachttrainingen per week helpen tegen blessures.</p>`}
     ${runZonesHtml(z)}
     <div class="rp-weeks">${weeks.map(w => `<details class="rp-week ${w.phase}" data-w="${w.monday}"${weekOpen(w) ? " open" : ""}><summary><b>Week ${w.i + 1}</b><span>${esc(RACE_PHASE[w.phase])}</span><small>${esc(shortDate(w.monday))} – ${esc(shortDate(addDays(w.monday, 6)))}</small><i>${total(w)}</i></summary>${w.sessions.map(row).join("") || `<p class="note">Je schema start volgende week.</p>`}</details>`).join("")}</div>
-    ${p.list.length < 3 ? "" : `<button class="ghost rp-all" type="button" id="rpAll" aria-expanded="${allW}">${allW ? "Alleen deze week tonen" : `Alle ${p.list.length} weken tonen`}</button>`}
+    ${p.list.length < 3 ? "" : `<button class="ghost rp-all" type="button" id="rpAll" aria-expanded="${allW}">${allW ? "Alleen deze week tonen" : `Alle ${p.list.length} weken tonen`}</button><p class="pro-line">${proTag("race")}</p>`}
     <ul class="tips"><li class="tips-h">Tips</li><li>Praattempo: je kunt nog in zinnen praten. Zo loop je de meeste kilometers.</li><li>Intervallen en tempoloop: 10–15 min inlopen en 5–10 min uitlopen; de km zijn de hele training.</li><li>Pijn die blijft of erger wordt: sla een loopje over. Een week minder kost je niets.</li><li>Je schema volgt je logboek: haal je de lange duurloop, dan gaat hij de week erna omhoog. Haal je hem niet, dan herhaal je hem.</li></ul>`;
   $("raceBody").querySelectorAll("[data-race]").forEach(b => b.onclick = () => { raceSel = b.dataset.race; renderRacePlan(); });
   $("raceBody").querySelectorAll(".rp-week").forEach(d => d.addEventListener("toggle", () => {

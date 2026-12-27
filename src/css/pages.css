@@ -535,3 +535,8 @@ body.rest-each #restBar{display:none}
 .maker .mk-text{color:var(--ink);grid-column:1/-1;display:grid;gap:8px}
 .maker p{margin:0}
 .maker .mk-text a{color:inherit;font-weight:700;overflow-wrap:anywhere}
+
+/* "Pro · nu gratis": what will be part of FPT Pro (js/pro.js) */
+.pro-tag{display:inline-block;flex:none;padding:1px 8px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--muted);font-family:Inter,sans-serif;font-size:.66rem;font-weight:700;font-style:normal;letter-spacing:0;line-height:1.6;text-transform:none;white-space:nowrap;vertical-align:middle}
+.mod-toggle .pro-tag{margin-inline-end:auto}
+.pro-line{margin:0;line-height:1}

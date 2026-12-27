@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6rbJRIdP2mVltgNyveaH9rfsbE2I86g3iCZP5TZXldI=' 'sha256-4zV9HwMA7SUvZKh08BmZw73gsXQGKXiMfzi3QZZVn1U=' 'sha256-q3QJR/LqepPaZGeNYslQ5feOUpNPymdT804BTppnRcQ='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6rbJRIdP2mVltgNyveaH9rfsbE2I86g3iCZP5TZXldI=' 'sha256-5uh24RWJrgBBsgNHR6EC35g8lCCZGZKXtAsv2mNDsRs=' 'sha256-I5DOUAmApjCVoBlFW8CDchoqssVhuuqc5RrvcEKoCgc='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://vcbyebuhmefyydevjsur.supabase.co https://intervals.icu https://fptfit.app; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16a34a">
@@ -28,12 +28,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="FPT">
 <meta name="application-name" content="FPT">
-<link rel="preload" as="script" href="app.js?v=eda62e25e8">
+<link rel="preload" as="script" href="app.js?v=ec52a8e3ba">
 <script>window.FPT_STANDALONE = true;
 window.FPT_HOME = "https://fptfit.app/";
 window.FPT_MOVE_TO = "https://fptfit.app/";
 window.FPT_I18N = {"langs": ["en", "fr", "es", "de", "it", "pt", "ru", "zh", "ar", "hi", "tr", "id", "ja"]};
-window.FPT_I18N_FILES = {"en": "i18n/en.js?v=6c5589ec04", "fr": "i18n/fr.js?v=0ab70ac6e2", "es": "i18n/es.js?v=f769454df3", "de": "i18n/de.js?v=cad61377dc", "it": "i18n/it.js?v=c7408104de", "pt": "i18n/pt.js?v=0847b5e24f", "ru": "i18n/ru.js?v=96d7c51284", "zh": "i18n/zh.js?v=aceb20bc57", "ar": "i18n/ar.js?v=4af2381f34", "hi": "i18n/hi.js?v=755a0cd32f", "tr": "i18n/tr.js?v=01c2daece6", "id": "i18n/id.js?v=f7fa59cbd7", "ja": "i18n/ja.js?v=e037e6d47e"};
+window.FPT_I18N_FILES = {"en": "i18n/en.js?v=4a1c1fa313", "fr": "i18n/fr.js?v=5fb53ed2d7", "es": "i18n/es.js?v=047098fe59", "de": "i18n/de.js?v=46eba2fd3b", "it": "i18n/it.js?v=084cc4de6c", "pt": "i18n/pt.js?v=5e3de47ca7", "ru": "i18n/ru.js?v=c2315403e8", "zh": "i18n/zh.js?v=1f96f08396", "ar": "i18n/ar.js?v=72f6db4dbe", "hi": "i18n/hi.js?v=ee62148756", "tr": "i18n/tr.js?v=e50eb824dd", "id": "i18n/id.js?v=6ce248b6a9", "ja": "i18n/ja.js?v=ee651c1893"};
 (() => {
   // Not inside someone else's page (clickjacking): break out, or show nothing.
   if (top !== self){ try { top.location.replace(location.href); } catch {} document.documentElement.style.display = "none"; }
@@ -1277,6 +1277,11 @@ body.rest-each #restBar{display:none}
 .maker .mk-text{color:var(--ink);grid-column:1/-1;display:grid;gap:8px}
 .maker p{margin:0}
 .maker .mk-text a{color:inherit;font-weight:700;overflow-wrap:anywhere}
+
+/* "Pro · nu gratis": what will be part of FPT Pro (js/pro.js) */
+.pro-tag{display:inline-block;flex:none;padding:1px 8px;border:1px solid var(--line);border-radius:999px;background:var(--paper);color:var(--muted);font-family:Inter,sans-serif;font-size:.66rem;font-weight:700;font-style:normal;letter-spacing:0;line-height:1.6;text-transform:none;white-space:nowrap;vertical-align:middle}
+.mod-toggle .pro-tag{margin-inline-end:auto}
+.pro-line{margin:0;line-height:1}
 /* ---------- Run details (run-data.js): numbers and graphs of a run, and your running form in Analytics ---------- */
 .session-ex li > .rd,.ex .rd{flex:1 1 100%;min-width:0}
 .rd-parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px 18px}
@@ -2408,7 +2413,7 @@ h1,h2,h3{overflow-wrap:anywhere}
       </section>
       <section class="panel mod" data-mod="balance" data-need>
         <div class="mod-head">
-          <button class="mod-toggle" type="button" aria-expanded="true"><h2>Spierbalans</h2><span class="chev" aria-hidden="true">▾</span></button>
+          <button class="mod-toggle" type="button" aria-expanded="true"><h2>Spierbalans</h2><span class="pro-tag" data-pro="balance">Pro · nu gratis</span><span class="chev" aria-hidden="true">▾</span></button>
           <span class="mod-order"><button class="mod-order-btn mod-order-toggle" type="button" aria-label="Volgorde aanpassen" title="Volgorde aanpassen"><span aria-hidden="true">⌃</span><span aria-hidden="true">⌄</span></button><button class="mod-order-btn mod-up" type="button" aria-label="Omhoog" title="Omhoog" hidden>▲</button><button class="mod-order-btn mod-down" type="button" aria-label="Omlaag" title="Omlaag" hidden>▼</button></span>
         </div>
         <div class="mod-body">
@@ -2472,7 +2477,7 @@ h1,h2,h3{overflow-wrap:anywhere}
       </section>
       <section class="panel mod" data-mod="advice">
         <div class="mod-head">
-          <button class="mod-toggle" type="button" aria-expanded="true"><h2>Balans en voorstellen</h2><span class="chev" aria-hidden="true">▾</span></button>
+          <button class="mod-toggle" type="button" aria-expanded="true"><h2>Balans en voorstellen</h2><span class="pro-tag" data-pro="balance">Pro · nu gratis</span><span class="chev" aria-hidden="true">▾</span></button>
           <span class="mod-order"><button class="mod-order-btn mod-order-toggle" type="button" aria-label="Volgorde aanpassen" title="Volgorde aanpassen"><span aria-hidden="true">⌃</span><span aria-hidden="true">⌄</span></button><button class="mod-order-btn mod-up" type="button" aria-label="Omhoog" title="Omhoog" hidden>▲</button><button class="mod-order-btn mod-down" type="button" aria-label="Omlaag" title="Omlaag" hidden>▼</button></span>
         </div>
         <div class="mod-body">
@@ -2744,6 +2749,7 @@ h1,h2,h3{overflow-wrap:anywhere}
       <div class="dm-box" id="dayRest" hidden>
         <div class="seg" id="segRestNote"><button type="button" data-v="off">Uit</button><button type="button" data-v="on">Telefoon</button><button type="button" data-v="watch">+ Horloge</button></div>
         <p class="note" id="restNoteHelp">Tijdens je training blijft je scherm aan en trilt of piept je telefoon na de rust. Met de melding weet je het ook als je een andere app open hebt.</p>
+        <p class="pro-line"><span class="pro-tag" data-pro="watch">Pro · nu gratis</span></p>
         <p class="note" id="watchHelp">+ Horloge: de melding toont tot wanneer je rust en wat je volgende set is, met een knop om die af te vinken. Ze komt ook op je Wear OS-horloge als dat de meldingen van je telefoon toont. Werkt in Chrome op Android, zolang FPT open blijft.</p>
         <p class="note">Geldt voor al je trainingen op dit toestel.</p>
       </div>
@@ -2971,6 +2977,6 @@ h1,h2,h3{overflow-wrap:anywhere}
     <button type="button" id="restStop">Stop</button>
   </div>
 </div>
-<script>[window.FPT_LANG_FILE, "app.js?v=eda62e25e8"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
+<script>[window.FPT_LANG_FILE, "app.js?v=ec52a8e3ba"].forEach(src => { if (!src) return; const s = document.createElement("script"); s.src = src; s.async = false; document.body.appendChild(s); });</script>
 </body>
 </html>

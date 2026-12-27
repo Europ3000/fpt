@@ -371,6 +371,7 @@ function askNow(q, asked){ askShow(ASK[q.k](q), asked); const card = $("shareShe
 function openAsk(k){
   const sh = $("shareSheet"); sh.setAttribute("aria-label", "Stel een vraag");
   sh.querySelector(".ss-body").innerHTML = `<h2>Stel een vraag</h2>
+    <p class="pro-line">${proTag("trainer")}</p>
     <form class="ask-form" id="askForm"><input id="askIn" type="text" maxlength="200" autocomplete="off" enterkeyhint="send" aria-label="Je vraag aan de trainer" placeholder="Bv. niet op woensdag"><button class="save" type="submit">Vraag</button></form>
     <div id="askOut" aria-live="polite"></div>
     ${ASK_QS.map(([h, l]) => `<div class="ask-qs"><p class="label">${h}</p><div class="wl-exs">${l.map(([k, t]) => `<button type="button" class="chip" data-q="${k}">${esc(t)}</button>`).join("")}</div></div>`).join("")}

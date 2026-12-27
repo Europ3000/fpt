@@ -290,8 +290,16 @@ pictures, share messages, pages); "FPT" where space is short (under the icon, ru
   `showWelcome(false, true)`: only `kies` and `klaar`, without the film; only the last button changes the planning, `wlAsk`).
 - The block also shows "Wat ik zie" (`trainerFact`) and "Mijn voorstel" (`trainerIdeas()[0]`; "Niet nu" = three weeks quiet, `prefs.trainer.no[idea]`). The dots
   (`trainerDots`) are one per training in the colour of its kind: filled = done, open = planned. Tests: `tests/trainer-ask.test.js`.
-- `prefs.trainer = {on, at, snooze, no}`: topics of the answer (never the typed text), its day, "Laat zo" until. `trainerOk()` is the one place for a later paid
-  version; whether someone paid must then come from the server, never from `prefs`. Tests: `tests/trainer.test.js`.
+- `prefs.trainer = {on, at, snooze, no}`: topics of the answer (never the typed text), its day, "Laat zo" until. Stel een vraag and Mijn voorstel are part of FPT Pro (below). Tests: `tests/trainer.test.js`.
+
+## FPT Pro (`src/js/pro.js`)
+
+- Nothing is locked yet. The parts that will be paid carry the label "Pro · nu gratis": `proTag(part)` in the scripts, `.pro-tag[data-pro]` in the
+  page. Parts: `trainer` (Stel een vraag, Mijn voorstel), `race` (the running schedule beyond this week), `balance` (Spierbalans, Balans en
+  voorstellen), `run` (running form and run coach), `watch` (+ Horloge). Everything else stays free: logging, routines, history, sync, export, rehab,
+  warnings, sharing.
+- `proOk(part)` is the one place that decides who may use a part (everyone now); only the trainer asks it so far. Paid must come from the server,
+  never from `prefs`.
 
 ## Hypes: jaaroverzicht en challenge (`src/js/hype.js`)
 
