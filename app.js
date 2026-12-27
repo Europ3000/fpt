@@ -5444,7 +5444,7 @@ const wpCell = d => {
   const run = d.state !== "done" && runOn(d.date);
   // A run of your plan frames the day in the cardio colour, like any planned training.
   if (run) d = Object.assign({}, d, { state: d.state === "free" ? (d.date === today() ? "today" : "planned") : d.state, kinds: d.kinds.includes("cardio") ? d.kinds : d.kinds.concat("cardio") });
-  return `<button type="button" class="wp ${d.state}${kindSplit(d.kinds)}${d.date === today() ? " now" : ""}${d.date === selDate ? " sel" : ""}${goalsOn(d.date).length ? " goal" : ""}${run ? " run" : ""}" data-date="${d.date}"${kindVars(d.kinds)}><small>${d.w}<!-- own text node: translated --> ${Number(d.date.slice(8))}</small><span>${esc(d.label || (run ? "Lopen" : "Rust"))}</span>${run ? `<small class="wp-km">${fmt(run.km)} km</small>` : ""}</button>`;
+  return `<button type="button" class="wp ${d.state}${kindSplit(d.kinds)}${d.date === today() ? " now" : ""}${d.date === selDate ? " sel" : ""}${goalsOn(d.date).length ? " goal" : ""}${run ? " run" : ""}" data-date="${d.date}"${kindVars(d.kinds)}><small>${d.w}<!-- own text node: translated --> ${Number(d.date.slice(8))}</small><span>${esc(wpLabel(d.label) || (run ? "Lopen" : "Rust"))}</span>${run ? `<small class="wp-km">${fmt(run.km)} km</small>` : ""}</button>`;
 };
 // Details of one day, with what you can do from there.
 function dayDetail(iso, noShare){
@@ -5547,7 +5547,10 @@ function wmTurnDays(w){
   plannedSessions(addDays(today(), prefs.weekMap.n * 14 - 1)).forEach(p => { const i = wdOf(p.date); if (wmWeek(p.date) === w && !out[i]) out[i] = p; });
   return out;
 }
-const wmTurnName = (s, p) => p && p.scheme.id === s.id ? s.days[p.day].name : "om de beurt";
+// A routine in levels does not take turns: the slot follows your level, so it names that one.
+const wmTurnName = (s, p) => p && p.scheme.id === s.id ? s.days[p.day].name : s.lv ? s.days[lvLevel(s)].name : "om de beurt";
+// A day of the week is too narrow for "Niveau 2: Kracht": there the level alone.
+const wpLabel = l => l.replace(/Niveau (\d): [^+]*?(?= \+|$)/g, "Niv. $1");
 function wmOptions(v, p){
   const o = (val, txt) => `<option value="${esc(val)}"${val === v ? " selected" : ""}>${esc(txt)}</option>`;
   let known = v === "" || v === "*";

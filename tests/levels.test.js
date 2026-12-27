@@ -63,6 +63,9 @@ test("de volgende training is je niveau, ook in de weekplanning; ongedaan maken 
   assert.deepEqual(j("nextDayIndex(scheme())").idx, 2);
   const plan = j("plannedSessions(addDays(today(), 13)).map(p => p.day)");
   assert.ok(plan.length >= 3); assert.ok(plan.every(d => d === 2));
+  // the week editor names your level, never "om de beurt"; a narrow day of the week shows the level alone
+  assert.equal(j("wmTurnName(scheme(), null)"), j("scheme().days[2].name"));
+  assert.equal(j("wpLabel('Niveau 2: Kracht + Core')"), "Niv. 2 + Core");
 });
 test("een eigen routine vanuit Stabiliteit komt bij Schema", async () => {
   const j = await app("android");
