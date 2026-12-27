@@ -917,7 +917,7 @@ async function shareOrSave(file, okMsg){
   }
   if (await saveFile(file.name, file)) toast(okMsg);
 }
-const FMT_NOTE = { story: "Vult het hele scherm in je Instagram-verhaal.", post: "Past zonder bijsnijden in je Instagram-feed. Ook handig als foto bij je Strava-activiteit." };
+const FMT_NOTE = { story: "Vult het hele scherm in je Instagram-verhaal of op TikTok.", post: "Past zonder bijsnijden in je Instagram-feed. Ook handig als foto bij je Strava-activiteit." };
 async function shareStory(out, sm){
   const d = sm.story || storyData(sm), dpr = Math.min(2, window.devicePixelRatio || 1), cwid = Math.round(108 * dpr);
   const chOf = f => Math.round(cwid * STORY_FMTS[f][1] / STORY_FMTS[f][0]);
@@ -981,12 +981,12 @@ async function shareStory(out, sm){
     doneRow.innerHTML = `<button class="save" type="button" data-v="share">Video delen</button><button class="share-btn" type="button" data-v="save">Video bewaren</button>`;
     doneRow.hidden = false;
     const v = video, file = () => new File([v.blob], name(v.ext), { type: v.type });
-    doneRow.querySelector('[data-v="share"]').onclick = () => shareOrSave(file(), "Video bewaard. Open Instagram om ze te delen.");
-    doneRow.querySelector('[data-v="save"]').onclick = async () => { if (await saveFile(file().name, v.blob)) toast("Video bewaard. Open Instagram om ze te delen."); };
+    doneRow.querySelector('[data-v="share"]').onclick = () => shareOrSave(file(), "Video bewaard. Open Instagram of TikTok om ze te delen.");
+    doneRow.querySelector('[data-v="save"]').onclick = async () => { if (await saveFile(file().name, v.blob)) toast("Video bewaard. Open Instagram of TikTok om ze te delen."); };
   };
   out.querySelector('[data-mk="img"]').onclick = async () => {
     let blob; try { blob = await storyPhoto(style, fmt, d, A); } catch { toast("Afbeelding maken lukte niet."); return; }
-    shareOrSave(new File([blob], name("png"), { type: "image/png" }), "Afbeelding bewaard. Open Instagram om ze te delen.");
+    shareOrSave(new File([blob], name("png"), { type: "image/png" }), "Afbeelding bewaard. Open Instagram of TikTok om ze te delen.");
   };
   out.scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
 }

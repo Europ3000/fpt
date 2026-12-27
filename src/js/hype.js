@@ -209,7 +209,7 @@ async function openYear(y){
   };
   body.querySelector('[data-yr="img"]').onclick = async () => {
     let blob; try { blob = await storyPhoto(film, "story", null, A, film.dur); } catch { toast("Afbeelding maken lukte niet."); return; }
-    shareOrSave(new File([blob], `fpt-${y}.png`, { type: "image/png" }), "Afbeelding bewaard. Open Instagram om ze te delen.");
+    shareOrSave(new File([blob], `fpt-${y}.png`, { type: "image/png" }), "Afbeelding bewaard. Open Instagram of TikTok om ze te delen.");
   };
   body.querySelector('[data-yr="more"]').onclick = e => { e.target.hidden = true; shareStory(body.querySelector(".share-out"), { date: y, story: yearStory(o) }); };
 }
