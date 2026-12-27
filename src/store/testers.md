@@ -26,53 +26,45 @@ uitgerold is en de tester in de groep zit.
 ## Bericht 1: uitnodiging (nu)
 
 ```text
-Hoi! Ik heb een app gemaakt die je helpt om je trainingen en gymsessies bij te houden, te analyseren en te plannen: FPT 💪
+Hoi! Ik heb een app gemaakt die je training van begin tot eind begeleidt: FPT 💪
 
-𝙒𝙖𝙩 𝙞𝙨 𝙙𝙚 𝙗𝙚𝙙𝙤𝙚𝙡𝙞𝙣𝙜?
-Ik wil FPT in de Google Play Store zetten. Dat mag pas als minstens 12 mensen met een Android-telefoon de app 14 dagen na elkaar getest hebben. Wil jij me daarbij helpen?
+Je kiest een schema of stelt je eigen week samen, ziet bij elke oefening hoe je ze uitvoert, vinkt je sets af en ziet jezelf week na week sterker worden. Voor de gym, thuis, lopen, fietsen en stretchen.
 
-𝙒𝙖𝙩 𝙢𝙤𝙚𝙩 𝙟𝙚 𝙙𝙤𝙚𝙣?
-1. Meld je nu al aan en installeer de app: https://fptfit.app/testen.html
-2. Wacht op mijn startbericht. De 14 dagen beginnen pas als alle testers aangemeld zijn.
-3. Laat de app vanaf dan 14 dagen op je telefoon staan en gebruik hem af en toe. Verwijder hem niet en meld je niet af.
-4. Laat me weten wat je goed, onduidelijk of fout vindt.
+𝙃𝙚𝙡𝙥 𝙟𝙚 𝙢𝙞𝙟 𝙤𝙢 𝙝𝙚𝙢 𝙞𝙣 𝙙𝙚 𝙋𝙡𝙖𝙮 𝙎𝙩𝙤𝙧𝙚 𝙩𝙚 𝙠𝙧𝙞𝙟𝙜𝙚𝙣?
+Google laat dat pas toe als minstens 12 mensen met een Android-telefoon de app 14 dagen na elkaar testen. Daar heb ik jou voor nodig!
 
-𝙃𝙤𝙚 𝙩𝙚𝙨𝙩 𝙟𝙚?
-Je hoeft niet elke dag te gaan sporten! Je kunt de app ook gewoon thuis gebruiken alsof je aan het trainen bent: kies een schema, vul wat gewichten en herhalingen in en vink je sets af. Of probeer gewoon verschillende dingen uit en kijk of alles werkt.
+𝙒𝙖𝙩 𝙫𝙧𝙖𝙖𝙜 𝙞𝙠?
+1. Meld je aan en installeer de app, alles staat stap voor stap op https://fptfit.app/testen.html
+2. Laat hem op je telefoon staan. Ik laat weten wanneer de 14 dagen beginnen.
+3. Probeer hem af en toe uit en zeg me eerlijk wat je ervan vindt. Gewoon wat rondkijken in je zetel mag ook 😄
 
 𝙃𝙚𝙗 𝙟𝙚 𝙚𝙚𝙣 𝙞𝙋𝙝𝙤𝙣𝙚?
-Dan mag je zeker ook testen! Open https://fptfit.app in Safari en stuur mij je feedback. Je telt niet mee voor de 12 van Google, maar je helpt me er wel mee.
+Je telt niet mee voor de 12, maar je mening wel! Open https://fptfit.app in Safari.
 
-𝙆𝙚𝙣 𝙟𝙚 𝙣𝙤𝙜 𝙞𝙚𝙢𝙖𝙣𝙙?
-Stuur dit bericht gerust door. Hoe meer testers, hoe beter!
-
-Alvast bedankt! 🙏
+𝙆𝙚𝙣 𝙟𝙚 𝙣𝙤𝙜 𝙞𝙚𝙢𝙖𝙣𝙙 𝙙𝙞𝙚 𝙨𝙥𝙤𝙧𝙩?
+Stuur dit gerust door. Alvast bedankt! 🙏
 ```
 
 Engels:
 
 ```text
-Hi! I built an app that helps you track, analyse and plan your workouts and gym sessions: FPT 💪
+Hi! I made an app that guides your training from start to finish: FPT 💪
 
-𝙒𝙝𝙖𝙩 𝙞𝙨 𝙩𝙝𝙞𝙨 𝙖𝙗𝙤𝙪𝙩?
-I want to put FPT in the Google Play Store. That is only allowed once at least 12 people with an Android phone have tested the app for 14 days in a row. Will you help me?
+You pick a program or put together your own week, see how to do every exercise, tick off your sets and watch yourself get stronger week after week. For the gym, at home, running, cycling and stretching.
 
-𝙒𝙝𝙖𝙩 𝙙𝙤 𝙮𝙤𝙪 𝙣𝙚𝙚𝙙 𝙩𝙤 𝙙𝙤?
-1. Sign up and install the app now: https://fptfit.app/testen.html
-2. Wait for my start message. The 14 days only begin once all testers have signed up.
-3. From then on, keep the app on your phone for 14 days and use it now and then. Don't uninstall it or leave the test.
-4. Tell me what you like, what is unclear and what is broken.
+𝙒𝙞𝙡𝙡 𝙮𝙤𝙪 𝙝𝙚𝙡𝙥 𝙢𝙚 𝙜𝙚𝙩 𝙞𝙩 𝙞𝙣𝙩𝙤 𝙩𝙝𝙚 𝙋𝙡𝙖𝙮 𝙎𝙩𝙤𝙧𝙚?
+Google only allows that once at least 12 people with an Android phone have tested the app for 14 days in a row. That is where I need you!
 
-𝙃𝙤𝙬 𝙙𝙤 𝙮𝙤𝙪 𝙩𝙚𝙨𝙩?
-You don't have to work out every day! You can also use the app at home as if you were training: pick a program, enter some weights and reps and tick off your sets. Or just try different things and see if everything works.
+𝙒𝙝𝙖𝙩 𝙖𝙢 𝙄 𝙖𝙨𝙠𝙞𝙣𝙜?
+1. Sign up and install the app, everything is explained step by step at https://fptfit.app/testen.html
+2. Keep it on your phone. I will let you know when the 14 days begin.
+3. Try it now and then and tell me honestly what you think. Just looking around from your couch is fine too 😄
 
 𝘿𝙤 𝙮𝙤𝙪 𝙝𝙖𝙫𝙚 𝙖𝙣 𝙞𝙋𝙝𝙤𝙣𝙚?
-You are very welcome to test too! Open https://fptfit.app in Safari and send me your feedback. You don't count towards Google's 12, but it does help me.
+You don't count towards the 12, but your opinion does! Open https://fptfit.app in Safari.
 
-𝙆𝙣𝙤𝙬 𝙨𝙤𝙢𝙚𝙤𝙣𝙚 𝙚𝙡𝙨𝙚?
-Feel free to forward this message. The more testers, the better!
-
-Thank you! 🙏
+𝙆𝙣𝙤𝙬 𝙨𝙤𝙢𝙚𝙤𝙣𝙚 𝙚𝙡𝙨𝙚 𝙬𝙝𝙤 𝙬𝙤𝙧𝙠𝙨 𝙤𝙪𝙩?
+Feel free to forward this. Thank you! 🙏
 ```
 
 ## Bericht 2: startbericht (zodra Play Console minstens 12 aangemelde testers toont)
